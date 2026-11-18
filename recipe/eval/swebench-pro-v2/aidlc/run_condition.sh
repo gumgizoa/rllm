@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run one condition of the AI-DLC SWE experiment on the feature subset with rllm eval.
 #
-#   recipe/eval/swebench-pro-v2/aidlc/run_condition.sh <c1|c2|c5|c6> <concurrency> <run-name> [extra rllm eval args...]
+#   recipe/eval/swebench-pro-v2/aidlc/run_condition.sh <c1|c2|c6> <concurrency> <run-name> [extra rllm eval args...]
 #
 # Run from the rllm repo root. Logs of every rollout go to aidlc/out/runs/<run-name>/<condition>/...,
 # rllm results to $RLLM_HOME/eval_results/. The Claude API key for the user-simulator is read from

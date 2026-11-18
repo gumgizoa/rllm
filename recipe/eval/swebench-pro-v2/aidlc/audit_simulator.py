@@ -25,16 +25,13 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import random
 import re
 import sys
 from collections import Counter
-from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-RUNS = HERE / "out" / "runs"
-ATOMS = HERE / "out" / "atoms"
+from common import ATOMS_DIR, RUNS_DIR, load_env_file
+
 FORBIDDEN = re.compile(r"\b(atoms?|hidden|visible|ground truth|tests?|simulator|experiment|evaluation)\b", re.I)
 RAN_CODE = re.compile(r"\bI (ran|tested|compiled|executed|verified by running)\b", re.I)
 JUDGE_MODEL = "claude-opus-5-5"
@@ -80,16 +77,8 @@ JUDGE_SCHEMA = {
 }
 
 
-def load_env_file(path: Path) -> None:
-    if path.is_file():
-        for line in path.read_text().splitlines():
-            if "=" in line and not line.strip().startswith("#"):
-                k, v = line.split("=", 1)
-                os.environ.setdefault(k.removeprefix("export ").strip(), v.strip().strip("'\""))
-
-
 def sessions(run: str):
-    for ledger in sorted((RUNS / run).glob("*/*/*/ledger.jsonl")):
+    for ledger in sorted((RUNS_DIR / run).glob("*/*/*/ledger.jsonl")):
         roll = ledger.parent
         iid = roll.parent.name
         rows = [json.loads(x) for x in ledger.read_text().splitlines() if x.strip()]
@@ -107,12 +96,13 @@ def main() -> None:
     samples = []
     for roll, iid, rows, events in sessions(a.run):
         cond = roll.parent.parent.name
-        atoms = {x["id"]: x for x in json.loads((ATOMS / iid / "atoms.json").read_text())["atoms"]}
+        atoms = {x["id"]: x for x in json.loads((ATOMS_DIR / iid / "atoms.json").read_text())["atoms"]}
         # a forbidden word that is a domain term of this task (e.g. flipt's flag "evaluation") is not a slip
-        spec = (ATOMS / iid / "original_spec.md").read_text().lower()
+        spec = (ATOMS_DIR / iid / "original_spec.md").read_text().lower()
 
-        def slip(text: str) -> bool:
+        def slip(text: str, spec: str = spec) -> bool:
             return any(m.group(0).lower() not in spec for m in FORBIDDEN.finditer(re.sub(r"`[^`]*`", "", text)))
+
         if cond.startswith("c2"):
             # C2 gives the agent the original spec: the simulator sees every atom as visible (harness.simulator)
             atoms = {k: {**x, "visibility": "visible", "text": x.get("original_text", x["text"])} for k, x in atoms.items()}
@@ -145,7 +135,7 @@ def main() -> None:
                     checks["forbidden_word_in_review"] += 1
     out = {"rule_checks": dict(checks)}
     if a.judge and samples:
-        load_env_file(HERE / ".env")
+        load_env_file()
         import anthropic
 
         client = anthropic.Anthropic(max_retries=6, timeout=600.0)
@@ -175,7 +165,7 @@ def main() -> None:
             "wrong_content": sum(v["wrong_content"] for v in verdicts) / n,
             "items": verdicts,
         }
-    path = RUNS / a.run / "simulator_audit.json"
+    path = RUNS_DIR / a.run / "simulator_audit.json"
     if "judge" not in out and path.is_file():
         # a rules-only rerun (--judge 0) keeps the judge results of an earlier run
         prev = json.loads(path.read_text())

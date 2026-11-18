@@ -26,16 +26,13 @@ from __future__ import annotations
 import argparse
 import io
 import json
-import os
 import re
 import tarfile
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-RUNS = HERE / "out" / "runs"
-ATOMS = HERE / "out" / "atoms"
+from common import ATOMS_DIR, RUNS_DIR, condition_verdicts, load_env_file, read_jsonl
+
 JUDGE_MODEL = "claude-opus-5-5"
-ROLLOUT_RE = re.compile(r"\[(instance_[^:\]]+):\d+\] Rollout completed\. Rewards: \[[^:\]]+: ([0-9.]+)\]")
 CAUSES = ["workflow_defect", "gate_router_defect", "simulator_defect", "hidden_spec_defect", "budget", "natural_model_failure"]
 
 JUDGE_PROMPT = """\
@@ -83,26 +80,6 @@ SCHEMA = {
 }
 
 
-def load_env_file(path: Path) -> None:
-    if path.is_file():
-        for line in path.read_text().splitlines():
-            if "=" in line and not line.strip().startswith("#"):
-                k, v = line.split("=", 1)
-                os.environ.setdefault(k.removeprefix("export ").strip(), v.strip().strip("'\""))
-
-
-def jl(path: Path) -> list[dict]:
-    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()] if path.is_file() else []
-
-
-def verdicts(run: Path, label: str) -> dict[str, bool]:
-    log = run / f"{label}.log"
-    if not log.is_file():
-        return {}
-    text = re.sub(r"\x1b\[[0-9;]*m", "", log.read_text(errors="replace"))
-    return {iid: float(r) >= 1.0 for iid, r in ROLLOUT_RE.findall(text)}
-
-
 def rollout_dir(run: Path, label: str, iid: str) -> Path | None:
     ds = sorted((run / label / iid).glob("attempt*/summary.json")) if (run / label / iid).is_dir() else []
     return ds[-1].parent if ds else None
@@ -115,8 +92,8 @@ def route_line(r: dict) -> str:
 
 def dossier(roll: Path, iid: str, cond: str) -> str:
     s = json.loads((roll / "summary.json").read_text())
-    ev = jl(roll / "events.jsonl")
-    led = jl(roll / "ledger.jsonl")
+    ev = read_jsonl(roll / "events.jsonl")
+    led = read_jsonl(roll / "ledger.jsonl")
     turns = [e for e in ev if e.get("kind") == "turn"]
     routes = [e for e in ev if e.get("kind") == "route"]
     parts = [
@@ -125,7 +102,7 @@ def dossier(roll: Path, iid: str, cond: str) -> str:
         f"gates approved: {s.get('approved')}; premature finishes: {s.get('premature_finishes')}; skipped gates: {s.get('skipped_gates')}",
         "routing: " + "; ".join(route_line(r) for r in routes)[:3000],
     ]
-    atoms = json.loads((ATOMS / iid / "atoms.json").read_text())["atoms"]
+    atoms = json.loads((ATOMS_DIR / iid / "atoms.json").read_text())["atoms"]
     if cond.startswith("c6"):
         disclosed = {a for r in led for a in r.get("hidden_atom_ids") or []}
         hidden = [a for a in atoms if a["visibility"] == "hidden"]
@@ -160,8 +137,10 @@ def dossier(roll: Path, iid: str, cond: str) -> str:
         ph = roll / "uat" / "posthoc-final" / "result.json"
         if ph.is_file():
             r = json.loads(ph.read_text())
-            parts.append(f"post-hoc hidden tests on that final patch: passed={r['passed']} f2p_failed={r['f2p_failed'][:20]} p2p_failed={r['p2p_failed'][:20]}"
-                         + (" -> the implementation was correct; only the overflow made the run fail" if r["passed"] else ""))
+            parts.append(
+                f"post-hoc hidden tests on that final patch: passed={r['passed']} f2p_failed={r['f2p_failed'][:20]} p2p_failed={r['p2p_failed'][:20]}"
+                + (" -> the implementation was correct; only the overflow made the run fail" if r["passed"] else "")
+            )
     patch = (roll / "final.patch").read_text(errors="replace") if (roll / "final.patch").is_file() else ""
     parts.append(f"final patch ({len(patch)} chars, first 12000):\n{patch[:12000]}")
     tar = roll / "aidlc-docs.tar.gz"
@@ -177,8 +156,8 @@ def main() -> None:
     p.add_argument("run")
     p.add_argument("--no-judge", action="store_true")
     a = p.parse_args()
-    run = RUNS / a.run
-    v = {lab: verdicts(run, lab) for lab in ("c1", "c2", "c6-L2")}
+    run = RUNS_DIR / a.run
+    v = {lab: condition_verdicts(run, lab) for lab in ("c1", "c2", "c6-L2")}
     c6_0 = {}
     for iid in v["c6-L2"]:
         roll = rollout_dir(run, "c6-L2", iid)
@@ -197,7 +176,7 @@ def main() -> None:
     results = []
     client = None
     if not a.no_judge and cases:
-        load_env_file(HERE / ".env")
+        load_env_file()
         import anthropic
 
         client = anthropic.Anthropic(max_retries=6, timeout=900.0)

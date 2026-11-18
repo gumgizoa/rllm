@@ -1,5 +1,7 @@
 # user-simulator prompt package — v0 (draft)
 
+> Status: draft written with the design doc, before implementation. It is kept as written; the prompt actually used is `aidlc_exp/prompts/usersim_system_prompt.md` and the simulator runs on the Claude Messages API instead of Claude Code. How the implementation differs is in `../experiment.md` section 4, and the results are in `../results.md`.
+
 Harness: Claude Code (headless `-p`), one session per task, resumed at every gate.
 This file has four parts:
 

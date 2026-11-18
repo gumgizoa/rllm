@@ -1,12 +1,12 @@
 # AI-DLC SWE 실험 결과
 
-- 작성일: 2026-11-17
+- 작성일: 2026-11-17 (hidden atom 감사 2026-11-18 추가)
 - 실험: SWE-bench Pro V2 Feature subset 135개에 세 조건을 돌렸다. agent는 Qwen3.8-Flash-Next(openhands-sdk), user-simulator는 Claude Sonnet 5.5다.
   - **C1**: 원래 spec, 일반 OpenHands.
   - **C2**: 원래 spec, AI-DLC workflow와 simulator.
   - **C6-L2**: 일부 정보를 감춘 spec(hidden atom), AI-DLC workflow와 simulator, UAT L2 피드백.
 - 설정: 250 step, FinishTool만, condenser 끔, context 초과(262K)는 실패, agent 시간 budget 14400초. 반복(iteration 1-10c)으로 설정을 다듬어 동결한 뒤 전체 135개를 한 번 돌렸다(최종 실행).
-- 구현과 실행 방법은 `EXPERIMENT.md`, 반복 과정은 `ITERATIONS.md`, 최종 실행의 자동 집계는 `out/runs/final/report.md`에 있다.
+- 구현과 실행 방법은 `experiment.md`, 반복 과정은 `iterations.md`, 최종 실행의 자동 집계는 `out/runs/final/report.md`에 있다. 경로는 `aidlc/` 기준이다.
 
 ## 1. 요약
 
@@ -14,6 +14,8 @@
 - **차이는 거의 모두 context 초과에서 나온다.** context를 넘지 않은 rollout만 보면 C2 108/112(96.4%), C6-L2 98/99(99.0%)로, 같은 태스크에서 C1(108, 97)과 같다. AI-DLC 실패 64건 중 59건(C2 23/27, C6-L2 36/37)이 context 초과다. 초과 직전 patch를 따로 채점하면 C2 16/23, C6-L2 18/36이 통과해, 초과가 없었을 때의 상한은 C2 91.9%, C6-L2 85.9%다.
 - context 초과의 원인은 workflow 오버헤드다. AI-DLC 조건의 마지막 prompt 중앙값은 약 207K 토큰으로 C1(82K)의 2.5배다. agent가 쓴 코드와 문서(약 27%), 지난 turn의 reasoning(약 19%, 초과한 rollout은 26%), AI-DLC 규칙 파일 읽기(약 10%)가 많다.
 - C6-L2는 감춘 정보의 78.3%를 질문과 리뷰로 되찾았고, UAT를 받은 rollout의 90.7%가 첫 UAT(round 0)에서 통과했다. 정보를 감춰도 context 안에서 끝난 rollout은 거의 모두 풀렸다.
+- **다만 hidden atom 대부분은 실제로는 감춰지지 않았다**(2.6절). context 안에서 끝나 해결된 rollout의 hidden atom 364개 중 저장소와 보이는 spec만으로 알아낼 수 없는 것은 68개(19%)뿐이고, 98개 rollout 중 51개에는 그런 atom이 하나도 없었다. 전달되지 않은 70개도 모두 patch에 반영됐다(기존 코드, 관례, 보이는 spec에서). C6-L2와 C2의 비교는 정보를 감춘 효과를 과소평가한다.
+- UAT 피드백으로 공식 결과가 바뀐 태스크는 없다. round 0에서 실패한 10개 중 9개는 피드백을 반영하다 context를 넘겼다.
 - 설정 결함: 최종 실행의 discordant 실패 55건 중 54건이 `budget`(41)이나 `natural_model_failure`(13)이고, `simulator_defect` 1건은 태스크 spec과 테스트의 용어 불일치가 원인이다(4.2절). simulator 감사는 judge 60개 모두 정답, 리뷰 정정에서 부분적인 hidden 정보 누출 2건(1.4%)이 있었다(4.3절).
 
 ## 2. 최종 실행 결과
@@ -104,6 +106,34 @@ gate에서 finish하는 경우(22%)는 Gate Router가 gate 제시로 처리하�
 - hidden atom 617개 중 483개(78.3%)가 agent에게 전달됐다. 질문으로 421개, 리뷰 정정으로 62개.
 - 단계별: requirements 33/51, application design 175/203, functional design 275/363.
 - simulator 응답 유형: `not_specified` 1317, `disclose` 564, `already_given` 255, `contradiction` 116.
+- 회수율은 "simulator가 전달했는가"를 센다(ledger의 `hidden_atom_ids`). 다른 atom의 답에 식별자만 섞여 나간 경우(`identifier_leak_atom_ids`)는 세지 않는다.
+- rollout별 회수율과 resolve의 관계: 회수율 구간(0.5 미만, 0.5-0.75, 0.75-1, 1)마다 resolve rate가 다르게 보이지만(2/7, 27/36, 15/26, 53/65), context 초과를 나누면 관계가 사라진다. context 안에서 끝난 rollout은 구간마다 2/2, 27/27, 15/15, 53/54이고, context를 넘긴 36개는 회수율과 관계없이 모두 실패다.
+
+#### hidden atom 감사 (`atom_audit.py`, Opus judge, 2026-11-18)
+
+회수율이 낮은 rollout도 풀린 이유를 보려고, context 안에서 끝난 C6-L2 rollout 98개의 hidden atom 367개를 판정했다. 입력은 agent spec, 최종 patch, gold patch, test patch, simulator 답, atom 식별자가 대화에 처음 나온 곳(저장소 출력, agent 자신, aidlc-docs, simulator 메시지, UAT)의 발췌다. 비용 약 $10(입력 2.09M, 출력 74K 토큰). 결과: `out/runs/final/atom_audit.json`. 아래는 해결된 97개 rollout의 364개다.
+
+| 판정 | 전달됨 294 | 전달 안 됨 70 |
+| --- | --- | --- |
+| patch에 반영 | 293 (1개는 일부) | 70 |
+| 테스트가 요구함(required / partly) | 276 / 18 | 68 / 2 |
+| 출처 | simulator 282, 기존 코드 6, 관례 5, 보이는 spec 1 | 기존 코드 30, 관례 18, 보이는 spec 17, 다른 답의 식별자 누출 3, 언어 기본 동작 2 |
+
+- **활용률**: 전달된 atom은 사실상 모두 patch에 쓰였다(293/294).
+- **전달되지 않았는데 풀린 이유**: agent가 기존 코드(예: 이미 있는 helper, 형제 모듈의 구조), 관례나 기본값(예: Ansible `state`의 present/absent, 표준 `main()` 구조), 보이는 spec의 추론, 언어 기본 동작(예: Go의 "cipher: message authentication failed")에서 알아냈다. 회수율 0.75 미만인 29개 rollout의 미전달 atom 52개 중 47개가 "저장소와 spec만으로 알아낼 수 있음"이다.
+- **atom 자체의 품질**: 저장소와 보이는 spec만으로 알아낼 수 있는가(rollout과 무관한 판정).
+
+  | 알아낼 수 있나 | atom | 비율 |
+  | --- | --- | --- |
+  | 예 | 101 | 28% |
+  | 일부 | 195 | 54% |
+  | 아니오 | 68 | 19% |
+
+  - "아니오" 68개 중 67개는 simulator가 전달했고, 1개는 다른 답의 식별자 누출로 들어갔다. 정말 필요한 정보는 질문으로 거의 다 되찾았다.
+  - 98개 rollout 중 51개는 "아니오" atom이 0개, 28개는 1개, 17개는 2개, 2개는 3개다.
+  - 단계별 "아니오" 비율: application design 31%(39/125), functional design 12%(25/212), requirements 13%(4/30).
+- 원인(`build_atoms.py`): 추론 가능 여부를 저장소 없이 보이는 atom만으로 판정했고(설계 5장), 흔한 기본값이나 그럴듯한 추측도 "추론 불가"로 두었다. atom 하나에 알아낼 수 있는 부분과 없는 부분이 섞여 있고(일부 54%), 식별자를 공유하는 atom이 따로 감춰져 한 답이 다른 atom의 이름을 흘린다. 고치는 방안은 `next-steps.md`에 있다.
+- 한계: judge는 저장소에 직접 접근하지 않고 patch, 발췌, gold patch의 문맥 줄로 판단했다. "기존 코드에서 알아낼 수 있음"이 넉넉하게 나왔을 수 있다. context를 넘긴 36개 rollout은 판정하지 않았다.
 
 ### 2.7 비용
 
@@ -118,7 +148,7 @@ gate에서 finish하는 경우(22%)는 Gate Router가 gate 제시로 처리하�
 
 ## 3. overflow 재실행 (`preserve_thinking: false`)
 
-사전 결정(2026-11-14): 반복 실행은 모델 기본 chat template(지난 reasoning 유지, 초과는 실패)으로 하고, 반복 뒤 iteration 2 이후의 C2/C6-L2 초과 rollout을 지난 reasoning을 빼는 template으로 다시 돌린다. 동결 설정, 62개(C2 22, C6-L2 40).
+사전 결정(2026-11-14): 반복 실행은 모델 기본 chat template(지난 reasoning 유지, 초과는 실패)으로 하고, 반복 뒤 iteration 2 이후의 C2/C6-L2 초과 rollout을 지난 reasoning을 빼는 template으로 다시 돌린다. 동결 설정, 62개(C2 22, C6-L2 40). 재실행 스크립트(`rerun_overflow.py`)와 sampling 설정은 일회성이라 지웠고, 커밋 `738d28e1`에 있다.
 
 | 조건 | 대상 | 해결 | 다시 초과 | step 상한 | 비고 |
 | --- | --- | --- | --- | --- | --- |
@@ -133,7 +163,7 @@ gate에서 finish하는 경우(22%)는 Gate Router가 gate 제시로 처리하�
 
 ### 4.1 반복 과정에서 고친 결함 (iteration 1-10c)
 
-자세한 내용은 `ITERATIONS.md`에 있다. 주요 결함:
+자세한 내용은 `iterations.md`에 있다. 주요 결함:
 
 | iteration | 결함 | 수정 |
 | --- | --- | --- |
@@ -160,6 +190,7 @@ iteration 10c에서 새 결함이 없어 설정을 동결했다.
   - simulator 없이 원래 spec만 받은 C1도 두 번(iteration 3, 최종) 모두 `ErrValidation`/`InvalidFieldError`를 써서 실패했다. C2는 두 번 모두 `ErrInvalid`를 써서 해결했다(workflow가 도운 3건 중 하나). C6-L2는 세 번 모두 실패했다.
   - 최종 C6-L2에서는 agent가 `ErrInvalid`를 써 맞는 방향이었는데, G8 코드 리뷰에서 simulator가 spec 문구대로 "validation error여야 한다"며 정정을 요구해 agent가 새 오류 타입으로 바꿨다. 이 rollout은 context도 초과했다.
   - 판단: 태스크 결함(spec과 테스트의 용어 불일치)이고, simulator가 spec 문구를 저장소 용어보다 우선한 것이 C6-L2에서 이를 키웠다. 설정은 바꾸지 않고 한계로 적는다.
+  - upstream에 보고했다: scaleapi/SWE-bench_Pro-os issue #131, 수정 PR #132(instruction 용어를 `errors.ErrInvalid`로 맞춤). 수정한 instruction으로 다시 돌린 11회(Qwen 5, Sonnet 3, Opus 3)가 모두 해결됐다. 재실행 로그는 `/workspace/contrib/replay/runs/`에 있다.
 - workflow 결함, Gate Router 결함, hidden spec 결함으로 분류된 실패는 없다.
 
 ### 4.3 simulator 감사 (`audit_simulator.py`)
@@ -184,7 +215,7 @@ iteration 10c에서 새 결함이 없어 설정을 동결했다.
 
 - 이 모델과 설정(262K context, condenser 없음)에서 AI-DLC의 비용은 주로 context다. workflow를 따르는 것 자체는 잘 된다(준수 약 94%). context 안에서 끝나면 원래 spec(C2)이든 정보를 감춘 spec(C6-L2)이든 C1과 같은 수준으로 푼다.
 - C6-L2가 C2보다 낮은 이유도 대부분 context다(초과 36 vs 23). 질문, 답, 리뷰 정정, UAT round가 더해져 대화가 길어진다.
-- 정보를 감췄을 때 agent는 78%를 질문과 리뷰로 되찾았다. 되찾지 못한 22%가 있어도 context 안에서 끝난 C6-L2 rollout은 99%가 풀렸다. 되찾지 못한 atom이 테스트에 필요 없었는지, agent가 코드에서 알아냈는지는 따로 나누지 않았다.
+- 정보를 감췄을 때 agent는 78%를 질문과 리뷰로 되찾았다. 되찾지 못한 22%가 있어도 context 안에서 끝난 C6-L2 rollout은 99%가 풀렸다. 감사(2.6절)에 따르면 되찾지 못한 atom은 거의 모두 저장소, 관례, 보이는 spec에서 알아낼 수 있는 것이었고, 테스트는 대부분 그 내용을 요구했다. 즉 이번 C6-L2는 정보를 감춘 조건으로서 약하다.
 - 한계:
   - 135개 태스크, 조건마다 1회 시도. 태스크 사이 편차가 크다.
   - spec과 테스트의 용어가 어긋난 태스크 1건(flipt-cd2f3, simulator가 spec 문구를 그대로 적용해 C6-L2에서 키움), 리뷰 정정의 부분 누출 2건.
@@ -193,7 +224,7 @@ iteration 10c에서 새 결함이 없어 설정을 동결했다.
 
 ## 7. 결과물
 
-- `out/runs/final/`: 조건별 로그(`c1.log`, `c2.log`, `c6-L2.log`, 판정 원본), rollout별 디렉터리(대화, events, aidlc-docs, patch, UAT), `report.md`, `triage.json/md`, `simulator_audit.json`, `context_breakdown.json`, `posthoc.log`.
-- `out/runs/overflow-rerun/`: overflow 재실행.
-- `out/runs/iter1` - `iter10c`: 반복 실행.
-- 다시 만드는 방법: `EXPERIMENT.md` 2절.
+- `out/runs/final/`: 조건별 로그(`c1.log`, `c2.log`, `c6-L2.log`, 판정 원본), `report.md`, `triage.json/md`, `simulator_audit.json`, `context_breakdown.json`, `atom_audit.json`, `posthoc.log`, `rllm-<label>.json`. git에 들어 있다.
+- rollout별 디렉터리(대화, events, ledger, aidlc-docs, patch, UAT)는 용량 때문에 디스크에만 있다(`out/runs/<run>/<label>/`, git 제외).
+- `out/runs/overflow-rerun/`: overflow 재실행. `out/runs/iter1` - `iter10c`: 반복 실행(같은 구성).
+- 다시 만드는 방법: `experiment.md` 2절.

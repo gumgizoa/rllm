@@ -29,9 +29,8 @@ import tarfile
 from collections import Counter
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-RUNS = HERE / "out" / "runs"
-ATOMS = HERE / "out" / "atoms"
+from common import ATOMS_DIR, RUNS_DIR, condition_verdicts, read_jsonl
+
 GATES = ["G1", "G3", "G4", "G5", "G6", "G7", "G8", "G9"]
 STAGES = ("requirements", "application_design", "functional_design")
 REQUIRED_DOCS = [
@@ -48,12 +47,6 @@ REQUIRED_DOCS = [
 TEST_CMD = re.compile(r"\b(go test|pytest|py\.test|python[0-9.]* -m (pytest|unittest)|jest|mocha|npm (run )?test|yarn (run )?test|npx (jest|mocha|vitest)|vitest|tox|make test|ansible-test|karma)\b")
 
 
-def read_jsonl(path: Path) -> list[dict]:
-    if not path.is_file():
-        return []
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
-
-
 def mcnemar(a: dict[str, bool], b: dict[str, bool]) -> tuple[int, int, float]:
     """Exact two-sided McNemar on the tasks both conditions have: (a only, b only, p)."""
     common = sorted(set(a) & set(b))
@@ -65,24 +58,6 @@ def mcnemar(a: dict[str, bool], b: dict[str, bool]) -> tuple[int, int, float]:
     k = min(n01, n10)
     p = sum(math.comb(n, i) for i in range(k + 1)) / 2**n * 2
     return n01, n10, min(1.0, p)
-
-
-ROLLOUT_RE = re.compile(r"\[(instance_[^:\]]+):\d+\] Rollout completed\. Rewards: \[[^:\]]+: ([0-9.]+)\]")
-
-
-def episode_verdicts(cond_dir: Path) -> dict[str, bool]:
-    """Official verdicts of this condition: the rLLM verifier reward of each rollout, from the condition's log.
-
-    Each condition runs in its own ``rllm eval`` process that logs ``[<id>:<attempt>] Rollout completed.
-    Rewards: [<agent>: <reward>]``; the log is per condition, so verdicts cannot mix between conditions.
-    """
-    log = cond_dir.parent / f"{cond_dir.name}.log"
-    out: dict[str, bool] = {}
-    if log.is_file():
-        text = re.sub(r"\x1b\[[0-9;]*m", "", log.read_text(encoding="utf-8", errors="replace"))
-        for iid, reward in ROLLOUT_RE.findall(text):
-            out[iid] = float(reward) >= 1.0
-    return out
 
 
 def docs_in_tar(path: Path) -> dict[str, int]:
@@ -136,7 +111,7 @@ def _gate_of_reply(events: list[dict], reply: dict) -> str | None:
 
 
 def recovery(iid: str, ledger: list[dict]) -> dict:
-    data = json.loads((ATOMS / iid / "atoms.json").read_text())
+    data = json.loads((ATOMS_DIR / iid / "atoms.json").read_text())
     hidden = {a["id"]: a for a in data["atoms"] if a["visibility"] == "hidden"}
     first: dict[str, dict] = {}
     for row in ledger:
@@ -148,7 +123,7 @@ def recovery(iid: str, ledger: list[dict]) -> dict:
 
 def load_condition(cond_dir: Path) -> list[dict]:
     rows = []
-    verdicts = episode_verdicts(cond_dir)
+    verdicts = condition_verdicts(cond_dir.parent, cond_dir.name)
     for summ in sorted(cond_dir.glob("*/*/summary.json")):
         roll = summ.parent
         s = json.loads(summ.read_text())
@@ -168,9 +143,8 @@ def load_condition(cond_dir: Path) -> list[dict]:
         if s["condition"] != "c1":
             row["compliance_items"] = compliance(roll, s, events)
             row["compliance"] = st.mean(row["compliance_items"].values())
-        if s["condition"] in ("c5", "c6"):
-            row["recovery"] = recovery(s["instance_id"], ledger)
         if s["condition"] == "c6":
+            row["recovery"] = recovery(s["instance_id"], ledger)
             row["uat"] = [u["passed"] for u in s.get("uat_rounds") or []]
         rows.append(row)
     return rows
@@ -181,7 +155,7 @@ def pct(x: float) -> str:
 
 
 def report(name: str) -> str:
-    base = RUNS / name
+    base = RUNS_DIR / name
     conds = {d.name: load_condition(d) for d in sorted(base.iterdir()) if d.is_dir() and re.fullmatch(r"c\d(-\w+)?", d.name)}
     out = [f"# AI-DLC SWE experiment: run `{name}`", ""]
     out += ["## Resolve rate", "", "| condition | n | graded | resolved | rate | resolve@0 (UAT round 0) |", "| --- | --- | --- | --- | --- | --- |"]

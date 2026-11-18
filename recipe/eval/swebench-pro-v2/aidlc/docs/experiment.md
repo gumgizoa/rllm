@@ -1,8 +1,8 @@
 # AI-DLC SWE 실험: user-simulator + openhands-sdk
 
-- 설계: `ai-dlc-experiment-design-v0.md`(설계 결정), `user-simulator-prompt-v0.md`(simulator prompt), `task-brief-example-flipt.md`(task brief 예시).
-- 대상: `subset-ids-feat.txt`의 Feature 개발 태스크 135개(`REPORT.md`). rLLM에는 `swebenchpro_v2_feat`로 등록했다(`README.md` 3장).
-- 이 문서는 구현과 실행 방법, 설계 문서와 달라진 점을 적는다. 결과는 `RESULTS.md`에 있다.
+- 설계: `design/experiment-design-v0.md`(설계 결정), `design/user-simulator-prompt-v0.md`(simulator prompt 초안), `design/task-brief-example-flipt.md`(task brief 예시). 설계 당시 문서이고, 구현과 달라진 점은 4장에 있다.
+- 대상: `subset-ids-feat.txt`의 Feature 개발 태스크 135개(`subset-selection.md`). rLLM에는 `swebenchpro_v2_feat`로 등록했다(`subset-selection.md` 5장).
+- 이 문서는 구현과 실행 방법, 설계 문서와 달라진 점을 적는다. 결과는 `results.md`, 반복 과정은 `iterations.md`에 있다. 경로는 `aidlc/` 기준이다.
 
 ## 1. 구성
 
@@ -18,9 +18,15 @@
 | `aidlc_exp/uat.py` | UAT runner(설계 9장), 피드백 L0~L3 |
 | `aidlc_exp/lb_proxy.py` | agent 모델의 두 포트에 요청을 나누는 proxy (대화 단위 session affinity, in-flight 차이 3 이상이면 대화를 옮김) |
 | `aidlc_exp/show.py` | rollout 이벤트 로그 보기 |
-| `config/aidlc-<cond>.yaml`, `config/qwen3_8_flash.yaml` | 조건별 agent kwargs, sampling |
-| `run_condition.sh` | 조건 하나를 `rllm eval`로 실행 |
+| `config/aidlc-<cond>.yaml` | 조건별 agent kwargs(c1, c2, c6). sampling은 `recipe/eval/config/qwen3_8-flash-next.yaml` |
+| `run_condition.sh`, `run_full.sh` | 조건 하나를 `rllm eval`로 실행 / 세 조건을 함께 실행 |
+| `common.py` | 공용 경로와 로딩(태스크, 조건별 판정 로그, `.env`) |
 | `analyze.py` | 집계(resolve rate, McNemar, compliance, 정보 회수율, 비용) |
+| `posthoc_overflow.py` | context 초과 rollout의 마지막 patch를 UAT로 사후 채점 |
+| `context_breakdown.py` | 대화 context의 구성(토큰) 분석 |
+| `triage_failures.py` | 짝 비교에서 갈린 실패의 원인 분류(Opus judge) |
+| `audit_simulator.py` | simulator 감사(규칙 검사, Opus judge) |
+| `atom_audit.py` | hidden atom 감사: 전달 여부, patch 반영, 출처, 저장소에서 알아낼 수 있는지(Opus judge) |
 
 ## 2. 실행
 
@@ -46,6 +52,7 @@ PYTHONPATH=. /workspace/rllm/.venv/bin/python posthoc_overflow.py final   # over
 uv run --script triage_failures.py final
 uv run --script audit_simulator.py final --judge 60
 python3 context_breakdown.py final
+uv run --script atom_audit.py final --all
 ```
 
 - rollout마다 로그가 `out/runs/<run>/<label>/<instance_id>/attempt<k>-<시각>/`에 남는다: `events.jsonl`(턴, 라우팅, 답), `ledger.jsonl`(disclosure ledger), `simulator.jsonl`과 `simulator_transcript.json`, `aidlc-docs.tar.gz`, `final.patch`, `uat/`, `summary.json`.
@@ -71,7 +78,9 @@ python3 context_breakdown.py final
 | --- | --- | --- | --- |
 | simulator harness | Claude Code headless(`claude -p`) + MCP 서버 | Claude Messages API + client 쪽 tool loop. 세션 = 태스크별 message history | 사용자 지정(Claude API). 도구 검증과 ledger를 같은 프로세스에서 처리하고, 실험 중 CLI 프로세스와 MCP 서버 수백 개를 띄우지 않는다. read-only 도구는 sandbox에서 읽기 명령만 실행하므로 코드 수정이 구조적으로 불가능하다는 성질은 같다 |
 | simulator 모델 | top-tier(Claude 또는 GPT) | Claude Sonnet 5.5, adaptive thinking, effort high | 규칙 준수와 근거 대조 작업이고 모든 답이 도구 검증을 거친다. Opus보다 빠르고 저렴해 동시 실행에 유리하다. 품질은 ledger 자동 검사로 확인한다 |
-| C5 | 별도 조건 | C6 rollout의 UAT 0회차(첫 finish 시점) 판정 = resolve@0 | 설계상 C6의 resolve@0은 C5와 같아야 한다. 같은 궤적을 두 번 돌리지 않는다 |
+| C5 | 별도 조건 | 따로 돌리지 않는다(harness에도 없음). C6 rollout의 UAT 0회차(첫 finish 시점) 판정 = resolve@0 | 설계상 C6의 resolve@0은 C5와 같아야 한다. 같은 궤적을 두 번 돌리지 않는다 |
+| G1 검사 | 스크립트 형식 검사: 필수 파일과 절(section) | 필수 파일 7개가 있고 각각 40자 이상인지만 본다(`router.check_reverse_engineering`). 절은 검사하지 않는다 | 구현 누락. 최종 실행에서 G1 반려는 270개 중 1건이다. 다음 단계에서 절 검사를 넣는다(`next-steps.md`) |
+| 추론 가능 여부(불완전화) | 보이는 atom만으로 추론 가능한가, 저장소는 보지 않음 | 설계대로 | 설계의 한계로 드러났다: hidden atom의 상당수를 저장소와 관례로 알아낼 수 있었다(`results.md` 2.6절) |
 | 검증 모델(불완전화) | 다른 계열 모델 | Qwen3.8-Flash-Next(agent 모델) | 사용 가능한 다른 계열 모델. leak 판정은 agent 모델이 직접 복원할 수 있는지를 묻는 셈이라 목적에도 맞다 |
 | 검증 실패 처리 | 계속 실패하면 태스크 제외 | 재작성 2회 후에도 새는 hidden atom은 visible로 되돌린다. rewrite에서 사라진 visible atom은 hidden(`lost_in_rewrite`)으로 표시한다. 회수율은 hiding rule이 고른 atom(`selected_hidden`)만 센다 | 태스크 수를 줄이지 않고 라벨을 실제 agent spec과 맞춘다 |
 | identifier 소유 | 명시 없음 | atom마다 `own_identifiers`(그 atom이 정의하는 이름) | 공유되는 이름(예: visible 설정 키)을 leak으로 잘못 잡지 않는다 |
@@ -79,7 +88,7 @@ python3 context_breakdown.py final
 | 답 표기 | `[Answer]: C — text` | `[Answer]: C - text` | 문서 규칙(em dash 금지) |
 | G7 완료 메시지 | `# … Complete` 마커 | `# 📝 Code Generation Plan Complete - main`을 규칙에 추가 | v1의 Part 1에는 고정 완료 메시지가 없다 |
 | 검토 반복 상한 | 미정 | gate마다 4회. 넘으면 자동 승인하고 기록 | 무한 반복 방지 |
-| 예산 | 같은 step, 시간 예산(v2 기본 50분) | 모든 조건: 250 step(`recipe/eval/config/openhands-sdk.yaml`과 같음, 구속 조건), agent 시간 4시간(simulator·UAT 시간 제외, 폭주 방지용), condenser 없음(context를 넘기면 그 시점에 끝내고 실패로 채점), sampling은 `recipe/eval/config/qwen3_8-flash-next.yaml`(`reasoning_effort: xhigh`, thinking on, `max_tokens` 없음) | 공유 vLLM 서버의 처리량은 동시 실행 수와 무관하게 약 0.9 step/s로 포화된다. 동시 60개에서 AI-DLC step 하나가 약 75초(가벼운 부하에서는 8~10초)라, 3600초 상한이면 workflow rollout 대부분이 부하 때문에 시간 초과가 된다(첫 본실행을 이 이유로 중단, 로그는 `out/runs/aborted-3600s-budget/`). 그래서 부하와 무관한 step 예산을 구속 조건으로 둔다. condenser는 끈다: 요약이 workflow 규칙과 이전 답을 지워 결과를 흐리게 하므로, 모델 context(서버 설정)를 넘긴 rollout은 그 시점의 패치를 기록만 하고 저장소를 base로 되돌려 실패로 채점한다(`context_exceeded`). 이 서버는 SDK 기본값 `high`를 거부한다(`low/medium/xhigh`); 서버 기본값 `xhigh`로 고정한 공용 설정을 쓴다 |
+| 예산 | 같은 step, 시간 예산(v2 기본 50분) | 모든 조건: 250 step(`recipe/eval/config/openhands-sdk.yaml`과 같음, 구속 조건), agent 시간 4시간(simulator·UAT 시간 제외, 폭주 방지용), condenser 없음(context를 넘기면 그 시점에 끝내고 실패로 채점), sampling은 `recipe/eval/config/qwen3_8-flash-next.yaml`(`reasoning_effort: xhigh`, thinking on, `max_tokens` 없음) | 공유 vLLM 서버의 처리량은 동시 실행 수와 무관하게 약 0.9 step/s로 포화된다. 동시 60개에서 AI-DLC step 하나가 약 75초(가벼운 부하에서는 8~10초)라, 3600초 상한이면 workflow rollout 대부분이 부하 때문에 시간 초과가 된다(첫 본실행을 이 이유로 중단). 그래서 부하와 무관한 step 예산을 구속 조건으로 둔다. condenser는 끈다: 요약이 workflow 규칙과 이전 답을 지워 결과를 흐리게 하므로, 모델 context(서버 설정)를 넘긴 rollout은 그 시점의 패치를 기록만 하고 저장소를 base로 되돌려 실패로 채점한다(`context_exceeded`). 이 서버는 SDK 기본값 `high`를 거부한다(`low/medium/xhigh`); 서버 기본값 `xhigh`로 고정한 공용 설정을 쓴다 |
 | C1 | plain OpenHands | 같은 harness의 `c1` 모드(한 턴, workflow 없음) | runner, 도구, condenser를 조건 간에 같게 둔다 |
 | gate에서의 finish | FinishAction은 규칙 1~2로만 처리(Build & Test 전이면 premature, 두 번째에 종료) | finish 메시지가 gate를 제시하면(완료 메시지, question file, 분류기가 승인 요청으로 판정) 그 gate로 처리하고 `finish_at_gate` 위반으로 기록한다. gate가 없는 finish만 premature로 센다 | smoke test에서 agent가 모든 gate를 FinishTool로 끝냈다(SDK의 FinishTool 설명이 "정보가 필요하면 finish"라고 한다. 설계 6장이 예상한 충돌). 규칙대로면 두 번째 gate에서 코드 없이 끝나, tax가 workflow가 아니라 도구 설명을 재게 된다. 첫 smoke에서는 premature nudge("continue") 뒤 agent가 남은 단계를 gate 없이 한 턴에 몰아서 끝냈다 |
 
@@ -88,10 +97,11 @@ python3 context_breakdown.py final
 | 문제 | 대응 |
 | --- | --- |
 | 세 조건을 같은 초에 띄우면 rLLM 결과 디렉터리(`<dataset>_<model>_<시각>`)가 겹쳐 episode 파일(태스크 index로 이름 붙음)이 서로 덮어써진다 | 조건마다 4초 간격으로 띄운다. 판정은 조건별 로그의 `Rollout completed. Rewards:` 줄에서 읽는다(`analyze.py`) |
-| 중단한 실행의 rLLM 프로세스가 살아남아 실험이 두 벌 돌았고(모델 요청 177개 동시), 서버 연결이 끊겨 rollout이 끝났다 | 프로세스를 PID로 정리하고 다시 시작했다(`out/runs/aborted-duplicate-processes/`) |
+| 중단한 실행의 rLLM 프로세스가 살아남아 실험이 두 벌 돌았고(모델 요청 177개 동시), 서버 연결이 끊겨 rollout이 끝났다 | 프로세스를 PID로 정리하고 다시 시작했다 |
 | 부하가 높으면 SDK가 300초에 요청을 포기하고 다시 보내, 버려진 요청이 서버에 쌓인다 | 모든 조건에서 LLM timeout 900초. proxy는 클라이언트가 끊으면 upstream 요청도 닫고(`handler_cancellation`), 응답 전에 끊긴 keep-alive 연결은 새 연결로 다시 보낸다 |
 | SDK 재시도를 넘긴 일시적 서버 오류(502, 연결 끊김)가 rollout을 끝냈다 | runner가 같은 턴을 최대 3회 이어서 돌린다(대화 상태 유지). 턴 기록의 `infra_retries`에 남는다 |
-| 동시 rollout 72개에서 step당 75~150초 | 조건마다 16개(총 48개)로 낮췄다. 서버 총 처리량은 동시 실행 수와 거의 무관하게 포화되므로 전체 소요 시간은 비슷하고, 대기열만 줄어든다 |
+| 동시 rollout 72개에서 step당 75~150초 | 동시성을 낮췄다. 긴 대화(100-260K 토큰)는 서버 KV cache(약 770K 토큰)에 서버당 약 4개만 들어가, 동시성 10을 넘으면 prefix cache가 서로를 밀어내고 step마다 전체를 다시 prefill한다. 최종 실행은 C1 2 + C2 3 + C6-L2 3 = 8(prefix-cache hit 98%) |
+| 대화의 step이 두 서버를 오가며 prefix cache를 잃음 | proxy에 대화 단위 session affinity, in-flight 차이가 3 이상이면 대화를 옮김(`iterations.md`, proxy 절) |
 
 ## 6. FinishTool 설명 (선택 옵션)
 

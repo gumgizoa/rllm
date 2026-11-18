@@ -1,7 +1,7 @@
 # AI-DLC SWE 반복 실험 기록
 
 - 방식: 매 iteration마다 아직 쓰지 않은 태스크 묶음에 C1, C2, C6-L2를 돌린다. 결과를 확인하고 workflow 규칙, user-simulator, Gate Router를 고친 뒤 다음 묶음으로 간다. 모든 태스크가 한 번씩 iteration을 거치면, 확정된 설정으로 전체 135개를 한 번 더 돌린다(최종 실행).
-- 묶음: `plan_iterations.py`가 저장소별로 고르게 나눈다(`out/iterations/plan.json`). 크기 6, 6, 6, 8, 8, 12, 16, 24, 32, 17.
+- 묶음: `plan_iterations.py`가 저장소별로 고르게 나눴다(`out/iterations/plan.json`). 크기 6, 6, 6, 8, 8, 12, 16, 24, 32, 17. 반복이 끝나 스크립트와 계획 파일은 지웠고, 커밋 `738d28e1`에 있다(`rerun_overflow.py`, `config/qwen3_8-flash-next-nopreserve.yaml`도 같다).
 - 동시 실행: 총 8개 이하(공유 모델 서버).
 - 다음 iteration으로 넘어가는 조건: 인프라 오류 없음, gate 준수 개선 또는 유지, simulator 감사 정상, C1이 푸는데 AI-DLC 조건만 못 푸는 체계적 문제 없음(있으면 원인을 고친 뒤 넘어간다).
 - 실패 원인 분류(`triage_failures.py`): AI-DLC 조건의 resolve rate가 C1보다 낮은 것 자체는 정상적인 결과일 수 있다(모델이 질문을 잘 못하거나 hidden 정보를 다 얻지 못하는 경우). C1은 풀었는데 C2나 C6 round 0이 못 푼 태스크, C2는 풀었는데 C6 round 0이 못 푼 태스크마다 로그로 dossier를 만들고 Opus가 원인을 분류한다:
@@ -248,7 +248,7 @@
 
 ## 최종 full run (2026-11-16, `out/runs/final/`)
 
-- 완료(2026-11-17 14:08 UTC): C1 128/135(94.8%), C2 108/135(80.0%), C6-L2 98/135(72.6%). 결과와 해석은 `RESULTS.md`에 있다.
+- 완료(2026-11-17 14:08 UTC): C1 128/135(94.8%), C2 108/135(80.0%), C6-L2 98/135(72.6%). 결과와 해석은 `results.md`에 있다.
 - 사용자가 최대 동시성을 24로 올려 C1 4 + C2 8 + C6-L2 8 = 20(overflow 재실행 4와 합쳐 24)으로 시작했다(01:40 UTC).
 - 약 2.9시간 뒤 C2/C6 rollout의 agent 시간이 이미 8000-10000초였다(iteration 중앙값 약 2200-2400초). vLLM `/metrics`: 서버마다 running 5, waiting 6-7(capacity), preemption 60여 회. 긴 context에서 KV cache가 서버당 약 5개 요청만 수용하므로 약 10개를 넘는 동시성은 총 처리량을 올리지 못하고 대기만 늘린다. agent 시간은 대기를 포함하므로 대부분의 rollout이 14400초 budget에 걸릴 상황이었다(부하로 인한 설정 artifact).
 - 04:45 UTC에 중단하고(final run의 rLLM 프로세스와 sandbox 20개만 정리, overflow 재실행은 유지) `out/runs/aborted-final-concurrency20/`으로 옮겼다(뒤에 삭제). C1 2 + C2 4 + C6-L2 4 = 10으로 다시 시작했다. `run_full.sh` 기본값도 이 값으로 바꿨다.
@@ -257,7 +257,7 @@
 
 - 삭제: 중단·smoke 실행(`aborted-*` 4개, `smoke`, `smoke2`), 초기 부분 실행 `main`(final로 대체), 이전 설정의 iteration 2 부분 결과 2개, `$RLLM_HOME/eval_results`의 이 실험 rLLM episode 사본 53개(29G; 판정은 조건별 로그에서 읽으므로 분석에 쓰이지 않는다), `__pycache__`.
 - 유지: iteration 1-10c, overflow 재실행, final(진행 중; 그 rLLM 결과 디렉터리 포함), `out/atoms`, subset 분류 결과.
-- overflow 사후 UAT 스크립트를 `posthoc_overflow.py`로 저장소에 옮겼다(EXPERIMENT.md 4단계).
+- overflow 사후 UAT 스크립트를 `posthoc_overflow.py`로 저장소에 옮겼다(`experiment.md` 2장 4단계).
 
 ## proxy session affinity (2026-11-16 06:37 UTC, final run 진행 중 적용)
 
@@ -280,3 +280,11 @@
 - 원래 rollout의 사후 UAT와 비교: C2는 원래 패치가 사후 통과한 14개 중 8개가 재실행에서 해결, 사후 실패·빈 패치였던 8개 중 4개가 해결. C6-L2는 사후 통과 24개 중 18개, 사후 실패·빈 패치 16개 중 7개가 해결.
 - agent 시간 초과 2건은 재실행 후반에 겹친 final run(동시성 20)과 proxy affinity 이전의 부하 때문이다(부하 artifact; 해석에서 제외 대상).
 - 동시성 8에서의 측정(재시작 25분 뒤, 5분 구간): 두 서버 모두 prefix-cache hit 98%, prefill 0.4초, 대기 0초, preemption 0. 5분 동안 요청 207개(동시성 10-11일 때 약 50개). agent step당 시간 C2 1.6초, C6-L2 1.4초로 iteration(1.8-2.3초)보다 빠르다.
+
+## 결과물 정리 (2026-11-18)
+
+- 문서를 `docs/`로 모았다. subset 선정의 방법(옛 `README.md`)과 결과(옛 `REPORT.md`)는 `docs/subset-selection.md` 하나로 합쳤고, 설계 당시 문서 세 개는 `docs/design/`에 그대로 두었다. 새 `README.md`가 전체 안내다.
+- 지웠다(커밋 `738d28e1`에 있음): `plan_iterations.py`, `out/iterations/plan.json`, `rerun_overflow.py`, `config/qwen3_8-flash-next-nopreserve.yaml`, `config/aidlc-c5.yaml`과 harness의 `c5` 조건(돌리지 않았다. C6 round 0이 그 역할이다).
+- 공용 함수(`.env` 읽기, 조건별 판정 로그 읽기, 경로)를 `common.py`로 모았다. 스크립트마다 따로 있던 사본을 지웠다.
+- flipt-cd2f3 upstream 보고용 재실행(`out/claude-check`, `out/runs/claude-check-flipt`, `out/runs/pr132-check`)은 실험 산출물이 아니라서 `/workspace/contrib/replay/runs/`로 옮겼다.
+- rollout 원본(`out/runs/<run>/<label>/`)은 디스크에만 두고 git에서 뺐다. 실행별 요약과 조건별 판정 로그는 git에 넣었다.

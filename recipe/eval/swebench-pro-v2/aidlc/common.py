@@ -1,4 +1,4 @@
-"""Shared loading for the AI-DLC feature filter of SWE-bench Pro V2.
+"""Shared paths and loading for the AI-DLC SWE experiment on SWE-bench Pro V2.
 
 Task text and patches come from the prepared copies in
 ``$RLLM_HOME/datasets/swebenchpro_v2_full/<instance_id>/`` (V2 versions: the
@@ -20,6 +20,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 CACHE_DIR = HERE / ".cache"
 OUT_DIR = HERE / "out"
+RUNS_DIR = OUT_DIR / "runs"
+ATOMS_DIR = OUT_DIR / "atoms"
 DATASET_NAME = "swebenchpro_v2_full"
 
 HF_ROWS_URL = "https://datasets-server.huggingface.co/rows?dataset=ScaleAI/SWE-bench_Pro&config=default&split=test&offset={offset}&length=100"
@@ -153,3 +155,36 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     tmp.replace(path)
+
+
+def load_env_file(path: Path = HERE / ".env") -> None:
+    """Export KEY=VALUE lines of ``path`` (the Claude API key) unless the variable is already set."""
+    if not path.is_file():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.removeprefix("export ").strip(), value.strip().strip("'\""))
+
+
+def task_dir(instance_id: str) -> Path:
+    """The prepared V2 task directory (``instruction.md``, ``solution/``, ``tests/``)."""
+    return dataset_dir() / instance_id
+
+
+ROLLOUT_RE = re.compile(r"\[(instance_[^:\]]+):\d+\] Rollout completed\. Rewards: \[[^:\]]+: ([0-9.]+)\]")
+
+
+def condition_verdicts(run_dir: Path, label: str) -> dict[str, bool]:
+    """Official verdicts of one condition: the rLLM verifier reward of each rollout, from its log.
+
+    Each condition runs in its own ``rllm eval`` process that logs ``[<id>:<attempt>] Rollout completed.
+    Rewards: [<agent>: <reward>]`` to ``<run_dir>/<label>.log``, so verdicts cannot mix between conditions.
+    """
+    log = run_dir / f"{label}.log"
+    if not log.is_file():
+        return {}
+    text = re.sub(r"\x1b\[[0-9;]*m", "", log.read_text(encoding="utf-8", errors="replace"))
+    return {iid: float(reward) >= 1.0 for iid, reward in ROLLOUT_RE.findall(text)}

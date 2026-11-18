@@ -17,9 +17,9 @@ so the agent image, gateway, sandbox, network and git-history settings are the s
 Conditions (``--agent-kwargs condition=...``):
   c1  original spec, no workflow, no interaction (one turn, as plain openhands-sdk)
   c2  original spec, AI-DLC SWE, user-simulator (every atom visible)
-  c5  agent spec (hidden atoms removed), AI-DLC SWE, user-simulator
-  c6  as c5, plus the UAT runner after the final finish (``uat_level`` L0-L3, ``uat_rounds`` k).
-      Round 0 of the UAT is the C5 outcome of the same trajectory (resolve@0).
+  c6  agent spec (hidden atoms removed), AI-DLC SWE, user-simulator, then the UAT runner after the
+      final finish (``uat_level`` L0-L3, ``uat_rounds`` k). Round 0 of the UAT is the outcome without
+      UAT feedback (design doc condition C5) on the same trajectory (resolve@0).
 
 Every rollout writes its logs to ``<run_dir>/<condition>/<instance_id>/<session>/``.
 """
@@ -58,7 +58,7 @@ SHADOW = f"{ORCH}/shadow.git"
 REVIEW_DIR = f"{ORCH}/review"
 SHADOW_EXCLUDES = "node_modules/\n__pycache__/\n*.pyc\n.pytest_cache/\n.mypy_cache/\n.ruff_cache/\n.cache/\n.gocache/\n"
 
-CONDITIONS = ("c1", "c2", "c5", "c6")
+CONDITIONS = ("c1", "c2", "c6")
 AIDLC_PREFIX = "Using AI-DLC, implement the following change.\n\n"
 
 
@@ -66,6 +66,7 @@ AIDLC_PREFIX = "Using AI-DLC, implement the following change.\n\n"
 # which never reaps children, so a runner killed by the kernel (e.g. the container's OOM killer during a test
 # run) stays as a zombie that ``kill -0`` still reports as alive.
 RUNNER_ALIVE = f"(p=$(cat {ORCH}/runner.pid 2>/dev/null) && [ -r /proc/$p/stat ] && [ \"$(sed 's/.*) //' /proc/$p/stat | cut -c1)\" != Z ])"
+
 
 class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     """openhands-sdk under the AI-DLC SWE workflow with a Gate Router and a user-simulator."""
@@ -188,7 +189,7 @@ class Orchestrator:
 
     def instruction(self) -> str:
         base = str(self.task.instruction).strip()
-        if self.cond in ("c5", "c6"):
+        if self.cond == "c6":
             spec = (ATOMS_DIR / self.iid / "agent_spec.md").read_text(encoding="utf-8")
             base = instruction_with_spec(base, spec)
         return (AIDLC_PREFIX + base) if self.workflow else base

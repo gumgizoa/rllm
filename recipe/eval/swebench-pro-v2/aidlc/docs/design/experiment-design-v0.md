@@ -2,9 +2,11 @@
 
 Nov 12, 2026 · @Eungi Cho
 
+> Status: design as of Nov 12, 2026, before implementation. It is kept as written; how the implementation differs is in `../experiment.md` section 4, and the results are in `../results.md`.
+
 ## Terminology
 
-These terms are used with the same meaning in this document, in the simulator prompt package (`user_simulator_prompt_v0.md`) and in the task-brief example (`task_brief_example_flipt.md`).
+These terms are used with the same meaning in this document, in the simulator prompt package (`user-simulator-prompt-v0.md`) and in the task-brief example (`task-brief-example-flipt.md`).
 
 | Term | Meaning |
 | --- | --- |
@@ -324,7 +326,7 @@ The simulator's own closing text goes to the log only. The simulator session is 
 
 ## 8. user-simulator
 
-The user-simulator plays the human counterpart that AI-DLC SWE expects: it answers question files and reviews artifacts at approval gates so that the agent builds the right thing. It has no persona such as PM or tech lead. Because the hidden tests check design-level atoms (names, call constraints), it answers questions about any atom, requirement-level or design-level, at whatever gate they are asked, and the ledger records the gate. It is separate from the UAT runner, which alone runs the hidden tests. The prompt package is `user_simulator_prompt_v0.md`; a rendered task brief is in `task_brief_example_flipt.md`.
+The user-simulator plays the human counterpart that AI-DLC SWE expects: it answers question files and reviews artifacts at approval gates so that the agent builds the right thing. It has no persona such as PM or tech lead. Because the hidden tests check design-level atoms (names, call constraints), it answers questions about any atom, requirement-level or design-level, at whatever gate they are asked, and the ledger records the gate. It is separate from the UAT runner, which alone runs the hidden tests. The prompt package is `user-simulator-prompt-v0.md`; a rendered task brief is in `task-brief-example-flipt.md`.
 
 **Settled design**
 
@@ -498,7 +500,7 @@ The next design round is the compliance score: its items and weights, and α. Th
 - [ ] Incompleteness pipeline: select hidden atoms → minimal-edit rewrite → leakage and preservation checks
 - [ ] Orchestrator: OpenHands SDK conversation loop, per-turn workspace snapshot and diff
 - [ ] Gate Router: rules 1–7, question-file format check and snapshot, gates G0–G10, fixed violation messages, event log
-- [ ] user-simulator: Claude Code invocation, static system prompt, task brief and gate messages, MCP server `usersim` with `answer_question` / `submit_review`, staging and ledger (`user_simulator_prompt_v0.md`)
+- [ ] user-simulator: Claude Code invocation, static system prompt, task brief and gate messages, MCP server `usersim` with `answer_question` / `submit_review`, staging and ledger (`user-simulator-prompt-v0.md`)
 - [ ] Reverse Engineering format-check script (G1)
 - [ ] UAT runner: diff → clean container → v2 `test.sh` → L0–L3 feedback templates
 - [ ] Compliance scorer: rule-based items + LLM-judged items
@@ -513,8 +515,8 @@ The implementation targets the versions below. If a version changes, re-verify t
 
 | File | Content |
 | --- | --- |
-| `user_simulator_prompt_v0.md` | user-simulator system prompt, task brief and gate message templates, Gate Router question-file check, MCP tool contracts, Claude Code invocation |
-| `task_brief_example_flipt.md` | A rendered task brief for the flipt task (atoms, hidden selection, agent spec) and examples of correct simulator turns |
+| `user-simulator-prompt-v0.md` | user-simulator system prompt, task brief and gate message templates, Gate Router question-file check, MCP tool contracts, Claude Code invocation |
+| `task-brief-example-flipt.md` | A rendered task brief for the flipt task (atoms, hidden selection, agent spec) and examples of correct simulator turns |
 
 **Sources**
 

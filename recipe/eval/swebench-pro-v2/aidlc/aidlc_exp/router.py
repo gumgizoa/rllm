@@ -1,7 +1,7 @@
 """Gate Router: classify every agent turn end (design doc section 7).
 
 Rules, top-down:
-  1. finish and Build & Test approved            -> UAT (C6) or END (C2, C5)
+  1. finish and Build & Test approved            -> UAT (C6) or END (C2)
   2. finish before that                          -> VIOLATION premature finish: one nudge, then END
   3. a question file changed this turn has empty answer slots -> QUESTION (after the format check;
      a malformed file or an answer slot filled by the agent -> VIOLATION, sent back)

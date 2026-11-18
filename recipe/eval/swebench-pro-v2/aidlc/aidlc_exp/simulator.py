@@ -1,6 +1,6 @@
 """User-simulator: one Claude session per task that answers question files and reviews gates.
 
-Design doc section 8 and ``user-simulator-prompt-v0.md``. Implemented with the Claude Messages API
+Design doc section 8 and ``docs/design/user-simulator-prompt-v0.md``. Implemented with the Claude Messages API
 and a client-side tool loop instead of a headless Claude Code process: the message history is the
 session (one per task, kept for every gate), and the tools are executed by this module:
 
@@ -223,7 +223,7 @@ class UserSimulator:
             lines += [f"question_file: {f.path}", f"unanswered_questions: {f.unanswered()}"]
         lines += ["agent_message:", "<<<", agent_message.strip(), ">>>"]
         self._turn("\n".join(lines))
-        for attempt in range(2):
+        for _ in range(2):
             missing = self._missing_answers()
             if not missing:
                 break

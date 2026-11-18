@@ -27,16 +27,12 @@ import argparse
 import glob
 import gzip
 import json
-import os
-import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-RUNS = HERE / "out" / "runs"
-ATOMS = HERE / "out" / "atoms"
+from common import ATOMS_DIR, RUNS_DIR, condition_verdicts, load_env_file, task_dir
+
 JUDGE_MODEL = "claude-opus-5-5"
-ROLLOUT_RE = re.compile(r"\[(instance_[^:\]]+):\d+\] Rollout completed\. Rewards: \[[^:\]]+: ([0-9.]+)\]")
 PATCH_CHARS = 40000
 EXCERPT_CHARS = 700
 
@@ -138,19 +134,6 @@ workflow messages), uat (acceptance-test feedback), brief (the task message).
 Return one entry per hidden atom, in the order given."""
 
 
-def load_env_file(path: Path) -> None:
-    if path.is_file():
-        for line in path.read_text().splitlines():
-            if "=" in line and not line.lstrip().startswith("#"):
-                k, v = line.split("=", 1)
-                os.environ.setdefault(k.removeprefix("export ").strip(), v.strip().strip("'\""))
-
-
-def upstream_dir(iid: str) -> Path:
-    home = os.environ.get("RLLM_HOME", "/data/MMI/eungizoa/rllm-home")
-    return Path(home) / "datasets/_upstream/SWE-bench_Pro-os@v2.0.0/v2/tasks" / iid
-
-
 def texts(content) -> str:
     if isinstance(content, str):
         return content
@@ -188,18 +171,18 @@ def cut(text: str, n: int) -> str:
 
 
 def dossier(att: Path, iid: str) -> tuple[dict, list[dict]]:
-    atoms = json.loads((ATOMS / iid / "atoms.json").read_text())["atoms"]
+    atoms = json.loads((ATOMS_DIR / iid / "atoms.json").read_text())["atoms"]
     hidden = [a for a in atoms if a["visibility"] == "hidden"]
-    ledger = [json.loads(l) for l in open(att / "ledger.jsonl")]
+    ledger = [json.loads(line) for line in open(att / "ledger.jsonl")]
     delivered, answers = {}, []
     for r in ledger:
         hid = [x for x in r.get("hidden_atom_ids") or [] if any(a["id"] == x for a in hidden)]
         for x in hid:
-            delivered.setdefault(x, f'{r.get("disclosure_path")} at {r.get("gate")}')
+            delivered.setdefault(x, f"{r.get('disclosure_path')} at {r.get('gate')}")
         if r.get("response_type") in ("disclose", "contradiction") or hid:
             q = (r.get("question") or r.get("quote") or "")[:600]
             a = r.get("text") or r.get("correction") or ""
-            answers.append(f'[{r.get("gate")} {r.get("response_type")} atoms={r.get("atom_ids")}]\nQ: {q}\nA: {a[:1200]}')
+            answers.append(f"[{r.get('gate')} {r.get('response_type')} atoms={r.get('atom_ids')}]\nQ: {q}\nA: {a[:1200]}")
     segs = stream(att / "conversation.jsonl.gz")
     excerpts, trace = [], []
     for a in hidden:
@@ -211,18 +194,16 @@ def dossier(att: Path, iid: str) -> tuple[dict, list[dict]]:
                 if pos >= 0:
                     first[i] = ch
                     lo = max(0, pos - EXCERPT_CHARS // 2)
-                    excerpts.append(f"[{a['id']} `{i}` first in {ch}]\n{t[lo:lo + EXCERPT_CHARS]}")
+                    excerpts.append(f"[{a['id']} `{i}` first in {ch}]\n{t[lo : lo + EXCERPT_CHARS]}")
                     break
             else:
                 first[i] = "never"
         trace.append({"atom_id": a["id"], "stage": a["stage"], "text": a["text"], "ids": ids, "first": first, "delivered": delivered.get(a["id"])})
     uat = "\n\n".join(t for ch, t in segs if ch == "uat")
-    up = upstream_dir(iid)
+    up = task_dir(iid)
     final = (att / "final.patch").read_text(errors="replace") if (att / "final.patch").exists() else ""
-    spec = (ATOMS / iid / "agent_spec.md").read_text()
-    atoms_txt = "\n".join(
-        f"- {a['id']} [{a['stage']}]: {a['text']}\n  (test coupling noted at build time: {a.get('coupling_evidence', '')})" for a in hidden
-    )
+    spec = (ATOMS_DIR / iid / "agent_spec.md").read_text()
+    atoms_txt = "\n".join(f"- {a['id']} [{a['stage']}]: {a['text']}\n  (test coupling noted at build time: {a.get('coupling_evidence', '')})" for a in hidden)
     fields = {
         "agent_spec": spec,
         "atoms": atoms_txt,
@@ -245,22 +226,21 @@ def main() -> None:
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--all", action="store_true", help="also audit unresolved rollouts that ended within the context window")
     a = p.parse_args()
-    run = RUNS / a.run
-    log = re.sub(r"\x1b\[[0-9;]*m", "", (run / f"{a.label}.log").read_text(errors="replace"))
-    verdict = {i: float(r) >= 1 for i, r in ROLLOUT_RE.findall(log)}
+    run = RUNS_DIR / a.run
+    verdict = condition_verdicts(run, a.label)
     jobs = []
     for summ in sorted(glob.glob(str(run / a.label / "*/attempt*/summary.json"))):
         s = json.loads(Path(summ).read_text())
         iid = s["instance_id"]
         if s["termination"] == "context_exceeded" or not (verdict.get(iid) or a.all):
             continue
-        if not any(x["visibility"] == "hidden" for x in json.loads((ATOMS / iid / "atoms.json").read_text())["atoms"]):
+        if not any(x["visibility"] == "hidden" for x in json.loads((ATOMS_DIR / iid / "atoms.json").read_text())["atoms"]):
             continue
         jobs.append((Path(summ).parent, iid, bool(verdict.get(iid))))
     jobs = jobs[: a.limit] if a.limit else jobs
     out_path = run / "atom_audit.json"
     done = {r["instance_id"]: r for r in json.loads(out_path.read_text())} if out_path.exists() else {}
-    load_env_file(HERE / ".env")
+    load_env_file()
     import anthropic
 
     client = anthropic.Anthropic(max_retries=6, timeout=900.0)

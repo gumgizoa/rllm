@@ -50,12 +50,11 @@ import os
 import sys
 import time
 from collections import Counter, defaultdict
-from pathlib import Path
 
 import anthropic
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import HERE, OUT_DIR, load_tasks, new_interfaces, read_jsonl, write_jsonl  # noqa: E402
+from common import HERE, OUT_DIR, load_env_file, load_tasks, new_interfaces, read_jsonl, write_jsonl  # noqa: E402
 from judge_prompt import LABELS, OUTPUT_SCHEMA, PROMPT_VERSION, SYSTEM_PROMPT, build_user_message  # noqa: E402
 
 JUDGE_MODEL = "claude-sonnet-5-5"
@@ -67,19 +66,6 @@ CACHE_PATH = OUT_DIR / "judge_cache.jsonl"
 PREFILTER_PATH = OUT_DIR / "prefilter_report.jsonl"
 FINAL_PATH = OUT_DIR / "final_report.jsonl"
 SUBSET_PATH = HERE / "subset-ids-feat.txt"
-
-
-def load_env_file(path: Path) -> None:
-    """Export KEY=VALUE lines of ``path`` unless the variable is already set."""
-    if not path.is_file():
-        return
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        key = key.removeprefix("export ").strip()
-        os.environ.setdefault(key, value.strip().strip("'\""))
 
 
 def load_cache() -> dict[tuple, dict]:
@@ -331,7 +317,7 @@ def main() -> None:
     sub.add_parser("finalize", help="write subset-ids-feat.txt and out/final_report.jsonl")
     args = parser.parse_args()
 
-    load_env_file(HERE / ".env")
+    load_env_file()
     tasks = load_tasks()
     prefilter = load_prefilter()
     unknown = [t["instance_id"] for t in tasks if t["instance_id"] not in prefilter]

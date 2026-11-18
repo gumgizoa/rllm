@@ -1,5 +1,7 @@
 # [TASK BRIEF] rendering example — flipt (instance_flipt-io__flipt-02e21636c58e86c51119b63e0fb5ca7b813b07b1)
 
+> Status: draft written with the design doc, before implementation. It is kept as written; the prompt actually used is `aidlc_exp/prompts/usersim_system_prompt.md` and the simulator runs on the Claude Messages API instead of Claude Code. How the implementation differs is in `../experiment.md` section 4, and the results are in `../results.md`.
+
 Illustrative only. The atom split, labels and the choice of hidden atoms below were made by hand to show the
 format; the real extraction pipeline (§5 of the decision doc) produces them automatically and applies the
 hiding rule (about 50% of test-coupled atoms per stage label, to be tuned). The hand-picked selection here

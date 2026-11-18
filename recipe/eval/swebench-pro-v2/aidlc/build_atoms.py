@@ -54,7 +54,7 @@ import anthropic
 import openai
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import HERE, OUT_DIR, dataset_dir, load_tasks, read_ids  # noqa: E402
+from common import HERE, OUT_DIR, dataset_dir, load_env_file, load_tasks, read_ids  # noqa: E402
 
 EXTRACT_MODEL = "claude-opus-5-5"
 JUDGE_BASE_URLS = ("http://27.122.129.133:8007/v1", "http://27.122.129.133:8008/v1")
@@ -318,17 +318,6 @@ Answer with JSON: {{"results": [{{"id": "<statement id>", "present": true|false}
 
 
 # ---------------------------------------------------------------------------- helpers
-
-
-def load_env_file(path: Path) -> None:
-    if not path.is_file():
-        return
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.removeprefix("export ").strip(), value.strip().strip("'\""))
 
 
 def parse_list(value) -> list[str]:
@@ -693,7 +682,7 @@ def main() -> None:
     p.add_argument("--concurrency", type=int, default=16)
     p.add_argument("--reconcile", action="store_true", help="apply the final-validation reconcile to existing tasks and exit")
     args = p.parse_args()
-    load_env_file(HERE / ".env")
+    load_env_file()
     if args.reconcile:
         reconcile_existing()
         return
