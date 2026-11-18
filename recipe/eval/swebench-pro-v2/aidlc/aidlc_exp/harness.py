@@ -20,6 +20,10 @@ Conditions (``--agent-kwargs condition=...``):
   c6  agent spec (hidden atoms removed), AI-DLC SWE, user-simulator, then the UAT runner after the
       final finish (``uat_level`` L0-L3, ``uat_rounds`` k). Round 0 of the UAT is the outcome without
       UAT feedback (design doc condition C5) on the same trajectory (resolve@0).
+  probe  hidden-atom probe (``build_atoms_v3.py``): one turn like c1 with the instruction
+      ``<probe_dir>/<instance_id>/instruction.md`` (a spec without the candidate atoms and questions
+      about them). The agent explores the repository read-only and writes ``/tmp/atom_probe/answers.json``,
+      which is saved as ``answers.json``; the repository is then reset to the base commit.
 
 Every rollout writes its logs to ``<run_dir>/<condition>/<instance_id>/<session>/``.
 """
@@ -58,7 +62,8 @@ SHADOW = f"{ORCH}/shadow.git"
 REVIEW_DIR = f"{ORCH}/review"
 SHADOW_EXCLUDES = "node_modules/\n__pycache__/\n*.pyc\n.pytest_cache/\n.mypy_cache/\n.ruff_cache/\n.cache/\n.gocache/\n"
 
-CONDITIONS = ("c1", "c2", "c6")
+CONDITIONS = ("c1", "c2", "c6", "probe")
+PROBE_ANSWERS = "/tmp/atom_probe/answers.json"
 AIDLC_PREFIX = "Using AI-DLC, implement the following change.\n\n"
 
 
@@ -90,13 +95,15 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     # agent wall-clock budget in seconds (simulator and UAT time excluded); 0 = the rLLM agent timeout
     agent_budget_s: float = 0.0
     run_dir: str = ""
+    # probe condition: directory with <instance_id>/instruction.md (or env AIDLC_PROBE_DIR)
+    probe_dir: str = ""
 
     def configure(self, overrides: dict) -> dict:
         kwargs = dict(overrides.get("agent_kwargs") or {})
         mine = {}
         own_keys = (
             "condition", "sim_model", "sim_effort", "uat_level", "uat_rounds", "condenser_max_tokens",
-            "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay",
+            "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay", "probe_dir",
         )  # fmt: skip
         for key in own_keys:
             if key in kwargs:
@@ -107,7 +114,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.condition = str(mine["condition"]).lower()
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
-        for key in ("sim_model", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay"):
+        for key in ("sim_model", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
         for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds"):
@@ -125,6 +132,10 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             raise ValueError(f"uat_level must be one of {uat.LEVELS}")
         if not self.run_dir:
             self.run_dir = os.environ.get("AIDLC_RUN_DIR", str(AIDLC_DIR / "out" / "runs"))
+        if not self.probe_dir:
+            self.probe_dir = os.environ.get("AIDLC_PROBE_DIR", "")
+        if self.condition == "probe" and not self.probe_dir:
+            raise ValueError("condition probe needs probe_dir (or AIDLC_PROBE_DIR)")
         return leftovers
 
     # ------------------------------------------------------------------ run
@@ -141,7 +152,7 @@ class Orchestrator:
         self.iid = self.task_dir.name if self.task_dir.name.startswith("instance_") else str(task.id).rsplit("/", 1)[-1].split(":")[0]
         self.workdir = task.metadata.get("workdir") or "/app"
         self.cond = h.condition
-        self.workflow = self.cond != "c1"
+        self.workflow = self.cond in ("c2", "c6")
         # session uid ends with ":<attempt>"; keep the attempt index, plus a timestamp against reruns
         attempt = (config.session_uid or "").rsplit(":", 1)[-1] if config.session_uid and ":" in config.session_uid else "0"
         session = f"attempt{attempt}-{time.strftime('%m%d%H%M%S')}"
@@ -188,6 +199,8 @@ class Orchestrator:
     # --------------------------------------------------------- setup
 
     def instruction(self) -> str:
+        if self.cond == "probe":
+            return (Path(self.h.probe_dir) / self.iid / "instruction.md").read_text(encoding="utf-8")
         base = str(self.task.instruction).strip()
         if self.cond == "c6":
             spec = (ATOMS_DIR / self.iid / "agent_spec.md").read_text(encoding="utf-8")
@@ -438,7 +451,7 @@ class Orchestrator:
             env_vars = self.setup()
             self.start_runner(env_vars)
             self.event(kind="start", condition=self.cond, budget=budget, base=self.base, max_steps=self.h.max_iterations)
-            n, uat_feedback_rounds = 0, 0
+            n, uat_feedback_rounds, probe_nudges = 0, 0, 0
             while True:
                 n += 1
                 turn_start = time.time()
@@ -466,6 +479,13 @@ class Orchestrator:
                     n_changes=len(changes),
                 )
                 if not self.workflow:
+                    problem = self.probe_answers_problem() if self.cond == "probe" else None
+                    if problem and probe_nudges < 2 and turn["end_type"] in ("finish", "message"):
+                        probe_nudges += 1
+                        out = f"{PROBE_ANSWERS} {problem}. Write the file with the file editor tool (one entry per question id), check that it parses as JSON, then finish."
+                        self.event(kind="reply", turn=n, message=out)
+                        self.reply(n, out)
+                        continue
                     termination = turn["end_type"]
                     self.reply(n, None)
                     break
@@ -542,6 +562,18 @@ class Orchestrator:
             return Episode(task=self.task.metadata, trajectories=[Trajectory(name=self.h.name, steps=[])], termination_reason=TerminationReason.AGENT_TIMEOUT)
         return None
 
+    def probe_answers_problem(self) -> str | None:
+        text = self.read_text(PROBE_ANSWERS)
+        if text is None:
+            return "does not exist"
+        try:
+            answers = json.loads(text)["answers"]
+            if not isinstance(answers, list) or not answers:
+                return "has no answers"
+        except (json.JSONDecodeError, KeyError, TypeError) as e:
+            return f"is not valid ({type(e).__name__}: {str(e)[:200]})"
+        return None
+
     def finish(self, termination: str | None, t0: float) -> None:
         try:
             # wait for the runner to write done.json (it got a stop reply)
@@ -557,6 +589,13 @@ class Orchestrator:
                 if tar_b64.strip():
                     (self.log_dir / "aidlc-docs.tar.gz").write_bytes(base64.b64decode(tar_b64.strip()))
                 self.sh(f"rm -rf {shlex.quote(self.workdir)}/aidlc-docs")
+            if self.cond == "probe":
+                answers = self.read_text(PROBE_ANSWERS)
+                if answers is not None:
+                    (self.log_dir / "answers.json").write_text(answers, encoding="utf-8")
+                # the probe only reads the repository; whatever it changed is recorded above and undone
+                self.sg(f"reset -q --hard {self.base}", timeout=900)
+                self.sg("clean -fdq", timeout=900)
             if termination == "context_exceeded":
                 # the run overflowed the model context: scored as failed. The patch so far is kept above for
                 # analysis; the repository goes back to the base commit so the verifier grades it unresolved.

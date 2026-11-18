@@ -1,0 +1,2 @@
+# Claude through config/litellm-claude.yaml: only the output cap (reasoning_effort is dropped by the proxy)
+max_tokens: 32000
