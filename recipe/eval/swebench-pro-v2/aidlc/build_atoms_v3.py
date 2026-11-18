@@ -27,9 +27,10 @@ Steps, per round r (output ``out/atoms-v3/<id>/``):
                       (see ``probe_cmd``); every rollout saves ``answers.json``.
   grade --round r     For every probe sample (SAMPLES rollouts per task and round), Claude Opus 5.5
                       compares each answer with its atom: exact / partial / none, and whether it rests
-                      on memory of the upstream project (from_recall) and whether its evidence determines
-                      it (supported). An atom that any sample recovers exactly, supported by evidence and
-                      not from recall or a guess, is derivable. Updates ``state.json``.
+                      on memory of the upstream project (from_recall, recorded only) and whether the
+                      evidence determines it (supported). An atom that any sample recovers exactly with
+                      supporting evidence is derivable; an exact answer the evidence does not determine
+                      (memory or luck) is not. Updates ``state.json``.
   status              per task: candidates, derivable, hidden, rounds.
 
     uv run --script recipe/eval/swebench-pro-v2/aidlc/build_atoms_v3.py prepare --round 1 --only <ids>
@@ -173,13 +174,15 @@ does not trace to the repository, the description or a stated convention. A name
 convention the evidence points to (a sibling feature, a naming pattern) is not recall.
 
 Also decide supported: true when the answer's evidence determines this specific answer, so that another
-engineer following the same evidence would arrive at the same content. The evidence must be concrete: repository
+engineer following the same evidence would arrive at the same content. Ignore the engineer's basis label
+and any remark about memory or recall: judge only whether the cited evidence, or the obvious reasoning from
+the description and the repository, leads to this answer. The evidence must be concrete: repository
 code, files or tests it names, text of the description, or a convention with an example in the repository.
 An exact name, string, message or value is supported only if the evidence shows the pattern it follows (for
 example an existing sibling `groupsExemptFromPostQueue` for `groupsExemptFromMaintenanceMode`, or an
 existing constant prefix); an arbitrary choice that merely turns out right is not supported. A rule or behaviour
 is supported when the evidence (existing code, the description, the language or library) makes it the natural
-implementation.
+implementation, or the only sensible one.
 
 For each atom return the verdict, the facts of the atom that the answer recovered and the facts it did
 not recover (each as short phrases; empty lists when not applicable), and a one-sentence reason.
@@ -322,7 +325,8 @@ async def prepare_one(iid: str, rnd: int, client) -> str:
             )
             new = {q["id"]: q["question"].strip() for q in got["questions"] if q["id"] in missing}
             problems = [f"{h}: missing question" for h in missing if h not in new]
-            problems += [f"{h}: the question gives away {hits}" for h, q in new.items() if (hits := identifier_hits(by_id[h], q))]
+            # identifiers the probe spec itself contains may be used (the prompt allows them)
+            problems += [f"{h}: the question gives away {hits}" for h, q in new.items() if (hits := [i for i in identifier_hits(by_id[h], q) if i not in text])]
             if not problems:
                 break
             feedback = "\n\n<previous_attempt_problems>\n" + "\n".join(problems) + "\n</previous_attempt_problems>"
@@ -358,8 +362,9 @@ async def grade_sample(iid: str, rnd: int, k: int, path: Path, hidden: list[str]
         raise RuntimeError(f"{iid}: grades missing for {sorted(set(hidden) - set(grades))}")
     for h in hidden:
         a = answers.get(h) or {}
-        # derivable: recovered exactly from the repository, the description or a convention, not from memory
-        grades[h]["derivable"] = grades[h]["verdict"] == "exact" and grades[h]["supported"] and not grades[h]["from_recall"] and a.get("basis") not in ("recall", "guess")
+        # derivable: recovered exactly, and the evidence determines it. Whether the engineer also remembered it
+        # (from_recall, basis "recall") does not matter: what counts is that the repository settles it.
+        grades[h]["derivable"] = grades[h]["verdict"] == "exact" and grades[h]["supported"]
         grades[h]["answer"] = a
     return {"file": str(path), "grades": grades}
 
@@ -428,7 +433,7 @@ async def main_async(a) -> None:
     for iid, r in zip(ids, results, strict=True):
         print(f"{iid[9:60]}: {type(r).__name__ + ': ' + str(r) if isinstance(r, BaseException) else r}", flush=True)
     if a.cmd == "prepare":
-        todo = [i for i, r in zip(ids, results, strict=True) if isinstance(r, str) and ("questions" in r or r == "exists") and (V3_DIR / f"round{a.round}" / i / "instruction.md").is_file()]
+        todo = [i for i, r in zip(ids, results, strict=True) if isinstance(r, str) and ("questions" in r or r == "exists") and not load_state(i).get("done")]
         if todo:
             print("\nprobe (from the rllm repo root, A=recipe/eval/swebench-pro-v2/aidlc, LiteLLM on :18100):")
             print(probe_cmd(a.round, a.run, todo, min(a.concurrency, len(todo))))
