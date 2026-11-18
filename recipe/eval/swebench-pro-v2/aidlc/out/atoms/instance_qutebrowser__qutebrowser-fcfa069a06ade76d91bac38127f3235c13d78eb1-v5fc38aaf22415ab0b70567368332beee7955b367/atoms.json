@@ -1,0 +1,390 @@
+{
+ "summary": {
+  "instance_id": "instance_qutebrowser__qutebrowser-fcfa069a06ade76d91bac38127f3235c13d78eb1-v5fc38aaf22415ab0b70567368332beee7955b367",
+  "n_atoms": 11,
+  "n_test_coupled": 10,
+  "n_eligible": 5,
+  "hidden": [
+   "D2"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 0
+  },
+  "flipped": [
+   {
+    "id": "D1",
+    "reason": "leaks after a rewrite retry"
+   },
+   {
+    "id": "F6",
+    "reason": "leaks after a rewrite retry"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "SQLite stores its schema version in `PRAGMA user_version` as a single 32-bit integer. qutebrowser needs to treat that integer as two separate components, a major and a minor version, so that compatible (minor) schema changes can be distinguished from incompatible (major) ones. A small value object is needed that can pack a major/minor pair into the single integer used by `PRAGMA user_version` and unpack it back again. It must hold a major and a minor integer, parse the integer into its components, pack the components back into the integer with validation, and support equality comparison.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "PRAGMA user_version"
+   ],
+   "own_identifiers": [
+    "PRAGMA user_version"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "High-level motivation only. The PRAGMA user_version concept is not referenced in the tests; the concrete behaviour is covered by the other atoms.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom mentions that the integer comes from SQLite's `PRAGMA user_version`, nor states the purpose of separating compatible from incompatible schema changes.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "`UserVersion` (`sql.UserVersion`) must be a public class in `qutebrowser.misc.sql` (path `qutebrowser/misc/sql.py`). Its constructor is `UserVersion(major, minor)` with inputs major: int, minor: int, and it exposes attributes `major` and `minor`.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "UserVersion",
+    "sql.UserVersion",
+    "qutebrowser.misc.sql",
+    "qutebrowser/misc/sql.py",
+    "major",
+    "minor"
+   ],
+   "own_identifiers": [
+    "UserVersion",
+    "sql.UserVersion",
+    "qutebrowser.misc.sql",
+    "qutebrowser/misc/sql.py",
+    "major",
+    "minor"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "All TestUserVersion tests call sql.UserVersion(major, minor) or sql.UserVersion.from_int and read version.major and version.minor.",
+   "grep_hits": [
+    "UserVersion",
+    "sql.UserVersion",
+    "major",
+    "minor"
+   ],
+   "inferable": false,
+   "inferable_reason": "The class name `UserVersion` and its module path `qutebrowser/misc/sql.py` appear elsewhere only as references; no other atom defines them.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`UserVersion(major, minor)` must accept any pair of integers and store them on `major` and `minor` without performing range validation or raising any exception.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "UserVersion",
+    "major",
+    "minor"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_to_int_invalid constructs sql.UserVersion(-1, 0), (0, 0x10000) and similar outside the pytest.raises block. Raising in the constructor would make the test fail.",
+   "grep_hits": [
+    "UserVersion",
+    "major",
+    "minor"
+   ],
+   "inferable": true,
+   "inferable_reason": "F6 says `to_int` raises for objects with `major=-1` or `minor=0x10000`, so such objects must be constructible; the constructor therefore cannot validate.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Two `UserVersion` instances must compare equal when, and only when, their `(major, minor)` pairs are equal.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "UserVersion",
+    "major",
+    "minor"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_to_int_hypothesis asserts version.from_int(version.to_int()) == version, which requires value-based equality.",
+   "grep_hits": [
+    "UserVersion",
+    "major",
+    "minor"
+   ],
+   "inferable": true,
+   "inferable_reason": "R1 requires equality comparison, and F7 compares instances built from the same major/minor values, which forces equality by the (major, minor) pair.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "`UserVersion.from_int` is a classmethod with inputs `cls, num: int` returning a `UserVersion`. It must be callable both as `UserVersion.from_int(num)` and via an existing instance.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "UserVersion.from_int",
+    "UserVersion",
+    "from_int",
+    "num"
+   ],
+   "own_identifiers": [
+    "UserVersion.from_int",
+    "from_int",
+    "num"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call sql.UserVersion.from_int(val) as a classmethod, and test_to_int_hypothesis calls version.from_int(...) through an instance.",
+   "grep_hits": [
+    "UserVersion.from_int",
+    "UserVersion",
+    "from_int"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name `from_int`, its classmethod form and its parameter name `num` are not defined by any other atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The integer-parsing method of `UserVersion` splits the integer into `major` as the high 16 bits (bits 31–16, i.e. `num >> 16`) and `minor` as the low 16 bits (bits 15–0, i.e. `num & 0xFFFF`), and returns the corresponding `UserVersion`.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "UserVersion.from_int",
+    "UserVersion",
+    "major",
+    "minor",
+    "num >> 16",
+    "num & 0xFFFF"
+   ],
+   "own_identifiers": [
+    "num >> 16",
+    "num & 0xFFFF"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_from_int asserts that 0x0008_0001 gives major 8, minor 1, and that 0x7FFF_FFFF gives major 0x7FFF, minor 0xFFFF.",
+   "grep_hits": [
+    "UserVersion.from_int",
+    "UserVersion",
+    "major",
+    "minor"
+   ],
+   "inferable": true,
+   "inferable_reason": "F5's packing formula combined with F7's round-trip requirement uniquely forces the inverse split: high 16 bits and low 16 bits.",
+   "visibility": "visible",
+   "original_text": "`UserVersion.from_int(num)` splits the integer into `major` as the high 16 bits (bits 31–16, i.e. `num >> 16`) and `minor` as the low 16 bits (bits 15–0, i.e. `num & 0xFFFF`), and returns the corresponding `UserVersion`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The integer-parsing method of `UserVersion` accepts only integers in the range 0 to `0x7FFF_FFFF` inclusive; if the integer is outside that range (e.g. `0x8000_0000` or `-1`), it must raise `AssertionError`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "UserVersion.from_int",
+    "0x7FFF_FFFF",
+    "0x8000_0000",
+    "-1",
+    "AssertionError"
+   ],
+   "own_identifiers": [
+    "0x7FFF_FFFF",
+    "0x8000_0000",
+    "AssertionError"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_from_int_invalid with 0x8000_0000 and -1 expects pytest.raises(AssertionError).",
+   "grep_hits": [
+    "UserVersion.from_int",
+    "0x7FFF_FFFF",
+    "0x8000_0000",
+    "AssertionError"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says `from_int` rejects out-of-range input or raises `AssertionError` for it.",
+   "visibility": "visible",
+   "original_text": "`UserVersion.from_int(num)` accepts only `0 <= num <= 0x7FFF_FFFF`; if `num` is outside that range (e.g. `0x8000_0000` or `-1`), it must raise `AssertionError`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "`UserVersion.to_int` is an instance method with input `self` returning an `int`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "UserVersion.to_int",
+    "to_int"
+   ],
+   "own_identifiers": [
+    "UserVersion.to_int",
+    "to_int"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_to_int and the hypothesis tests call version.to_int().",
+   "grep_hits": [
+    "to_int"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name `to_int` and its instance-method signature are this atom's own information.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "`UserVersion.to_int()` must return the packed integer `(major << 16) | minor`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "UserVersion.to_int",
+    "(major << 16) | minor"
+   ],
+   "own_identifiers": [
+    "(major << 16) | minor"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_to_int asserts that (8, 1) gives 0x0008_0001 and (0x7FFF, 0xFFFF) gives 0x7FFF_FFFF.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F3's split rule together with F7's round-trip requirement uniquely determines the packed integer `(major << 16) | minor`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`UserVersion.to_int()` must validate that each component fits in its allotted bits: it must raise `AssertionError` if `major` is outside `0 <= major <= 0x7FFF` or `minor` is outside `0 <= minor <= 0xFFFF` (e.g. `major=-1`, `minor=-1`, `minor=0x10000`, or `major=0x8000`).",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "UserVersion.to_int",
+    "AssertionError",
+    "major",
+    "minor",
+    "0x7FFF",
+    "0xFFFF",
+    "0x10000",
+    "0x8000",
+    "-1"
+   ],
+   "own_identifiers": [
+    "0x7FFF",
+    "0xFFFF",
+    "0x10000",
+    "0x8000"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_to_int_invalid with (-1,0), (0,-1), (0,0x10000) and (0x8000,0) expects AssertionError from to_int().",
+   "grep_hits": [
+    "AssertionError",
+    "major",
+    "minor",
+    "0x7FFF",
+    "0xFFFF",
+    "0x10000",
+    "0x8000"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific bounds checked in `to_int` and the `AssertionError` it raises are not stated by any other atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "The two conversions must round-trip: for any integer in the range 0 to `0x7FFF_FFFF`, parsing it into a `UserVersion` and calling `to_int()` on the result returns the original integer; and for any valid `major`/`minor`, parsing `UserVersion(major, minor).to_int()` yields `UserVersion(major, minor)`. For example, `0x0008_0001` corresponds to `major=8, minor=1`, and `0x7FFF_FFFF` corresponds to `major=0x7FFF, minor=0xFFFF`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "UserVersion.from_int",
+    "UserVersion",
+    "to_int",
+    "0x7FFF_FFFF",
+    "0x0008_0001",
+    "0x7FFF",
+    "0xFFFF"
+   ],
+   "own_identifiers": [
+    "0x0008_0001"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_from_int_hypothesis and test_to_int_hypothesis assert the round-trip properties.",
+   "grep_hits": [
+    "UserVersion.from_int",
+    "UserVersion",
+    "to_int",
+    "0x7FFF_FFFF",
+    "0x0008_0001",
+    "0x7FFF",
+    "0xFFFF"
+   ],
+   "inferable": true,
+   "inferable_reason": "The round-trip property follows directly from the split rule (F3) and the packing rule (F5) within the valid ranges; the examples add no new information.",
+   "visibility": "visible",
+   "original_text": "The two conversions must round-trip: for any `0 <= num <= 0x7FFF_FFFF`, `UserVersion.from_int(num).to_int() == num`; and for any valid `major`/`minor`, `UserVersion.from_int(UserVersion(major, minor).to_int()) == UserVersion(major, minor)`. For example, `0x0008_0001` corresponds to `major=8, minor=1`, and `0x7FFF_FFFF` corresponds to `major=0x7FFF, minor=0xFFFF`.",
+   "selected_hidden": false
+  }
+ ]
+}

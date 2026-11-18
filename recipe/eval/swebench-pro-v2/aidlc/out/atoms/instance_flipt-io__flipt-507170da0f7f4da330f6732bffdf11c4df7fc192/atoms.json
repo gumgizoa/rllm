@@ -1,0 +1,242 @@
+{
+ "summary": {
+  "instance_id": "instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192",
+  "n_atoms": 7,
+  "n_test_coupled": 7,
+  "n_eligible": 5,
+  "hidden": [
+   "R2",
+   "F1",
+   "D2"
+  ],
+  "hidden_by_stage": {
+   "requirements": 1,
+   "application_design": 1,
+   "functional_design": 1
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Authorization policies should be able to scope rules by authentication method using readable, documented string identifiers through a built-in, instead of having to compare input.authentication.method to internal numeric enum codes (e.g., `allow if { input.authentication.method == 1 }`). Today only numeric values work, which is error-prone, unintuitive and hard to maintain.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "input.authentication.method"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests replace numeric comparisons with string-label calls. testdata/rbac.rego adds `flipt.is_auth_method(input, \"jwt\")`, and TestEngine_IsAuthMethod builds policies with labels like \"token\", \"jwt\" and \"kubernetes\". An implementation without string-label scoping fails both TestEngine_IsAllowed tests and TestEngine_IsAuthMethod.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "The motivation follows from D1, R2, F1 and F2: a built-in that maps readable labels to the internal enum codes and compares them to the authentication method.",
+   "visibility": "visible",
+   "original_text": "Authorization policies should be able to scope rules by authentication method using readable, documented string identifiers (e.g., \"token\", \"jwt\", \"kubernetes\") through a built-in, instead of having to compare input.authentication.method to internal numeric enum codes (e.g., `allow if { input.authentication.method == 1 }`). Today only numeric values work, which is error-prone, unintuitive and hard to maintain.",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The method-label argument of flipt.is_auth_method must accept the string values \"token\", \"oidc\", \"kubernetes\", \"k8s\", \"github\", \"jwt\", and \"cloud\".",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "flipt.is_auth_method",
+    "\"token\"",
+    "\"oidc\"",
+    "\"kubernetes\"",
+    "\"k8s\"",
+    "\"github\"",
+    "\"jwt\"",
+    "\"cloud\""
+   ],
+   "own_identifiers": [
+    "\"token\"",
+    "\"oidc\"",
+    "\"kubernetes\"",
+    "\"k8s\"",
+    "\"github\"",
+    "\"jwt\"",
+    "\"cloud\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The TestEngine_IsAuthMethod cases are named \"token\", \"oidc\", \"k8s\", \"kubernetes\", \"github\", \"jwt\" and \"cloud\", each expected true. rbac.rego uses \"jwt\" in both TestEngine_IsAllowed tests.",
+   "grep_hits": [
+    "flipt.is_auth_method",
+    "\"token\"",
+    "\"oidc\"",
+    "\"kubernetes\"",
+    "\"k8s\"",
+    "\"github\"",
+    "\"jwt\"",
+    "\"cloud\""
+   ],
+   "inferable": false,
+   "inferable_reason": "The full list of accepted labels (oidc, github, cloud, token, jwt) is not stated elsewhere; F1 only mentions k8s and kubernetes.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A built-in named `flipt.is_auth_method` must be registered for the Rego policy engine, accepting exactly two arguments: a structured input object and a string representing the expected authentication method. Used as `flipt.is_auth_method(input, \"<label>\")`.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "flipt.is_auth_method"
+   ],
+   "own_identifiers": [
+    "flipt.is_auth_method"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The policies call exactly `flipt.is_auth_method(input, \"%s\")` (TestEngine_IsAuthMethod) and `flipt.is_auth_method(input, \"jwt\")` (rbac.rego). A different built-in name or arity would fail policy compilation.",
+   "grep_hits": [
+    "flipt.is_auth_method"
+   ],
+   "inferable": false,
+   "inferable_reason": "The built-in's name flipt.is_auth_method and its exact two-argument signature are defined only here; other mentions are references.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Each supported label maps to its corresponding integer code of the internal `Method` enum defined in `auth.proto`; the aliases \"k8s\" and \"kubernetes\" both resolve to the same `METHOD_KUBERNETES` code.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Method",
+    "auth.proto",
+    "METHOD_KUBERNETES",
+    "\"k8s\"",
+    "\"kubernetes\""
+   ],
+   "own_identifiers": [
+    "Method",
+    "auth.proto",
+    "METHOD_KUBERNETES"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEngine_IsAuthMethod pairs each label with an authrpc.Method value, e.g. both k8s and kubernetes with Method_METHOD_KUBERNETES, and jwt with Method_METHOD_JWT. The TestEngine_IsAllowed inputs use \"method\": 5 (JWT) and expect the \"jwt\" label to match.",
+   "grep_hits": [
+    "Method",
+    "METHOD_KUBERNETES",
+    "\"k8s\"",
+    "\"kubernetes\""
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific enum name Method, the file auth.proto and the constant METHOD_KUBERNETES are not given elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "For every supported label, flipt.is_auth_method evaluates to true when the `authentication.method` value in the input object equals the integer code mapped from the label, and to false otherwise; a rule guarded by it is satisfied only in the matching case.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "flipt.is_auth_method",
+    "authentication.method"
+   ],
+   "own_identifiers": [
+    "authentication.method"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "In TestEngine_IsAuthMethod the matching cases expect true, and the case {name: \"cloud\", input: Method_METHOD_OIDC, expected: false} checks the mismatch path. TestEngine_IsAllowed relies on the method being 5 so the jwt check matches.",
+   "grep_hits": [
+    "flipt.is_auth_method"
+   ],
+   "inferable": true,
+   "inferable_reason": "R1 shows the built-in replaces comparing input.authentication.method to the numeric code, and F1 defines the label-to-code mapping, so the true/false semantics are forced.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When the second argument is not a supported label, flipt.is_auth_method must not produce a match: the call fails rather than returning a normal boolean, the engines treat this built-in failure as an undefined rule result, so a policy whose `allow` rule depends on it yields a non-allowed decision: `Engine.IsAllowed(ctx, input)` returns allowed=false with a nil Go error, and the failure must NOT propagate as an evaluation error out of `IsAllowed`.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "flipt.is_auth_method",
+    "allow",
+    "Engine.IsAllowed(ctx, input)",
+    "IsAllowed"
+   ],
+   "own_identifiers": [
+    "allow",
+    "Engine.IsAllowed(ctx, input)",
+    "IsAllowed"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The TestEngine_IsAuthMethod case {name: \"none\", input: Method_METHOD_OIDC, expected: false} runs `allowed, err := engine.IsAllowed(ctx, input)` followed by `require.NoError(t, err)` and `require.Equal(t, tt.expected, allowed)`. An unsupported label must therefore give false with a nil error.",
+   "grep_hits": [
+    "flipt.is_auth_method",
+    "allow",
+    "IsAllowed"
+   ],
+   "inferable": false,
+   "inferable_reason": "The unsupported-label behaviour (failure treated as undefined, IsAllowed returns false with a nil error) is a specific error-handling decision not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Any Rego policy prepared and evaluated by the engines under `internal/server/authz/engine/rego` and `internal/server/authz/engine/bundle` must be able to call flipt.is_auth_method directly, with the built-in resolvable as soon as those engines are constructed, without callers performing any additional registration step; defining the registration in a package those engines never load is not sufficient. No new public interfaces are introduced.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "internal/server/authz/engine/rego",
+    "internal/server/authz/engine/bundle",
+    "flipt.is_auth_method"
+   ],
+   "own_identifiers": [
+    "internal/server/authz/engine/rego",
+    "internal/server/authz/engine/bundle"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "rego.TestEngine_IsAllowed and rego.TestEngine_IsAuthMethod construct the engine via newEngine and run policies that call the built-in without any registration step. bundle.TestEngine_IsAllowed loads rbac.rego, which uses flipt.is_auth_method, through the bundle engine. Both engines must therefore have the built-in registered on construction.",
+   "grep_hits": [
+    "internal/server/authz/engine/rego",
+    "internal/server/authz/engine/bundle",
+    "flipt.is_auth_method"
+   ],
+   "inferable": false,
+   "inferable_reason": "The engine package paths and the requirement for automatic registration in those engines are not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  }
+ ]
+}

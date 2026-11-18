@@ -1,0 +1,560 @@
+{
+ "summary": {
+  "instance_id": "instance_ansible__ansible-de5858f48dc9e1ce9117034e0d7e76806f420ca8-v1055803c3a812189a1133297f7f5468579283f86",
+  "n_atoms": 18,
+  "n_test_coupled": 17,
+  "n_eligible": 17,
+  "hidden": [
+   "R2",
+   "D1",
+   "F1",
+   "F8",
+   "D3",
+   "F9",
+   "F11",
+   "D4"
+  ],
+  "hidden_by_stage": {
+   "requirements": 1,
+   "application_design": 2,
+   "functional_design": 5
+  },
+  "flipped": [
+   {
+    "id": "F5",
+    "reason": "leaks after a rewrite retry"
+   },
+   {
+    "id": null,
+    "reason": "final validation failing: leaking=['F2'] missing=['D1']"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Installing or downloading collections currently retrieves the same server metadata repeatedly while resolving available versions and dependencies, causing unnecessary network work and slow collection operations. The change caches Galaxy server responses so the same metadata is not fetched again.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "High-level motivation; unit tests only check cache file lifecycle and get_cache_id, not network deduplication (the integration test is not graded).",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The motivation (repeated metadata fetches during version and dependency resolution making installs slow) is not stated in any other atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Collection install and download should offer a way to skip using any existing cached server responses, and a separate way to discard existing cached responses before execution continues.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_no_cache, test_clear_cache and test_clear_cache_with_no_cache exercise the separate skip-cache and clear-cache options on GalaxyAPI.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom says that collection install and download expose user-facing skip-cache and clear-cache options.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The skip-cache and clear-cache options map to the `no_cache` and `clear_response_cache` parameters on the `GalaxyAPI` initializer.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "no_cache",
+    "clear_response_cache",
+    "GalaxyAPI"
+   ],
+   "own_identifiers": [
+    "no_cache",
+    "clear_response_cache"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call GalaxyAPI(None, 'test', url, no_cache=False) and clear_response_cache=True keyword arguments.",
+   "grep_hits": [
+    "no_cache",
+    "clear_response_cache",
+    "GalaxyAPI"
+   ],
+   "inferable": false,
+   "inferable_reason": "The parameter names no_cache and clear_response_cache are this atom's own information; other atoms only use them as references.",
+   "visibility": "hidden",
+   "selected_hidden": false,
+   "lost_in_rewrite": true
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`no_cache` defaults to `True` and `clear_response_cache` defaults to `False` on the `GalaxyAPI` initializer.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "no_cache",
+    "clear_response_cache",
+    "GalaxyAPI",
+    "True",
+    "False"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_no_cache relies on the default no_cache=True (asserts api._cache is None and the file is untouched); test_clear_cache_with_no_cache relies on it too. test_existing_cache relies on the default clear_response_cache=False.",
+   "grep_hits": [
+    "no_cache",
+    "clear_response_cache",
+    "GalaxyAPI",
+    "True",
+    "False"
+   ],
+   "inferable": false,
+   "inferable_reason": "F4 implies no_cache defaults to True, but nothing states that clear_response_cache defaults to False.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The cache lifecycle effects of the `GalaxyAPI` initializer apply on every construction, including when no galaxy context is supplied.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "GalaxyAPI"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "All cache tests construct GalaxyAPI(None, ...) with no galaxy context and expect the cache effects.",
+   "grep_hits": [
+    "GalaxyAPI"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom states that the cache effects apply on every construction, including when no galaxy context is supplied.",
+   "visibility": "visible",
+   "selected_hidden": true,
+   "leaked_in_agent_spec": true
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The cache location is taken from the configured cache directory setting read at the moment the initializer runs, so an overridden default is honored rather than a value captured once at import time.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "GALAXY_CACHE_DIR"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The cache_dir fixture monkeypatches C.config._base_defs['GALAXY_CACHE_DIR'] at test time; the implementation must read the value at init for the tests to find files in cache_dir.",
+   "grep_hits": [
+    "GALAXY_CACHE_DIR"
+   ],
+   "inferable": false,
+   "inferable_reason": "Reading GALAXY_CACHE_DIR at initialization time rather than at import time is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "The cache location is taken from the configured `GALAXY_CACHE_DIR` value read at the moment the initializer runs, so an overridden default is honored rather than a value captured once at import time.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The cache is a single store file named `api.json`, located directly under the configured cache directory, shared across Galaxy servers and not separated per server.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "api.json",
+    "GALAXY_CACHE_DIR"
+   ],
+   "own_identifiers": [
+    "api.json"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use os.path.join(cache_dir, 'api.json') as the store path.",
+   "grep_hits": [
+    "api.json",
+    "GALAXY_CACHE_DIR"
+   ],
+   "inferable": false,
+   "inferable_reason": "The file name api.json and the single store shared across servers are this atom's own information; other atoms only reference the name.",
+   "visibility": "visible",
+   "original_text": "The cache is a single store file named `api.json`, located directly under the `GALAXY_CACHE_DIR` directory, shared across Galaxy servers and not separated per server.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "With `no_cache=True`, a freshly built `GalaxyAPI` holds no in memory cache (its `_cache` attribute is `None`) and does not create, read, or alter the `api.json` store under the cache directory.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "no_cache",
+    "GalaxyAPI",
+    "_cache",
+    "None",
+    "api.json",
+    "GALAXY_CACHE_DIR"
+   ],
+   "own_identifiers": [
+    "_cache"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_no_cache asserts api._cache is None and the file content stays 'random'.",
+   "grep_hits": [
+    "no_cache",
+    "GalaxyAPI",
+    "_cache",
+    "None",
+    "api.json",
+    "GALAXY_CACHE_DIR"
+   ],
+   "inferable": false,
+   "inferable_reason": "The _cache attribute being None with the default setting, and the store being left untouched, are not fully stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "With the default `no_cache=True`, a freshly built `GalaxyAPI` holds no in memory cache (its `_cache` attribute is `None`) and does not create, read, or alter the `api.json` store under `GALAXY_CACHE_DIR`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When `no_cache=False`, the configured cache directory is created with mode `0o700` when missing before any cache access, and when the `api.json` store does not yet exist it is created as a JSON object containing only a version field set to `1`, with mode `0o600`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "no_cache",
+    "GALAXY_CACHE_DIR",
+    "0o700",
+    "api.json",
+    "version",
+    "1",
+    "0o600"
+   ],
+   "own_identifiers": [
+    "0o700",
+    "version",
+    "1",
+    "0o600"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_missing_cache_dir asserts the dir mode is 0o700, the file content is '{\"version\": 1}' and the file mode is 0o600.",
+   "grep_hits": [
+    "no_cache",
+    "GALAXY_CACHE_DIR",
+    "0o700",
+    "api.json",
+    "version",
+    "0o600"
+   ],
+   "inferable": false,
+   "inferable_reason": "The 0o700 directory mode and the creation-when-missing behavior are not given by other atoms.",
+   "visibility": "visible",
+   "original_text": "When `no_cache=False`, the directory named by `GALAXY_CACHE_DIR` is created with mode `0o700` when missing before any cache access, and when the `api.json` store does not yet exist it is created as a JSON object containing only a version field set to `1`, with mode `0o600`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "When `no_cache=False` and the `api.json` store already exists, a valid JSON object whose top level version field equals `1` is left untouched in both content and permissions, including when its permissions are `0o655`; otherwise the content is rewritten in place to a JSON object containing only a version field set to `1`, preserving the existing permissions such as `0o664` without applying any mode change.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "no_cache",
+    "api.json",
+    "version",
+    "1",
+    "0o655",
+    "0o664"
+   ],
+   "own_identifiers": [
+    "0o655",
+    "0o664"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_existing_cache expects the content to stay unchanged with mode 0o655; test_cache_invalid_cache_content expects a reset to '{\"version\": 1}' with mode 0o664 preserved.",
+   "grep_hits": [
+    "no_cache",
+    "api.json",
+    "version",
+    "0o655",
+    "0o664"
+   ],
+   "inferable": false,
+   "inferable_reason": "The validation and rewrite rules for an existing store, including preserving its permissions, are unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When the `api.json` store has any world writable bit set, as with permissions `0o666`, a single warning is emitted with the exact text `Galaxy cache has world writable access (<path>), ignoring it as a cache source.` where `<path>` is the full path to the store file; the content and permissions remain unchanged, and the resulting `GalaxyAPI` holds no in memory cache (its `_cache` attribute is `None`).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "api.json",
+    "0o666",
+    "Galaxy cache has world writable access (<path>), ignoring it as a cache source.",
+    "GalaxyAPI",
+    "_cache",
+    "None"
+   ],
+   "own_identifiers": [
+    "0o666",
+    "Galaxy cache has world writable access (<path>), ignoring it as a cache source."
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_world_writable_cache asserts the exact warning message, the unchanged content and 0o666 mode, and api._cache is None.",
+   "grep_hits": [
+    "api.json",
+    "0o666",
+    "GalaxyAPI",
+    "_cache",
+    "None"
+   ],
+   "inferable": false,
+   "inferable_reason": "The world-writable check and the exact warning text are unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "When `clear_response_cache=True`, any existing `api.json` store is removed before any other cache action, regardless of `no_cache`; afterward, with `no_cache=False` it is recreated as a JSON object containing only a version field set to `1`, with mode `0o600`, and with `no_cache=True` it remains absent.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "clear_response_cache",
+    "api.json",
+    "no_cache",
+    "version",
+    "1",
+    "0o600"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_clear_cache expects '{\"version\": 1}' with mode 0o600; test_clear_cache_with_no_cache asserts the file no longer exists.",
+   "grep_hits": [
+    "clear_response_cache",
+    "api.json",
+    "no_cache",
+    "version",
+    "0o600"
+   ],
+   "inferable": false,
+   "inferable_reason": "The clear-cache ordering and the recreate-or-stay-absent behavior are not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "A new module-level function `get_cache_id(url: str) -> str` is added in `lib/ansible/galaxy/api.py`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "get_cache_id",
+    "url",
+    "lib/ansible/galaxy/api.py"
+   ],
+   "own_identifiers": [
+    "get_cache_id",
+    "url",
+    "lib/ansible/galaxy/api.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_cache_id calls galaxy_api.get_cache_id(url).",
+   "grep_hits": [
+    "get_cache_id",
+    "url"
+   ],
+   "inferable": false,
+   "inferable_reason": "The get_cache_id function name, its signature and its location in lib/ansible/galaxy/api.py are new information.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "`get_cache_id` turns a URL into a string that joins the hostname and the port with a colon separator, stripping any embedded credentials from the hostname and rendering the port as its decimal value when a valid integer port is present or as an empty value otherwise (missing or invalid port), while always keeping the colon separator present.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "get_cache_id"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_cache_id parametrized cases such as 'hostname:', 'testing.com:443' and the credential stripping cases.",
+   "grep_hits": [
+    "get_cache_id"
+   ],
+   "inferable": false,
+   "inferable_reason": "The hostname:port format, credential stripping and invalid-port handling are not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "The `api.json` store must be written with `json.dumps` default formatting, so a freshly created or reset store contains exactly the bytes `{\"version\": 1}` (no indent, no trailing newline).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "api.json",
+    "json.dumps",
+    "{\"version\": 1}"
+   ],
+   "own_identifiers": [
+    "json.dumps",
+    "{\"version\": 1}"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests assert actual_cache == '{\"version\": 1}' exactly.",
+   "grep_hits": [
+    "api.json",
+    "{\"version\": 1}"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact serialization bytes and the use of json.dumps default formatting are not forced by other atoms.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "The world-writable warning must be emitted exactly once via `display.warning(msg)` with the message as the sole positional argument; during construction the `warning` method of `Display` must be called exactly once, and only for the world-writable case; no other cache diagnostic may go through that method.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "display.warning",
+    "warning",
+    "Display"
+   ],
+   "own_identifiers": [
+    "display.warning"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_world_writable_cache monkeypatches Display.warning and asserts call_count == 1 and call_args[0][0] equals the message.",
+   "grep_hits": [
+    "warning",
+    "Display"
+   ],
+   "inferable": false,
+   "inferable_reason": "Emitting the warning through display.warning, with the call-count constraint, is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "`GALAXY_CACHE_DIR` must be a registered configuration setting present in the base configuration definitions (`C.config._base_defs`).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "GALAXY_CACHE_DIR",
+    "C.config._base_defs"
+   ],
+   "own_identifiers": [
+    "GALAXY_CACHE_DIR",
+    "C.config._base_defs"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The cache_dir fixture uses monkeypatch.setitem(C.config._base_defs, 'GALAXY_CACHE_DIR', ...).",
+   "grep_hits": [
+    "GALAXY_CACHE_DIR",
+    "C.config._base_defs"
+   ],
+   "inferable": false,
+   "inferable_reason": "Registering GALAXY_CACHE_DIR in C.config._base_defs is not stated elsewhere; other atoms only reference the name.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "The cache directory setting must have a usable default directory path, so that `GalaxyAPI(None, \"test\", \"https://galaxy.ansible.com/api/\")` can be constructed with no galaxy context and no explicit cache configuration.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "GALAXY_CACHE_DIR",
+    "GalaxyAPI",
+    "https://galaxy.ansible.com/api/"
+   ],
+   "own_identifiers": [
+    "https://galaxy.ansible.com/api/"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass tests (e.g. test_initialise_galaxy, test_api_no_auth) construct GalaxyAPI without the cache_dir fixture, so a usable default is needed.",
+   "grep_hits": [
+    "GALAXY_CACHE_DIR",
+    "GalaxyAPI"
+   ],
+   "inferable": false,
+   "inferable_reason": "The requirement for a usable default path and the exact construction example are unique to this atom.",
+   "visibility": "visible",
+   "original_text": "`GALAXY_CACHE_DIR` must have a usable default directory path, so that `GalaxyAPI(None, \"test\", \"https://galaxy.ansible.com/api/\")` can be constructed with no galaxy context and no explicit cache configuration.",
+   "selected_hidden": false
+  }
+ ]
+}

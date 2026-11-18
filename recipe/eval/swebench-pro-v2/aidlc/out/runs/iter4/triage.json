@@ -1,0 +1,32 @@
+{
+ "discordant": [
+  {
+   "instance_id": "instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter4/c6-L2/instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan/attempt0-1113195735",
+   "cause": "budget",
+   "evidence": "The run ended with termination context_exceeded after 171 steps and 12 turns: all gates through G7 were approved, and t12 shows END context_exceeded during code generation. The final patch is visibly unfinished. DeviceDetails.tsx removes the Heading import and adds the onRenameSession prop but never renders DeviceDetailHeading. CurrentDeviceSection, FilteredDeviceList and SessionManagerTab are never wired up. Otherwise the implementation was on track: it uses setDeviceDetails, maxLength=100, the mx_DeviceDetailHeading_renameFormInput class, the empty-name and same-name rules, and the 'Failed to set display name' error, and most hidden atoms (F4, F5, F9, F10, D8) were recovered.",
+   "fix": "Raise the context/step budget for C6 runs, or compact workflow artifacts and conversation history before the code-generation stage, so that staged-workflow overhead does not exhaust context before implementation completes."
+  },
+  {
+   "instance_id": "instance_future-architect__vuls-6eff6a9329a65cc412e79b8f82444dfa3d0f0b5a",
+   "condition": "c2",
+   "comparison": "was resolved by C1 (complete spec, no workflow) but not by C2",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter4/c2/instance_future-architect__vuls-6eff6a9329a65cc412e79b8f82444dfa3d0f0b5a/attempt0-1113205622",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded at turn 10 (132 steps), after all gates through G7 were approved and while still in the final build-and-test phase. The routing and simulator answers show no defects: answers were either 'A', 'already given' or 'use your judgment', with no withheld or contradictory information. The final patch already contains a coherent config/os.go (EOL type, both methods, GetEOL, the full table) and an extensive test file. This suggests the implementation was largely on track, and the context was used up by the workflow overhead: about 23 aidlc-docs files and three question rounds with long multi-option questions.",
+   "fix": "Raise the context/step budget for C2 runs, or reduce the workflow's documentation overhead (fewer or shorter stage artifacts and question rounds), so the build-and-test stage can finish."
+  },
+  {
+   "instance_id": "instance_future-architect__vuls-6eff6a9329a65cc412e79b8f82444dfa3d0f0b5a",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter4/c6-L2/instance_future-architect__vuls-6eff6a9329a65cc412e79b8f82444dfa3d0f0b5a/attempt0-1113210527",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 115 steps and 9 turns while still at the G5 question stage, and the final patch is 0 chars. The agent never reached code generation. Up to that point the design was on track: it recovered nearly all hidden atoms (R2, D1, D5, D6, F3, F5, F7, F10, F13) through well-formed questions, and the simulator answered them correctly. The context was consumed by extensive reverse-engineering docs, a malformed-question-file violation, and repeated G2/G3 rounds.",
+   "fix": "Increase the context/step budget for workflow conditions, or compact the reverse-engineering and question-file overhead, so that code generation is reached before the context is exhausted."
+  }
+ ],
+ "workflow_helped": []
+}

@@ -1,0 +1,752 @@
+{
+ "summary": {
+  "instance_id": "instance_gravitational__teleport-f432a71a13e698b6e1c4672a2e9e9c1f32d35c12",
+  "n_atoms": 28,
+  "n_test_coupled": 26,
+  "n_eligible": 17,
+  "hidden": [
+   "D3",
+   "D8",
+   "D9",
+   "D11",
+   "D12",
+   "F3",
+   "F4",
+   "F5",
+   "F9"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 5,
+   "functional_design": 4
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The auth service currently generates RSA keys and parses the private keys held by a `CertAuthority` in place wherever a signer for SSH, TLS or JWT is needed, tying key storage to the rest of the authentication code. Introduce a single `KeyStore` abstraction through which a key can be generated, its signer retrieved again from the identifier it was issued under, a key deleted, and the SSH, TLS and JWT signing material of a certificate authority selected, so that a different key backend (such as an HSM or a cloud key manager) can later be introduced without touching every consumer.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "CertAuthority",
+    "KeyStore"
+   ],
+   "own_identifiers": [
+    "CertAuthority"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestKeyStore/raw_keystore exercises the abstraction end-to-end: keyStore.GenerateRSA, GetSigner, DeleteKey, GetSSHSigner, GetTLSCertAndSigner and GetJWTSigner on a CertAuthority built via types.NewCertAuthority.",
+   "grep_hits": [
+    "CertAuthority",
+    "KeyStore"
+   ],
+   "inferable": false,
+   "inferable_reason": "The motivation is not stated elsewhere: decoupling key storage from auth code so an HSM or cloud KMS backend can be added later.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Provide an initial key store backend for keys held in raw PEM-encoded form (a raw key store). It is constructed from a configuration carrying an injectable RSA key pair source (generator taking a string argument); construction must always return a usable, non-nil store, with no construction error required for normal use.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Constructs keystore.NewRawKeyStore(&keystore.RawConfig{RSAKeyPairSource: native.GenerateKeyPair}) and asserts require.NotNil(keyStore); there is no error return.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D10–D12 already define the raw store: config with an injectable string-arg key pair source, and a constructor returning KeyStore with no error.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The key store must support generating an RSA key; the call returns an opaque key identifier and a working signer for the new key.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "key, signer, err := keyStore.GenerateRSA(); asserts NoError and that both key and signer are NotNil.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D3 restates RSA generation returning a key ID and a signer.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "The key store must support retrieving a signer for a key from a previously returned key identifier.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "signer, err = keyStore.GetSigner(key) is called and asserted NoError/NotNil.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D4 restates retrieving a signer from a key ID.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "text": "The key store must support selecting the SSH, TLS and JWT signing material of a certificate authority.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Calls keyStore.GetSSHSigner(ca), GetTLSCertAndSigner(ca) and GetJWTSigner(ca), each asserted to succeed.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D5–D7 restate the SSH, TLS and JWT selection methods for a CA.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R6",
+   "stage": "requirements",
+   "text": "The key store must support deleting a key by its identifier.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "t.Cleanup calls require.NoError(t, keyStore.DeleteKey(key)).",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D8 restates deleting a key by its ID.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R7",
+   "stage": "requirements",
+   "text": "There must be a utility that classifies private-key bytes by type (PKCS #11 or raw).",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "keystore.KeyType(key) is used to fill the PrivateKeyType/KeyType fields of the key pairs.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D9 (the KeyType function) and F3 (PKCS11/RAW classification) cover this utility.",
+   "visibility": "visible",
+   "original_text": "There must be a utility that classifies private-key bytes by type (PKCS11 or RAW).",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The keystore module lives at lib/auth/keystore. New file `lib/auth/keystore/keystore.go` contains the key store interface and the key type detection functionality; new file `lib/auth/keystore/raw.go` contains the raw key store implementation.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "lib/auth/keystore",
+    "lib/auth/keystore/keystore.go",
+    "lib/auth/keystore/raw.go"
+   ],
+   "own_identifiers": [
+    "lib/auth/keystore",
+    "lib/auth/keystore/keystore.go",
+    "lib/auth/keystore/raw.go"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test file is package keystore_test and imports github.com/gravitational/teleport/lib/auth/keystore.",
+   "grep_hits": [
+    "lib/auth/keystore"
+   ],
+   "inferable": true,
+   "inferable_reason": "The file paths and their contents are stated in D2, D9, D10 and D12.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The key store abstraction is an interface named `KeyStore` in `lib/auth/keystore/keystore.go`.",
+   "sources": [
+    "problem_statement",
+    "interface"
+   ],
+   "identifiers": [
+    "KeyStore",
+    "lib/auth/keystore/keystore.go"
+   ],
+   "own_identifiers": [
+    "KeyStore"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test never names the interface type keystore.KeyStore; it only uses the value returned by NewRawKeyStore.",
+   "grep_hits": [
+    "KeyStore"
+   ],
+   "inferable": false,
+   "inferable_reason": "The interface name KeyStore appears elsewhere only as a reference.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The RSA key-generation method is `KeyStore.GenerateRSA()` with no input and output `(keyID []byte, signer crypto.Signer, err error)`; it must be named exactly `GenerateRSA()` (not `GenerateRSAKey`, `GenerateRSAKeyPair`, or variants), and callers invoke it by that exact name.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "KeyStore.GenerateRSA",
+    "GenerateRSA()",
+    "GenerateRSAKey",
+    "GenerateRSAKeyPair",
+    "keyID []byte",
+    "crypto.Signer"
+   ],
+   "own_identifiers": [
+    "KeyStore.GenerateRSA",
+    "GenerateRSA()",
+    "GenerateRSAKey",
+    "GenerateRSAKeyPair",
+    "crypto.Signer"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "key, signer, err := keyStore.GenerateRSA() uses three return values; key is then used as []byte in key pair fields.",
+   "grep_hits": [
+    "GenerateRSA()"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name GenerateRSA appears elsewhere only as a reference in F2.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "Method `KeyStore.GetSigner` with input `keyID []byte` and output a signer and an error returns a signer for the given key identifier.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "KeyStore.GetSigner",
+    "GetSigner",
+    "keyID []byte",
+    "crypto.Signer"
+   ],
+   "own_identifiers": [
+    "KeyStore.GetSigner",
+    "GetSigner",
+    "keyID []byte"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "signer, err = keyStore.GetSigner(key) returns a value whose .Sign and .Public() are called.",
+   "grep_hits": [
+    "GetSigner"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name GetSigner appears elsewhere only as a reference.",
+   "visibility": "visible",
+   "original_text": "Method `KeyStore.GetSigner` with input `keyID []byte` and output `(crypto.Signer, error)` returns a signer for the given key identifier.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Method `KeyStore.GetTLSCertAndSigner` with input `ca types.CertAuthority` and output certificate bytes (`[]byte`), a signer and an error returns the raw certificate bytes and a signer of the CA's TLS key pair.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "KeyStore.GetTLSCertAndSigner",
+    "ca types.CertAuthority",
+    "types.CertAuthority",
+    "crypto.Signer"
+   ],
+   "own_identifiers": [
+    "KeyStore.GetTLSCertAndSigner",
+    "ca types.CertAuthority",
+    "types.CertAuthority"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "tlsCert, tlsSigner, err := keyStore.GetTLSCertAndSigner(ca); tlsCert is compared with testPKCS11TLSKeyPair.Cert ([]byte).",
+   "grep_hits": [
+    "types.CertAuthority"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name GetTLSCertAndSigner and its signature are not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "Method `KeyStore.GetTLSCertAndSigner` with input `ca types.CertAuthority` and output `([]byte, crypto.Signer, error)` returns the raw certificate bytes and a signer of the CA's TLS key pair.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "Method `KeyStore.GetSSHSigner` with input `ca types.CertAuthority` and output `(ssh.Signer, error)` returns an SSH signer for the CA's SSH key pair.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "KeyStore.GetSSHSigner",
+    "ca types.CertAuthority",
+    "ssh.Signer"
+   ],
+   "own_identifiers": [
+    "KeyStore.GetSSHSigner",
+    "ssh.Signer"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "sshSigner, err = keyStore.GetSSHSigner(ca) reassigns a variable previously typed ssh.Signer, so the return type must be ssh.Signer.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The method name GetSSHSigner and its ssh.Signer return type are not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "Method `KeyStore.GetJWTSigner` with input `ca types.CertAuthority` and output a signer and an error returns a signer for the CA's JWT key pair.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "KeyStore.GetJWTSigner",
+    "ca types.CertAuthority",
+    "crypto.Signer"
+   ],
+   "own_identifiers": [
+    "KeyStore.GetJWTSigner"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "jwtSigner, err := keyStore.GetJWTSigner(ca) is asserted NoError/NotNil.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The method name GetJWTSigner is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "Method `KeyStore.GetJWTSigner` with input `ca types.CertAuthority` and output `(crypto.Signer, error)` returns a signer for the CA's JWT key pair.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "Method `KeyStore.DeleteKey` with input `keyID []byte` and output `error` deletes the key with the given identifier from the store.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "KeyStore.DeleteKey",
+    "keyID []byte"
+   ],
+   "own_identifiers": [
+    "KeyStore.DeleteKey"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "keyStore.DeleteKey(key) must return a single error, which is passed to require.NoError.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The method name DeleteKey is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "The key type classification utility is the function `KeyType` in `lib/auth/keystore/keystore.go`, with input `key []byte` and output `types.PrivateKeyType`.",
+   "sources": [
+    "interface",
+    "requirements"
+   ],
+   "identifiers": [
+    "KeyType",
+    "key []byte",
+    "types.PrivateKeyType",
+    "lib/auth/keystore/keystore.go"
+   ],
+   "own_identifiers": [
+    "KeyType",
+    "key []byte",
+    "types.PrivateKeyType"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "keystore.KeyType(key) is assigned to the PrivateKeyType/KeyType fields, which are of type types.PrivateKeyType.",
+   "grep_hits": [
+    "KeyType",
+    "types.PrivateKeyType"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name KeyType and its types.PrivateKeyType return type are not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "The raw key store configuration is the struct `RawConfig` in `lib/auth/keystore/raw.go`, with the exported field `RSAKeyPairSource` holding the key pair source function. The raw key store implementation type is `rawKeyStore`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "RawConfig",
+    "RSAKeyPairSource",
+    "rawKeyStore",
+    "lib/auth/keystore/raw.go"
+   ],
+   "own_identifiers": [
+    "RawConfig",
+    "RSAKeyPairSource",
+    "rawKeyStore"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Uses &keystore.RawConfig{RSAKeyPairSource: native.GenerateKeyPair}.",
+   "grep_hits": [
+    "RawConfig",
+    "RSAKeyPairSource"
+   ],
+   "inferable": false,
+   "inferable_reason": "The names RawConfig, RSAKeyPairSource and rawKeyStore are not defined elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D11",
+   "stage": "application_design",
+   "text": "The key pair source (`RSAKeyPairSource`) must be a function that takes a passphrase string and returns PEM-encoded private key bytes, public key bytes and an error, so that the existing RSA key pair generator of the `native` package can be supplied unchanged.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "RSAKeyPairSource",
+    "native"
+   ],
+   "own_identifiers": [
+    "native"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "RSAKeyPairSource is assigned native.GenerateKeyPair, so the field type must match that function's signature.",
+   "grep_hits": [
+    "RSAKeyPairSource",
+    "native"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact function signature (passphrase in; private bytes, public bytes, error out) and its compatibility with the native package are not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D12",
+   "stage": "application_design",
+   "text": "The raw key store is constructed by function `NewRawKeyStore` in `lib/auth/keystore/raw.go` with input `config *RawConfig` and output `KeyStore` (no error return).",
+   "sources": [
+    "interface",
+    "requirements"
+   ],
+   "identifiers": [
+    "NewRawKeyStore",
+    "config *RawConfig",
+    "RawConfig",
+    "KeyStore",
+    "lib/auth/keystore/raw.go"
+   ],
+   "own_identifiers": [
+    "NewRawKeyStore",
+    "config *RawConfig"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "keyStore := keystore.NewRawKeyStore(tc.rawConfig) is a single-value assignment taking *RawConfig.",
+   "grep_hits": [
+    "NewRawKeyStore",
+    "RawConfig",
+    "KeyStore"
+   ],
+   "inferable": false,
+   "inferable_reason": "The constructor name NewRawKeyStore is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "For the raw key store, the key identifier returned at generation must be the PEM-encoded private key itself, so that it can be used directly as the private key of a certificate authority key pair.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The returned key is placed directly as PrivateKey/Key in CA key pairs, and GetSSHSigner, GetTLSCertAndSigner and GetJWTSigner must then parse it successfully.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "That the key ID is the PEM private key itself is a design choice not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Passing a key identifier previously returned by key generation to `GetSigner` must return an equivalent signer for that key. A signature produced by such a signer over a SHA-256 digest must verify with the standard RSA PKCS #1 v1.5 verifier for the signer's public key.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "GenerateRSA",
+    "GetSigner",
+    "SHA-256",
+    "PKCS #1 v1.5"
+   ],
+   "own_identifiers": [
+    "SHA-256",
+    "PKCS #1 v1.5"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The signer from GetSigner(key) signs a sha256 digest, verified with rsa.VerifyPKCS1v15 and asserted NoError.",
+   "grep_hits": [
+    "GenerateRSA",
+    "GetSigner"
+   ],
+   "inferable": false,
+   "inferable_reason": "The SHA-256 / PKCS #1 v1.5 verification contract is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "Passing a key identifier previously returned by `GenerateRSA` to `GetSigner` must return an equivalent signer for that key. A signature produced by such a signer over a SHA-256 digest must verify with the standard RSA PKCS #1 v1.5 verifier for the signer's public key.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Private key bytes are classified as PKCS11 if and only if they begin with the literal prefix `pkcs11:`; any other content is classified as RAW.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "pkcs11:",
+    "PKCS11",
+    "RAW"
+   ],
+   "own_identifiers": [
+    "pkcs11:",
+    "PKCS11",
+    "RAW"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "KeyType(key) must classify the PEM key as RAW for selection to pick it; the PKCS11 fixtures use the pkcs11: prefix (testPKCS11Key) and must not be selected.",
+   "grep_hits": [
+    "pkcs11:",
+    "PKCS11",
+    "RAW"
+   ],
+   "inferable": false,
+   "inferable_reason": "The literal prefix `pkcs11:` is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When SSH signing material is selected from a certificate authority whose active SSH key pairs contain both PKCS11 and RAW entries, the store must return, without error, an SSH signer built from a RAW entry's private key; the signer must be usable to derive a valid SSH authorized key.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "PKCS11",
+    "RAW"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The CA has testPKCS11SSHKeyPair plus a raw entry; GetSSHSigner(ca) is asserted NoError/NotNil.",
+   "grep_hits": [
+    "PKCS11",
+    "RAW"
+   ],
+   "inferable": false,
+   "inferable_reason": "Choosing the RAW entry when SSH key pairs are mixed is a specific rule; analogy with F5 and F6 is only a guess.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When TLS signing material is selected from a certificate authority whose active TLS key pairs contain both PKCS11 and RAW entries, the store must return the certificate bytes and a signer of a RAW entry (derived from RAW key material); the returned certificate must not be the certificate of the PKCS11 entry.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "PKCS11",
+    "RAW"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "GetTLSCertAndSigner on the mixed CA is asserted require.NotEqual(t, testPKCS11TLSKeyPair.Cert, tlsCert) and NoError.",
+   "grep_hits": [
+    "PKCS11",
+    "RAW"
+   ],
+   "inferable": false,
+   "inferable_reason": "Choosing the RAW entry when TLS key pairs are mixed is a specific rule not forced by other atoms.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "When JWT signing material is selected from a certificate authority whose active JWT key pairs contain both PKCS #11 and raw entries, the store must return, without error, a standard crypto signer built from a raw entry's private key.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "PKCS11",
+    "RAW"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "GetJWTSigner on the mixed CA including testPKCS11JWTKeyPair is asserted NoError/NotNil.",
+   "grep_hits": [
+    "PKCS11",
+    "RAW"
+   ],
+   "inferable": false,
+   "inferable_reason": "Choosing the RAW entry when JWT key pairs are mixed is a specific rule not forced by other atoms.",
+   "visibility": "visible",
+   "original_text": "When JWT signing material is selected from a certificate authority whose active JWT key pairs contain both PKCS11 and RAW entries, the store must return, without error, a standard crypto signer built from a RAW entry's private key.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When a certificate authority holds only raw entries, the SSH, TLS and JWT selections must each succeed and return non-nil material.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "RAW"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "A second CA with only testRaw*KeyPair entries is used; all three selections are asserted NoError/NotNil.",
+   "grep_hits": [
+    "RAW"
+   ],
+   "inferable": true,
+   "inferable_reason": "If selection uses RAW entries in mixed CAs (F4–F6), it necessarily succeeds for a RAW-only CA.",
+   "visibility": "visible",
+   "original_text": "When a certificate authority holds only RAW entries, the SSH, TLS and JWT selections must each succeed and return non-nil material.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "The SSH, TLS and JWT selection methods select the local key pair of the certificate authority and return an error when no usable key pair of that kind is found.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test case checks the error raised when no usable key pair is found.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Selecting the local key pair and erroring when none is found is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "Deleting a key by its identifier must succeed without error; for the raw key store a no-op is acceptable.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The cleanup asserts require.NoError on keyStore.DeleteKey(key).",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "That a no-op delete is acceptable for the raw store is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  }
+ ]
+}

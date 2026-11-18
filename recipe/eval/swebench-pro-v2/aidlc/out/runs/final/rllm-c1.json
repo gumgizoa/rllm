@@ -1,0 +1,1031 @@
+{
+  "dataset_name": "swebenchpro_v2_feat",
+  "model": "Qwen3.8-Flash-Next",
+  "agent": "aidlc_exp.harness:AidlcOpenHandsHarness",
+  "score": 0.9448818897637795,
+  "total": 127,
+  "correct": 120,
+  "errors": 0,
+  "timestamp": "20261116_073736",
+  "signal_averages": {},
+  "attempts": 1,
+  "pass_at": {},
+  "items": [
+    {
+      "idx": 0,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 1,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 2,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 3,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 4,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 5,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 6,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 7,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 8,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 9,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 10,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 11,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 12,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 13,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 14,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 15,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 16,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 17,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 18,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 19,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 20,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 21,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 22,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 23,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 24,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 25,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 26,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 27,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 28,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 29,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 30,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 31,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 32,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 33,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 34,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 35,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 36,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 37,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 38,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 39,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 40,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 41,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 42,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 43,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 44,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 45,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 46,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 47,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 48,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 49,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 50,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 51,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 52,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 53,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 54,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 55,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 56,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 57,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 58,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 59,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 60,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 61,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 62,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 63,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 64,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 65,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 66,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 67,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 68,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 69,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 70,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 71,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 72,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 73,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 74,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 75,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 76,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 77,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 78,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 79,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 80,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 81,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 82,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 83,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 84,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 85,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 86,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 87,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 88,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 89,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 90,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 91,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 92,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 93,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 94,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 95,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 96,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 97,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 98,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 99,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 100,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 101,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 102,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 103,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 104,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 105,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 106,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 107,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 108,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 109,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 110,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 111,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 112,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 113,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 114,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 115,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 116,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 117,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 118,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 119,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 120,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 121,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 122,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 123,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 124,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 125,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 126,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    }
+  ]
+}

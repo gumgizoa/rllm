@@ -1,0 +1,551 @@
+{
+ "summary": {
+  "instance_id": "instance_NodeBB__NodeBB-f1a80d48cc45877fcbadf34c2345dd9709722c7f-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed",
+  "n_atoms": 20,
+  "n_test_coupled": 19,
+  "n_eligible": 17,
+  "hidden": [
+   "D1",
+   "R2",
+   "F5",
+   "D4",
+   "F7",
+   "F8",
+   "F9",
+   "R4",
+   "F10"
+  ],
+  "hidden_by_stage": {
+   "requirements": 1,
+   "application_design": 2,
+   "functional_design": 5
+  },
+  "flipped": [
+   {
+    "id": "D6",
+    "reason": "leaks after a rewrite retry"
+   },
+   {
+    "id": null,
+    "reason": "final validation failing: leaking=[] missing=['R2']"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Privileges must declare what kind (type category) of privilege they are, so that the responses exposing privilege data and the cells rendered for each privilege carry type information. Currently nothing in the privilege data says, for example, that finding a category is a viewing privilege or that moderating is a moderation one.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests across test/privileges.js assert type info exists: getType results, labelData[].type, entry.types maps; template test asserts data-type in rendered cells.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D2, F2/F3 and R3/F1 together state that privileges declare type categories and that payloads and cells carry them.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The template helper that renders privilege state cells must accept a third argument: a map from each privilege name to its type category. It still takes the member identifier and the per-privilege state map it already receives.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test/template-helpers.js 'should spawn privilege states' calls helpers.spawnPrivilegeStates('guests', privs, types) with a types map as third arg.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "F1 implies a types map is supplied, but that it is passed as a third positional argument alongside the existing ones is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Each privilege cell rendered by the template helper must include a `data-type` attribute. Its value is the type looked up for that privilege from the supplied types map. It is placed after the existing `data-privilege` (privilege name) and `data-value` (privilege boolean state) attributes.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "data-type",
+    "data-privilege",
+    "data-value"
+   ],
+   "own_identifiers": [
+    "data-type",
+    "data-privilege",
+    "data-value"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should spawn privilege states' asserts exact HTML `<td data-privilege=\"find\" data-value=\"true\" data-type=\"viewing\">` (attribute order and value).",
+   "grep_hits": [
+    "data-type",
+    "data-privilege",
+    "data-value"
+   ],
+   "inferable": false,
+   "inferable_reason": "The attribute name `data-type` and its placement after the existing attributes are not given by other atoms.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Every privilege defined in the internal category and global privilege mappings must declare a `type` field whose value is one of `viewing`, `posting`, `moderation` or `other`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "type",
+    "viewing",
+    "posting",
+    "moderation",
+    "other"
+   ],
+   "own_identifiers": [
+    "type",
+    "viewing",
+    "posting",
+    "moderation",
+    "other"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should declare a valid type for every global privilege' checks getType in {viewing,posting,moderation,other}; labelData entries' `type` field asserted.",
+   "grep_hits": [
+    "type",
+    "viewing",
+    "posting",
+    "moderation",
+    "other"
+   ],
+   "inferable": false,
+   "inferable_reason": "The `type` field name and the exact set of allowed values are defined only here; other atoms mention them only as references.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Type assignments in the category privilege mapping: the find, access-category and access-topics privileges are `viewing`. The view-deleted, purge and moderate privileges are `moderation`. The remaining topic/post creation, reply, schedule, tag, edit, history, delete and vote privileges are `posting`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "viewing",
+    "moderation",
+    "posting"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should assign the expected type to every category privilege' asserts find/read/topics:read viewing, posts:view_deleted/purge/moderate moderation, rest posting; filter tests depend on these too.",
+   "grep_hits": [
+    "viewing",
+    "moderation",
+    "posting"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific type assignment for each category privilege cannot be deduced.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Type assignments in the global privilege mapping: the content/user/tag/group search-and-view privileges and the local-login privilege are `viewing`. The chat, upload, signature, invite and group-creation privileges are `posting`. The ban, mute and view-users-info privileges are `moderation`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "viewing",
+    "posting",
+    "moderation"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should assign the expected type to every global privilege' asserts the exact viewing/posting/moderation mapping incl. local:login viewing, view:users:info moderation.",
+   "grep_hits": [
+    "viewing",
+    "posting",
+    "moderation"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific type assignment for each global privilege cannot be deduced.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Every privilege in the internal admin privilege mapping must instead carry the type `admin`, since the viewing/posting/moderation/other categories do not apply to admin privileges.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "admin"
+   ],
+   "own_identifiers": [
+    "admin"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should include labelData with a type field for each admin privilege' asserts data.labelData[0].type === 'admin'.",
+   "grep_hits": [
+    "admin"
+   ],
+   "inferable": false,
+   "inferable_reason": "That admin privileges use a distinct `admin` type is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "A plugin that registers an extra privilege through a privilege module's initialization hook must be able to declare a type category for it.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Only the no-type plugin case is tested; no test registers a plugin privilege with an explicit type.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F5 says hook-contributed entries without an explicit type default to `other`, which implies such entries may carry an explicit type.",
+   "visibility": "hidden",
+   "selected_hidden": false,
+   "lost_in_rewrite": true
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Once a privilege module finishes initializing, every entry of its privilege map that carries no explicit type must have the type `other`. This includes an entry contributed without a type by a listener of that module's initialization hook.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "other"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should assign type other to privileges registered without an explicit type via the init hook' asserts getType('test:no-type-priv') === 'other'.",
+   "grep_hits": [
+    "other"
+   ],
+   "inferable": false,
+   "inferable_reason": "The default of `other` for untyped entries, including hook-added ones, is not specified elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The category privilege module (`src/privileges/categories.js`) and the global privilege module (`src/privileges/global.js`) must each expose a `getType` function. Input: `privilege: string`. Output: `string`, the privilege's type category.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "getType",
+    "src/privileges/categories.js",
+    "src/privileges/global.js",
+    "privilege: string"
+   ],
+   "own_identifiers": [
+    "getType",
+    "src/privileges/categories.js",
+    "src/privileges/global.js",
+    "privilege: string"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call privileges.categories.getType and privileges.global.getType.",
+   "grep_hits": [
+    "getType"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name getType, its module locations and its signature are defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`getType` returns the type category recorded for the given privilege name. It returns an empty string when that privilege is not present in the corresponding (category or global) privilege mapping.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "getType"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "getType return values compared with strictEqual against expected type strings in category/global type tests.",
+   "grep_hits": [
+    "getType"
+   ],
+   "inferable": false,
+   "inferable_reason": "Returning an empty string for an unknown privilege is a specific contract not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The category privilege module `src/privileges/categories.js` must also expose a `getPrivilegesByFilter` function. Input: `filter: string`. Output: `string[]`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "getPrivilegesByFilter",
+    "src/privileges/categories.js",
+    "filter: string",
+    "string[]"
+   ],
+   "own_identifiers": [
+    "getPrivilegesByFilter",
+    "filter: string",
+    "string[]"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call privileges.categories.getPrivilegesByFilter('viewing'/'moderation'/undefined) and deepStrictEqual arrays.",
+   "grep_hits": [
+    "getPrivilegesByFilter"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name getPrivilegesByFilter and its signature are not given elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "`getPrivilegesByFilter` returns the names of all category privileges in their original insertion order when the filter is falsy. When a type string is given, it returns only the names whose type matches it, still in insertion order.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "getPrivilegesByFilter"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should return all category privileges in insertion order when no filter is given' and filter tests assert exact ordered arrays.",
+   "grep_hits": [
+    "getPrivilegesByFilter"
+   ],
+   "inferable": false,
+   "inferable_reason": "Returning all names for a falsy filter and preserving insertion order are not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "Responses that expose privilege data must expose each privilege's display label and type category. This includes the category-specific, global and admin privilege payloads.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "labelData tests for categories.list, global.list, admin.list assert label and type.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D5 states that privilege payloads include labelData carrying a label and type for each privilege, and F4 covers admin types.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "The privilege payloads must include a `labelData` array. Each entry carries a `label` field holding the display string associated with the privilege and a `type` field holding its type category.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "labelData",
+    "label",
+    "type"
+   ],
+   "own_identifiers": [
+    "labelData",
+    "label"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests access data.labelData[0].label === '[[admin/manage/privileges:find-category]]' and .type.",
+   "grep_hits": [
+    "labelData",
+    "label",
+    "type"
+   ],
+   "inferable": false,
+   "inferable_reason": "The names `labelData` and `label` are defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "The `labelData` array holds exactly one entry per privilege, in the privilege mapping's insertion order.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "labelData"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Category labelData test asserts labelData[0] is find/viewing and labelData[13].type === 'moderation', relying on one-per-privilege insertion order.",
+   "grep_hits": [
+    "labelData"
+   ],
+   "inferable": false,
+   "inferable_reason": "One entry per privilege in insertion order is a specific contract not given elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "In the privilege payloads, each individual member entry of the `users` list and each individual member entry of the `groups` list must carry its own `types` object. It sits next to the `privileges` map that entry already carries.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "users",
+    "groups",
+    "types",
+    "privileges"
+   ],
+   "own_identifiers": [
+    "users",
+    "groups",
+    "types",
+    "privileges"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should propagate a types map to each user/group entry ...' assert admin.types and regUsers.types / guests.types exist on users/groups entries.",
+   "grep_hits": [
+    "users",
+    "groups",
+    "types",
+    "privileges"
+   ],
+   "inferable": false,
+   "inferable_reason": "The per-entry `types` object next to `privileges` is defined here; F9 only references it.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "Each per-entry `types` object must hold one key for every privilege present in that same entry's `privileges` map, spelled exactly as that map spells it. A user entry is keyed by the bare privilege name; a group entry is keyed by the `groups:` prefixed name. Each key maps to that privilege's type category.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "types",
+    "privileges",
+    "groups:"
+   ],
+   "own_identifiers": [
+    "groups:"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests assert admin.types.find, admin.types.chat (bare names) and regUsers.types['groups:find'], guests.types['groups:view:users'] (prefixed).",
+   "grep_hits": [
+    "types",
+    "privileges",
+    "groups:"
+   ],
+   "inferable": false,
+   "inferable_reason": "The keying rules, including the `groups:` prefix for group entries, are not deducible.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "Copying category privileges between categories must select which privileges to copy by their type, using a filter argument that is a privilege type string. It must no longer use numeric ranges over the privilege list, which depend on position, so adding or reordering a privilege no longer silently changes what a copy covers.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should copy only privileges whose type matches the filter...' calls Categories.copyPrivilegesFrom(fromCid, filterToCid, testGroupName, 'viewing').",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "F10 mentions a type filter, but replacing the numeric position ranges is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "When a type filter is supplied to a category privilege copy, only privileges whose type matches the filter are copied to the destination category. Privileges of other types must be left ungranted on the destination.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Same copy test asserts groups:find copied (true) and groups:topics:create not copied (false).",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "R4 says the copy selects privileges by type, but that non-matching privileges are left ungranted on the destination is an extra detail.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  }
+ ]
+}

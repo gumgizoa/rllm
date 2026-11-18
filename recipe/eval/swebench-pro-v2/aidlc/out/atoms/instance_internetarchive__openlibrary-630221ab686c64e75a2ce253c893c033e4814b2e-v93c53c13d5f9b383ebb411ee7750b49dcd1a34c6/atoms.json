@@ -1,0 +1,1229 @@
+{
+ "summary": {
+  "instance_id": "instance_internetarchive__openlibrary-630221ab686c64e75a2ce253c893c033e4814b2e-v93c53c13d5f9b383ebb411ee7750b49dcd1a34c6",
+  "n_atoms": 39,
+  "n_test_coupled": 30,
+  "n_eligible": 23,
+  "hidden": [
+   "D5",
+   "D11",
+   "D14",
+   "D15",
+   "F5",
+   "F9",
+   "F13",
+   "F14",
+   "F15"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 5,
+   "functional_design": 6
+  },
+  "flipped": [
+   {
+    "id": "F16",
+    "reason": "leaks after a rewrite retry"
+   },
+   {
+    "id": null,
+    "reason": "final validation failing: leaking=['D8', 'F17'] missing=[]"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add server-side support for \"Best Book Awards\" in Open Library. Public JSON endpoints must let an authenticated patron nominate a work for an award, update or remove that nomination, and ask how many nominations exist. The server must enforce that requests come from an authenticated patron and that a patron has marked a work as \"Already Read\" before nominating it. Currently requests to the awards endpoints are not handled and fail or come back as not found.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "All test_bestbookapi.py tests exercise the award/count endpoints. test_bestbook_award_not_authenticated checks the authentication rule. test_bestbook_add_unread_award checks the read-before-nominate rule.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "Other atoms already cover the purpose: the award and count endpoints, the authentication check and the Already Read requirement.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The award endpoint must recognize the operations \"add\", \"update\" and \"remove\".",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "add",
+    "update",
+    "remove"
+   ],
+   "own_identifiers": [
+    "add",
+    "update",
+    "remove"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests send op 'add' (test_bestbook_add_award, test_bestbook_award_limit) and op 'remove' (test_bestbook_award_removal), and assert the matching responses.",
+   "grep_hits": [
+    "add",
+    "remove"
+   ],
+   "inferable": true,
+   "inferable_reason": "F7 and F8 explicitly name the add, update and remove operations.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The award endpoint must read the request parameters `op`, `topic`, `comment` and `edition_key`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "op",
+    "topic",
+    "comment",
+    "edition_key"
+   ],
+   "own_identifiers": [
+    "op",
+    "topic",
+    "comment",
+    "edition_key"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The mocked web.input supplies keys op, topic, comment and edition_key. test_bestbook_award_edition_key_parsed_to_numeric_id asserts that topic and comment are forwarded.",
+   "grep_hits": [
+    "topic",
+    "comment",
+    "edition_key"
+   ],
+   "inferable": true,
+   "inferable_reason": "F5 lists op, edition_key, topic and comment as the request fields.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "Nominating a work (adding a nomination) requires that the patron has marked the work as \"Already Read\".",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "Already Read"
+   ],
+   "own_identifiers": [
+    "Already Read"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_add_unread_award patches user_has_read_work to False and asserts the read-required error.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F9 and D11 state that a work must be marked Already Read before it can be nominated.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "text": "A separate count endpoint must accept optional `work_id`, `username` and `topic` filters from the request and report how many nominations match them.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "work_id",
+    "username",
+    "topic"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "test_bestbook_count mocks get_count and only asserts count==5. Filter forwarding is never asserted.",
+   "grep_hits": [
+    "work_id",
+    "username",
+    "topic"
+   ],
+   "inferable": true,
+   "inferable_reason": "F16 passes work_id, username and topic request filters to get_count.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The award endpoint is a public API endpoint handling `POST /works/OL{work_id}W/awards.json`, where `{work_id}` is the numeric work id taken from the URL path.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "POST /works/OL{work_id}W/awards.json",
+    "work_id"
+   ],
+   "own_identifiers": [
+    "POST /works/OL{work_id}W/awards.json"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests instantiate bestbook_award directly. The URL route is not exercised.",
+   "grep_hits": [
+    "work_id"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact URL path pattern of the award endpoint is not given anywhere else.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The count endpoint is a public API endpoint handling `GET /awards/count.json`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "GET /awards/count.json"
+   ],
+   "own_identifiers": [
+    "GET /awards/count.json"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests call bestbook_count().GET() directly. The route is not exercised.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The count endpoint path is not given anywhere else.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "New class `Bestbook` in `openlibrary/core/bestbook.py`, providing Best Book Award operations for Open Library.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Bestbook",
+    "openlibrary/core/bestbook.py"
+   ],
+   "own_identifiers": [
+    "Bestbook",
+    "openlibrary/core/bestbook.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test file does `from openlibrary.core.bestbook import Bestbook`.",
+   "grep_hits": [
+    "Bestbook"
+   ],
+   "inferable": true,
+   "inferable_reason": "D4 and D9 define the Bestbook class located in openlibrary/core/bestbook.py.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "`Bestbook.AwardConditionsError` is an exception class defined on (nested in) the `Bestbook` class in `openlibrary/core/bestbook.py`, raised when award conditions are not met.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Bestbook.AwardConditionsError",
+    "Bestbook",
+    "openlibrary/core/bestbook.py"
+   ],
+   "own_identifiers": [
+    "Bestbook.AwardConditionsError"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Bestbook.AwardConditionsError is used in test_bestbook_award_limit and in pytest.raises in the duplicate tests.",
+   "grep_hits": [
+    "Bestbook.AwardConditionsError",
+    "Bestbook"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exception name appears elsewhere only as a reference; its definition as a nested class is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Method `Bestbook.add(cls, username (str), work_id (str), topic (str), comment (str, default \"\"), edition_id (int | None))` -> `int | None`: adds an award when conditions are met, otherwise raises `Bestbook.AwardConditionsError`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Bestbook.add",
+    "username",
+    "work_id",
+    "topic",
+    "comment",
+    "edition_id",
+    "Bestbook.AwardConditionsError"
+   ],
+   "own_identifiers": [
+    "Bestbook.add",
+    "edition_id"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests patch 'openlibrary.core.bestbook.Bestbook.add' and call Bestbook.add(username=..., work_id=..., topic=...). The call_args kwargs are checked.",
+   "grep_hits": [
+    "Bestbook.add",
+    "username",
+    "work_id",
+    "topic",
+    "comment",
+    "edition_id",
+    "Bestbook.AwardConditionsError"
+   ],
+   "inferable": false,
+   "inferable_reason": "The return type int|None and the full signature are not stated elsewhere; other atoms only reference the method.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "Method `Bestbook.remove(cls, username (str), work_id (str | None), topic (str | None))` -> `int`: removes any award for the username where the work_id or topic matches.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Bestbook.remove",
+    "username",
+    "work_id",
+    "topic"
+   ],
+   "own_identifiers": [
+    "Bestbook.remove"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_award_removal patches 'openlibrary.core.bestbook.Bestbook.remove'.",
+   "grep_hits": [
+    "Bestbook.remove",
+    "username",
+    "work_id",
+    "topic"
+   ],
+   "inferable": false,
+   "inferable_reason": "The optional topic parameter and the int return type are not defined elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "Method `Bestbook.get_count(cls, work_id (str | None), username (str | None), topic (str | None))` -> `int`: returns the count of best book awards matching the specified filters.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Bestbook.get_count",
+    "work_id",
+    "username",
+    "topic"
+   ],
+   "own_identifiers": [
+    "Bestbook.get_count"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_count patches 'openlibrary.core.bestbook.Bestbook.get_count'.",
+   "grep_hits": [
+    "Bestbook.get_count",
+    "work_id",
+    "username",
+    "topic"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name and signature appear elsewhere only as references.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "Method `Bestbook.get_awards(cls, work_id (str | None), username (str | None), topic (str | None))` -> `list`: returns the list of best book awards (nominations) matching the specified filters (any combination of work_id, username, topic).",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Bestbook.get_awards",
+    "get_awards",
+    "work_id",
+    "username",
+    "topic"
+   ],
+   "own_identifiers": [
+    "Bestbook.get_awards",
+    "get_awards"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests patch 'openlibrary.core.bestbook.Bestbook.get_awards' (unread test and duplicate tests).",
+   "grep_hits": [
+    "Bestbook.get_awards",
+    "get_awards",
+    "work_id",
+    "username",
+    "topic"
+   ],
+   "inferable": false,
+   "inferable_reason": "The get_awards signature and list return type appear elsewhere only as references.",
+   "visibility": "visible",
+   "selected_hidden": true,
+   "leaked_in_agent_spec": true
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "Method `Bestbook.get_leaderboard(cls)` -> `list[dict]` in `openlibrary/core/bestbook.py`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Bestbook.get_leaderboard"
+   ],
+   "own_identifiers": [
+    "Bestbook.get_leaderboard"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "get_leaderboard is not referenced in any test.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The method signature appears elsewhere only as a reference.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`Bestbook.get_leaderboard` returns the leaderboard of best books, aggregated as work_id plus award count, ordered by count descending.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Bestbook.get_leaderboard",
+    "work_id"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "The leaderboard is not tested.",
+   "grep_hits": [
+    "work_id"
+   ],
+   "inferable": false,
+   "inferable_reason": "The leaderboard aggregation and ordering are not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "Method `Bestbook.prepare_query(cls, select (str, default \"*\"), work_id (str | None), username (str | None), topic (str | None))` -> `tuple[str, dict]`: builds the SQL query string and its bound variables for fetching awards matching the specified filters.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Bestbook.prepare_query",
+    "select",
+    "*",
+    "work_id",
+    "username",
+    "topic"
+   ],
+   "own_identifiers": [
+    "Bestbook.prepare_query",
+    "select"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "prepare_query is not referenced in any test.",
+   "grep_hits": [
+    "work_id",
+    "username",
+    "topic"
+   ],
+   "inferable": false,
+   "inferable_reason": "prepare_query is not mentioned anywhere else.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D11",
+   "stage": "application_design",
+   "text": "New method `Bookshelves.user_has_read_work(cls, username (str), work_id (str))` -> `bool` in `openlibrary/core/bookshelves.py`: checks whether the user has marked the work as \"Already Read\".",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Bookshelves.user_has_read_work",
+    "openlibrary/core/bookshelves.py",
+    "username",
+    "work_id"
+   ],
+   "own_identifiers": [
+    "Bookshelves.user_has_read_work",
+    "openlibrary/core/bookshelves.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests patch 'openlibrary.core.bookshelves.Bookshelves.user_has_read_work'.",
+   "grep_hits": [
+    "Bookshelves.user_has_read_work",
+    "username",
+    "work_id"
+   ],
+   "inferable": false,
+   "inferable_reason": "The file location and method definition are not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D12",
+   "stage": "application_design",
+   "text": "New methods on `Work` in `openlibrary/core/models.py`: `Work.get_awards(self)` -> `list` (best book awards recorded for this work); `Work.check_if_user_awarded(self, username (str))` -> `bool` (whether the given patron has nominated this work); `Work.get_award_by_username(self, username (str))` -> award record or None (the award this patron gave this work).",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Work.get_awards",
+    "Work.check_if_user_awarded",
+    "Work.get_award_by_username",
+    "openlibrary/core/models.py",
+    "username"
+   ],
+   "own_identifiers": [
+    "Work.get_awards",
+    "Work.check_if_user_awarded",
+    "Work.get_award_by_username",
+    "openlibrary/core/models.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Work model methods are not referenced in any test.",
+   "grep_hits": [
+    "username"
+   ],
+   "inferable": false,
+   "inferable_reason": "The Work method names and the models.py location appear elsewhere only as references.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When the work has no key, `Work.get_awards` returns an empty list, `Work.check_if_user_awarded` returns False, and `Work.get_award_by_username` returns None (it also returns None when there is no such award).",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Work.get_awards",
+    "Work.check_if_user_awarded",
+    "Work.get_award_by_username"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Work method edge cases are not tested.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The behaviour when a work has no key is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D13",
+   "stage": "application_design",
+   "text": "New class `bestbook_award` in `openlibrary/plugins/openlibrary/api.py` (API endpoint class for managing Best Book Award nominations) with method `bestbook_award.POST(self, work_id (str))` returning a JSON string; adds, updates, or removes a Best Book award for an authenticated user.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "bestbook_award",
+    "bestbook_award.POST",
+    "openlibrary/plugins/openlibrary/api.py",
+    "work_id"
+   ],
+   "own_identifiers": [
+    "bestbook_award",
+    "bestbook_award.POST",
+    "openlibrary/plugins/openlibrary/api.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests import bestbook_award from openlibrary.plugins.openlibrary.api and call bestbook_award().POST(WORK_ID).",
+   "grep_hits": [
+    "bestbook_award",
+    "work_id"
+   ],
+   "inferable": false,
+   "inferable_reason": "The class name appears elsewhere only as a reference.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D14",
+   "stage": "application_design",
+   "text": "New class `bestbook_count` in `openlibrary/plugins/openlibrary/api.py` (API endpoint class for retrieving award counts) with method `bestbook_count.GET(self)` returning a JSON string with the count of best book awards matching the specified filter criteria.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "bestbook_count",
+    "bestbook_count.GET",
+    "openlibrary/plugins/openlibrary/api.py"
+   ],
+   "own_identifiers": [
+    "bestbook_count",
+    "bestbook_count.GET"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests import bestbook_count and call bestbook_count().GET().",
+   "grep_hits": [
+    "bestbook_count"
+   ],
+   "inferable": false,
+   "inferable_reason": "The class name appears elsewhere only as a reference.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D15",
+   "stage": "application_design",
+   "text": "The award endpoint obtains the current user via `openlibrary.accounts.get_current_user()`, looked up on the `openlibrary.accounts` module at call time so that patching `openlibrary.accounts.get_current_user` takes effect.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "openlibrary.accounts.get_current_user",
+    "openlibrary.accounts"
+   ],
+   "own_identifiers": [
+    "openlibrary.accounts.get_current_user",
+    "openlibrary.accounts"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests patch 'openlibrary.accounts.get_current_user' to return FakeUser or None.",
+   "grep_hits": [
+    "openlibrary.accounts.get_current_user",
+    "openlibrary.accounts"
+   ],
+   "inferable": false,
+   "inferable_reason": "How the current user is looked up is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When the request does not come from an authenticated patron (there is no current user), the award endpoint must respond with a JSON object whose `errors` value contains the message `\"Authentication failed\"`.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "errors",
+    "Authentication failed"
+   ],
+   "own_identifiers": [
+    "errors",
+    "Authentication failed"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_award_not_authenticated asserts that 'Authentication failed' is in result.get('errors').",
+   "grep_hits": [
+    "errors",
+    "Authentication failed"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact authentication error message is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The user object may expose only `key`, of the form `/users/{key}`; the `username` passed on is the final path segment of that key (`testuser` for a user created with key `testuser`).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "key",
+    "/users/{key}",
+    "username",
+    "testuser"
+   ],
+   "own_identifiers": [
+    "key",
+    "/users/{key}",
+    "testuser"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "FakeUser exposes only key '/users/testuser'. The edition_key test asserts kwargs username=='testuser'.",
+   "grep_hits": [
+    "key",
+    "/users/{key}",
+    "username",
+    "testuser"
+   ],
+   "inferable": false,
+   "inferable_reason": "Deriving the username from the user key is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Request parameters are read through `web.input`, supplying a default for every expected field as keyword arguments: `op` defaults to `\"add\"`, and `edition_key`, `topic` and `comment` are also given defaults, so that a request carrying only `op` still exposes every field. A `None` value for `comment` or `edition_key` must be handled without error.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "web.input",
+    "op",
+    "add",
+    "edition_key",
+    "topic",
+    "comment",
+    "None"
+   ],
+   "own_identifiers": [
+    "web.input"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The mock web.input returns kwargs|data. The removal test supplies only op, so defaults passed as kwargs are needed. The unread and not_authenticated tests pass comment=None and edition_key=None.",
+   "grep_hits": [
+    "web.input",
+    "add",
+    "edition_key",
+    "topic",
+    "comment",
+    "None"
+   ],
+   "inferable": false,
+   "inferable_reason": "The use of web.input with defaults, including op defaulting to add, is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "When `edition_key` is provided, it is an OLID-style key whose numeric id is used as the edition identifier, as an integer (e.g. `\"OL42M\"` yields edition id `42`); when absent, the nomination is recorded with no edition.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "edition_key",
+    "OL42M",
+    "42"
+   ],
+   "own_identifiers": [
+    "OL42M",
+    "42"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_award_edition_key_parsed_to_numeric_id asserts kwargs edition_id == 42 for 'OL42M'.",
+   "grep_hits": [
+    "edition_key",
+    "OL42M"
+   ],
+   "inferable": false,
+   "inferable_reason": "The rule for parsing edition_key into an integer id is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "For `op` of `\"add\"` or `\"update\"`, the award endpoint records the nomination through the nomination-recording method of `Bestbook`, supplying by parameter name the `username`, the `work_id` from the path unchanged, the request `topic` and `comment`, and the integer edition identifier, and responds with a JSON object `{\"success\": true, \"award\": <value>}` where `<value>` is the value returned by that method.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "op",
+    "add",
+    "update",
+    "Bestbook.add",
+    "username",
+    "work_id",
+    "topic",
+    "comment",
+    "edition_id",
+    "success",
+    "award"
+   ],
+   "own_identifiers": [
+    "success",
+    "award"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_add_award asserts result['success'] and result['award']. The edition_key test checks the add kwargs username, work_id, topic, comment and edition_id.",
+   "grep_hits": [
+    "add",
+    "Bestbook.add",
+    "username",
+    "work_id",
+    "topic",
+    "comment",
+    "edition_id",
+    "success",
+    "award"
+   ],
+   "inferable": false,
+   "inferable_reason": "The response shape with success and award keys is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "For `op` of `\"add\"` or `\"update\"`, the award endpoint records the nomination through `Bestbook.add`, supplying by parameter name the `username`, the `work_id` from the path unchanged, the request `topic` and `comment`, and the integer `edition_id`, and responds with a JSON object `{\"success\": true, \"award\": <value>}` where `<value>` is the value returned by `Bestbook.add`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "For `op` of `\"remove\"`, the award endpoint removes the patron's nomination for that work via `Bestbook.remove`, passing the username and the work id, and responds with a JSON object `{\"success\": true, \"rows\": <int>}` where `<int>` is the value returned by `Bestbook.remove`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "op",
+    "remove",
+    "Bestbook.remove",
+    "username",
+    "work_id",
+    "success",
+    "rows"
+   ],
+   "own_identifiers": [
+    "rows"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_award_removal asserts result['success'] and result['rows']==1.",
+   "grep_hits": [
+    "remove",
+    "Bestbook.remove",
+    "username",
+    "work_id",
+    "success",
+    "rows"
+   ],
+   "inferable": false,
+   "inferable_reason": "The response shape with the rows key is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "For `op` of `\"remove\"`, the award endpoint removes the patron's nomination for that work via `Bestbook.remove(username, work_id=...)` and responds with a JSON object `{\"success\": true, \"rows\": <int>}` where `<int>` is the value returned by `Bestbook.remove`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "`Bestbook.add` establishes whether the patron has marked the work as \"Already Read\" through `Bookshelves.user_has_read_work(username, work_id)`; when the patron has not, it raises `Bestbook.AwardConditionsError` whose message includes the user-facing text `\"Only books which have been marked as read may be given awards\"`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Bestbook.add",
+    "Bookshelves.user_has_read_work",
+    "Bestbook.AwardConditionsError",
+    "Already Read",
+    "Only books which have been marked as read may be given awards"
+   ],
+   "own_identifiers": [
+    "Only books which have been marked as read may be given awards"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_add_unread_award patches user_has_read_work to False and asserts the 'Only books which have been marked as read may be given awards' message in errors.",
+   "grep_hits": [
+    "Bestbook.add",
+    "Bookshelves.user_has_read_work",
+    "Bestbook.AwardConditionsError",
+    "Only books which have been marked as read may be given awards"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact error message text is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "The nomination-recording method of `Bestbook` must raise `Bestbook.AwardConditionsError` when the patron has already nominated the given work (duplicate nomination by the same patron).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Bestbook.add",
+    "Bestbook.AwardConditionsError"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_add_raises_on_duplicate_work expects AwardConditionsError to be raised.",
+   "grep_hits": [
+    "Bestbook.add",
+    "Bestbook.AwardConditionsError"
+   ],
+   "inferable": true,
+   "inferable_reason": "F12 and F13 describe a duplicate-work check whose failure raises AwardConditionsError.",
+   "visibility": "visible",
+   "original_text": "`Bestbook.add` must raise `Bestbook.AwardConditionsError` when the patron has already nominated the given work (duplicate nomination by the same patron).",
+   "selected_hidden": false
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "The nomination-recording method of `Bestbook` must raise `Bestbook.AwardConditionsError` when the patron has already used the given topic for a different work.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Bestbook.add",
+    "Bestbook.AwardConditionsError"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_add_raises_on_duplicate_topic expects AwardConditionsError to be raised.",
+   "grep_hits": [
+    "Bestbook.add",
+    "Bestbook.AwardConditionsError"
+   ],
+   "inferable": true,
+   "inferable_reason": "F12 and F13 describe a duplicate-topic check whose failure raises AwardConditionsError.",
+   "visibility": "visible",
+   "original_text": "`Bestbook.add` must raise `Bestbook.AwardConditionsError` when the patron has already used the given topic for a different work.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "The nomination-recording method of `Bestbook` establishes both duplicate conditions from the patron's existing nominations obtained through the `Bestbook` method that lists matching nominations, called with keyword arguments only (it may be replaced by a callable that accepts only `**kw`): the duplicate-work check passes `work_id` as a keyword and the duplicate-topic check passes `topic` as a keyword.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Bestbook.add",
+    "Bestbook.get_awards",
+    "get_awards",
+    "**kw",
+    "work_id",
+    "topic"
+   ],
+   "own_identifiers": [
+    "**kw"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "In the duplicate tests, get_awards is replaced by `lambda **kw` that checks kw.get('work_id') and kw.get('topic').",
+   "grep_hits": [
+    "Bestbook.add",
+    "Bestbook.get_awards",
+    "get_awards",
+    "**kw",
+    "work_id",
+    "topic"
+   ],
+   "inferable": false,
+   "inferable_reason": "The requirement to call get_awards with keyword arguments only is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "`Bestbook.add` establishes both duplicate conditions from the patron's existing nominations obtained through `Bestbook.get_awards`, called with keyword arguments only (it may be replaced by a callable that accepts only `**kw`): the duplicate-work check passes `work_id` as a keyword and the duplicate-topic check passes `topic` as a keyword.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "`Bestbook.add` must run all validation (`Bookshelves.user_has_read_work`, then the duplicate-work and duplicate-topic checks via `get_awards`) before any database access, so that when `Bookshelves.user_has_read_work` and `Bestbook.get_awards` are the only things patched and no database is reachable, a failing condition surfaces as `Bestbook.AwardConditionsError` and never as a database error.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Bestbook.add",
+    "Bookshelves.user_has_read_work",
+    "get_awards",
+    "Bestbook.get_awards",
+    "Bestbook.AwardConditionsError"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The duplicate tests and the unread test patch only user_has_read_work and get_awards, with no DB available, and expect AwardConditionsError.",
+   "grep_hits": [
+    "Bestbook.add",
+    "Bookshelves.user_has_read_work",
+    "get_awards",
+    "Bestbook.get_awards",
+    "Bestbook.AwardConditionsError"
+   ],
+   "inferable": false,
+   "inferable_reason": "The ordering of validation before database access is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F14",
+   "stage": "functional_design",
+   "text": "When `Bestbook.AwardConditionsError` is raised while the award endpoint handles a request, the endpoint must catch it and respond with a JSON object whose `errors` value contains the message carried by the raised error.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Bestbook.AwardConditionsError",
+    "errors"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_award_limit raises AwardConditionsError from the mocked add and asserts the message is in result['errors'].",
+   "grep_hits": [
+    "Bestbook.AwardConditionsError",
+    "errors"
+   ],
+   "inferable": false,
+   "inferable_reason": "That the endpoint catches the error and returns its message under errors is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F15",
+   "stage": "functional_design",
+   "text": "`Bestbook.add` must be callable with only the `username`, `work_id` and `topic` keyword arguments; `comment` defaults to an empty string and `edition_id` to `None`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Bestbook.add",
+    "username",
+    "work_id",
+    "topic",
+    "comment",
+    "edition_id",
+    "None"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The duplicate tests call Bestbook.add(username=..., work_id=..., topic=...) only.",
+   "grep_hits": [
+    "Bestbook.add",
+    "username",
+    "work_id",
+    "topic",
+    "comment",
+    "edition_id",
+    "None"
+   ],
+   "inferable": false,
+   "inferable_reason": "The None default for edition_id is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F16",
+   "stage": "functional_design",
+   "text": "The count endpoint responds with a JSON object `{\"count\": <int>}` whose value is obtained from `Bestbook.get_count` for the request filters.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "count",
+    "Bestbook.get_count",
+    "work_id",
+    "username",
+    "topic"
+   ],
+   "own_identifiers": [
+    "count"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_bestbook_count asserts result['count']==5 from the mocked get_count.",
+   "grep_hits": [
+    "count",
+    "Bestbook.get_count",
+    "work_id",
+    "username",
+    "topic"
+   ],
+   "inferable": false,
+   "inferable_reason": "The count response key is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "The count endpoint responds with a JSON object `{\"count\": <int>}` whose value is obtained from `Bestbook.get_count(work_id=..., username=..., topic=...)` for the request filters.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F17",
+   "stage": "functional_design",
+   "text": "Treat `work_id` as an opaque string and pass it through unchanged (callers may supply values like `OL123W`); do not convert or normalize it to an integer. Internal calls forward it as the `work_id=` keyword argument (and `topic=` for topic queries).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "work_id",
+    "OL123W",
+    "work_id=",
+    "topic="
+   ],
+   "own_identifiers": [
+    "work_id",
+    "OL123W",
+    "work_id=",
+    "topic="
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The edition_key test asserts kwargs work_id == 'OL123W'. The duplicate tests use the work_id= and topic= kwargs in their lambdas.",
+   "grep_hits": [
+    "work_id",
+    "OL123W",
+    "work_id=",
+    "topic="
+   ],
+   "inferable": false,
+   "inferable_reason": "The opaque-string treatment of work_id and the OL123W example are not fully stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": true,
+   "leaked_in_agent_spec": true
+  },
+  {
+   "id": "F18",
+   "stage": "functional_design",
+   "text": "`bestbook_award.POST` and the count endpoint's GET handler must return the response as an object indexable by `'rawtext'`, whose `rawtext` entry is the JSON body as a string, so that applying `json.loads` to the `['rawtext']` entry yields the response dict.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "bestbook_award.POST",
+    "bestbook_count.GET",
+    "rawtext",
+    "json.loads"
+   ],
+   "own_identifiers": [
+    "rawtext",
+    "json.loads"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "All endpoint tests do json.loads(...POST(WORK_ID)['rawtext']) or json.loads(...GET()['rawtext']).",
+   "grep_hits": [
+    "rawtext",
+    "json.loads"
+   ],
+   "inferable": false,
+   "inferable_reason": "The rawtext return wrapper is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "`bestbook_award.POST` and `bestbook_count.GET` must return the response as an object indexable by `'rawtext'`, whose `rawtext` entry is the JSON body as a string, so that applying `json.loads` to the `['rawtext']` entry yields the response dict.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F19",
+   "stage": "functional_design",
+   "text": "The new `Bookshelves` read-check method (taking `username` and `work_id`) derives its result from `Bookshelves.get_users_read_status_of_work` called with the same `username` and `work_id`, returning `True` only when that status equals the \"Already Read\" preset bookshelf (a status of 3 means read; 2 does not), and `False` otherwise.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Bookshelves.user_has_read_work",
+    "Bookshelves.get_users_read_status_of_work",
+    "username",
+    "work_id",
+    "True",
+    "False",
+    "Already Read",
+    "3",
+    "2"
+   ],
+   "own_identifiers": [
+    "Bookshelves.get_users_read_status_of_work",
+    "True",
+    "False",
+    "3",
+    "2"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Wherever user_has_read_work is exercised it is patched directly, and Bestbook.add is mocked elsewhere. The get_users_read_status_of_work-based logic is never exercised.",
+   "grep_hits": [
+    "Bookshelves.user_has_read_work",
+    "Bookshelves.get_users_read_status_of_work",
+    "username",
+    "work_id",
+    "True",
+    "False"
+   ],
+   "inferable": false,
+   "inferable_reason": "The delegate method and the status values (3 means read) are not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "`Bookshelves.user_has_read_work(username, work_id)` derives its result from `Bookshelves.get_users_read_status_of_work` called with the same `username` and `work_id`, returning `True` only when that status equals the \"Already Read\" preset bookshelf (a status of 3 means read; 2 does not), and `False` otherwise.",
+   "selected_hidden": false
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+# AI-DLC SWE Workflow Overview
+
+**Purpose**: Technical reference for the AI model to understand the complete workflow structure.
+
+AI-DLC SWE is AI-DLC v1.0.1 refined for implementing one change (one pull request) in an existing
+repository. The stages are fixed; none is skipped.
+
+## The Two Phases:
+• **INCEPTION PHASE**: Planning and architecture (Workspace Detection, Reverse Engineering, Requirements Analysis, Workflow Planning, Application Design)
+• **CONSTRUCTION PHASE**: Design, implementation, build and test for the single unit `main` (Functional Design, Code Generation, Build and Test)
+
+## The Workflow:
+• **Workspace Detection** → **Reverse Engineering** → **Requirements Analysis** → **Workflow Planning** → **Application Design** → **Functional Design** → **Code Generation** (Planning, Generation) → **Build and Test** → finish
+
+## Gates (where you end your turn and wait for the user):
+• **Reverse Engineering**: completion message, wait for approval
+• **Requirements Analysis**: question file (when information is missing), then completion message and approval
+• **Workflow Planning**: completion message and approval
+• **Application Design**: question file in the plan (when information is missing), then completion message and approval
+• **Functional Design**: question file in the plan (when information is missing), then completion message and approval
+• **Code Generation**: plan completion message and approval (Part 1), then code completion message and approval (Part 2)
+• **Build and Test**: completion message and approval, then call the finish tool
+• Workspace Detection proceeds automatically without a gate.
+
+## Your Counterpart's Role:
+• **Answers questions** in question files using [Answer]: tags with letter choices (A, B, C, D, E)
+• **Option "Other"** is used to give a custom answer when the provided options do not match
+• **Reviews and approves** each stage before you proceed, or requests changes
+
+## AI-DLC SWE Workflow:
+
+```mermaid
+flowchart TD
+    Start(["User Request"])
+
+    subgraph INCEPTION["🔵 INCEPTION PHASE"]
+        WD["Workspace Detection"]
+        RE["Reverse Engineering"]
+        RA["Requirements Analysis"]
+        WP["Workflow Planning"]
+        AD["Application Design"]
+    end
+
+    subgraph CONSTRUCTION["🟢 CONSTRUCTION PHASE"]
+        FD["Functional Design"]
+        CG["Code Generation"]
+        BT["Build and Test"]
+    end
+
+    Start --> WD --> RE --> RA --> WP --> AD --> FD --> CG --> BT --> End(["Complete"])
+```
+
+**Text alternative**: Workspace Detection, Reverse Engineering, Requirements Analysis, Workflow Planning,
+Application Design (INCEPTION), then Functional Design, Code Generation, Build and Test (CONSTRUCTION).
+
+## Key Principles:
+• **Fixed stages**: every stage above executes
+• **Questions only in question files**: never ask questions in chat
+• **Wait at every gate**: do not proceed without explicit approval
+• **Audit trail**: log every user input verbatim in `aidlc-docs/audit.md`
+• **Code in the repository, documents in `aidlc-docs/`**

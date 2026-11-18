@@ -1,0 +1,765 @@
+{
+ "summary": {
+  "instance_id": "instance_future-architect__vuls-d18e7a751d07260d75ce3ba0cd67c4a6aebfd967",
+  "n_atoms": 19,
+  "n_test_coupled": 17,
+  "n_eligible": 11,
+  "hidden": [
+   "D1",
+   "F3",
+   "F8"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 2
+  },
+  "flipped": [
+   {
+    "id": "F14",
+    "reason": "leaks after a rewrite retry"
+   },
+   {
+    "id": "F4",
+    "reason": "leaks after a rewrite retry"
+   },
+   {
+    "id": "F6",
+    "reason": "leaks after a rewrite retry"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide a parser library that converts a Trivy vulnerability report (the JSON array of `Results` produced by Trivy) into a Vuls `models.ScanResult`. Users can then use Trivy for scanning and Vuls for centralized reporting and analysis without manually transforming the reports or writing custom bridge scripts. For every result, the parser walks the vulnerabilities and converts each one into Vuls structures: package name and installed version, fixed version or not-yet-fixed status, severity, title, description, and reference links.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "models.ScanResult",
+    "Results"
+   ],
+   "own_identifiers": [
+    "models.ScanResult",
+    "Results"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParse feeds Trivy JSON to Parse and compares the whole resulting models.ScanResult (packages, CVEs, fixed versions, severity, title, summary, references) against expected values.",
+   "grep_hits": [
+    "models.ScanResult"
+   ],
+   "inferable": true,
+   "inferable_reason": "D1, F1 and the F-atoms on field mapping together state that the parser converts Trivy Results bytes into a models.ScanResult. They also list which vulnerability fields are converted.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The parser distinguishes operating-system package results from language/library results based on the result's `Type`. OS package types populate the scan result's package list and scan-context fields. Non-OS types are treated as scanned libraries.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "Type"
+   ],
+   "own_identifiers": [
+    "Type"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "In TestParse, the alpine results populate Packages and Family/ServerName. The npm/composer/bundler/pipenv results instead appear only in LibraryFixedIns/LibraryScanners.",
+   "grep_hits": [
+    "Type"
+   ],
+   "inferable": true,
+   "inferable_reason": "F9 and F10 already define OS-family versus library handling based on the result Type.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Introduce an exported function `Parse` in `contrib/trivy/parser/parser.go` with signature `Parse(vulnJSON []byte, scanResult *models.ScanResult) (*models.ScanResult, error)`. It takes the raw Trivy report bytes and a caller-supplied destination scan result, populates the scan result, and returns it.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Parse",
+    "contrib/trivy/parser/parser.go",
+    "vulnJSON",
+    "scanResult",
+    "models.ScanResult"
+   ],
+   "own_identifiers": [
+    "Parse",
+    "contrib/trivy/parser/parser.go",
+    "vulnJSON",
+    "scanResult"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParse cases carry vulnJSON []byte and scanResult *models.ScanResult and compare against an expected *models.ScanResult, so the test calls Parse(vulnJSON, scanResult) with this signature.",
+   "grep_hits": [
+    "Parse",
+    "vulnJSON",
+    "scanResult",
+    "models.ScanResult"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact function name, file path, parameter names and signature are defined only here.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The new Go package at `contrib/trivy/parser` must be declared as `package parser`.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "contrib/trivy/parser",
+    "package parser"
+   ],
+   "own_identifiers": [
+    "contrib/trivy/parser",
+    "package parser"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test file contrib/trivy/parser/parser_test.go declares `package parser` and calls Parse unqualified.",
+   "grep_hits": [
+    "contrib/trivy/parser",
+    "package parser"
+   ],
+   "inferable": true,
+   "inferable_reason": "D1 places the code in contrib/trivy/parser/parser.go, and Go convention forces the package name parser.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Provide an exported helper `IsTrivySupportedOS(family string) bool` in the new `contrib/trivy/parser` package. It returns true if the given Trivy result type string is a supported operating-system family.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "IsTrivySupportedOS",
+    "family",
+    "contrib/trivy/parser/parser.go"
+   ],
+   "own_identifiers": [
+    "IsTrivySupportedOS",
+    "family"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "IsTrivySupportedOS is not referenced anywhere in the test patch.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The helper's exact name and signature (family string) bool are defined only here; F8 only references the name.",
+   "visibility": "visible",
+   "original_text": "Provide an exported helper `IsTrivySupportedOS(family string) bool` in `contrib/trivy/parser/parser.go`. It returns true if the given Trivy result type string is a supported operating-system family.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The parser function unmarshals the bytes as a Trivy `Results` list. If the JSON cannot be unmarshalled, it returns a nil result and the error.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Parse",
+    "Results"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No visible TestParse case supplies invalid JSON or asserts a nil result plus error.",
+   "grep_hits": [
+    "Parse"
+   ],
+   "inferable": false,
+   "inferable_reason": "The rule of returning a nil result plus the error on an unmarshal failure is stated nowhere else.",
+   "visibility": "visible",
+   "original_text": "`Parse` unmarshals the bytes as a Trivy `Results` list. If the JSON cannot be unmarshalled, it returns a nil result and the error.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "For each `Vulnerabilities[]` entry, create a `models.VulnInfo` in `ScannedCves`, keyed by the vulnerability identifier (`VulnerabilityID`, e.g. a CVE id or a native advisory id), and set its `CveID` to that identifier. If the identifier was already seen, reuse the existing `VulnInfo`. Multiple affected packages sharing the same identifier are merged into the single `VulnInfo` for that identifier.",
+   "sources": [
+    "requirements",
+    "problem_statement",
+    "interface"
+   ],
+   "identifiers": [
+    "Vulnerabilities",
+    "models.VulnInfo",
+    "VulnerabilityID",
+    "ScannedCves",
+    "CveID"
+   ],
+   "own_identifiers": [
+    "Vulnerabilities",
+    "models.VulnInfo",
+    "VulnerabilityID",
+    "ScannedCves",
+    "CveID"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected ScannedCves is keyed by VulnerabilityID (e.g. \"CVE-2020-1967\") with CveID set to the same value, one VulnInfo per id.",
+   "grep_hits": [
+    "Vulnerabilities",
+    "models.VulnInfo",
+    "VulnerabilityID",
+    "ScannedCves",
+    "CveID"
+   ],
+   "inferable": false,
+   "inferable_reason": "Keying ScannedCves by VulnerabilityID, setting CveID and merging entries are not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Each created `VulnInfo` carries exactly one `models.Confidence`. Its `Score` equals `100` and its `DetectionMethod` equals the string `\"TrivyMatch\"`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "VulnInfo",
+    "models.Confidence",
+    "Score",
+    "100",
+    "DetectionMethod",
+    "TrivyMatch"
+   ],
+   "own_identifiers": [
+    "models.Confidence",
+    "Score",
+    "100",
+    "DetectionMethod",
+    "TrivyMatch"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Every expected VulnInfo has Confidences{{Score: 100, DetectionMethod: \"TrivyMatch\"}}.",
+   "grep_hits": [
+    "VulnInfo",
+    "models.Confidence",
+    "Score",
+    "100",
+    "DetectionMethod",
+    "TrivyMatch"
+   ],
+   "inferable": false,
+   "inferable_reason": "The Confidence score of 100 and the TrivyMatch detection method are specific values stated only here.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "For each vulnerability, append a `models.PackageFixStatus` to the `VulnInfo`'s `AffectedPackages`, with `Name` set to the Trivy `PkgName` and `FixedIn` set to the Trivy `FixedVersion`. When `FixedVersion` is empty, set `NotFixedYet` to `true` and `FixState` to `\"Affected\"`. Otherwise, leave `NotFixedYet` as `false` and `FixState` as the empty string.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "models.PackageFixStatus",
+    "VulnInfo",
+    "AffectedPackages",
+    "Name",
+    "PkgName",
+    "FixedIn",
+    "FixedVersion",
+    "NotFixedYet",
+    "FixState",
+    "Affected"
+   ],
+   "own_identifiers": [
+    "models.PackageFixStatus",
+    "AffectedPackages",
+    "Name",
+    "PkgName",
+    "FixedIn",
+    "FixedVersion",
+    "NotFixedYet",
+    "FixState",
+    "Affected"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected AffectedPackages entries are PackageFixStatus{Name, FixedIn}. The urllib3 CVE-2019-11236 entry has NotFixedYet: true, FixState: \"Affected\", FixedIn: \"\"; the others have false and \"\".",
+   "grep_hits": [
+    "models.PackageFixStatus",
+    "VulnInfo",
+    "AffectedPackages",
+    "Name",
+    "PkgName",
+    "FixedIn",
+    "FixedVersion",
+    "NotFixedYet",
+    "FixState",
+    "Affected"
+   ],
+   "inferable": false,
+   "inferable_reason": "The PackageFixStatus field mapping and FixState \"Affected\" are not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "`AffectedPackages` receives an entry for every vulnerability regardless of the result `Type`, including library-ecosystem results. For example, a cargo advisory with no `FixedVersion` yields an `AffectedPackages` entry with `NotFixedYet` true, in addition to its `LibraryFixedIns` entry.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "AffectedPackages",
+    "Type",
+    "FixedVersion",
+    "NotFixedYet",
+    "LibraryFixedIns"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Library CVEs (guzzlehttp/guzzle composer, lodash npm, urllib3 pipenv) have AffectedPackages entries in addition to LibraryFixedIns.",
+   "grep_hits": [
+    "AffectedPackages",
+    "Type",
+    "FixedVersion",
+    "NotFixedYet",
+    "LibraryFixedIns"
+   ],
+   "inferable": true,
+   "inferable_reason": "F4 already appends an AffectedPackages entry for each vulnerability without any Type condition, and F10 adds the LibraryFixedIns entry.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Store the per-vulnerability content in `VulnInfo.CveContents` under the map key `\"trivy\"`. Populate `Title` from the Trivy `Title`, `Summary` from the Trivy `Description`, and `Cvss3Severity` from the Trivy `Severity`. The severity string is carried through as provided (e.g. CRITICAL/HIGH/MEDIUM/LOW/UNKNOWN).",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "VulnInfo.CveContents",
+    "trivy",
+    "Title",
+    "Summary",
+    "Description",
+    "Cvss3Severity",
+    "Severity",
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW",
+    "UNKNOWN"
+   ],
+   "own_identifiers": [
+    "VulnInfo.CveContents",
+    "trivy",
+    "Title",
+    "Summary",
+    "Description",
+    "Cvss3Severity",
+    "Severity",
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW",
+    "UNKNOWN"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected CveContents use key \"trivy\" with Title, Summary (from Description) and Cvss3Severity carried as given (\"MEDIUM\", \"CRITICAL\", etc.).",
+   "grep_hits": [
+    "trivy",
+    "Title",
+    "Summary",
+    "Description",
+    "Cvss3Severity",
+    "Severity",
+    "CRITICAL",
+    "HIGH",
+    "MEDIUM",
+    "LOW",
+    "UNKNOWN"
+   ],
+   "inferable": false,
+   "inferable_reason": "The CveContents key \"trivy\" and the Title/Summary/Cvss3Severity mapping are specific to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "Convert the vulnerability's `References` into `models.References`. Each entry has `Source` set to the string `\"trivy\"` and `Link` set to the original reference URL. The reference links are de-duplicated, and the references for each vulnerability are sorted in ascending order by `Link`.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "References",
+    "models.References",
+    "Source",
+    "trivy",
+    "Link"
+   ],
+   "own_identifiers": [
+    "References",
+    "models.References",
+    "Source",
+    "Link"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected References are {Source: \"trivy\", Link: ...} in ascending Link order, compared via messagediff.",
+   "grep_hits": [
+    "References",
+    "models.References",
+    "Source",
+    "trivy",
+    "Link"
+   ],
+   "inferable": false,
+   "inferable_reason": "The reference Source value, de-duplication and sorting by Link are stated only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "The supported OS families recognized by `IsTrivySupportedOS` are the following identifiers exposed by the Trivy/fanal OS analyzer package: Alpine, Debian, Ubuntu, CentOS, RHEL, Fedora, Amazon Linux, Oracle Linux, Photon OS, SUSE/openSUSE (including Leap and Tumbleweed), SLES, and Windows.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "IsTrivySupportedOS",
+    "fanal"
+   ],
+   "own_identifiers": [
+    "fanal"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Alpine must be recognized as a supported OS: expected Family \"alpine\" and a Packages map for the alpine targets. npm/composer and similar must not be OS families.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The exact set of supported OS families is not derivable from other atoms.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "When a result's `Type` is a supported OS family, apply both of the following. Add the package to the scan result's `Packages` map keyed by package name, as a `models.Package` with `Name` and `Version` taken from the Trivy `PkgName`/`InstalledVersion`. Set the scan result's fields as follows: `Family` to the result `Type`, `ServerName` to the result `Target`, `ScannedBy` and `ScannedVia` to the string `\"trivy\"`, and `Optional` to a map containing the key `\"trivy-target\"` whose value is the result `Target`.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "Type",
+    "Packages",
+    "models.Package",
+    "Name",
+    "Version",
+    "PkgName",
+    "InstalledVersion",
+    "Family",
+    "ServerName",
+    "Target",
+    "ScannedBy",
+    "ScannedVia",
+    "trivy",
+    "Optional",
+    "trivy-target"
+   ],
+   "own_identifiers": [
+    "Packages",
+    "models.Package",
+    "Version",
+    "InstalledVersion",
+    "Family",
+    "ServerName",
+    "Target",
+    "ScannedBy",
+    "ScannedVia",
+    "Optional",
+    "trivy-target"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected result has ServerName set to the Target, Family \"alpine\", ScannedBy/ScannedVia \"trivy\", Optional {\"trivy-target\": Target} and Packages{\"openssl\": {Name, Version: \"1.1.1d-r3\"}}.",
+   "grep_hits": [
+    "Type",
+    "Packages",
+    "models.Package",
+    "Name",
+    "Version",
+    "PkgName",
+    "InstalledVersion",
+    "Family",
+    "ServerName",
+    "Target",
+    "ScannedBy",
+    "ScannedVia",
+    "trivy",
+    "Optional",
+    "trivy-target"
+   ],
+   "inferable": false,
+   "inferable_reason": "The Packages population and the ScanResult field assignments, including the trivy-target key, are defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "When a result's `Type` is not a supported OS family, treat the finding as a library result. Append a `models.LibraryFixedIn` to the `VulnInfo`'s `LibraryFixedIns` with `Key` set to the result `Type`, `Name` set to the `PkgName`, and `FixedIn` set to the `FixedVersion`. Accumulate the library (name and installed version) under a `models.LibraryScanner` keyed by the result `Target`.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "Type",
+    "models.LibraryFixedIn",
+    "VulnInfo",
+    "LibraryFixedIns",
+    "Key",
+    "Name",
+    "PkgName",
+    "FixedIn",
+    "FixedVersion",
+    "models.LibraryScanner",
+    "Target"
+   ],
+   "own_identifiers": [
+    "models.LibraryFixedIn",
+    "LibraryFixedIns",
+    "Key",
+    "models.LibraryScanner"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected LibraryFixedIns are {Key: \"composer\"/\"npm\"/\"bundler\"/\"pipenv\", Name, FixedIn}, and LibraryScanners are compared in the vuln-image case.",
+   "grep_hits": [
+    "Type",
+    "models.LibraryFixedIn",
+    "VulnInfo",
+    "LibraryFixedIns",
+    "Key",
+    "Name",
+    "PkgName",
+    "FixedIn",
+    "FixedVersion",
+    "models.LibraryScanner",
+    "Target"
+   ],
+   "inferable": false,
+   "inferable_reason": "The LibraryFixedIn field mapping (Key = Type) and the LibraryScanner keyed by Target are defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "After processing all results, do the following. Deduplicate each library scanner's libraries by name+version, and sort each scanner's libraries ascending by name. Sort the resulting `LibraryScanners` ascending by `Path` (the `Target`). Assign the collected `ScannedCves`, `Packages`, and `LibraryScanners` onto the returned scan result. The output is stably ordered and reproducible.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "LibraryScanners",
+    "Path",
+    "Target",
+    "ScannedCves",
+    "Packages"
+   ],
+   "own_identifiers": [
+    "LibraryScanners",
+    "Path"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "LibraryScanners and their Libs slices are compared exactly by messagediff after canonicalize, so ordering and dedup matter. ScannedCves and Packages are assigned onto the result.",
+   "grep_hits": [
+    "LibraryScanners",
+    "Path",
+    "Target",
+    "ScannedCves",
+    "Packages"
+   ],
+   "inferable": false,
+   "inferable_reason": "The dedup and sort rules for libraries and scanners are not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "The caller-supplied fields already present on the scan result (such as `JSONVersion` and `ServerUUID`) are preserved by the conversion.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "JSONVersion",
+    "ServerUUID"
+   ],
+   "own_identifiers": [
+    "JSONVersion",
+    "ServerUUID"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Input scanResult has JSONVersion: 1 and ServerUUID: \"uuid\", and the expected output retains both.",
+   "grep_hits": [
+    "JSONVersion",
+    "ServerUUID"
+   ],
+   "inferable": true,
+   "inferable_reason": "D1 says the caller-supplied scan result is populated and returned, and F14 forbids setting unlisted fields, so existing fields are preserved.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "Every result whose `Type` is not a supported OS family is handled through the library path, regardless of the specific ecosystem. Language/library ecosystems such as `npm`, `composer`, `pipenv`, `bundler`, and `cargo` are examples, not an exhaustive recognized set. A Trivy result whose `Type` is neither a supported OS family nor such an ecosystem does not cause the conversion to fail.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "Type",
+    "npm",
+    "composer",
+    "pipenv",
+    "bundler",
+    "cargo"
+   ],
+   "own_identifiers": [
+    "npm",
+    "composer",
+    "pipenv",
+    "bundler",
+    "cargo"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Multiple ecosystems (npm, composer, bundler, pipenv) all go through the library path, with Key set to the result Type in expected LibraryFixedIns.",
+   "grep_hits": [
+    "Type",
+    "npm",
+    "composer",
+    "pipenv",
+    "bundler",
+    "cargo"
+   ],
+   "inferable": true,
+   "inferable_reason": "F10 already says any non-OS Type is treated as a library result, which implies unknown types do not fail.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F14",
+   "stage": "functional_design",
+   "text": "Populate only the fields listed in the requirements and nothing else: `models.Package.Version` is the raw `InstalledVersion`, and `Release` stays empty. Each `CveContent` carries only `Title`, `Summary`, `Cvss3Severity`, and `References`; leave `Type`, `CveID`, and all other fields unset. `Optional` holds only the `\"trivy-target\"` key. Do not set `Platform`, `Container`, `ReportedAt`, `Errors`, or any other `ScanResult` field not named in the requirements.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "models.Package.Version",
+    "InstalledVersion",
+    "Release",
+    "CveContent",
+    "Title",
+    "Summary",
+    "Cvss3Severity",
+    "References",
+    "Type",
+    "CveID",
+    "Optional",
+    "trivy-target",
+    "Platform",
+    "Container",
+    "ReportedAt",
+    "Errors",
+    "ScanResult"
+   ],
+   "own_identifiers": [
+    "models.Package.Version",
+    "Release",
+    "CveContent",
+    "Platform",
+    "Container",
+    "ReportedAt",
+    "Errors",
+    "ScanResult"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The expected struct is compared field by field: Release is \"\", CveContent has only Title/Summary/Cvss3Severity/References, Optional holds only trivy-target, and no other ScanResult fields are set. canonicalize neutralizes only the CveContent Type/CveID, so any extra populated field fails the diff.",
+   "grep_hits": [
+    "InstalledVersion",
+    "Release",
+    "CveContent",
+    "Title",
+    "Summary",
+    "Cvss3Severity",
+    "References",
+    "Type",
+    "CveID",
+    "Optional",
+    "trivy-target",
+    "ScanResult"
+   ],
+   "inferable": false,
+   "inferable_reason": "The restriction that leaves Release, CveContent Type/CveID and other ScanResult fields unset is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+  Using materialised dataset at 
+/data/MMI/eungizoa/rllm-home/datasets/swebenchpro_v2_feat
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│   Benchmark       swebenchpro_v2_feat  (test, 6 examples)                    │
+│   Model           Qwen3.8-Flash-Next                                         │
+│   Agent           aidlc_exp.harness:AidlcOpenHandsHarness                    │
+│   Evaluator       per-task (135 tasks)                                       │
+│   Git history     hidden from the agent, restored for the verifier           │
+│   Network         off for the agent, on for the verifier                     │
+│   Sampling        {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20,           │
+│                   'min_p': 0.0, 'presence_penalty': 0.0,                     │
+│                   'repetition_penalty': 1.0, 'reasoning_effort': 'xhigh',    │
+│                   'chat_template_kwargs': {'enable_thinking': True}}         │
+│                   (gateway-enforced)                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Generating trajectories:   0%|          | 0/6 [00:00<?, ?it/s][32m[instance_element-hq__element-web-1216285ed2e82e62f8780b6702aa0f9abdda0b34-vnan:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2887s (setup=2s env_create=1s env_setup=0s env_install=0s agentflow=2871s [llm=2126s/143 steps] evaluator=4s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  17%|█▋        | 1/6 [48:07<4:00:36, 2887.24s/it][32m[instance_gravitational__teleport-1330415d33a27594c948a36d9d7701f496229e9f:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3424s (setup=5s env_create=1s env_setup=0s env_install=0s agentflow=3406s [llm=2827s/117 steps] evaluator=5s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  33%|███▎      | 2/6 [57:04<1:40:19, 1504.79s/it]WARNING:2026-11-15 13:23:39,472:[instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 149
+[33m[instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 5148s (setup=6s env_create=1s env_setup=0s env_install=0s agentflow=5121s [llm=4676s/149 steps] evaluator=8s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
+Generating trajectories:  50%|█████     | 3/6 [1:25:47<1:20:14, 1604.74s/it][32m[instance_gravitational__teleport-bb562408da4adeae16e025be65e170959d1ec492-vee9b09fb20c43af7e520f57e9239bbcf46b7113d:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 5543s (setup=9s env_create=1s env_setup=0s env_install=0s agentflow=5470s [llm=4046s/160 steps] evaluator=52s teardown=7s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  67%|██████▋   | 4/6 [1:32:23<37:34, 1127.32s/it]  WARNING:2026-11-15 13:42:46,764:[instance_element-hq__element-web-6961c256035bed0b7640a6e5907652c806968478-vnan:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 197
+[32m[instance_flipt-io__flipt-dae029cba7cdb98dfb1a6b416c00d324241e6063:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2874s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=2842s [llm=2008s/169 steps] evaluator=14s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  83%|████████▎ | 5/6 [1:44:58<16:33, 993.13s/it] [33m[instance_element-hq__element-web-6961c256035bed0b7640a6e5907652c806968478-vnan:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 3420s (setup=2s env_create=0s env_setup=0s env_install=0s agentflow=3377s [llm=2775s/197 steps] evaluator=20s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
+Generating trajectories: 100%|██████████| 6/6 [1:45:07<00:00, 658.34s/it]Generating trajectories: 100%|██████████| 6/6 [1:45:07<00:00, 1051.18s/it]
+╭──────────── Results ─────────────╮
+│   Accuracy        66.7%  (4/6)   │
+│   Errors          0              │
+╰──────────────────────────────────╯
+
+  Saved to 
+/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10c/rllm-c6-L2.js
+on
+

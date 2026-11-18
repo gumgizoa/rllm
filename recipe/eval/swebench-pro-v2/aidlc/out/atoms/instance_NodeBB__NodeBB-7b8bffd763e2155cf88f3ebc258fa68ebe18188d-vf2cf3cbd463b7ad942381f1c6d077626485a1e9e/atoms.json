@@ -1,0 +1,908 @@
+{
+ "summary": {
+  "instance_id": "instance_NodeBB__NodeBB-7b8bffd763e2155cf88f3ebc258fa68ebe18188d-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+  "n_atoms": 29,
+  "n_test_coupled": 28,
+  "n_eligible": 8,
+  "hidden": [
+   "D5",
+   "F7"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 1
+  },
+  "flipped": [
+   {
+    "id": "D2",
+    "reason": "leaks after a rewrite retry"
+   },
+   {
+    "id": "F11",
+    "reason": "leaks after a rewrite retry"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide a cohesive internal interface in the API utilities module for the API token lifecycle, so token management no longer needs ad hoc database operations spread across the codebase. The set of utilities covers: generating a token for a user, reading one or several tokens back, updating a token's description, deleting a token, listing existing tokens, and recording and reading when a token was last used, with the last-used helpers grouped with the rest of token management.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests exercise every lifecycle utility (generate, get, update, delete, list, log, getLastSeen) through api.utils.tokens.*, so a missing capability would fail a graded test.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "The capability set is fully restated by the namespace members in D1 and the behaviours in the F atoms, and D2 covers grouping the last-seen helpers with the rest.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "A token can carry an optional description, which may be supplied when the token is generated and can later be changed.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "generate({ uid: 0 }) is called without a description, so description must be optional. The .update() test sets description 'foobar' and asserts tokenObj.description === 'foobar'.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D5 marks description as optional on generate, and D6/F9 show it can be updated later.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "In `src/api/utils.js`, the API utilities module exposes a dedicated `tokens` namespace whose members are reached as `api.utils.tokens.list`, `api.utils.tokens.get`, `api.utils.tokens.generate`, `api.utils.tokens.update`, `api.utils.tokens.delete`, `api.utils.tokens.log` and `api.utils.tokens.getLastSeen` (i.e. `tokens.list`, `tokens.get`, `tokens.generate`, `tokens.update`, `tokens.delete`, `tokens.log`, `tokens.getLastSeen`).",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "src/api/utils.js",
+    "tokens",
+    "api.utils.tokens.list",
+    "api.utils.tokens.get",
+    "api.utils.tokens.generate",
+    "api.utils.tokens.update",
+    "api.utils.tokens.delete",
+    "api.utils.tokens.log",
+    "api.utils.tokens.getLastSeen",
+    "tokens.list",
+    "tokens.get",
+    "tokens.generate",
+    "tokens.update",
+    "tokens.delete",
+    "tokens.log",
+    "tokens.getLastSeen"
+   ],
+   "own_identifiers": [
+    "src/api/utils.js",
+    "tokens",
+    "api.utils.tokens.list",
+    "api.utils.tokens.get",
+    "api.utils.tokens.generate",
+    "api.utils.tokens.update",
+    "api.utils.tokens.delete",
+    "api.utils.tokens.log",
+    "api.utils.tokens.getLastSeen",
+    "tokens.list",
+    "tokens.get",
+    "tokens.generate",
+    "tokens.update",
+    "tokens.delete",
+    "tokens.log",
+    "tokens.getLastSeen"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests call api.utils.tokens.generate/list/get/update/delete/log/getLastSeen directly.",
+   "grep_hits": [
+    "tokens",
+    "api.utils.tokens.list",
+    "api.utils.tokens.get",
+    "api.utils.tokens.generate",
+    "api.utils.tokens.update",
+    "api.utils.tokens.delete",
+    "api.utils.tokens.log",
+    "api.utils.tokens.getLastSeen",
+    "tokens.list",
+    "tokens.get",
+    "tokens.generate",
+    "tokens.update",
+    "tokens.delete",
+    "tokens.log",
+    "tokens.getLastSeen"
+   ],
+   "inferable": false,
+   "inferable_reason": "The file path and the exact namespace member names are defined only here; mentions elsewhere are just references.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The last-seen utilities that the API utilities module currently exposes as `log` and `getLastSeen` are moved into the namespace and made available as `tokens.log` and `tokens.getLastSeen`, keeping the same recording and lookup behavior.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "log",
+    "getLastSeen",
+    "tokens.log",
+    "tokens.getLastSeen"
+   ],
+   "own_identifiers": [
+    "log",
+    "getLastSeen"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .log() and .getLastSeen() tests call api.utils.tokens.log and api.utils.tokens.getLastSeen.",
+   "grep_hits": [
+    "log",
+    "getLastSeen",
+    "tokens.log",
+    "tokens.getLastSeen"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom states that the module currently exposes top-level `log` and `getLastSeen` functions.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Signature of `tokens.list`: input `()`, output `Promise<object[]>`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "tokens.list",
+    "Promise<object[]>"
+   ],
+   "own_identifiers": [
+    "Promise<object[]>"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .list() test calls api.utils.tokens.list() with no arguments and asserts Array.isArray(tokens).",
+   "grep_hits": [
+    "tokens.list"
+   ],
+   "inferable": true,
+   "inferable_reason": "F11 says `list()` takes no arguments and resolves to an array of hydrated token objects.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "Signature of `tokens.get`: input `(tokens: string | string[])`, output `Promise<object | object[]>`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "tokens.get",
+    "(tokens: string | string[])",
+    "Promise<object | object[]>"
+   ],
+   "own_identifiers": [
+    "(tokens: string | string[])",
+    "Promise<object | object[]>"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .get() tests call get(token) with a string and get([token, second]) with an array, and assert the respective return shapes.",
+   "grep_hits": [
+    "tokens.get"
+   ],
+   "inferable": true,
+   "inferable_reason": "F6 specifies that a single string resolves to one object and an array resolves to an array of objects.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Signature of `tokens.generate`: input `({ uid: number, description: string })` (i.e. `generate({ uid, description? })` with `description` optional), output `Promise<string>`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "tokens.generate",
+    "({ uid: number, description: string })",
+    "generate({ uid, description? })",
+    "Promise<string>"
+   ],
+   "own_identifiers": [
+    "({ uid: number, description: string })",
+    "generate({ uid, description? })",
+    "Promise<string>"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests call generate({ uid: 0 }) and generate({ uid }), then use the resolved token string as the key in `token:${second}`.",
+   "grep_hits": [
+    "tokens.generate"
+   ],
+   "inferable": false,
+   "inferable_reason": "The object-parameter shape `{ uid, description? }` for generate is not stated anywhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "Signature of `tokens.update`: input `(token: string, { description: string })` (i.e. `update(token, { description })`), output `Promise<object>`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "tokens.update",
+    "(token: string, { description: string })",
+    "update(token, { description })",
+    "Promise<object>"
+   ],
+   "own_identifiers": [
+    "(token: string, { description: string })",
+    "update(token, { description })",
+    "Promise<object>"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .update() test calls update(token, { description: 'foobar' }) and asserts on the returned object's description, uid, timestamp and lastSeen.",
+   "grep_hits": [
+    "tokens.update"
+   ],
+   "inferable": true,
+   "inferable_reason": "F9 gives `update(token, { description })` and says it resolves to the hydrated object.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "Signature of `tokens.delete`: input `(token: string)` (i.e. `delete(token)`), output `Promise<void>`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "tokens.delete",
+    "(token: string)",
+    "delete(token)",
+    "Promise<void>"
+   ],
+   "own_identifiers": [
+    "delete(token)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .delete() test and afterEach both call api.utils.tokens.delete(token).",
+   "grep_hits": [
+    "tokens.delete",
+    "delete(token)"
+   ],
+   "inferable": true,
+   "inferable_reason": "F10 uses `delete(token)` with a token string; nothing is returned.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "Signature of `tokens.log`: input `(token: string)`, output `Promise<void>`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "tokens.log",
+    "(token: string)",
+    "Promise<void>"
+   ],
+   "own_identifiers": [
+    "(token: string)",
+    "Promise<void>"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .log() test calls api.utils.tokens.log(token).",
+   "grep_hits": [
+    "tokens.log"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom specifies log's parameter type or that it resolves to void.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "Signature of `tokens.getLastSeen`: input `(tokens: string[])`, output `Promise<number[]>`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "tokens.getLastSeen",
+    "(tokens: string[])",
+    "Promise<number[]>"
+   ],
+   "own_identifiers": [
+    "(tokens: string[])",
+    "Promise<number[]>"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests call getLastSeen([token]) and read time[0] from the resulting array.",
+   "grep_hits": [
+    "tokens.getLastSeen"
+   ],
+   "inferable": true,
+   "inferable_reason": "F14 says it takes an array of tokens and resolves to an aligned array of scores.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "Each token's record is persisted as a database object under the key `token:{token}` (where `{token}` is the token string) with fields `uid`, `description` and `timestamp`; hydrated token objects returned by the utilities carry `uid`, `description`, `timestamp` and `lastSeen`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "token:{token}",
+    "uid",
+    "description",
+    "timestamp",
+    "lastSeen"
+   ],
+   "own_identifiers": [
+    "token:{token}",
+    "uid",
+    "description",
+    "timestamp",
+    "lastSeen"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests check db.exists(`token:${second}`) and assert on tokenObj.uid, .description, .timestamp and returned.lastSeen.",
+   "grep_hits": [
+    "uid",
+    "description",
+    "timestamp",
+    "lastSeen"
+   ],
+   "inferable": true,
+   "inferable_reason": "F4 names the `token:{token}` record and its fields, and F8 adds `lastSeen` to the hydrated objects.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D11",
+   "stage": "application_design",
+   "text": "A creation-time sorted index named `tokens:createtime` is maintained, with score equal to the token's creation timestamp in milliseconds and member equal to the token string.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "tokens:createtime"
+   ],
+   "own_identifiers": [
+    "tokens:createtime"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .delete() test asserts db.sortedSetScore(`tokens:createtime`, token) is null, and the .list() test relies on ascending creation-time order. A differently named index would arguably still pass, so this coupling is weaker than for the other index names.",
+   "grep_hits": [
+    "tokens:createtime"
+   ],
+   "inferable": true,
+   "inferable_reason": "F4 names `tokens:createtime` and gives its score as the creation timestamp in ms.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D12",
+   "stage": "application_design",
+   "text": "A user ownership sorted set named `tokens:uid` is maintained, with score equal to the owner's `uid` (numeric) and member equal to the token string.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "tokens:uid",
+    "uid"
+   ],
+   "own_identifiers": [
+    "tokens:uid"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .generate() test asserts db.sortedSetScore(`tokens:uid`, second) == 0, and the .delete() test asserts that score is null after deletion.",
+   "grep_hits": [
+    "tokens:uid",
+    "uid"
+   ],
+   "inferable": true,
+   "inferable_reason": "F4 names `tokens:uid` with the owner's uid as score.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D13",
+   "stage": "application_design",
+   "text": "A last-seen sorted index named `tokens:lastSeen` is maintained, with score equal to the token's last usage time in milliseconds and member equal to the token string.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "tokens:lastSeen"
+   ],
+   "own_identifiers": [
+    "tokens:lastSeen"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .log() test asserts db.sortedSetScore(`tokens:lastSeen`, token) is truthy, and the .delete() test asserts it is null after deletion.",
+   "grep_hits": [
+    "tokens:lastSeen"
+   ],
+   "inferable": true,
+   "inferable_reason": "F13 names `tokens:lastSeen` with the current time in ms as score.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When `generate` is called with a `uid` of `0`, it creates the token without checking that a user exists (no existence validation) and resolves to the new token string.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "generate",
+    "uid",
+    "0"
+   ],
+   "own_identifiers": [
+    "0"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "beforeEach calls generate({ uid: 0 }), and the tests expect that token to exist with uid 0.",
+   "grep_hits": [
+    "generate",
+    "uid"
+   ],
+   "inferable": false,
+   "inferable_reason": "The special case of uid 0 skipping user-existence validation is stated nowhere else.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When `generate` is called with a non-zero `uid` that belongs to an existing user, it creates the token linked to that user and resolves to the newly created token string.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "generate",
+    "uid"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The 'create a token for a user that exists' test asserts parseInt(tokenObj.uid) === uid.",
+   "grep_hits": [
+    "generate",
+    "uid"
+   ],
+   "inferable": true,
+   "inferable_reason": "It follows from D5's string return type and F4's write of the owner uid, set against F3's rejection for non-existing users.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When `generate` is called with a non-zero `uid` that does not belong to any user, it rejects with an error whose message is exactly \"[[error:no-user]]\".",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "generate",
+    "uid",
+    "[[error:no-user]]"
+   ],
+   "own_identifiers": [
+    "[[error:no-user]]"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test asserts assert.rejects(generate({ uid: 123456789 }), { message: '[[error:no-user]]' }).",
+   "grep_hits": [
+    "generate",
+    "uid",
+    "[[error:no-user]]"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact error message is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "On generation, the record at `token:{token}` is written holding the owner `uid`, the optional `description`, and the current creation `timestamp`, and the token is added to `tokens:createtime` (score = creation timestamp in ms) and to `tokens:uid` (score = owner's `uid`).",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "token:{token}",
+    "uid",
+    "description",
+    "timestamp",
+    "tokens:createtime",
+    "tokens:uid"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .generate() test checks db.exists(`token:${second}`) and the tokens:uid score of 0; the .list() test depends on the createtime index and the stored timestamp.",
+   "grep_hits": [
+    "uid",
+    "description",
+    "timestamp",
+    "tokens:createtime",
+    "tokens:uid"
+   ],
+   "inferable": true,
+   "inferable_reason": "D10 to D12 define the record, its fields and the indexes with their scores, so generation must write them.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "All `timestamp` values written and returned are finite numbers of milliseconds since epoch, comparable to `Date.now()`; the stored `uid` is numeric-compatible.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "timestamp",
+    "uid",
+    "Date.now()"
+   ],
+   "own_identifiers": [
+    "Date.now()"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .list() test asserts Number.isFinite(parseInt(tokens[i].timestamp)) and compares uid values numerically.",
+   "grep_hits": [
+    "timestamp",
+    "uid"
+   ],
+   "inferable": true,
+   "inferable_reason": "D11 and D13 state millisecond timestamps, and D12 states uid is numeric.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`get` returns a consistent shape for singular versus array input: called with a single token string it resolves to that token's hydrated object; called with an array of token strings it resolves to an array of the corresponding hydrated objects. `get([])` resolves to an empty array.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "get",
+    "get([])"
+   ],
+   "own_identifiers": [
+    "get([])"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .get() tests: 'should retrieve a token' expects a single object; 'should retrieve multiple tokens' expects an array.",
+   "grep_hits": [
+    "get"
+   ],
+   "inferable": true,
+   "inferable_reason": "D4's signature forces the singular versus array shape, and an empty array maps to an empty array.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When `get` is called without a token (input null or undefined), it rejects with an error whose message is exactly \"[[error:invalid-data]]\".",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "get",
+    "[[error:invalid-data]]"
+   ],
+   "own_identifiers": [
+    "[[error:invalid-data]]"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test asserts api.utils.tokens.get() rejects with message '[[error:invalid-data]]'.",
+   "grep_hits": [
+    "get",
+    "[[error:invalid-data]]"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact error message for a missing token is defined only here.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "Hydrated token objects returned by `get` combine the stored metadata (`uid`, `description`, `timestamp`) with the last usage time `lastSeen`, which is either a finite number or `null`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "get",
+    "uid",
+    "description",
+    "timestamp",
+    "lastSeen",
+    "null"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .update() test asserts returned.lastSeen === tokenObj.lastSeen, and the tests check uid and timestamp on objects returned by get.",
+   "grep_hits": [
+    "get",
+    "uid",
+    "description",
+    "timestamp",
+    "lastSeen",
+    "null"
+   ],
+   "inferable": true,
+   "inferable_reason": "D10 lists the hydrated fields, and F14 shows lastSeen is either a number or null.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "`update(token, { description })` overwrites only the `description` field of `token:{token}` with the given value, leaves `uid` and `timestamp` unchanged, and resolves to the updated hydrated token object (same shape `get` returns, including `lastSeen`).",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "update(token, { description })",
+    "description",
+    "token:{token}",
+    "uid",
+    "timestamp",
+    "get",
+    "lastSeen"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .update() test asserts the description changed, uid and timestamp are unchanged, and the returned object includes a matching lastSeen.",
+   "grep_hits": [
+    "description",
+    "uid",
+    "timestamp",
+    "get",
+    "lastSeen"
+   ],
+   "inferable": true,
+   "inferable_reason": "D6 and the update signature imply only description changes and that the hydrated object is returned.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "`delete(token)` deletes the object at `token:{token}` and removes the token from `tokens:createtime`, `tokens:uid` and `tokens:lastSeen`, so no residual object or index membership remains, index score lookups for it return `null`, and the token is no longer included in the result of `list()`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "delete(token)",
+    "token:{token}",
+    "tokens:createtime",
+    "tokens:uid",
+    "tokens:lastSeen",
+    "null",
+    "list()"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .delete() test asserts db.exists is false and the tokens:uid, tokens:createtime and tokens:lastSeen scores are null; the .list() test expects exactly 2 tokens, which requires afterEach deletion to work.",
+   "grep_hits": [
+    "delete(token)",
+    "tokens:createtime",
+    "tokens:uid",
+    "tokens:lastSeen",
+    "null",
+    "list()"
+   ],
+   "inferable": true,
+   "inferable_reason": "The structures defined in D10 to D13 force a full cleanup on deletion so the token disappears from list.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "`list()` resolves to an array of hydrated token objects (`uid`, `description`, `timestamp`, `lastSeen`) for every existing token, ordered by ascending creation time based on the `tokens:createtime` index, retrieving details via `utils.tokens.get`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "list()",
+    "uid",
+    "description",
+    "timestamp",
+    "lastSeen",
+    "tokens:createtime",
+    "utils.tokens.get"
+   ],
+   "own_identifiers": [
+    "list()",
+    "utils.tokens.get"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .list() test asserts length 2, ascending timestamps, uid 0 first and secondUid second.",
+   "grep_hits": [
+    "list()",
+    "uid",
+    "description",
+    "timestamp",
+    "lastSeen",
+    "tokens:createtime",
+    "utils.tokens.get"
+   ],
+   "inferable": false,
+   "inferable_reason": "Ascending creation-time ordering and retrieval via `utils.tokens.get` are not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "When there are no tokens present, `list()` returns an empty array.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "list()"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test calls list() when no tokens exist.",
+   "grep_hits": [
+    "list()"
+   ],
+   "inferable": true,
+   "inferable_reason": "This follows trivially from list returning an array of the existing tokens.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "`tokens.log` records usage by writing the current time in milliseconds as the token's score in the `tokens:lastSeen` sorted set.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "tokens.log",
+    "tokens:lastSeen"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .log() test asserts the tokens:lastSeen score is truthy after calling log.",
+   "grep_hits": [
+    "tokens.log",
+    "tokens:lastSeen"
+   ],
+   "inferable": true,
+   "inferable_reason": "D13 defines `tokens:lastSeen` with the last usage time in ms as score.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F14",
+   "stage": "functional_design",
+   "text": "`tokens.getLastSeen` called with an array of tokens resolves to an array of `tokens:lastSeen` scores aligned to the input token order; the entry for a token that has been logged is a finite number, and for a token never logged the entry is `null`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "tokens.getLastSeen",
+    "tokens:lastSeen",
+    "null"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The .getLastSeen() tests assert time[0] is finite after log, and time[0] === null when the token was never logged.",
+   "grep_hits": [
+    "tokens.getLastSeen",
+    "tokens:lastSeen",
+    "null"
+   ],
+   "inferable": true,
+   "inferable_reason": "D9 gives the array signature and D13 the scores; F8 says lastSeen may be null.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

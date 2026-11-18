@@ -1,0 +1,185 @@
+{
+ "summary": {
+  "instance_id": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+  "n_atoms": 6,
+  "n_test_coupled": 5,
+  "n_eligible": 3,
+  "hidden": [
+   "D1",
+   "F1"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 1
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add support for custom text widgets in qutebrowser's statusbar (the `statusbar.widgets` setting), allowing them to be mixed with predefined widgets, so users can personalize the statusbar layout; currently only a limited set of predefined widgets is accepted.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "statusbar.widgets"
+   ],
+   "own_identifiers": [
+    "statusbar.widgets"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "The tests exercise only the configtypes.StatusbarWidget class. They never touch the statusbar.widgets setting or how the statusbar layout is wired up.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom names the `statusbar.widgets` setting or states the user-facing goal.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new config type class `StatusbarWidget` is added in `qutebrowser/config/configtypes.py` (referenced as `configtypes.StatusbarWidget`); it produces a config type instance for status bar widgets.",
+   "sources": [
+    "interface",
+    "requirements"
+   ],
+   "identifiers": [
+    "StatusbarWidget",
+    "configtypes.StatusbarWidget",
+    "qutebrowser/config/configtypes.py"
+   ],
+   "own_identifiers": [
+    "StatusbarWidget",
+    "configtypes.StatusbarWidget",
+    "qutebrowser/config/configtypes.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The TestStatusbarWidget klass fixture returns configtypes.StatusbarWidget, so the exact class name and its module location are required.",
+   "grep_hits": [
+    "StatusbarWidget",
+    "configtypes.StatusbarWidget"
+   ],
+   "inferable": false,
+   "inferable_reason": "The class name appears elsewhere only as a reference, and no other atom gives the file location `configtypes.py`.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The status bar widget config type accepts both predefined widget names from the valid values list and custom text widgets.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "StatusbarWidget"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_valid_values[foo] and [text:bar] require both a predefined value and a custom text widget to be accepted.",
+   "grep_hits": [
+    "StatusbarWidget"
+   ],
+   "inferable": true,
+   "inferable_reason": "F1 and F2 together say custom `text:` widgets and predefined valid-value names are both accepted.",
+   "visibility": "visible",
+   "original_text": "StatusbarWidget accepts both predefined widget names from the valid values list and custom text widgets.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Custom text widgets use the \"text:\" prefix format (`text:$CONTENT` syntax): when a value starts with \"text:\" followed by content, it is validated as a custom text widget and the entire string is accepted as valid.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "text:",
+    "text:$CONTENT"
+   ],
+   "own_identifiers": [
+    "text:",
+    "text:$CONTENT"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_valid_values[text:bar] asserts that to_py('text:bar') == 'text:bar', so the whole prefixed string must be returned.",
+   "grep_hits": [
+    "text:"
+   ],
+   "inferable": false,
+   "inferable_reason": "The `text:` prefix syntax and the acceptance of the whole string are this atom's own definitions; other mentions are only references to it.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Predefined widget names matching the configured valid values are accepted as-is, without any prefix or special formatting; validation distinguishes the custom text widget pattern from standard predefined widget names.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "text:"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_valid_values[foo] asserts that to_py('foo') == 'foo' with ValidValues('foo'), so the predefined name is accepted unchanged.",
+   "grep_hits": [
+    "text:"
+   ],
+   "inferable": true,
+   "inferable_reason": "R2 says predefined names from the valid values list are accepted, and F1 defines the distinct `text:` prefix, so plain names are accepted as-is.",
+   "visibility": "visible",
+   "original_text": "Predefined widget names matching the configured valid values are accepted as-is, without any prefix or special formatting; validation distinguishes the \"text:\" prefix pattern from standard predefined widget names.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Invalid formats raise a ValidationError during validation: malformed custom text widget values and unknown widget names.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ValidationError",
+    "text",
+    "foo:bar",
+    "text:"
+   ],
+   "own_identifiers": [
+    "ValidationError"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_invalid_values[text] and [foo:bar] expect configexc.ValidationError to be raised.",
+   "grep_hits": [
+    "ValidationError",
+    "text",
+    "foo:bar",
+    "text:"
+   ],
+   "inferable": false,
+   "inferable_reason": "The ValidationError type and the specific invalid cases (bare `text`, `foo:bar`, unknown names) are not stated in other atoms.",
+   "visibility": "visible",
+   "original_text": "Invalid formats raise a ValidationError during validation: standalone \"text\" without a colon, unknown widget names, and malformed patterns like \"foo:bar\" where the prefix is not \"text\"; content must follow the \"text:\" prefix.",
+   "selected_hidden": false
+  }
+ ]
+}

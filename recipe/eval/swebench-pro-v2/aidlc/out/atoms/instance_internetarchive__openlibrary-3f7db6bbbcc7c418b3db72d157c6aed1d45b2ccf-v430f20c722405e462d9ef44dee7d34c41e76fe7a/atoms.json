@@ -1,0 +1,308 @@
+{
+ "summary": {
+  "instance_id": "instance_internetarchive__openlibrary-3f7db6bbbcc7c418b3db72d157c6aed1d45b2ccf-v430f20c722405e462d9ef44dee7d34c41e76fe7a",
+  "n_atoms": 10,
+  "n_test_coupled": 9,
+  "n_eligible": 6,
+  "hidden": [
+   "D2",
+   "D3",
+   "F3"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 2,
+   "functional_design": 1
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add building blocks for Open Library to consume ISBNdb records as a source of bibliographic metadata: parse a raw ISBNdb data-dump entry into a Python record, and recognize/exclude non-book formats (such as DVDs, CDs, cassettes, audio/audiobooks) based on a record's format description so they can be excluded from import.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "This is a high-level purpose statement. The tests check the concrete functions, not this description.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "Its scope (parse ISBNdb dump lines, detect and exclude non-book bindings) is restated by D1–D4 and F1–F5.",
+   "visibility": "visible",
+   "original_text": "Add building blocks for Open Library to consume ISBNdb records as a source of bibliographic metadata: parse a raw ISBNdb data-dump line into a Python record, and recognize/exclude non-book formats (such as DVDs, CDs, cassettes, audio/audiobooks) based on a record's binding so they can be excluded from import.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new module file `scripts/providers/isbndb.py` (isbndb.py) must be added, providing the ISBNdb dump-record parsing and non-book-detection helpers.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "scripts/providers/isbndb.py",
+    "isbndb.py"
+   ],
+   "own_identifiers": [
+    "scripts/providers/isbndb.py",
+    "isbndb.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test does `from ..providers.isbndb import get_line, NONBOOK, is_nonbook`, so the module must live at scripts/providers/isbndb.py.",
+   "grep_hits": [
+    "isbndb.py"
+   ],
+   "inferable": false,
+   "inferable_reason": "The module path appears elsewhere only as a reference. Nothing else defines it.",
+   "visibility": "visible",
+   "original_text": "A new module file `scripts/providers/isbndb.py` (isbndb.py) must be added, providing the ISBNdb line-parsing and non-book-detection helpers.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Function `get_line(line: bytes) -> dict | None` in `scripts/providers/isbndb.py` accepts a single raw ISBNdb dump line as bytes and returns the decoded dictionary or None.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "get_line",
+    "line",
+    "bytes",
+    "dict | None",
+    "scripts/providers/isbndb.py"
+   ],
+   "own_identifiers": [
+    "get_line",
+    "line"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_isbndb_to_ol_item calls get_line(line) with bytes read in 'rb' mode, and test_get_line_returns_none_on_invalid_json calls get_line with bytes literals.",
+   "grep_hits": [
+    "get_line",
+    "line"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name `get_line` and its signature are defined only here; other atoms merely reference them.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The record-parsing helper treats each dump entry as one JSON record and returns it decoded as JSON into the corresponding Python dictionary, preserving every key/value pair exactly as in the JSON, including nested lists and non-ASCII string values.",
+   "sources": [
+    "requirements",
+    "problem_statement",
+    "interface"
+   ],
+   "identifiers": [
+    "get_line"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_isbndb_to_ol_item asserts `get_line(line) == sample_lines_unmarshalled[line_num]`, with non-ASCII values and nested lists in the expected dicts.",
+   "grep_hits": [
+    "get_line"
+   ],
+   "inferable": true,
+   "inferable_reason": "F2 and D2 establish that the line is decoded as JSON into a dict. Preserving nested and non-ASCII values follows from standard JSON decoding.",
+   "visibility": "visible",
+   "original_text": "`get_line` treats each line as one JSON record and returns it decoded as JSON into the corresponding Python dictionary, preserving every key/value pair exactly as in the JSON, including nested lists and non-ASCII string values.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When the dump entry cannot be decoded as JSON, the record-parsing helper must not raise; it skips the entry and returns `None` (malformed entries handled gracefully rather than crashing the caller).",
+   "sources": [
+    "requirements",
+    "problem_statement",
+    "interface"
+   ],
+   "identifiers": [
+    "get_line",
+    "None"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_line_returns_none_on_invalid_json asserts get_line(b'not json') is None, along with broken JSON, empty input and non-UTF8 input.",
+   "grep_hits": [
+    "get_line",
+    "None"
+   ],
+   "inferable": true,
+   "inferable_reason": "D2's `dict | None` return contract implies None for undecodable lines rather than raising.",
+   "visibility": "visible",
+   "original_text": "When the line cannot be decoded as JSON, `get_line` must not raise; it skips the line and returns `None` (malformed lines handled gracefully rather than crashing the caller).",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Function `is_nonbook(binding: str, nonbooks: list[str]) -> bool` in `scripts/providers/isbndb.py` accepts a binding description string and a list of non-book binding terms.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "is_nonbook",
+    "binding",
+    "nonbooks",
+    "list[str]",
+    "bool",
+    "scripts/providers/isbndb.py"
+   ],
+   "own_identifiers": [
+    "is_nonbook",
+    "binding",
+    "nonbooks"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_is_nonbook calls is_nonbook(binding, NONBOOK) with a positional binding string and the list.",
+   "grep_hits": [
+    "is_nonbook",
+    "binding"
+   ],
+   "inferable": false,
+   "inferable_reason": "The name and parameter names of `is_nonbook` are defined only here.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`is_nonbook` splits the binding string on the space character (\" \") into individual words and returns `True` when any resulting word appears in the supplied list (e.g. multi-word \"audio cassette\" matches if any word is in the list); otherwise returns `False`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "is_nonbook",
+    "\" \"",
+    "True",
+    "False"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_is_nonbook[audio cassette-True] requires splitting on words; paperback-False requires a False return.",
+   "grep_hits": [
+    "is_nonbook",
+    "True",
+    "False"
+   ],
+   "inferable": false,
+   "inferable_reason": "The rule of splitting on spaces and matching any word is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The non-book detection helper's comparison is case-insensitive, so a format value such as \"DVD\" or \"dvd\" both match a list entry \"dvd\".",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "is_nonbook"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_is_nonbook[DVD-True] and [dvd-True] require case-insensitive matching.",
+   "grep_hits": [
+    "is_nonbook"
+   ],
+   "inferable": true,
+   "inferable_reason": "F5 states the entries are lowercase so that case-insensitive matching succeeds, which implies the comparison is case-insensitive.",
+   "visibility": "visible",
+   "original_text": "`is_nonbook` word comparison is case-insensitive, so a binding such as \"DVD\" or \"dvd\" both match a list entry \"dvd\".",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "A module-level list constant `NONBOOK` in `scripts/providers/isbndb.py` enumerates the format terms treated as non-book formats and excluded during import (a maintained list of known non-book format terms).",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "NONBOOK",
+    "scripts/providers/isbndb.py"
+   ],
+   "own_identifiers": [
+    "NONBOOK"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports NONBOOK from providers.isbndb and passes it to is_nonbook.",
+   "grep_hits": [
+    "NONBOOK"
+   ],
+   "inferable": false,
+   "inferable_reason": "The constant name `NONBOOK` is defined only here.",
+   "visibility": "visible",
+   "original_text": "A module-level list constant `NONBOOK` in `scripts/providers/isbndb.py` enumerates the binding terms treated as non-book formats and excluded during import (a maintained list of known non-book binding terms).",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "`NONBOOK` entries are stored in lowercase so case-insensitive matching succeeds; at minimum it includes `'dvd'`, `'cassette'`, and `'audio'`, and it must not include common book format terms such as `'paperback'`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "NONBOOK",
+    "'dvd'",
+    "'cassette'",
+    "'audio'",
+    "'paperback'"
+   ],
+   "own_identifiers": [
+    "'dvd'",
+    "'cassette'",
+    "'audio'",
+    "'paperback'"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_is_nonbook expects dvd, audio and cassette to return True and paperback to return False using NONBOOK, so the list contents are asserted.",
+   "grep_hits": [
+    "NONBOOK"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact required minimum entries and the exclusion of 'paperback' are not fixed by other atoms; R1's examples also include CDs, so the list is only a guess.",
+   "visibility": "visible",
+   "original_text": "`NONBOOK` entries are stored in lowercase so case-insensitive matching succeeds; at minimum it includes `'dvd'`, `'cassette'`, and `'audio'`, and it must not include common book binding terms such as `'paperback'`.",
+   "selected_hidden": false
+  }
+ ]
+}

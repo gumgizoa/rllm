@@ -1,0 +1,289 @@
+{
+ "summary": {
+  "instance_id": "instance_flipt-io__flipt-b22f5f02e40b225b6b93fff472914973422e97c6",
+  "n_atoms": 11,
+  "n_test_coupled": 9,
+  "n_eligible": 6,
+  "hidden": [
+   "D1",
+   "F1",
+   "F4",
+   "F8"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 3
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The Flipt CLI must support copying bundles between two local OCI references, using fully qualified references with tags. This enables local duplication, retagging, or restructuring of bundle layouts in local stores without interacting with remote registries. The copy generates a new bundle entry at the target location and exposes bundle metadata for verification. No new interfaces are introduced.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestStore_Copy calls store.Copy(ctx, src, dst) with local references such as flipt://local/source:latest and flipt://local/target:latest, and asserts the resulting bundle.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The overall scope is not stated elsewhere: a CLI-level copy between two local OCI references, with no remote registry involvement.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Copying must validate both the source and destination references: both must include a tag. If either is missing a tag, the operation must fail with a clear error instead of silently failing or succeeding.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestStore_Copy has 'invalid source (no reference)' and 'invalid destination (no reference)' cases that expect errors when a tag is missing.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F1 and F2 together state that a missing tag on either the source or the destination reference raises an error.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The error raised when a reference lacks a required tag is `ErrReferenceRequired`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ErrReferenceRequired"
+   ],
+   "own_identifiers": [
+    "ErrReferenceRequired"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestStore_Copy expects fmt.Errorf(\"...: %w\", ErrReferenceRequired) and compares it with require.Equal.",
+   "grep_hits": [
+    "ErrReferenceRequired"
+   ],
+   "inferable": false,
+   "inferable_reason": "The error identifier appears only as a reference in F1 and F2; its name is not otherwise defined.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "If the source reference lacks a tag, an `ErrReferenceRequired` error must be raised with the message: `source bundle: reference required`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ErrReferenceRequired",
+    "source bundle: reference required"
+   ],
+   "own_identifiers": [
+    "source bundle: reference required"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestStore_Copy expects exactly fmt.Errorf(\"source bundle: %w\", ErrReferenceRequired) via require.Equal.",
+   "grep_hits": [
+    "ErrReferenceRequired"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact message string for a missing source tag is not forced by any other atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "If the destination reference lacks a tag, an error must be raised with the message: `destination bundle: reference required`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ErrReferenceRequired",
+    "destination bundle: reference required"
+   ],
+   "own_identifiers": [
+    "destination bundle: reference required"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestStore_Copy expects exactly fmt.Errorf(\"destination bundle: %w\", ErrReferenceRequired) via require.Equal.",
+   "grep_hits": [
+    "ErrReferenceRequired"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact message string for a missing destination tag is only a plausible guess from the pattern in F1, not a forced inference.",
+   "visibility": "visible",
+   "original_text": "If the destination reference lacks a tag, an `ErrReferenceRequired` error must be raised with the message: `destination bundle: reference required`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "A successful copy must result in a new bundle at the destination reference with the fields `Repository`, `Tag`, `Digest`, and `CreatedAt` populated; all must be non-empty and accurately reflect the copied content (repository, tag, digest, creation timestamp).",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "Repository",
+    "Tag",
+    "Digest",
+    "CreatedAt"
+   ],
+   "own_identifiers": [
+    "Repository",
+    "Tag",
+    "Digest",
+    "CreatedAt"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestStore_Copy asserts bundle.Repository == \"target\", bundle.Tag == \"latest\", and that bundle.Digest and bundle.CreatedAt are NotEmpty.",
+   "grep_hits": [
+    "Repository",
+    "Tag",
+    "Digest",
+    "CreatedAt"
+   ],
+   "inferable": false,
+   "inferable_reason": "The bundle metadata field names and the requirement that they are populated are not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "After a successful copy, the destination bundle must be retrievable via fetch, its contents must include at least two files, and it must appear in subsequent local bundle listings.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestStore_Copy calls store.Fetch(ctx, dst), requires NoError, and asserts Len(resp.Files, 2); the listing part is not tested by the graded tests.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The fetchability, the minimum file count and the appearance in listings are not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The copy must not alter or lose content: the destination bundle must be identical to the source, with digest and file contents consistent between source and destination.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No graded test compares the source and destination digest or file contents; only file count and non-empty digest are checked.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The content-identity guarantee between source and destination is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "The local OCI store must be initialized once per operation and reused as needed; no redundant initialization of the local OCI store should occur.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Store initialization count is not observable in TestStore_Copy or TestFile.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The rule that the store is initialized only once is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "The `File` abstraction used to represent bundle files must support seeking when the underlying stream is seekable.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "File"
+   ],
+   "own_identifiers": [
+    "File"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestFile calls fi.Seek(3, io.SeekStart) on a readCloseSeeker and asserts count 3 and the remaining data \"tents\".",
+   "grep_hits": [
+    "File"
+   ],
+   "inferable": true,
+   "inferable_reason": "F8 describes seek behaviour for File when the stream is unsupported, which implies File supports seeking when the stream is seekable.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "When seeking is unsupported by the underlying stream, the `File` abstraction must return an error `seeker cannot seek`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "File",
+    "seeker cannot seek"
+   ],
+   "own_identifiers": [
+    "seeker cannot seek"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestFile wraps the reader with io.NopCloser and asserts require.EqualError(t, err, \"seeker cannot seek\").",
+   "grep_hits": [
+    "File",
+    "seeker cannot seek"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact error string for an unsupported seek is not derivable from other atoms.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  }
+ ]
+}

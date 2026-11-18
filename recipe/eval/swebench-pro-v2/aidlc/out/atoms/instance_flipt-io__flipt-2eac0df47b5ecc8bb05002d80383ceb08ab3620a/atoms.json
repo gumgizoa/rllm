@@ -1,0 +1,248 @@
+{
+ "summary": {
+  "instance_id": "instance_flipt-io__flipt-2eac0df47b5ecc8bb05002d80383ceb08ab3620a",
+  "n_atoms": 8,
+  "n_test_coupled": 7,
+  "n_eligible": 6,
+  "hidden": [
+   "F2",
+   "F3"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 0,
+   "functional_design": 2
+  },
+  "flipped": [
+   {
+    "id": "D1",
+    "reason": "leaks after a rewrite retry"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The 'flipt.ping' telemetry payload must reflect the instance's analytics configuration: it should indicate whether analytics is enabled and, when enabled, which analytics storage backend is configured (e.g. ClickHouse). Its payload version identifier must match the current payload format revision. Currently the payload lacks analytics state/backend info even when analytics is enabled, and its version identifier is outdated, which creates ambiguity for telemetry consumers. To reproduce, run Flipt with telemetry active under two configurations (analytics disabled; analytics enabled with a storage backend such as ClickHouse), emit 'flipt.ping' and inspect the payload.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "flipt.ping"
+   ],
+   "own_identifiers": [
+    "flipt.ping"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing's new cases 'with analytics not enabled' and 'with analytics enabled' assert on the analytics content of msg.Properties[\"flipt\"]. TestPing, TestPing_Existing and TestPing_SpecifyStateDir assert the version is \"1.5\".",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The other atoms cover the analytics gating and the version bump. However, the event name 'flipt.ping' appears elsewhere only as a reference, and the bug/reproduction context is not stated by any other atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Telemetry must emit event 'flipt.ping' with 'properties.version = \"1.5\"' for this payload revision.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "flipt.ping",
+    "properties.version",
+    "1.5"
+   ],
+   "own_identifiers": [
+    "properties.version",
+    "1.5"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing, TestPing_Existing and TestPing_SpecifyStateDir all assert.Equal(t, \"1.5\", msg.Properties[\"version\"]) and assert.Equal(t, \"flipt.ping\", msg.Event).",
+   "grep_hits": [
+    "1.5"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact version string \"1.5\" and the field 'properties.version' are not stated anywhere else; R1 only says the version must match the current revision.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Telemetry must include 'properties.uuid' equal to the event 'AnonymousId'. This identifier must persist across runs by honoring the configured telemetry state directory: reuse it when present, generate it when absent.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "properties.uuid",
+    "AnonymousId"
+   ],
+   "own_identifiers": [
+    "properties.uuid",
+    "AnonymousId"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing asserts msg.AnonymousId == msg.Properties[\"uuid\"]. TestPing_Existing asserts the reused uuid 1545d8a8-.... TestPing_SpecifyStateDir checks the state file written under the configured directory.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The uuid/AnonymousId equality and the persistence of the identifier in the state directory are not mentioned by any other atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The 'properties.flipt' object must include 'version' (the running Flipt version), 'os', 'arch', an 'experimental' object (which may be empty), and 'storage.database' reflecting the configured database.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "properties.flipt",
+    "version",
+    "os",
+    "arch",
+    "experimental",
+    "storage.database"
+   ],
+   "own_identifiers": [
+    "properties.flipt",
+    "version",
+    "os",
+    "arch",
+    "experimental",
+    "storage.database"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing compares msg.Properties[\"flipt\"] to the want map with keys version, os, arch, storage.database and experimental:{}. The other tests check flipt.version == \"1.0.0\".",
+   "grep_hits": [
+    "version",
+    "arch",
+    "experimental"
+   ],
+   "inferable": false,
+   "inferable_reason": "The field names and structure of properties.flipt (version, os, arch, experimental, storage.database) are defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Analytics information is exposed in the payload as the object 'properties.flipt.analytics' containing a 'storage' string field that identifies the configured analytics backend.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "properties.flipt.analytics",
+    "storage"
+   ],
+   "own_identifiers": [
+    "properties.flipt.analytics",
+    "storage"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing 'with analytics enabled' expects the want map to contain \"analytics\": map[string]any{\"storage\": \"clickhouse\"}.",
+   "grep_hits": [
+    "storage"
+   ],
+   "inferable": false,
+   "inferable_reason": "The object name 'properties.flipt.analytics' and its 'storage' field appear elsewhere only as references; nothing else defines this shape.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Analytics exposure is configuration gated: when analytics is enabled, 'properties.flipt.analytics' must be present with a non-empty 'storage' string; when analytics is disabled or not configured, 'properties.flipt.analytics' must be absent from the payload.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "properties.flipt.analytics",
+    "storage"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing 'with analytics not enabled' (Clickhouse Enabled:false) expects no 'analytics' key in the exact map equality. The enabled case expects it to be present.",
+   "grep_hits": [
+    "storage"
+   ],
+   "inferable": false,
+   "inferable_reason": "R1 says the payload should indicate whether analytics is enabled. That could equally be done with a boolean field, so omitting the object when analytics is disabled is not forced.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When ClickHouse is the configured analytics backend and analytics is enabled, 'properties.flipt.analytics.storage' must be '\"clickhouse\"'.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "properties.flipt.analytics.storage",
+    "clickhouse"
+   ],
+   "own_identifiers": [
+    "clickhouse"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing 'with analytics enabled' expects \"storage\": \"clickhouse\".",
+   "grep_hits": [
+    "clickhouse"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact lowercase string \"clickhouse\" is a plausible guess, not something other atoms state.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "All references to 'analytics.Client', 'analytics.Track', and so on (the Segment analytics library) must be changed to 'segment.*'. No new interfaces are introduced.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "analytics.Client",
+    "analytics.Track",
+    "segment.*"
+   ],
+   "own_identifiers": [
+    "analytics.Client",
+    "analytics.Track",
+    "segment.*"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "The segment import alias appears only inside the test file. Production code may alias the library however it likes without affecting compilation or the assertions.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom mentions renaming the Segment library import to 'segment'.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

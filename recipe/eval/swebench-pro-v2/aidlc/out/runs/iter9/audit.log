@@ -1,0 +1,9 @@
+{
+ "rule_checks": {
+  "sessions": 64,
+  "answers": 943,
+  "review_corrections": 37,
+  "review_quotes_other_hidden_identifier": 3
+ }
+}
+judge n=60: correct type 91.7%, unasked disclosure 0.0%, wrong content 1.7%

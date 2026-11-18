@@ -1,0 +1,63 @@
+{
+  "dataset_name": "swebenchpro_v2_feat",
+  "model": "Qwen3.8-Flash-Next",
+  "agent": "aidlc_exp.harness:AidlcOpenHandsHarness",
+  "score": 0.6666666666666666,
+  "total": 6,
+  "correct": 4,
+  "errors": 0,
+  "timestamp": "20261115_101335",
+  "signal_averages": {},
+  "attempts": 1,
+  "pass_at": {},
+  "items": [
+    {
+      "idx": 0,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 1,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 2,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 3,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 4,
+      "attempt": 0,
+      "reward": 1.0,
+      "is_correct": true,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 5,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    }
+  ]
+}

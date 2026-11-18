@@ -1,0 +1,172 @@
+{
+ "summary": {
+  "instance_id": "instance_flipt-io__flipt-c154dd1a3590954dfd3b901555fc6267f646a289",
+  "n_atoms": 6,
+  "n_test_coupled": 3,
+  "n_eligible": 3,
+  "hidden": [
+   "D2",
+   "F1"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 1
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Flipt's configuration model should gain a metadata section holding application-level options, starting with a preference for whether the application should check for newer versions of Flipt (version updates) at startup, so that this preference can be represented in configuration.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "This is a high-level purpose statement. The exact shape the test checks (Meta: metaConfig{CheckForUpdates: true} in TestLoad) is covered by D1, D2 and F1.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D1, D2 and F1 together state the metadata section and its startup version-update check option, which covers this purpose.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Scope: the deliverable is the configuration model only (the metadata section on Config, its option, and its default value). Wiring an actual runtime version check, or reading a user-supplied value out of a config file, is not part of this task.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "Config"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Scope exclusion only. No graded test observes whether a runtime check or file-reading is wired; the TestLoad fixture does not set a meta value.",
+   "grep_hits": [
+    "Config"
+   ],
+   "inferable": false,
+   "inferable_reason": "The scope exclusion (no runtime check wiring, no reading the value from a config file) is not stated by any other atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The configuration package must continue to build, load, and validate without regression; existing sections such as log, ui, cors, cache, server, and database remain.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "General non-regression statement about existing sections. TestLoad and TestValidate already covered those sections before this change; nothing here is specific to this atom.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The non-regression requirement and the list of existing sections that must remain are not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The metadata section is added to the top-level `Config` struct as a new field `Meta`, whose type is a new struct type `metaConfig` defined in the `config` package (following the package's existing lowercase configuration-type naming). No new interfaces are introduced.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Config",
+    "Meta",
+    "metaConfig",
+    "config"
+   ],
+   "own_identifiers": [
+    "Meta",
+    "metaConfig"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad's expected Config literal uses the field name `Meta` and the type name `metaConfig`. A different field or type name would fail to compile the config_test.go package, so TestLoad and TestValidate would both fail.",
+   "grep_hits": [
+    "Config",
+    "Meta",
+    "metaConfig",
+    "config"
+   ],
+   "inferable": false,
+   "inferable_reason": "The field name `Meta` and the type name `metaConfig` are new identifiers that no other atom defines.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "`metaConfig` holds a single boolean field, `CheckForUpdates`, indicating whether the application should check for version updates at startup.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "metaConfig",
+    "CheckForUpdates"
+   ],
+   "own_identifiers": [
+    "CheckForUpdates"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad builds `metaConfig{CheckForUpdates: true}`, so the exact boolean field name CheckForUpdates is required for the test to compile.",
+   "grep_hits": [
+    "metaConfig",
+    "CheckForUpdates"
+   ],
+   "inferable": false,
+   "inferable_reason": "The field name `CheckForUpdates` and the fact that it is a single bool are this atom's own information.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`Config.Default()` enables the version-check preference by default: `CheckForUpdates` is true when no metadata section is configured, preserving backward-compatible behavior.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "Config.Default()",
+    "CheckForUpdates"
+   ],
+   "own_identifiers": [
+    "Config.Default()"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad expects Meta.CheckForUpdates == true in the loaded config even though no meta section is configured. That value can only come from Default() setting it to true; a false default would fail the deep-equal check.",
+   "grep_hits": [
+    "CheckForUpdates"
+   ],
+   "inferable": false,
+   "inferable_reason": "The default of true is a value choice that no other atom forces.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  }
+ ]
+}

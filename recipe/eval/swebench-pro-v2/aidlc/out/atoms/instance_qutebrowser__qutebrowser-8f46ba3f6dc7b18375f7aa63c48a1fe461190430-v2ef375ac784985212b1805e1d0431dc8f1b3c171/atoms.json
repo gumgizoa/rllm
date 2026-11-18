@@ -1,0 +1,279 @@
+{
+ "summary": {
+  "instance_id": "instance_qutebrowser__qutebrowser-8f46ba3f6dc7b18375f7aa63c48a1fe461190430-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+  "n_atoms": 9,
+  "n_test_coupled": 8,
+  "n_eligible": 7,
+  "hidden": [
+   "R2",
+   "D2",
+   "F2",
+   "F5"
+  ],
+  "hidden_by_stage": {
+   "requirements": 1,
+   "application_design": 1,
+   "functional_design": 2
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide a way to mark command-line arguments as untrusted so that arguments passed by scripts, shell aliases or integrations are treated only as plain URLs or search terms and cannot be interpreted as internal flags or commands that alter browser behavior or execution flow.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "High-level purpose statement. Tests check specific behaviours that are covered by the other atoms, not this general goal.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "R2 already states the purpose: the argument is treated only as a URL or search term, not as a flag or command.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The argument parser should accept a new `--untrusted-args` flag; when it is provided, only a single argument following the flag is allowed and it must be treated as a URL or search term. Its help text should explain that all following arguments are treated as URLs or search terms, not flags or commands.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "--untrusted-args"
+   ],
+   "own_identifiers": [
+    "--untrusted-args"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestUntrustedArgsFlag::test_flag_registered calls parser.parse_args(['--untrusted-args']) and checks args.untrusted_args, so the exact flag name matters. Help text is not tested.",
+   "grep_hits": [
+    "--untrusted-args"
+   ],
+   "inferable": false,
+   "inferable_reason": "The flag name is used elsewhere only as a reference, and the help-text wording is defined only here.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The new argument for marking arguments as untrusted is registered with action `store_true`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "--untrusted-args",
+    "store_true"
+   ],
+   "own_identifiers": [
+    "store_true"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_flag_registered asserts args.untrusted_args is True; test_flag_default_false asserts it is False when absent. This requires store_true semantics.",
+   "grep_hits": [
+    "--untrusted-args"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says the flag uses the store_true action; that is a plausible guess, not stated.",
+   "visibility": "visible",
+   "original_text": "The `--untrusted-args` argument is registered with action `store_true`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A new function `_validate_untrusted_args(argv)` should be added to validate usage of the `--untrusted-args` flag.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "_validate_untrusted_args",
+    "argv",
+    "--untrusted-args"
+   ],
+   "own_identifiers": [
+    "_validate_untrusted_args",
+    "argv"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidateUntrustedArgs calls qutebrowser._validate_untrusted_args(args) directly; TestMainWiring monkeypatches it by name with a one-argument fake (argv).",
+   "grep_hits": [
+    "_validate_untrusted_args",
+    "argv",
+    "--untrusted-args"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name and its argv parameter appear elsewhere only as references.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The validation should attempt to locate the index of the flag in the given argument list; if it is not present (a `ValueError` is raised), it should return without error.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "_validate_untrusted_args",
+    "--untrusted-args",
+    "argv",
+    "ValueError"
+   ],
+   "own_identifiers": [
+    "ValueError"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_valid with [] and [':nop'] (no flag present) expects the function to return without raising.",
+   "grep_hits": [
+    "_validate_untrusted_args",
+    "--untrusted-args",
+    "argv"
+   ],
+   "inferable": false,
+   "inferable_reason": "The ValueError-based index lookup and returning silently when the flag is absent are stated nowhere else.",
+   "visibility": "visible",
+   "original_text": "`_validate_untrusted_args` should attempt to locate the index of `--untrusted-args` in `argv`; if it is not present (a `ValueError` is raised), it should return without error.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "If more than one argument follows `--untrusted-args`, `_validate_untrusted_args` should terminate execution with a `SystemExit` error carrying the message \"Found multiple arguments (<args>) after --untrusted-args, aborting.\", where `<args>` is the space-separated list of all arguments found after the flag.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "_validate_untrusted_args",
+    "--untrusted-args",
+    "SystemExit",
+    "Found multiple arguments (<args>) after --untrusted-args, aborting."
+   ],
+   "own_identifiers": [
+    "SystemExit",
+    "Found multiple arguments (<args>) after --untrusted-args, aborting."
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invalid args5/args6 use pytest.raises(SystemExit, match='Found multiple arguments (okay1 okay2) after --untrusted-args, aborting.') and the similar :nop case.",
+   "grep_hits": [
+    "_validate_untrusted_args",
+    "--untrusted-args",
+    "SystemExit"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact error message and the use of SystemExit for multiple arguments are defined only here.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When exactly one argument follows the flag, the validation should terminate execution with an error if that argument begins with a dash (`-`) or a colon (`:`), with the message \"Found <arg> after <flag>, aborting.\", where `<arg>` is the invalid argument and `<flag>` is the flag's name.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "_validate_untrusted_args",
+    "--untrusted-args",
+    "SystemExit",
+    "-",
+    ":",
+    "Found <arg> after --untrusted-args, aborting."
+   ],
+   "own_identifiers": [
+    "Found <arg> after --untrusted-args, aborting."
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invalid args0-4 expect SystemExit with 'Found --debug after --untrusted-args, aborting.' and 'Found :nop after --untrusted-args, aborting.'. test_valid cases with 'foo'/'bar' after the flag must pass.",
+   "grep_hits": [
+    "_validate_untrusted_args",
+    "--untrusted-args",
+    "SystemExit"
+   ],
+   "inferable": false,
+   "inferable_reason": "The dash/colon rule and its exact error message are defined only here.",
+   "visibility": "visible",
+   "original_text": "When exactly one argument follows `--untrusted-args`, `_validate_untrusted_args` should terminate execution with a `SystemExit` error if that argument begins with a dash (`-`) or a colon (`:`), with the message \"Found <arg> after --untrusted-args, aborting.\", where `<arg>` is the invalid argument.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The argument count check takes precedence over the per-argument dash/colon check: when more than one argument follows the flag, the \"multiple arguments\" error must be raised even if one or more of those arguments begin with a dash or colon.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "--untrusted-args"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invalid args5: ':nop' directly follows --untrusted-args among several args, and the expected message is the 'Found multiple arguments (...)' one, not 'Found :nop ...'.",
+   "grep_hits": [
+    "--untrusted-args"
+   ],
+   "inferable": true,
+   "inferable_reason": "F2 rejects any case with more than one argument, and F3 applies the dash/colon check only when exactly one argument follows, so the precedence is forced.",
+   "visibility": "visible",
+   "original_text": "The argument count check takes precedence over the per-argument dash/colon check: when more than one argument follows `--untrusted-args`, the \"multiple arguments\" error must be raised even if one or more of those arguments begin with a dash or colon.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The `main` function should call `_validate_untrusted_args(sys.argv)` before calling `get_argparser()`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "main",
+    "_validate_untrusted_args",
+    "sys.argv",
+    "get_argparser"
+   ],
+   "own_identifiers": [
+    "main",
+    "sys.argv",
+    "get_argparser"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMainWiring::test_validate_untrusted_args_called_before_get_argparser monkeypatches both functions, calls qutebrowser.main(), and asserts calls == ['validate', 'get_argparser'].",
+   "grep_hits": [
+    "main",
+    "_validate_untrusted_args",
+    "get_argparser"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says the validator is called from main or that it runs before get_argparser.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  }
+ ]
+}

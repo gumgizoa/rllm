@@ -1,0 +1,16 @@
+# Qwen3.8-Flash-Next sampling for the overflow re-run (after all iterations): identical to
+# recipe/eval/config/qwen3_8-flash-next.yaml except preserve_thinking: false, so the chat template drops
+# the reasoning of assistant turns before the last user message (reasoning after it, i.e. within the
+# current stage's tool loop, is kept). Only C2/C5/C6 rollouts that exceeded the context are re-run with
+# it; C1 has a single user message, so the setting would not change its prompts.
+# Run with: AIDLC_SAMPLING=recipe/eval/swebench-pro-v2/aidlc/config/qwen3_8-flash-next-nopreserve.yaml
+temperature: 1.0
+top_p: 0.95
+top_k: 20
+min_p: 0.0
+presence_penalty: 0.0
+repetition_penalty: 1.0
+reasoning_effort: xhigh
+chat_template_kwargs:
+  enable_thinking: true
+  preserve_thinking: false

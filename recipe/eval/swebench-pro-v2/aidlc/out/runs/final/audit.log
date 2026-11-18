@@ -1,0 +1,12 @@
+{
+ "rule_checks": {
+  "sessions": 270,
+  "answers": 4032,
+  "review_corrections": 144,
+  "forbidden_word": 9,
+  "review_quotes_other_hidden_identifier": 19,
+  "forbidden_word_in_review": 2
+ }
+}
+judge n=60: correct type 100.0%, unasked disclosure 0.0%, wrong content 0.0%
+EXIT 0

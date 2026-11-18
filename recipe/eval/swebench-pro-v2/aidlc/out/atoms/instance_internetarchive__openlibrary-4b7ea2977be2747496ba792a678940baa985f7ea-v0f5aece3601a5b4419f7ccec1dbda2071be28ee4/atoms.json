@@ -1,0 +1,270 @@
+{
+ "summary": {
+  "instance_id": "instance_internetarchive__openlibrary-4b7ea2977be2747496ba792a678940baa985f7ea-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+  "n_atoms": 10,
+  "n_test_coupled": 7,
+  "n_eligible": 5,
+  "hidden": [
+   "F1",
+   "D1"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 1
+  },
+  "flipped": [
+   {
+    "id": "R2",
+    "reason": "leaks after a rewrite retry"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The Open Library author import system should accept and use external author identifiers (VIAF, Goodreads, Amazon, LibriVox, etc.) to improve author matching accuracy. Today it only matches on basic name and dates, which leads to duplicate authors or missed matches with existing Open Library authors.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "General motivation statement; the concrete behaviours are covered by other atoms, and no test depends on this sentence's exact content.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "Its purpose (use external IDs such as VIAF/Goodreads to improve matching beyond name/date) is restated by R2 and by F1's priority order with name/date fallback.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Author import input should accept an Open Library key. It should also accept an external identifier dictionary (remote_ids) containing known identifiers like VIAF, Goodreads, Amazon, and LibriVox.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "remote_ids"
+   ],
+   "own_identifiers": [
+    "remote_ids"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Fixtures in test_first_match_ol_key, test_second_match_remote_identifier and test_remote_ids_preserved_on_new_author pass a 'key' field and a 'remote_ids' dict into import_author, so this exact input key name is required.",
+   "grep_hits": [
+    "remote_ids"
+   ],
+   "inferable": false,
+   "inferable_reason": "The input field name remote_ids is this atom's own identifier; other atoms only reference it, so the exact name is not defined elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Author matching follows a priority order. It first matches on a provided Open Library key. If that fails, it matches on any matching external identifier (remote_ids). If that also fails, it falls back to traditional name and date matching.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "remote_ids"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_first_match_ol_key, test_second_match_remote_identifier and test_third_match_priority_name_and_dates assert the priority order: OL key first, then remote id, then name and dates.",
+   "grep_hits": [
+    "remote_ids"
+   ],
+   "inferable": false,
+   "inferable_reason": "The full three-step priority order (OL key, then remote_ids, then name/date) is not stated by any other atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "A match on a provided Open Library key selects that author record, regardless of whether the name, dates, or alternate-name fields agree. Even then, the system must still reconcile the incoming remote_ids with the matched record's existing identifiers. It must raise the conflict error when a shared identifier type has differing values.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "remote_ids"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_first_match_ol_key matches OL4A despite a differing name. test_conflicting_ids_cause_error expects AuthorRemoteIdConflictError on an OL-key match whose viaf differs.",
+   "grep_hits": [
+    "remote_ids"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says a key match wins regardless of name/date disagreement, or that remote_ids must still be reconciled on a key match.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When matching by external identifiers, an existing author that shares an identifier value with the incoming remote_ids is returned as the match.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "remote_ids"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_second_match_remote_identifier asserts that found.key == author['key'] when the viaf values match.",
+   "grep_hits": [
+    "remote_ids"
+   ],
+   "inferable": true,
+   "inferable_reason": "F1 already states that matching on any matching external identifier returns that author.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The system raises a conflict error when the incoming remote_ids contain a value for an identifier type that differs from the value already present on a candidate author record for that same identifier type.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "AuthorRemoteIdConflictError",
+    "remote_ids"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_conflicting_ids_cause_error uses pytest.raises(AuthorRemoteIdConflictError) when the incoming viaf differs from the existing one.",
+   "grep_hits": [
+    "AuthorRemoteIdConflictError",
+    "remote_ids"
+   ],
+   "inferable": true,
+   "inferable_reason": "D1 and D2 state that AuthorRemoteIdConflictError is raised when a shared identifier type has differing values against an existing author.",
+   "visibility": "visible",
+   "original_text": "The system raises AuthorRemoteIdConflictError when the incoming remote_ids contain a value for an identifier type that differs from the value already present on a candidate author record for that same identifier type.",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "When no match is found through any of the matching methods, the system creates a new author record that preserves the provided identifier information.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_remote_ids_preserved_on_new_author asserts found.get('remote_ids') == {'viaf': '99999999'} on the newly created author dict.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Creating a new author that preserves the identifiers when nothing matches is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When multiple potential matches exist, author matching gives deterministic results by using consistent tie-breaking criteria.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test exercises tie-breaking among multiple candidate matches.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The deterministic tie-breaking requirement is not mentioned by any other atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new exception class AuthorRemoteIdConflictError is defined in `openlibrary/core/models.py` and inherits from ValueError. It is raised when incoming author remote identifiers conflict with an existing author's identifiers during import matching.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "AuthorRemoteIdConflictError",
+    "openlibrary/core/models.py",
+    "ValueError"
+   ],
+   "own_identifiers": [
+    "AuthorRemoteIdConflictError",
+    "openlibrary/core/models.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports AuthorRemoteIdConflictError from openlibrary.core.models, so the class name and module location are required. The ValueError base is not checked.",
+   "grep_hits": [
+    "AuthorRemoteIdConflictError"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exception's definition location and its ValueError base class are not given by other atoms.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A new method Author.merge_remote_ids(self, incoming_ids: dict[str, str]) -> tuple[dict[str, str], int] is added. It combines the author's existing remote IDs with incoming_ids. It raises a conflict error when a shared identifier type has differing values.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "Author.merge_remote_ids",
+    "incoming_ids",
+    "dict[str, str]",
+    "tuple[dict[str, str], int]",
+    "openlibrary/core/models.py",
+    "AuthorRemoteIdConflictError",
+    "Author"
+   ],
+   "own_identifiers": [
+    "Author.merge_remote_ids",
+    "incoming_ids",
+    "dict[str, str]",
+    "tuple[dict[str, str], int]"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests never call Author.merge_remote_ids directly. The conflict behaviour is tested only through import_author.",
+   "grep_hits": [
+    "AuthorRemoteIdConflictError",
+    "Author"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name, parameter name and tuple return type are unique to this atom.",
+   "visibility": "visible",
+   "original_text": "A new method Author.merge_remote_ids(self, incoming_ids: dict[str, str]) -> tuple[dict[str, str], int] is added in `openlibrary/core/models.py`. It combines the author's existing remote IDs with incoming_ids. It raises AuthorRemoteIdConflictError when a shared identifier type has differing values.",
+   "selected_hidden": false
+  }
+ ]
+}

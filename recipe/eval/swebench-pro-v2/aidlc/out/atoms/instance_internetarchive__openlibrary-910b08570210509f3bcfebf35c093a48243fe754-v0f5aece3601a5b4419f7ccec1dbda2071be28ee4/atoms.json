@@ -1,0 +1,365 @@
+{
+ "summary": {
+  "instance_id": "instance_internetarchive__openlibrary-910b08570210509f3bcfebf35c093a48243fe754-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+  "n_atoms": 11,
+  "n_test_coupled": 11,
+  "n_eligible": 9,
+  "hidden": [
+   "D2",
+   "F3",
+   "F5",
+   "F7",
+   "F8"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 4
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Convert Google Books volume-search responses reliably into Open Library edition records: a response containing exactly one volume should produce a consistently structured Open Library edition record using available metadata and defaults for missing optional fields; responses with zero or multiple volumes produce no record.",
+   "sources": [
+    "problem_statement",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_process_google_book asserts that a single-item response yields a structured record. test_process_google_book_no_items and test_process_google_book_multiple_items assert None for zero or multiple items.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "R1 only summarizes what the other atoms define. F2 gives the zero/multiple-volume case returning None, D2 gives the consistent key set, and F5/F6/F7 give the defaults.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A public function `process_google_book(google_book_data: dict[str, Any]) -> dict[str, Any] | None` is defined in `scripts/affiliate_server.py` (accessible as `affiliate_server.process_google_book`).",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "process_google_book",
+    "google_book_data",
+    "dict[str, Any]",
+    "dict[str, Any] | None",
+    "scripts/affiliate_server.py",
+    "affiliate_server.process_google_book"
+   ],
+   "own_identifiers": [
+    "process_google_book",
+    "google_book_data",
+    "dict[str, Any]",
+    "dict[str, Any] | None",
+    "scripts/affiliate_server.py",
+    "affiliate_server.process_google_book"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests import process_google_book from scripts.affiliate_server and call it with the input dict.",
+   "grep_hits": [
+    "process_google_book"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom defines the function name, its signature or its file location.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The function input is the complete raw Google Books Volumes API response including its top-level `items` collection, not an individual volume or `volumeInfo` object; with exactly one item, that volume's `volumeInfo` is normalized into the record.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "items",
+    "volumeInfo"
+   ],
+   "own_identifiers": [
+    "items",
+    "volumeInfo"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Every test input is the full API response with top-level 'items' and 'volumeInfo' nested inside each item.",
+   "grep_hits": [
+    "items",
+    "volumeInfo"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says the input is the full API response with a top-level `items` collection rather than a single volume. Other atoms mention `items` and `volumeInfo` only as references.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The function returns `None` when `items` is missing, empty, or contains more than one volume.",
+   "sources": [
+    "requirements",
+    "problem_statement",
+    "interface"
+   ],
+   "identifiers": [
+    "None",
+    "items"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_process_google_book_no_items (items=[]) and test_process_google_book_multiple_items (two items) both assert the result is None.",
+   "grep_hits": [
+    "None",
+    "items"
+   ],
+   "inferable": true,
+   "inferable_reason": "R1 says zero or multiple volumes produce no record, and D1's return type is `dict | None`, which together force returning None. A missing or empty `items` simply means zero volumes.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The returned record must always contain the keys `isbn_10`, `isbn_13`, `title`, `subtitle`, `authors`, `source_records`, `publishers`, `publish_date`, `number_of_pages`, and `description`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "isbn_10",
+    "isbn_13",
+    "title",
+    "subtitle",
+    "authors",
+    "source_records",
+    "publishers",
+    "publish_date",
+    "number_of_pages",
+    "description"
+   ],
+   "own_identifiers": [
+    "isbn_10",
+    "isbn_13",
+    "title",
+    "subtitle",
+    "authors",
+    "source_records",
+    "publishers",
+    "publish_date",
+    "number_of_pages",
+    "description"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_process_google_book compares the result to expected dicts by equality, and those dicts contain exactly these ten keys.",
+   "grep_hits": [
+    "isbn_10",
+    "isbn_13",
+    "title",
+    "subtitle",
+    "authors",
+    "source_records",
+    "publishers",
+    "publish_date",
+    "number_of_pages",
+    "description"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact output key names are this atom's own identifiers. Other atoms mention them only as references.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "ISBNs are extracted from `volumeInfo.industryIdentifiers`; values typed `ISBN_10` go into `isbn_10` and `ISBN_13` into `isbn_13`, each defaulting to `[]` when absent.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "volumeInfo.industryIdentifiers",
+    "ISBN_10",
+    "ISBN_13",
+    "isbn_10",
+    "isbn_13",
+    "[]"
+   ],
+   "own_identifiers": [
+    "volumeInfo.industryIdentifiers",
+    "ISBN_10",
+    "ISBN_13"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The expected outputs check isbn_10/isbn_13 lists built from industryIdentifiers ISBN_10/ISBN_13 entries, with [] when a type is missing (e.g. isbn_13: [] in the missing-ISBN_13 case).",
+   "grep_hits": [
+    "ISBN_10",
+    "ISBN_13",
+    "isbn_10",
+    "isbn_13"
+   ],
+   "inferable": false,
+   "inferable_reason": "The source field `industryIdentifiers`, the type strings `ISBN_10`/`ISBN_13` and the `[]` default are not stated anywhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Field mappings use the corresponding `volumeInfo` fields for the volume's main heading, secondary heading, publication date (`volumeInfo.publishedDate`), page count (`volumeInfo.pageCount`), summary text, and publisher (`volumeInfo.publisher`).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "volumeInfo.title",
+    "volumeInfo.subtitle",
+    "volumeInfo.publishedDate",
+    "volumeInfo.pageCount",
+    "volumeInfo.description",
+    "volumeInfo.publisher"
+   ],
+   "own_identifiers": [
+    "volumeInfo.title",
+    "volumeInfo.subtitle",
+    "volumeInfo.publishedDate",
+    "volumeInfo.pageCount",
+    "volumeInfo.description",
+    "volumeInfo.publisher"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The inputs use volumeInfo title, subtitle, publishedDate, pageCount, description and publisher, and the expected outputs map them to the corresponding record fields.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The specific Google Books source field names (e.g. `publishedDate`, `pageCount`) are not given elsewhere.",
+   "visibility": "visible",
+   "original_text": "Field mappings use `volumeInfo.title`, `volumeInfo.subtitle`, `volumeInfo.publishedDate`, `volumeInfo.pageCount`, `volumeInfo.description`, and `volumeInfo.publisher` (to title, subtitle, publish_date, number_of_pages, description, publishers respectively).",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Missing `subtitle`, `number_of_pages`, and `description` default to `None`; a missing publication date (`publish_date`) defaults to `\"\"`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "subtitle",
+    "number_of_pages",
+    "description",
+    "publish_date",
+    "None",
+    "\"\""
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The expected outputs have subtitle None, description None, number_of_pages None and publish_date \"\" in the minimal-data case.",
+   "grep_hits": [
+    "subtitle",
+    "number_of_pages",
+    "description",
+    "publish_date",
+    "None"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific defaults, especially `\"\"` for `publish_date` versus None for the other fields, cannot be deduced from other atoms.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Author names from the `volumeInfo` author list are returned as objects of the form `{\"name\": <author_name>}`; missing author information produces an empty list.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "volumeInfo.authors",
+    "{\"name\": <author_name>}"
+   ],
+   "own_identifiers": [
+    "volumeInfo.authors",
+    "{\"name\": <author_name>}"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected 'authors': [{'name': 'Светлана Лубенец'}], and [] when authors are missing.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The `{\"name\": ...}` object format and the `volumeInfo.authors` source are not defined elsewhere.",
+   "visibility": "visible",
+   "original_text": "Author names from `volumeInfo.authors` are returned as objects of the form `{\"name\": <author_name>}`; missing authors produce an empty list.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "A present `volumeInfo.publisher` value is returned as a single-element `publishers` list; missing publisher produces an empty list.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "volumeInfo.publisher",
+    "publishers"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected 'publishers': ['Some Publisher'], and [] when the publisher is missing.",
+   "grep_hits": [
+    "publishers"
+   ],
+   "inferable": false,
+   "inferable_reason": "Wrapping the publisher in a single-element list, with an empty list when missing, is not forced by other atoms.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "`source_records` contains exactly one identifier of the form `google_books:<isbn>`, preferring the first ISBN-13 when available, otherwise the first ISBN-10.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "source_records",
+    "google_books:<isbn>"
+   ],
+   "own_identifiers": [
+    "google_books:<isbn>"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected source_records is ['google_books:9785699350131'] (ISBN-13 preferred) and ['google_books:5699350136'] when ISBN-13 is missing.",
+   "grep_hits": [
+    "source_records"
+   ],
+   "inferable": false,
+   "inferable_reason": "The `google_books:<isbn>` format and the preference for ISBN-13 over ISBN-10 are not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  }
+ ]
+}

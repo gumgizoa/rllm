@@ -1,0 +1,217 @@
+{
+ "summary": {
+  "instance_id": "instance_ansible__ansible-11c1777d56664b1acb56b387a1ad6aeadef1391d-v0f01c69f1e2528b935359cfe578530722bca2c59",
+  "n_atoms": 7,
+  "n_test_coupled": 7,
+  "n_eligible": 6,
+  "hidden": [
+   "D1",
+   "F1",
+   "F4"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 2
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The Linux network facts class needs a helper that queries the Linux IPv4 and IPv6 local routing tables and returns their locally reachable addresses and prefixes, separated by address family.",
+   "sources": [
+    "problem_statement",
+    "interface"
+   ],
+   "identifiers": [
+    "LinuxNetwork"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLocalRoutesLinux::test constructs linux.LinuxNetwork(module) and checks that the helper returns the local-table addresses split by family (assertDictEqual against IP_ROUTE_SHOW_LOCAL_EXPECTED).",
+   "grep_hits": [
+    "LinuxNetwork"
+   ],
+   "inferable": true,
+   "inferable_reason": "D1 (method name), F1 (local-table commands for -4/-6) and D2 (ipv4/ipv6 keys) together restate the helper's purpose and scope.",
+   "visibility": "visible",
+   "original_text": "LinuxNetwork needs a helper that queries the Linux IPv4 and IPv6 local routing tables and returns their locally reachable addresses and prefixes, separated by address family.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The helper is a method `LinuxNetwork.get_locally_reachable_ips(self, ip_path: str)` returning a `dict`, defined in `lib/ansible/module_utils/facts/network/linux.py`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "LinuxNetwork",
+    "get_locally_reachable_ips",
+    "ip_path",
+    "lib/ansible/module_utils/facts/network/linux.py",
+    "LinuxNetwork.get_locally_reachable_ips"
+   ],
+   "own_identifiers": [
+    "LinuxNetwork",
+    "get_locally_reachable_ips",
+    "ip_path",
+    "lib/ansible/module_utils/facts/network/linux.py",
+    "LinuxNetwork.get_locally_reachable_ips"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports ansible.module_utils.facts.network.linux and calls net.get_locally_reachable_ips('fake/ip'), passing ip_path positionally. A different name, location or signature would make the test fail.",
+   "grep_hits": [
+    "LinuxNetwork",
+    "get_locally_reachable_ips"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact method name, parameter name, return type and file path are not given anywhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The returned dictionary has keys `ipv4` and `ipv6`, each containing a list of locally reachable addresses and prefixes.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ipv4",
+    "ipv6"
+   ],
+   "own_identifiers": [
+    "ipv4",
+    "ipv6"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "assertDictEqual compares the result to a dict with exactly the keys 'ipv4' and 'ipv6', each holding a list.",
+   "grep_hits": [
+    "ipv4",
+    "ipv6"
+   ],
+   "inferable": false,
+   "inferable_reason": "The key names ipv4/ipv6 appear elsewhere only as references; no other atom defines them.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The method must call `self.module.run_command` with `[ip_path, '-4', 'route', 'show', 'table', 'local']` for IPv4 and `[ip_path, '-6', 'route', 'show', 'table', 'local']` for IPv6.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "self.module.run_command",
+    "[ip_path, '-4', 'route', 'show', 'table', 'local']",
+    "[ip_path, '-6', 'route', 'show', 'table', 'local']"
+   ],
+   "own_identifiers": [
+    "self.module.run_command",
+    "[ip_path, '-4', 'route', 'show', 'table', 'local']",
+    "[ip_path, '-6', 'route', 'show', 'table', 'local']"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The mock run_command only returns output when command == ['fake/ip','-4','route','show','table','local'] or the matching '-6' list; any other command gets (1,'',''), so the expected dict would not be produced.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The exact argument lists and the use of self.module.run_command are not fixed by the other atoms; R1 only describes them conceptually.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Each `run_command` invocation must receive only the command list as a single positional argument, without additional keyword arguments.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "run_command"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The side_effect is defined as run_command(self, command) with a single parameter. Passing extra keyword arguments would raise a TypeError, so the call must use only the positional command list.",
+   "grep_hits": [
+    "run_command"
+   ],
+   "inferable": false,
+   "inferable_reason": "The constraint of no extra keyword arguments is not stated or forced by any other atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Only output lines whose first token is `local` are included, using the second token as the address or prefix; lines beginning with other route types, including `broadcast` and `multicast`, are excluded.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "local",
+    "broadcast",
+    "multicast"
+   ],
+   "own_identifiers": [
+    "local",
+    "broadcast",
+    "multicast"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The fixtures include broadcast and multicast lines that are absent from IP_ROUTE_SHOW_LOCAL_EXPECTED, and the expected values are the second token of each 'local' line (e.g. '127.0.0.0/8').",
+   "grep_hits": [
+    "local",
+    "broadcast",
+    "multicast"
+   ],
+   "inferable": false,
+   "inferable_reason": "The parsing rule (first token 'local', take the second token, exclude broadcast/multicast) is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "IPv4 entries are returned in the `ipv4` list and IPv6 entries in the `ipv6` list, preserving their order in the command output.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ipv4",
+    "ipv6"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "assertDictEqual compares lists, so both order and family separation matter: the expected ipv4 and ipv6 lists follow the order of the command output.",
+   "grep_hits": [
+    "ipv4",
+    "ipv6"
+   ],
+   "inferable": false,
+   "inferable_reason": "The family split follows from D2, but preserving command-output order is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  }
+ ]
+}

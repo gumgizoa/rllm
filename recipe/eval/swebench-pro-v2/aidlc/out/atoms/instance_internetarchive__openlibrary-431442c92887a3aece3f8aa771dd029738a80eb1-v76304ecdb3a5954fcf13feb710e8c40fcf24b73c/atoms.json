@@ -1,0 +1,144 @@
+{
+ "summary": {
+  "instance_id": "instance_internetarchive__openlibrary-431442c92887a3aece3f8aa771dd029738a80eb1-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c",
+  "n_atoms": 4,
+  "n_test_coupled": 3,
+  "n_eligible": 2,
+  "hidden": [
+   "D1",
+   "F1"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 1
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide a helper that replaces an existing direct child node in a luqum parse tree with a new node in place, preserving the overall tree structure, so developers no longer need to manually rebuild enclosing nodes (complementing existing traverse/remove utilities such as `luqum_parser` and `luqum_traverse`).",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "luqum_parser",
+    "luqum_traverse"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_luqum_replace_child uses luqum_parser and luqum_traverse together with the new helper to replace a child node in place, then asserts the stringified tree matches the expected output.",
+   "grep_hits": [
+    "luqum_parser",
+    "luqum_traverse"
+   ],
+   "inferable": true,
+   "inferable_reason": "F1 describes in-place replacement of a child with a new one, preserving tree structure, which is exactly this capability.",
+   "visibility": "visible",
+   "original_text": "Provide a helper that replaces an existing direct child node in a luqum parse tree with a new node in place, preserving the overall tree structure, so developers no longer need to manually rebuild parent nodes (complementing existing traverse/remove utilities such as `luqum_parser` and `luqum_traverse`).",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The helper is a function named `luqum_replace_child` located in `openlibrary/solr/query_utils.py`, with parameters `parent`, `old_child`, and `new_child` (each of type `Item`), returning `None`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "luqum_replace_child",
+    "openlibrary/solr/query_utils.py",
+    "parent",
+    "old_child",
+    "new_child",
+    "Item",
+    "None"
+   ],
+   "own_identifiers": [
+    "luqum_replace_child",
+    "openlibrary/solr/query_utils.py",
+    "parent",
+    "old_child",
+    "new_child",
+    "Item"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports luqum_replace_child from openlibrary.solr.query_utils and calls it positionally as luqum_replace_child(parents[-1], node, luqum_parser(replace_with)), so the name, module location and parameter order all matter.",
+   "grep_hits": [
+    "luqum_replace_child",
+    "parent"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name, file location and parameter names/types are specific choices that no other atom defines on its own.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When `parent` is a supported node type, `luqum_replace_child` rebuilds the parent's children sequence preserving order and sequence type, replacing occurrences equal to `old_child` with `new_child`, and reassigns the rebuilt sequence to the parent so the surrounding tree structure is preserved.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "luqum_replace_child",
+    "parent",
+    "old_child",
+    "new_child"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The 'Complex replace' and 'Deeply nested' cases assert an exact output string (e.g. 'title:foo OR (id:1 OR(subject:horror))'), which depends on order-preserving in-place replacement within the parent's children.",
+   "grep_hits": [
+    "luqum_replace_child",
+    "parent"
+   ],
+   "inferable": false,
+   "inferable_reason": "The rebuild algorithm (preserving order and sequence type, matching by equality, reassigning the sequence) is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The new child-replacement helper raises a `ValueError` if the node containing the child is not a supported type.",
+   "sources": [
+    "problem_statement",
+    "interface"
+   ],
+   "identifiers": [
+    "luqum_replace_child",
+    "ValueError"
+   ],
+   "own_identifiers": [
+    "ValueError"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No graded test passes an unsupported parent type or checks for ValueError.",
+   "grep_hits": [
+    "luqum_replace_child"
+   ],
+   "inferable": false,
+   "inferable_reason": "The error handling for unsupported parent types, and the exception type raised, are not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "`luqum_replace_child` raises a `ValueError` if the parent is not a supported type.",
+   "selected_hidden": false
+  }
+ ]
+}

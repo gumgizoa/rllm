@@ -1,0 +1,278 @@
+{
+ "summary": {
+  "instance_id": "instance_protonmail__webclients-944adbfe06644be0789f59b78395bdd8567d8547",
+  "n_atoms": 9,
+  "n_test_coupled": 9,
+  "n_eligible": 6,
+  "hidden": [
+   "D1",
+   "D3",
+   "F1"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 2,
+   "functional_design": 1
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Begin measuring API errors to gain insight into issues (anticipate user claims): when the API has an error, observe which kind of error it was, grouped by type — server-related, client-related, or another type of failure when there is no HTTP error code — instead of reporting every individual HTTP code. A utility classifies API error categories and reports them to a metric observer callback.",
+   "sources": [
+    "problem_statement",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "All tests exercise the classification into 4xx/5xx/failure categories reported to a metricObserver callback; that feature is the core behaviour under test.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D2, D3 and F1–F4 together restate the goal: classify API errors into 4xx/5xx/failure groups and report them to an observer callback.",
+   "visibility": "visible",
+   "original_text": "Begin measuring API errors to gain insight into issues (anticipate user claims): when the API has an error, observe which kind of error it was, grouped by type — server-related, client-related, or another type of failure when there is no HTTP error code — instead of reporting every individual HTTP status code. A utility classifies API error status categories and reports them to a metric observer callback.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new file `packages/metrics/lib/observeApiError.ts` provides the function `observeApiError` as the default export of that module file, so it can be imported via a default import.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "packages/metrics/lib/observeApiError.ts",
+    "observeApiError"
+   ],
+   "own_identifiers": [
+    "packages/metrics/lib/observeApiError.ts",
+    "observeApiError"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test does `import observeApiError from '../lib/observeApiError'`, which requires a default export at exactly that path.",
+   "grep_hits": [
+    "observeApiError"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact file path and the default-export style are stated nowhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The new function takes two parameters: `error` of any type, and `metricObserver`, a function that accepts a single argument of the metric category type; it returns void.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "observeApiError",
+    "error",
+    "metricObserver",
+    "MetricsApiStatusTypes"
+   ],
+   "own_identifiers": [
+    "error",
+    "metricObserver"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Every test calls observeApiError(error, metricObserver) with the error first and a jest.fn callback second.",
+   "grep_hits": [
+    "observeApiError",
+    "error",
+    "metricObserver"
+   ],
+   "inferable": false,
+   "inferable_reason": "The parameter names, types and void return are this atom's own; other atoms only mention them as references.",
+   "visibility": "visible",
+   "original_text": "`observeApiError` takes two parameters: `error` of any type, and `metricObserver`, a function that accepts a single argument of type `MetricsApiStatusTypes`; it returns void.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The `MetricsApiStatusTypes` type accepts the string values `'4xx'`, `'5xx'`, and `'failure'`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "MetricsApiStatusTypes",
+    "'4xx'",
+    "'5xx'",
+    "'failure'"
+   ],
+   "own_identifiers": [
+    "MetricsApiStatusTypes",
+    "'4xx'",
+    "'5xx'",
+    "'failure'"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests assert toHaveBeenCalledWith('failure'), ('5xx') and ('4xx'); these are the exact string values.",
+   "grep_hits": [
+    "'4xx'",
+    "'5xx'",
+    "'failure'"
+   ],
+   "inferable": false,
+   "inferable_reason": "The type name and its exact string literal values are defined only here; other atoms just reference them.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The new function is also re-exported by name from the main entry point of the `@proton/metrics` package, so it can be imported by name from `'@proton/metrics'`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "observeApiError",
+    "@proton/metrics",
+    "import { observeApiError } from '@proton/metrics'"
+   ],
+   "own_identifiers": [
+    "@proton/metrics",
+    "import { observeApiError } from '@proton/metrics'"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'is re-exported by name from the package main entry point' does require('../index') and expects pkg.observeApiError toBe the default export.",
+   "grep_hits": [
+    "observeApiError"
+   ],
+   "inferable": false,
+   "inferable_reason": "The re-export from the package entry point and the exact package name are not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "`observeApiError` is also re-exported by name from the main entry point of the `@proton/metrics` package, so it can be imported as `import { observeApiError } from '@proton/metrics'`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The function classifies the error by inspecting the `status` property of the `error` parameter and interpreting it as an official HTTP status code (adhering only to official HTTP status codes).",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "status",
+    "error"
+   ],
+   "own_identifiers": [
+    "status"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests pass {status: 500/501/400/401/200} and expect classification based on the `status` property.",
+   "grep_hits": [
+    "status",
+    "error"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says that the `status` property is the field inspected.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "If the `error` parameter is falsy (undefined, null, empty string, 0, false, etc.), the function calls `metricObserver` with the failure category.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "error",
+    "metricObserver",
+    "'failure'"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests 'returns failure if error is undefined', 'is null' and 'does not contain a status property' (which passes '') expect 'failure'.",
+   "grep_hits": [
+    "error",
+    "metricObserver",
+    "'failure'"
+   ],
+   "inferable": false,
+   "inferable_reason": "F3 only covers truthy errors; how a falsy error is handled is specific to this atom.",
+   "visibility": "visible",
+   "original_text": "If the `error` parameter is falsy (undefined, null, empty string, 0, false, etc.), the function calls `metricObserver` with `'failure'`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "For a truthy error, the function buckets by HTTP code category using official HTTP ranges: a server-error code calls `metricObserver` with the server-error category, a client-error code calls it with the client-error category, and a code that is not a client-error or server-error code (or is missing) calls it with the failure category.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "metricObserver",
+    "'5xx'",
+    "'4xx'",
+    "'failure'"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests for 500/501 -> '5xx', 400/401 -> '4xx', 200 -> 'failure', and 'string' -> 'failure'.",
+   "grep_hits": [
+    "metricObserver",
+    "'5xx'",
+    "'4xx'",
+    "'failure'"
+   ],
+   "inferable": true,
+   "inferable_reason": "R1 groups errors into server, client or other failure, and D3 gives the three values, which forces the mapping server→5xx, client→4xx, otherwise failure.",
+   "visibility": "visible",
+   "original_text": "For a truthy error, the function buckets by HTTP status-code category using official HTTP ranges: a server-error status calls `metricObserver` with `'5xx'`, a client-error status calls it with `'4xx'`, and a status that is not a client-error or server-error code (or is missing) calls it with `'failure'`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The function always calls `metricObserver` exactly once each time it is invoked.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "metricObserver"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Every test asserts expect(metricObserver).toHaveBeenCalledTimes(1).",
+   "grep_hits": [
+    "metricObserver"
+   ],
+   "inferable": true,
+   "inferable_reason": "F2 and F3 together cover every case with exactly one observer call, so calling it exactly once follows.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

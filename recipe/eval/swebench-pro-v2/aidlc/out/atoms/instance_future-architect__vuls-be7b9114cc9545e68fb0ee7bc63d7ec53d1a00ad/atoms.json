@@ -1,0 +1,163 @@
+{
+ "summary": {
+  "instance_id": "instance_future-architect__vuls-be7b9114cc9545e68fb0ee7bc63d7ec53d1a00ad",
+  "n_atoms": 5,
+  "n_test_coupled": 4,
+  "n_eligible": 1,
+  "hidden": [],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 0,
+   "functional_design": 0
+  },
+  "flipped": [
+   {
+    "id": "D1",
+    "reason": "leaks after a rewrite retry"
+   }
+  ],
+  "excluded": true,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Trivy scan results for filesystems and container images include a Package URL (PURL) for each package under `Identifier.PURL`. When these results are converted into Vuls scan output, that PURL must be carried into the `models.Library` entries collected within `LibraryScanners`, so that the `libraries.Libs` section of a Vuls report has a standardized identifier for each library and packages can be identified uniquely across ecosystems.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "Identifier.PURL",
+    "models.Library",
+    "LibraryScanners",
+    "libraries.Libs"
+   ],
+   "own_identifiers": [
+    "libraries.Libs"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParse: strutsSR and osAndLibSR expect LibraryScanners[].Libs entries to carry PURL values taken from the Trivy JSON Identifier.PURL (e.g. \"pkg:maven/oro/oro@2.0.7\", \"pkg:gem/activesupport@6.0.2.1\").",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F1 and F3 together say the Trivy Identifier.PURL is copied into the Library entries held in LibraryScanners. D1 gives the purpose of storing standardized package identifiers. That covers this requirement.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The `models.Library` struct must include a field named `PURL` of type `string` to store standardized package identifiers. It is a plain `string` holding the package URL in its string form (for example `pkg:maven/oro/oro@2.0.7`), not a struct or pointer type, so it can be assigned string literals and compared by value in JSON output and struct comparisons. No new interfaces are introduced.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "models.Library",
+    "PURL",
+    "string",
+    "pkg:maven/oro/oro@2.0.7"
+   ],
+   "own_identifiers": [
+    "models.Library",
+    "PURL",
+    "pkg:maven/oro/oro@2.0.7"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParse and TestLibraryScanners_Find build models.Library literals with a string field PURL (PURL: \"pkg:maven/oro/oro@2.0.7\", PURL: \"scheme/type/namespace/libA@1.0.0?qualifiers#subpath\"). A different field name or type would not compile.",
+   "grep_hits": [
+    "PURL",
+    "pkg:maven/oro/oro@2.0.7"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact field name PURL and its plain string type on models.Library belong to this atom. Other atoms only mention the field as a reference.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When a Trivy JSON result is converted into a Vuls scan result, every `models.Library` entry created during conversion from a package that reports an `Identifier.PURL` must have `PURL` set to that package URL string, extracted from the `Identifier.PURL` field and unchanged.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "models.Library",
+    "Identifier.PURL",
+    "PURL"
+   ],
+   "own_identifiers": [
+    "Identifier.PURL"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParse: the strutsTrivy and osAndLibTrivy fixtures add Identifier.PURL values, and the expected Libs contain exactly those strings unchanged.",
+   "grep_hits": [
+    "PURL"
+   ],
+   "inferable": true,
+   "inferable_reason": "R1 already requires the PURL from Identifier.PURL to be carried into the models.Library entries. F1 restates this.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When a package in the Trivy result reports no `Identifier.PURL`, the corresponding `models.Library` entry must have an empty `PURL` and the conversion must still succeed.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Identifier.PURL",
+    "models.Library",
+    "PURL"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Every library package in the test fixtures has an Identifier.PURL. No graded test exercises a library without one; an empty PURL is just the zero value.",
+   "grep_hits": [
+    "PURL"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom covers packages without a PURL. Leaving the field empty and still letting the conversion succeed is a plausible guess, not something stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The `LibraryScanners` collection must contain `Library` objects with the populated `PURL` field; a `models.Library` looked up through `LibraryScanners` must keep the `PURL` value it was collected with, ensuring consistency across scan outputs.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "LibraryScanners",
+    "Library",
+    "models.Library",
+    "PURL"
+   ],
+   "own_identifiers": [
+    "LibraryScanners"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLibraryScanners_Find (single_file, multi_file): the expected Find results include PURL equal to the value stored in LibraryScanners.Libs.",
+   "grep_hits": [
+    "PURL"
+   ],
+   "inferable": true,
+   "inferable_reason": "R1 states that the PURL must be carried into the models.Library entries collected within LibraryScanners, which is what F3 says.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

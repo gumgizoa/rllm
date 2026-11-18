@@ -1,0 +1,894 @@
+{
+ "summary": {
+  "instance_id": "instance_flipt-io__flipt-c188284ff0c094a4ee281afebebd849555ebee59",
+  "n_atoms": 29,
+  "n_test_coupled": 23,
+  "n_eligible": 16,
+  "hidden": [
+   "D1",
+   "D2",
+   "F7",
+   "F8",
+   "D10",
+   "F9",
+   "D12"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 4,
+   "functional_design": 3
+  },
+  "flipped": [
+   {
+    "id": "D8",
+    "reason": "leaks after a rewrite retry"
+   },
+   {
+    "id": "F1",
+    "reason": "leaks after a rewrite retry"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Allow OCI storage to authenticate against AWS ECR registries. Today it only authenticates with a username and password written into configuration by hand. As a result, bundles in an AWS ECR registry are out of reach for users relying on credentials their AWS environment already provides. Syncing also stops once the token behind stored credentials expires. Authentication settings that cannot work are accepted silently and should instead be rejected.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "High-level motivation only. The concrete behaviours are checked through other atoms; no test depends on this summary's exact content.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The overall motivation is not stated by any other atom, including the problem of tokens expiring during sync.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "OCI storage authentication configuration carries a mode via a `type` value. The supported modes are `static`, which keeps the present username and password behavior, and `aws-ecr`, which draws credentials from the ambient AWS environment.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "type",
+    "static",
+    "aws-ecr"
+   ],
+   "own_identifiers": [
+    "type",
+    "static",
+    "aws-ecr"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad's 'OCI config provided AWS ECR' fixture uses `type: aws-ecr`, which must map to oci.AuthenticationTypeAWSECR. TestWithCredentials and TestAuthenicationTypeIsValid use the AuthenticationTypeStatic and AuthenticationTypeAWSECR modes.",
+   "grep_hits": [
+    "type"
+   ],
+   "inferable": true,
+   "inferable_reason": "F4, F2 and H1 already name the `type` values `static` and `aws-ecr` as the supported modes.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Static credentials keep the existing username and password behavior. When an `authentication` block provides `username` or `password` but omits `type`, configuration loading must set the resulting authentication's `Type` to the static authentication mode. A loaded config without an explicit `type` therefore still passes validation, rather than being treated as an empty, unsupported authentication type.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "authentication",
+    "username",
+    "password",
+    "type",
+    "Type",
+    "IsValid()",
+    "static"
+   ],
+   "own_identifiers": [
+    "username",
+    "password",
+    "Type"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad's existing OCI cases now expect `Type: oci.AuthenticationTypeStatic` for fixtures that give only username/password.",
+   "grep_hits": [
+    "authentication",
+    "username",
+    "password",
+    "type",
+    "Type",
+    "IsValid()"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says a missing type defaults to static when username or password is given.",
+   "visibility": "visible",
+   "original_text": "Static credentials keep the existing username and password behavior. When an `authentication` block provides `username` or `password` but omits `type`, configuration loading must set the resulting authentication's `Type` to the static authentication mode. A loaded config without an explicit `type` therefore still reports `IsValid() == true` and passes validation, rather than being treated as an empty, unsupported authentication type.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When OCI authentication uses `type: aws-ecr`, configuration loading must not require `username` or `password`. The resulting configuration uses the AWS ECR authentication mode, with empty username and password.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "type",
+    "aws-ecr",
+    "username",
+    "password"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad 'OCI config provided AWS ECR' expects &OCIAuthentication{Type: oci.AuthenticationTypeAWSECR} with empty username/password and no error.",
+   "grep_hits": [
+    "type",
+    "username",
+    "password"
+   ],
+   "inferable": true,
+   "inferable_reason": "H1 states that loading an aws-ecr file without username or password succeeds and yields the AWS-ECR mode with empty credentials.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "OCI storage configuration must load successfully when no `authentication` block is provided. In that case authentication is left unset (nil).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "authentication"
+   ],
+   "own_identifiers": [
+    "authentication"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad 'OCI config provided with no authentication' expects the OCI config to have no Authentication (nil).",
+   "grep_hits": [
+    "authentication"
+   ],
+   "inferable": true,
+   "inferable_reason": "H1 states that loading a config with no authentication block yields nil authentication.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Configuration validation must reject an unrecognized or unsupported OCI authentication type with exactly the error message `oci authentication type is not supported`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "oci authentication type is not supported"
+   ],
+   "own_identifiers": [
+    "oci authentication type is not supported"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad 'invalid authentication type' case asserts wantErr: errors.New(\"oci authentication type is not supported\").",
+   "grep_hits": [
+    "oci authentication type is not supported"
+   ],
+   "inferable": true,
+   "inferable_reason": "H1 gives the exact validation error message for an invalid type.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "H1",
+   "stage": "harness",
+   "text": "Three OCI configuration example files must exist on disk at exactly these paths: `internal/config/testdata/storage/oci_provided_aws_ecr.yml`, `internal/config/testdata/storage/oci_provided_no_auth.yml` and `internal/config/testdata/storage/oci_provided_invalid_auth.yml`. All three use repository `some.target/repository/abundle:latest`, bundles directory `/tmp/bundles` and a poll interval of 5 minutes. `oci_provided_aws_ecr.yml` has an `authentication` block with `type: aws-ecr` and no username or password; loading it yields `Type` equal to the AWS-ECR mode with empty username and password. `oci_provided_no_auth.yml` has no `authentication` block; loading it yields nil authentication. `oci_provided_invalid_auth.yml` has an `authentication` block with `type: invalid`; it fails validation with exactly `oci authentication type is not supported`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "internal/config/testdata/storage/oci_provided_aws_ecr.yml",
+    "internal/config/testdata/storage/oci_provided_no_auth.yml",
+    "internal/config/testdata/storage/oci_provided_invalid_auth.yml",
+    "oci_provided_aws_ecr.yml",
+    "oci_provided_no_auth.yml",
+    "oci_provided_invalid_auth.yml",
+    "some.target/repository/abundle:latest",
+    "/tmp/bundles",
+    "5 minutes",
+    "authentication",
+    "type: aws-ecr",
+    "type: invalid",
+    "Type",
+    "oci authentication type is not supported"
+   ],
+   "own_identifiers": [
+    "internal/config/testdata/storage/oci_provided_aws_ecr.yml",
+    "internal/config/testdata/storage/oci_provided_no_auth.yml",
+    "internal/config/testdata/storage/oci_provided_invalid_auth.yml",
+    "oci_provided_aws_ecr.yml",
+    "oci_provided_no_auth.yml",
+    "oci_provided_invalid_auth.yml",
+    "some.target/repository/abundle:latest",
+    "/tmp/bundles",
+    "5 minutes",
+    "type: aws-ecr",
+    "type: invalid"
+   ],
+   "core_purpose": false,
+   "harness": true,
+   "test_coupled": false,
+   "coupling_evidence": "TestLoad loads ./testdata/storage/oci_provided_aws_ecr.yml, oci_provided_no_auth.yml and oci_provided_invalid_auth.yml. It expects repository some.target/repository/abundle:latest, /tmp/bundles and a 5*time.Minute poll interval.",
+   "grep_hits": [
+    "oci_provided_aws_ecr.yml",
+    "oci_provided_no_auth.yml",
+    "oci_provided_invalid_auth.yml",
+    "some.target/repository/abundle:latest",
+    "/tmp/bundles",
+    "authentication",
+    "Type",
+    "oci authentication type is not supported"
+   ],
+   "inferable": false,
+   "inferable_reason": "The fixture paths and their contents are not stated anywhere else.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "`AuthenticationType` is the OCI authentication mode type. It has a public method `IsValid()` that takes no input and returns `bool`, defined in `internal/oci/options.go`.",
+   "sources": [
+    "interface",
+    "requirements"
+   ],
+   "identifiers": [
+    "AuthenticationType",
+    "AuthenticationType.IsValid",
+    "IsValid()",
+    "bool",
+    "internal/oci/options.go"
+   ],
+   "own_identifiers": [
+    "AuthenticationType",
+    "AuthenticationType.IsValid",
+    "IsValid()",
+    "internal/oci/options.go"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestAuthenicationTypeIsValid calls AuthenticationTypeStatic.IsValid() and AuthenticationType(\"\").IsValid() in package oci.",
+   "grep_hits": [
+    "AuthenticationType",
+    "IsValid()"
+   ],
+   "inferable": false,
+   "inferable_reason": "The type name and its file location are defined only here; other atoms mention them only as references.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The authentication type's validity check returns `true` for `static` and `aws-ecr`, and `false` for any unsupported or empty value. Only those two modes count as valid.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "AuthenticationType.IsValid()",
+    "static",
+    "aws-ecr",
+    "true",
+    "false"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestAuthenicationTypeIsValid asserts True for static and aws-ecr, and False for the empty value.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "R2 gives the supported modes, F1 says empty counts as unsupported and F3 rejects unsupported types, which together fix the IsValid contract.",
+   "visibility": "visible",
+   "original_text": "`AuthenticationType.IsValid()` returns `true` for `static` and `aws-ecr`, and `false` for any unsupported or empty value. Only those two modes count as valid.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A credential option function `WithCredentials(kind, user, pass)` takes an authentication kind (`AuthenticationType`), a username and a password, and produces a store option or an error.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "WithCredentials",
+    "AuthenticationType"
+   ],
+   "own_identifiers": [
+    "WithCredentials"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestWithCredentials calls `opt, err := WithCredentials(tt.kind, tt.user, tt.pass)` with an AuthenticationType kind.",
+   "grep_hits": [
+    "WithCredentials",
+    "AuthenticationType"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name and parameter shape are defined only here.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The general credential option function with `static` produces credentials from the provided username and password. With `aws-ecr` it produces AWS ECR-backed credentials.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "WithCredentials",
+    "static",
+    "aws-ecr"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestWithCredentials: for the static and AWSECR kinds it expects no error, then applies opt(o) and asserts o.auth is non-nil.",
+   "grep_hits": [
+    "WithCredentials"
+   ],
+   "inferable": true,
+   "inferable_reason": "The dispatch to static or AWS ECR credentials follows directly from D2, D3 and D4.",
+   "visibility": "visible",
+   "original_text": "`WithCredentials(kind, user, pass)` with `static` produces credentials from the provided username and password. With `aws-ecr` it produces AWS ECR-backed credentials.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Asking the general credential option function for a credential option with an unrecognized mode is refused rather than assumed, and returns an error. Called with the authentication type `unknown`, it returns exactly the error `unsupported auth type unknown`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "WithCredentials",
+    "AuthenticationType(\"unknown\")",
+    "unsupported auth type unknown"
+   ],
+   "own_identifiers": [
+    "unsupported auth type unknown"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestWithCredentials expects the error \"unsupported auth type unknown\" for AuthenticationType(\"unknown\").",
+   "grep_hits": [
+    "WithCredentials",
+    "AuthenticationType(\"unknown\")",
+    "unsupported auth type unknown"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact error string is not given anywhere else.",
+   "visibility": "visible",
+   "original_text": "Asking `WithCredentials` for a credential option with an unrecognized mode is refused rather than assumed, and returns an error. Called with `AuthenticationType(\"unknown\")`, it returns exactly the error `unsupported auth type unknown`.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Public function `WithStaticCredentials(user string, pass string) containers.Option[StoreOptions]` creates an OCI store option that uses static registry credentials from the given username and password.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "WithStaticCredentials",
+    "containers.Option[StoreOptions]",
+    "internal/oci/options.go",
+    "StoreOptions"
+   ],
+   "own_identifiers": [
+    "WithStaticCredentials",
+    "containers.Option[StoreOptions]"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "WithStaticCredentials is not referenced in any test.",
+   "grep_hits": [
+    "StoreOptions"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name and signature are not given elsewhere.",
+   "visibility": "visible",
+   "original_text": "Public function `WithStaticCredentials(user string, pass string) containers.Option[StoreOptions]` in `internal/oci/options.go` creates an OCI store option that uses static registry credentials from the given username and password.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "Public function `WithAWSECRCredentials() containers.Option[StoreOptions]` takes no input. It creates an OCI store option that uses AWS ECR-backed registry credential resolution.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "WithAWSECRCredentials",
+    "containers.Option[StoreOptions]",
+    "internal/oci/options.go"
+   ],
+   "own_identifiers": [
+    "WithAWSECRCredentials"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "WithAWSECRCredentials is not referenced in any test.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The function name is not given elsewhere.",
+   "visibility": "visible",
+   "original_text": "Public function `WithAWSECRCredentials() containers.Option[StoreOptions]` takes no input and is defined in `internal/oci/options.go`. It creates an OCI store option that uses AWS ECR-backed registry credential resolution.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "`StoreOptions` holds registry credentials as a per-registry resolver rather than a fixed username/password pair. It does so in an internal, unexported field named `auth` of type `func(registry string) oras.land/oras-go/v2/registry/remote/auth.CredentialFunc`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "StoreOptions",
+    "auth",
+    "func(registry string) oras.land/oras-go/v2/registry/remote/auth.CredentialFunc",
+    "auth.CredentialFunc"
+   ],
+   "own_identifiers": [
+    "StoreOptions",
+    "auth",
+    "func(registry string) oras.land/oras-go/v2/registry/remote/auth.CredentialFunc",
+    "auth.CredentialFunc"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestWithCredentials accesses o.auth and calls o.auth(\"test\") on StoreOptions.",
+   "grep_hits": [
+    "StoreOptions",
+    "auth"
+   ],
+   "inferable": false,
+   "inferable_reason": "The field name and its type are defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "After a successful credential option (either supported mode) is applied to `StoreOptions`, the `auth` field is non-nil. Invoking it with any registry string returns a non-nil `auth.CredentialFunc`, so the options can serve any registry.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "StoreOptions",
+    "auth",
+    "auth.CredentialFunc"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestWithCredentials asserts NotNil(o.auth) and NotNil(o.auth(\"test\")).",
+   "grep_hits": [
+    "StoreOptions",
+    "auth"
+   ],
+   "inferable": false,
+   "inferable_reason": "The non-nil guarantee for the field and for any registry is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "The manifest version store option keeps its existing behavior unchanged.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestWithManifestVersion applies WithManifestVersion(oras.PackManifestVersion1_1) and checks o.manifestVersion.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom mentions the manifest version option.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "Public struct `ECR` in `internal/oci/ecr/ecr.go` provides AWS ECR-backed credential resolution for OCI registry authentication.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "ECR",
+    "internal/oci/ecr/ecr.go"
+   ],
+   "own_identifiers": [
+    "ECR",
+    "internal/oci/ecr/ecr.go"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "ecr_test.go (package ecr) constructs &ECR{client: client} and &ECR{}.",
+   "grep_hits": [
+    "ECR"
+   ],
+   "inferable": false,
+   "inferable_reason": "The struct name and file path are defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "Public method `ECR.CredentialFunc(registry string) auth.CredentialFunc` returns the ECR credential resolver as an ORAS credential function for the given registry.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "ECR.CredentialFunc",
+    "auth.CredentialFunc"
+   ],
+   "own_identifiers": [
+    "ECR.CredentialFunc"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "ECR.CredentialFunc is not called; TestCredentialFunc actually calls Credential.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The method name and signature are not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "Public method `ECR.Credential(ctx context.Context, hostport string) (auth.Credential, error)` returns decoded registry credentials or a credential resolution error.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "ECR.Credential",
+    "context.Context",
+    "auth.Credential"
+   ],
+   "own_identifiers": [
+    "ECR.Credential",
+    "auth.Credential"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCredentialFunc calls r.Credential(context.Background(), \"\") and asserts an error.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The method signature is defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "ECR token retrieval goes through a substitutable client. `ECR` has an internal, unexported `client` field of type `Client`. `Client` is a package-local interface in `internal/oci/ecr` with a single method `GetAuthorizationToken(ctx context.Context, params *ecr.GetAuthorizationTokenInput, optFns ...func(*ecr.Options)) (*ecr.GetAuthorizationTokenOutput, error)`, matching the AWS SDK v2 `ecr` service surface. This field is the injection point for an alternate ECR API client.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ECR",
+    "client",
+    "Client",
+    "internal/oci/ecr",
+    "GetAuthorizationToken(ctx context.Context, params *ecr.GetAuthorizationTokenInput, optFns ...func(*ecr.Options)) (*ecr.GetAuthorizationTokenOutput, error)",
+    "GetAuthorizationToken"
+   ],
+   "own_identifiers": [
+    "client",
+    "Client",
+    "internal/oci/ecr",
+    "GetAuthorizationToken(ctx context.Context, params *ecr.GetAuthorizationTokenInput, optFns ...func(*ecr.Options)) (*ecr.GetAuthorizationTokenOutput, error)",
+    "GetAuthorizationToken"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestECRCredential sets the unexported `client` field to a MockClient and mocks GetAuthorizationToken returning *ecr.GetAuthorizationTokenOutput.",
+   "grep_hits": [
+    "ECR",
+    "client",
+    "Client",
+    "internal/oci/ecr",
+    "GetAuthorizationToken"
+   ],
+   "inferable": false,
+   "inferable_reason": "The interface, the field and the package location are defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "`ECR` has an internal, unexported helper method with exactly the signature `fetchCredential(ctx context.Context) (auth.Credential, error)`. It performs ECR token retrieval against the injected `client`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ECR",
+    "fetchCredential(ctx context.Context) (auth.Credential, error)",
+    "fetchCredential",
+    "client",
+    "auth.Credential"
+   ],
+   "own_identifiers": [
+    "fetchCredential(ctx context.Context) (auth.Credential, error)",
+    "fetchCredential"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestECRCredential calls r.fetchCredential(context.Background()) and reads credential.Username and credential.Password.",
+   "grep_hits": [
+    "ECR",
+    "fetchCredential",
+    "client"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact helper signature is defined only here.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "The public `ECR.Credential` method does three things in order. It loads AWS configuration from the default AWS configuration chain. It constructs the concrete ECR client from that config and stores it on `client`. It then delegates to `fetchCredential`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "ECR.Credential",
+    "client",
+    "fetchCredential"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCredentialFunc calls Credential on &ECR{} with a nil client, so Credential must build the client itself and return an error rather than panic.",
+   "grep_hits": [
+    "client",
+    "fetchCredential"
+   ],
+   "inferable": false,
+   "inferable_reason": "The order of steps inside Credential is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "ECR resolution (the ECR credential provider) must return an error when no AWS configuration or credentials can be loaded from the default AWS configuration chain.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCredentialFunc asserts that Credential returns an error when no AWS environment is available.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The error behaviour when AWS config cannot be loaded is not explicitly stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D11",
+   "stage": "application_design",
+   "text": "Absent ECR authorization data is reported with a dedicated sentinel error named `ErrNoAWSECRAuthorizationData`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ErrNoAWSECRAuthorizationData"
+   ],
+   "own_identifiers": [
+    "ErrNoAWSECRAuthorizationData"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestECRCredential 'empty array' asserts Equal(ErrNoAWSECRAuthorizationData, err).",
+   "grep_hits": [
+    "ErrNoAWSECRAuthorizationData"
+   ],
+   "inferable": false,
+   "inferable_reason": "The sentinel error name is defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "ECR credential resolution requests an authorization token through the configured client and maps outcomes as follows. A client error is returned unchanged. Empty `AuthorizationData` returns `ErrNoAWSECRAuthorizationData`. A nil `AuthorizationToken` returns `auth.ErrBasicCredentialNotFound`. A token that is not valid base64 returns the base64 decoding error. A decoded string without a username and password separated by `:` returns `auth.ErrBasicCredentialNotFound`. A valid decoded `user:pass` string returns matching `Username` and `Password` values.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "fetchCredential",
+    "AuthorizationData",
+    "ErrNoAWSECRAuthorizationData",
+    "AuthorizationToken",
+    "auth.ErrBasicCredentialNotFound",
+    ":",
+    "user:pass",
+    "Username",
+    "Password"
+   ],
+   "own_identifiers": [
+    "AuthorizationData",
+    "AuthorizationToken",
+    "auth.ErrBasicCredentialNotFound",
+    ":",
+    "user:pass",
+    "Username",
+    "Password"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestECRCredential covers a nil token (auth.ErrBasicCredentialNotFound), invalid base64 (base64.CorruptInputError(4)), invalid format, a valid user_name/password token, the empty array and a general error (io.ErrUnexpectedEOF).",
+   "grep_hits": [
+    "fetchCredential",
+    "AuthorizationData",
+    "ErrNoAWSECRAuthorizationData",
+    "AuthorizationToken",
+    "auth.ErrBasicCredentialNotFound",
+    "Username",
+    "Password"
+   ],
+   "inferable": false,
+   "inferable_reason": "The mapping from outcomes to errors is specific to this atom.",
+   "visibility": "visible",
+   "original_text": "ECR credential resolution (`fetchCredential`) requests an authorization token through the configured client and maps outcomes as follows. A client error is returned unchanged. Empty `AuthorizationData` returns `ErrNoAWSECRAuthorizationData`. A nil `AuthorizationToken` returns `auth.ErrBasicCredentialNotFound`. A token that is not valid base64 returns the base64 decoding error. A decoded string without a username and password separated by `:` returns `auth.ErrBasicCredentialNotFound`. A valid decoded `user:pass` string returns matching `Username` and `Password` values.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D12",
+   "stage": "application_design",
+   "text": "A mockery-generated mock of the package-local `Client` interface lives in the same package at `internal/oci/ecr/mock_client.go`. It exposes a `MockClient` type wrapping `mock.Mock` from `github.com/stretchr/testify/mock`. It provides a mock implementation of `GetAuthorizationToken` matching the interface. Its constructor has exactly the signature `NewMockClient(t interface{ mock.TestingT; Cleanup(func()) }) *MockClient`. This is standard mockery output, regenerated with `mockery --name Client --filename mock_client.go` inside `internal/oci/ecr`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Client",
+    "internal/oci/ecr/mock_client.go",
+    "MockClient",
+    "mock.Mock",
+    "github.com/stretchr/testify/mock",
+    "GetAuthorizationToken",
+    "NewMockClient(t interface{ mock.TestingT; Cleanup(func()) }) *MockClient",
+    "NewMockClient",
+    "mockery --name Client --filename mock_client.go",
+    "internal/oci/ecr"
+   ],
+   "own_identifiers": [
+    "internal/oci/ecr/mock_client.go",
+    "MockClient",
+    "mock.Mock",
+    "github.com/stretchr/testify/mock",
+    "NewMockClient(t interface{ mock.TestingT; Cleanup(func()) }) *MockClient",
+    "NewMockClient",
+    "mockery --name Client --filename mock_client.go"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestECRCredential calls NewMockClient(t) and client.On(\"GetAuthorizationToken\", mock.Anything, mock.Anything).Return(...).",
+   "grep_hits": [
+    "Client",
+    "MockClient",
+    "github.com/stretchr/testify/mock",
+    "GetAuthorizationToken",
+    "NewMockClient",
+    "internal/oci/ecr"
+   ],
+   "inferable": false,
+   "inferable_reason": "The mock file, its type and constructor signature are not given elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D13",
+   "stage": "application_design",
+   "text": "Use the AWS SDK v2 ECR service module. Declare `github.com/aws/aws-sdk-go-v2/service/ecr`, and any needed sibling modules, as normal `require` entries in go.mod. Import the real packages, e.g. `.../service/ecr/types`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "github.com/aws/aws-sdk-go-v2/service/ecr",
+    "go.mod",
+    ".../service/ecr/types"
+   ],
+   "own_identifiers": [
+    "github.com/aws/aws-sdk-go-v2/service/ecr",
+    "go.mod",
+    ".../service/ecr/types"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "ecr_test.go imports github.com/aws/aws-sdk-go-v2/service/ecr and .../service/ecr/types, so the go.mod require entries are needed.",
+   "grep_hits": [
+    "github.com/aws/aws-sdk-go-v2/service/ecr"
+   ],
+   "inferable": true,
+   "inferable_reason": "D9 requires the AWS SDK v2 ecr surface and H2 requires real modules, which together force this dependency.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "H2",
+   "stage": "harness",
+   "text": "Do NOT write local shims or `replace` directives for the AWS SDK modules. The sandbox is offline, but modules are fetched from the Go module proxy when the project is built and tested, so write the code against the real API from knowledge.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "replace"
+   ],
+   "own_identifiers": [
+    "replace"
+   ],
+   "core_purpose": false,
+   "harness": true,
+   "test_coupled": false,
+   "coupling_evidence": "Environment instruction only; no test asserts the absence of replace directives.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The ban on replace directives and the offline-sandbox note are harness instructions not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

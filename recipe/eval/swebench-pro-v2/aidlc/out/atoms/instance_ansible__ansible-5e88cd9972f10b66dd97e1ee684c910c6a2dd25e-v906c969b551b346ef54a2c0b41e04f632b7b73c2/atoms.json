@@ -1,0 +1,452 @@
+{
+ "summary": {
+  "instance_id": "instance_ansible__ansible-5e88cd9972f10b66dd97e1ee684c910c6a2dd25e-v906c969b551b346ef54a2c0b41e04f632b7b73c2",
+  "n_atoms": 13,
+  "n_test_coupled": 12,
+  "n_eligible": 5,
+  "hidden": [
+   "F4",
+   "D1",
+   "D3"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 2,
+   "functional_design": 1
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "There is no dedicated module for managing users on network devices (creating, modifying, or deleting users requires manual CLI commands or custom scripts, making automation unreliable). A new `pn_user` Ansible module is needed as the entry point for managing user accounts on Pluribus Networks devices through the CLI, supporting create, modify, and delete operations via the `present`, `absent`, and `update` states.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "pn_user",
+    "present",
+    "absent",
+    "update"
+   ],
+   "own_identifiers": [
+    "pn_user",
+    "present",
+    "absent",
+    "update"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test imports `ansible.modules.network.netvisor.pn_user` and sets state 'present'/'absent'/'update' in test_user_create/delete/modify.",
+   "grep_hits": [
+    "pn_user",
+    "present",
+    "absent",
+    "update"
+   ],
+   "inferable": true,
+   "inferable_reason": "The module name, its user-management purpose and the three states present/absent/update all appear in F1, D2, D4 and the F4-F6 examples.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The module accepts the inputs `pn_cliswitch`, `pn_name`, `pn_scope`, and `pn_password`, and the provided values are carried into the CLI command it builds.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "pn_cliswitch",
+    "pn_name",
+    "pn_scope",
+    "pn_password"
+   ],
+   "own_identifiers": [
+    "pn_cliswitch",
+    "pn_name",
+    "pn_scope",
+    "pn_password"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "set_module_args uses pn_cliswitch, pn_name, pn_scope, pn_password; their values appear in the expected_cmd assertions.",
+   "grep_hits": [
+    "pn_cliswitch",
+    "pn_name",
+    "pn_scope",
+    "pn_password"
+   ],
+   "inferable": true,
+   "inferable_reason": "F4 uses all four inputs (pn_cliswitch, pn_name, pn_scope, pn_password) and shows their values carried into the built command.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "State-to-action mapping: `present` maps to the `user-create` CLI action, `absent` to `user-delete`, and `update` to `user-modify`.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "present",
+    "absent",
+    "update",
+    "user-create",
+    "user-delete",
+    "user-modify"
+   ],
+   "own_identifiers": [
+    "user-create",
+    "user-delete",
+    "user-modify"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "run_cli_patch reads state_map['present'] == 'user-create' and similar; expected_cmd strings contain user-create/user-delete/user-modify.",
+   "grep_hits": [
+    "present",
+    "absent",
+    "update",
+    "user-create",
+    "user-delete",
+    "user-modify"
+   ],
+   "inferable": true,
+   "inferable_reason": "D2 states the same state-to-subcommand mapping.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The command is built on top of the shared base CLI prefix produced for the target switch; for switch `sw01` this prefix is `/usr/bin/cli --quiet -e --no-login-prompt  switch sw01`, with two spaces between `--no-login-prompt` and `switch`.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01",
+    "sw01"
+   ],
+   "own_identifiers": [
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "All three tests assert expected_cmd starting with '/usr/bin/cli --quiet -e --no-login-prompt  switch sw01'.",
+   "grep_hits": [
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01",
+    "sw01"
+   ],
+   "inferable": true,
+   "inferable_reason": "The exact base prefix, including the double space, is visible in the F4, F5 and F6 example commands.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The action and name segment is appended in the form ` <action> name <name> ` (a leading space, the action keyword, ` name `, the name value, and a trailing space). Any further segment, whether ` scope <scope>` or ` password <password>`, is appended with a single leading space, so the trailing space after the name yields a double space before the following keyword, and a delete command (which appends no further segments) ends with a trailing space.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    " <action> name <name> ",
+    " scope <scope>",
+    " password <password>"
+   ],
+   "own_identifiers": [
+    " <action> name <name> ",
+    " scope <scope>",
+    " password <password>"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Exact spacing is asserted in the expected_cmd strings: 'name foo  scope', and the trailing space in 'user-delete name foo '.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "The segment format and spacing follow unambiguously from the exact example commands in F4, F5 and F6.",
+   "visibility": "visible",
+   "original_text": "The action and name segment is appended in the form ` <action> name <name> ` (a leading space, the action keyword, ` name `, the name value, and a trailing space). Any further segments such as ` scope <scope>` and ` password <password>` are each appended with a single leading space, so the trailing space after the name yields a double space before the following keyword, and a delete command (which appends no further segments) ends with a trailing space.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When `present` is requested with `pn_cliswitch` `sw01`, `pn_name` `foo`, `pn_scope` `local`, and `pn_password` `test123`, the resulting command is exactly `/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-create name foo  scope local password test123`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "present",
+    "pn_cliswitch",
+    "pn_name",
+    "pn_scope",
+    "pn_password",
+    "sw01",
+    "foo",
+    "local",
+    "test123",
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-create name foo  scope local password test123"
+   ],
+   "own_identifiers": [
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-create name foo  scope local password test123"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_user_create uses assertEqual on the exact create command.",
+   "grep_hits": [
+    "present",
+    "pn_cliswitch",
+    "pn_name",
+    "pn_scope",
+    "pn_password",
+    "sw01",
+    "foo",
+    "local",
+    "test123",
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-create name foo  scope local password test123"
+   ],
+   "inferable": false,
+   "inferable_reason": "The other atoms do not fix whether scope or password is appended first when both are given; F3 lists both only as examples.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When `absent` is requested with `pn_cliswitch` `sw01` and `pn_name` `foo`, the resulting command is exactly `/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-delete name foo ` (with a trailing space and no `scope`/`password` segments appended for delete).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "absent",
+    "pn_cliswitch",
+    "pn_name",
+    "sw01",
+    "foo",
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-delete name foo "
+   ],
+   "own_identifiers": [
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-delete name foo "
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_user_delete uses assertEqual on the exact delete command, including the trailing space.",
+   "grep_hits": [
+    "absent",
+    "pn_cliswitch",
+    "pn_name",
+    "sw01",
+    "foo",
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-delete name foo "
+   ],
+   "inferable": true,
+   "inferable_reason": "F2, F3 and F1 together fully determine the delete command, including its trailing space.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "When `update` is requested with `pn_cliswitch` `sw01`, `pn_name` `foo`, and `pn_password` `test1234`, the resulting command is exactly `/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-modify name foo  password test1234`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "update",
+    "pn_cliswitch",
+    "pn_name",
+    "pn_password",
+    "sw01",
+    "foo",
+    "test1234",
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-modify name foo  password test1234"
+   ],
+   "own_identifiers": [
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-modify name foo  password test1234"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_user_modify uses assertEqual on the exact modify command.",
+   "grep_hits": [
+    "update",
+    "pn_cliswitch",
+    "pn_name",
+    "pn_password",
+    "sw01",
+    "foo",
+    "test1234",
+    "/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-modify name foo  password test1234"
+   ],
+   "inferable": true,
+   "inferable_reason": "F2, F3 and F1 together fully determine the update command with only a password segment.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "A create, delete, or update operation that runs is reported as a change applied to the target.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "changed=True is produced by the mocked run_cli_patch, not by the module's own code, so no test depends on the module setting it.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom says that a create, delete or update run is reported as a change.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The module is a new file at `lib/ansible/modules/network/netvisor/pn_user.py`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "lib/ansible/modules/network/netvisor/pn_user.py",
+    "pn_user"
+   ],
+   "own_identifiers": [
+    "lib/ansible/modules/network/netvisor/pn_user.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports `from ansible.modules.network.netvisor import pn_user`, which requires this file location.",
+   "grep_hits": [
+    "pn_user"
+   ],
+   "inferable": false,
+   "inferable_reason": "The full path, including the network/netvisor directory, appears elsewhere only as a reference to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The module provides a `run_cli(module, cli, state_map)` function that executes the constructed CLI command for the requested operation, where `state_map` is a dictionary mapping the operations `present`, `absent`, and `update` to the CLI subcommands `user-create`, `user-delete`, and `user-modify`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "run_cli",
+    "run_cli(module, cli, state_map)",
+    "state_map",
+    "present",
+    "absent",
+    "update",
+    "user-create",
+    "user-delete",
+    "user-modify"
+   ],
+   "own_identifiers": [
+    "run_cli",
+    "run_cli(module, cli, state_map)",
+    "state_map"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test patches 'ansible.modules.network.netvisor.pn_user.run_cli'; the side_effect run_cli_patch(module, cli, state_map) requires this signature and the state_map keys.",
+   "grep_hits": [
+    "run_cli",
+    "state_map",
+    "present",
+    "absent",
+    "update",
+    "user-create",
+    "user-delete",
+    "user-modify"
+   ],
+   "inferable": false,
+   "inferable_reason": "The run_cli function name, its signature and the state_map parameter are not defined anywhere else.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The module provides a module-level helper `check_cli` in `lib/ansible/modules/network/netvisor/pn_user.py` taking `module: AnsibleModule`, `cli: str` and returning `bool`; it returns a boolean for the user named by `pn_name`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "check_cli",
+    "module: AnsibleModule",
+    "cli: str",
+    "bool",
+    "AnsibleModule",
+    "pn_name",
+    "lib/ansible/modules/network/netvisor/pn_user.py"
+   ],
+   "own_identifiers": [
+    "check_cli",
+    "module: AnsibleModule",
+    "cli: str"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test patches 'ansible.modules.network.netvisor.pn_user.check_cli' with boolean return values per state.",
+   "grep_hits": [
+    "check_cli",
+    "pn_name"
+   ],
+   "inferable": false,
+   "inferable_reason": "The check_cli helper and its signature are not stated by any other atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The module provides a `main` function (no inputs/outputs) in the `pn_user` module file as the main module entry point that parses arguments, validates parameters, builds CLI commands, and executes user create, modify, and delete operations.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "main",
+    "lib/ansible/modules/network/netvisor/pn_user.py"
+   ],
+   "own_identifiers": [
+    "main"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestNvosModule.execute_module calls module.main() to run the module.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Naming the entry point main is a conventional guess, not something the other atoms state.",
+   "visibility": "visible",
+   "original_text": "The module provides a `main` function (no inputs/outputs) in `lib/ansible/modules/network/netvisor/pn_user.py` as the main module entry point that parses arguments, validates parameters, builds CLI commands, and executes user create, modify, and delete operations.",
+   "selected_hidden": false
+  }
+ ]
+}

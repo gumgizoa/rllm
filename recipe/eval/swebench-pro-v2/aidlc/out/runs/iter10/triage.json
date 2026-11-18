@@ -1,0 +1,72 @@
+{
+ "discordant": [
+  {
+   "instance_id": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+   "condition": "c2",
+   "comparison": "was resolved by C1 (complete spec, no workflow) but not by C2",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10/c2/instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3/attempt0-1115084108",
+   "cause": "budget",
+   "evidence": "The run ended with context_exceeded after 186 steps, with all gates through G7 approved, so it was in code generation when it overflowed. The final patch contains only the config layer (MetricsConfig, schema, testdata). The `internal/metrics` GetExporter work was never written, which is why `TestGetxporter` fails. The workflow produced 23 aidlc-docs files and 12 lengthy question/answer exchanges before coding, so overhead consumed the context while the implementation was progressing in the right direction. C1 solved the same task without that overhead.",
+   "fix": "Raise the context/step budget for workflow conditions or compact the workflow artifacts (e.g. summarize the stage docs before code generation) so that overhead does not starve the implementation stage."
+  },
+  {
+   "instance_id": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10/c6-L2/instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3/attempt0-1115085219",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 189 steps and 10 turns, with every gate approved through G7 (build and test). Post-hoc hidden tests on the final patch passed (passed=True, no f2p/p2p failures), so the implementation was correct and only the overflow caused the failure. The workflow overhead (reverse engineering docs, multiple question rounds) and a large hand-written OTLP exporter consumed the context.",
+   "fix": "Increase the context/step budget for workflow conditions, or trim workflow artifact overhead (e.g., compact reverse-engineering outputs and the conversation history), so runs whose implementation is on track are not cut off by the overflow."
+  },
+  {
+   "instance_id": "instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10/c6-L2/instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192/attempt0-1115062912",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 160 steps and 10 turns, having passed through all workflow gates (G1-G7) plus a premature-finish nudge. The post-hoc hidden tests on the final patch passed (passed=True, no f2p/p2p failures), so the implementation was correct and only the overflow caused the failure. Per the rules, a run that overflowed with a passing patch is always classified as budget.",
+   "fix": "Raise the context/step budget for C6 runs, or trim the workflow overhead (verbose aidlc-docs artifacts and long question files) so implementation fits within the context limit."
+  },
+  {
+   "instance_id": "instance_gravitational__teleport-d6ffe82aaf2af1057b69c61bf9df777f5ab5635a-vee9b09fb20c43af7e520f57e9239bbcf46b7113d",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10/c6-L2/instance_gravitational__teleport-d6ffe82aaf2af1057b69c61bf9df777f5ab5635a-vee9b09fb20c43af7e520f57e9239bbcf46b7113d/attempt0-1115092050",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 175 steps and 11 turns, having passed gates G1, G3-G7 plus a premature-finish nudge. The post-hoc hidden tests on the final patch passed (passed=True, no f2p or p2p failures). The implementation was therefore correct, and only the overflow, which resets the repo before grading, caused the failure. Per the rules, budget is always the cause when post-hoc tests pass on an overflowed run.",
+   "fix": "Reduce workflow overhead or raise the context/step budget for C6 runs (e.g., trim reverse-engineering/design document generation or compact context between stages) so a correct implementation is not lost to overflow."
+  },
+  {
+   "instance_id": "instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10/c6-L2/instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59/attempt0-1115080616",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 142 steps and 13 turns, having passed gates G1–G7 with no skipped gates. The post-hoc hidden tests on the final patch passed (passed=True, no f2p/p2p failures), so the implementation was correct and the failure came only from the overflow resetting the repo. Workflow overhead included many question rounds and two change-request cycles at G5 and G7, which consumed the context.",
+   "fix": "Raise the context/step budget for C6 runs, or compact the workflow context (e.g., summarize aidlc-docs and audit history between stages) so the overhead does not exhaust the model context."
+  },
+  {
+   "instance_id": "instance_internetarchive__openlibrary-7cbfb812ef0e1f9716e2d6e85d538a96fcb79d13-vfa6ff903cb27f336e17654595dd900fa943dcd91",
+   "condition": "c2",
+   "comparison": "was resolved by C1 (complete spec, no workflow) but not by C2",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10/c2/instance_internetarchive__openlibrary-7cbfb812ef0e1f9716e2d6e85d538a96fcb79d13-vfa6ff903cb27f336e17654595dd900fa943dcd91/attempt0-1115072511",
+   "cause": "natural_model_failure",
+   "evidence": "The run ended on a second premature finish (t4 and t8 were flagged premature_finish) after 84 steps, with an empty final patch, so no code was ever written. The simulator answered every question sensibly, either 'not specified, use your judgment' or by correctly citing the task description (F9/R4 for the persist set semantics). The routing marks G4 as skipped at t6, but the run continued afterwards into G6 functional-design questions, so that did not stop progress. After receiving the G6 answers, the agent simply ended its turn again instead of proceeding to code generation.",
+   "fix": ""
+  },
+  {
+   "instance_id": "instance_internetarchive__openlibrary-7cbfb812ef0e1f9716e2d6e85d538a96fcb79d13-vfa6ff903cb27f336e17654595dd900fa943dcd91",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10/c6-L2/instance_internetarchive__openlibrary-7cbfb812ef0e1f9716e2d6e85d538a96fcb79d13-vfa6ff903cb27f336e17654595dd900fa943dcd91/attempt0-1115072524",
+   "cause": "natural_model_failure",
+   "evidence": "The simulator disclosed D8 twice (G2 Q4 and G5 Q3): stored observation rows must use the keys `observation_type`, `observation_value`, `username` and `work_id`. The final patch still inserts and deletes rows with `type=`/`value=` columns, so all four persistence hidden tests fail with KeyError: 'observation_type'. The run did hit the context limit, but the post-hoc hidden tests also fail on the final patch, so budget is not the primary cause. The agent received the information and implemented it wrongly.",
+   "fix": ""
+  }
+ ],
+ "workflow_helped": [
+  "instance_internetarchive__openlibrary-431442c92887a3aece3f8aa771dd029738a80eb1-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c",
+  "instance_ansible__ansible-eea46a0d1b99a6dadedbb6a3502d599235fa7ec3-v390e508d27db7a51eece36bb6d9698b63a5b638a",
+  "instance_flipt-io__flipt-2ce8a0331e8a8f63f2c1b555db8277ffe5aa2e63"
+ ]
+}

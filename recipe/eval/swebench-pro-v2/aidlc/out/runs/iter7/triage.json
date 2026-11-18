@@ -1,0 +1,104 @@
+{
+ "discordant": [
+  {
+   "instance_id": "instance_NodeBB__NodeBB-7b8bffd763e2155cf88f3ebc258fa68ebe18188d-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c6-L2/instance_NodeBB__NodeBB-7b8bffd763e2155cf88f3ebc258fa68ebe18188d-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e/attempt0-1114101355",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 187 steps and 14 turns, having passed all gates through G8. The post-hoc hidden tests on the final patch passed (passed=True, no f2p/p2p failures). Both hidden atoms (D5, F7) were recovered and implemented correctly, so only the workflow overhead exhausting the context caused the failure.",
+   "fix": "Raise the context/step budget for workflow conditions or compact the conversation history (e.g. trim the extensive aidlc-docs and question-file content) so workflow overhead does not overflow the context after the implementation is complete."
+  },
+  {
+   "instance_id": "instance_NodeBB__NodeBB-a5afad27e52fd336163063ba40dcadc80233ae10-vd59a5728dfc977f44533186ace531248c2917516",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c6-L2/instance_NodeBB__NodeBB-a5afad27e52fd336163063ba40dcadc80233ae10-vd59a5728dfc977f44533186ace531248c2917516/attempt0-1114120008",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 176 steps and 11 turns, having passed through all workflow stages including a G6 change-request round about privileged senders. The post-hoc hidden tests on the final patch passed (passed=True, no f2p or p2p failures), so the implementation was correct. Only the overflow, which caused the repository to be reset before grading, made the run fail. Per the rules, a passing patch on an overflowed run is classified as budget.",
+   "fix": "Increase the context/step budget for C6 runs, or compact the workflow overhead (for example, trim reverse-engineering artifacts and repeated gate exchanges) so the AI-DLC stages fit within the model context."
+  },
+  {
+   "instance_id": "instance_element-hq__element-web-1216285ed2e82e62f8780b6702aa0f9abdda0b34-vnan",
+   "condition": "c2",
+   "comparison": "was resolved by C1 (complete spec, no workflow) but not by C2",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c2/instance_element-hq__element-web-1216285ed2e82e62f8780b6702aa0f9abdda0b34-vnan/attempt0-1114102850",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 180 steps and 14 turns, having passed gates G1-G7 with no premature finishes or skipped gates. The post-hoc hidden tests on the final patch passed (passed=True, f2p_failed=[], p2p_failed=[]), so the implementation was correct and only the overflow caused the failure. Workflow overhead (26 aidlc-docs files, extra question rounds at G2/G5/G6, two question-outside-file violations, and a G3 change request to migrate call sites) consumed the context.",
+   "fix": "Raise the context/step budget for C2, or trim workflow artifact overhead (e.g., lighter reverse-engineering docs), so that runs that are on track can finish."
+  },
+  {
+   "instance_id": "instance_element-hq__element-web-776ffa47641c7ec6d142ab4a47691c30ebf83c2e",
+   "condition": "c2",
+   "comparison": "was resolved by C1 (complete spec, no workflow) but not by C2",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c2/instance_element-hq__element-web-776ffa47641c7ec6d142ab4a47691c30ebf83c2e/attempt0-1114125049",
+   "cause": "budget",
+   "evidence": "The run terminated on context_exceeded after 172 steps and 12 turns. It had passed through many workflow gates, question files and violations (question in chat, malformed question file), plus a G8 change request. The post-hoc hidden tests on the final patch passed (passed=True, no f2p/p2p failures), so the implementation was correct and only the overflow caused the failure. Per the rubric, an overflowed run whose patch passes the hidden tests is a budget failure.",
+   "fix": "Raise the context/step budget for C2 runs, or compact the workflow overhead (shorter reverse-engineering artifacts, context summarization between stages) so a correct implementation can finish before overflow."
+  },
+  {
+   "instance_id": "instance_element-hq__element-web-776ffa47641c7ec6d142ab4a47691c30ebf83c2e",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c6-L2/instance_element-hq__element-web-776ffa47641c7ec6d142ab4a47691c30ebf83c2e/attempt0-1114131332",
+   "cause": "budget",
+   "evidence": "The run ended with context_exceeded after 137 steps and 11 turns, with an empty final patch (0 chars). Only G1, G3 and G4 were approved, so the agent never reached code generation. The context was spent on extensive aidlc-docs (reverse engineering, requirements, application design), three violation turns (malformed question file, question in chat, prefilled answer) and a re-asked G5 question set. The design work itself was on track: 7 of 9 hidden atoms were recovered (D1, D2, F3, F4, R2, R4, D5), and C1 resolved the same task.",
+   "fix": ""
+  },
+  {
+   "instance_id": "instance_future-architect__vuls-d18e7a751d07260d75ce3ba0cd67c4a6aebfd967",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c6-L2/instance_future-architect__vuls-d18e7a751d07260d75ce3ba0cd67c4a6aebfd967/attempt0-1114133934",
+   "cause": "natural_model_failure",
+   "evidence": "All three hidden atoms (D1, F3, F8) were recovered: the simulator disclosed D1 and F8 at G2 and F3 via the G8 change request, and the final patch reflects them. The run hit the context limit, but the post-hoc hidden tests on the final patch still fail TestParse, so budget is ruled out. The remaining mismatch is in Parse's output details, such as reference de-duplication, nil versus empty collections, or library and package construction. These are ordinary implementation choices the agent made on its own judgment, and nothing shows the setup misled it.",
+   "fix": ""
+  },
+  {
+   "instance_id": "instance_navidrome__navidrome-66b74c81f115c78cb69910b0472eeb376750efc4",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c6-L2/instance_navidrome__navidrome-66b74c81f115c78cb69910b0472eeb376750efc4/attempt0-1114140256",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 149 steps and 12 turns, having passed all gates through G9. The post-hoc hidden tests on the final patch passed (f2p_failed=[], p2p_failed=[]), and all four hidden atoms (D2, D3, F5, F6) were recovered. The implementation was correct; only the overflow caused the repository reset and the failure.",
+   "fix": "Raise the context/step budget for C6 runs or reduce workflow overhead (e.g., trim reverse-engineering docs and question volume) so a correct implementation can finish within the limit."
+  },
+  {
+   "instance_id": "instance_protonmail__webclients-6e1873b06df6529a469599aa1d69d3b18f7d9d37",
+   "condition": "c2",
+   "comparison": "was resolved by C1 (complete spec, no workflow) but not by C2",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c2/instance_protonmail__webclients-6e1873b06df6529a469599aa1d69d3b18f7d9d37/attempt0-1114110138",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 142 steps and 9 turns, while still in functional design at G6 questions. The final patch is 0 chars and only aidlc-docs artifacts were produced, so no code generation had started. The simulator answered consistently, and its one G5 change request matched the spec. C1 resolved the task with the complete spec and no workflow, so the workflow's documentation and question overhead used up the context before implementation began.",
+   "fix": "Raise the context/step budget for C2 runs, or trim the workflow overhead (e.g., cap question rounds and limit how much reverse-engineering and design documentation stays in context) so code generation is reached."
+  },
+  {
+   "instance_id": "instance_protonmail__webclients-6e1873b06df6529a469599aa1d69d3b18f7d9d37",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c6-L2/instance_protonmail__webclients-6e1873b06df6529a469599aa1d69d3b18f7d9d37/attempt0-1114112117",
+   "cause": "budget",
+   "evidence": "The run ended with context_exceeded after 141 steps and 11 turns, right after G7 was approved (t10), so code generation had barely started. The final patch only adds PasswordInnerModalForm, the useExternalExpiration hook, the EORedesign flag and AGENTS.md; the composer is not wired up. That explains why every outsideEncryption, expiration and hotkeys F2P test fails. The work that does exist is consistent with the spec and the disclosed atoms (redesign drops the confirm field, test id on the password input, prop names match). Most of the context went to workflow overhead: 24 aidlc-docs files, three G5 rounds with a change request, and 25+ question items across G2, G5 and G6.",
+   "fix": ""
+  },
+  {
+   "instance_id": "instance_qutebrowser__qutebrowser-70248f256f93ed9b1984494d0a1a919ddd774892-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c6-L2/instance_qutebrowser__qutebrowser-70248f256f93ed9b1984494d0a1a919ddd774892-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt0-1114121814",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 192 steps and 11 turns, having already passed all gates through G8. All hidden atoms (D1, F1, F3, F5) were recovered. The post-hoc hidden tests on the final patch passed (f2p_failed=[], p2p_failed=[]), so the implementation was correct and only the overflow caused the failure. The workflow overhead (many aidlc-docs artifacts and multiple question rounds) consumed the context.",
+   "fix": "Increase the context/step budget for workflow conditions, or trim workflow artifact overhead (e.g. compact the history after each gate), so that completed correct work is not reset on overflow."
+  },
+  {
+   "instance_id": "instance_qutebrowser__qutebrowser-ff1c025ad3210506fc76e1f604d8c8c27637d88e-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+   "condition": "c2",
+   "comparison": "was resolved by C1 (complete spec, no workflow) but not by C2",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter7/c2/instance_qutebrowser__qutebrowser-ff1c025ad3210506fc76e1f604d8c8c27637d88e-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d/attempt0-1114101349",
+   "cause": "budget",
+   "evidence": "The run terminated with context_exceeded after 179 steps and 11 turns, with all gates through G8 approved and no routing anomalies. Post-hoc hidden tests on the final patch passed (f2p_failed=[], p2p_failed=[]), so the implementation was correct. Only the overflow caused the failure, as the repo was reset before grading. The workflow overhead (extensive aidlc-docs, multiple question rounds at G2/G5/G6) consumed the context.",
+   "fix": "Increase the context/step budget for workflow conditions or reduce workflow artifact overhead (e.g., trim reverse-engineering/design docs kept in context) so that correct implementations are not lost to overflow."
+  }
+ ],
+ "workflow_helped": []
+}

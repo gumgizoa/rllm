@@ -1,0 +1,658 @@
+{
+ "summary": {
+  "instance_id": "instance_flipt-io__flipt-f808b4dd6e36b9dc8b011eb26b196f4e2cc64c41",
+  "n_atoms": 22,
+  "n_test_coupled": 18,
+  "n_eligible": 14,
+  "hidden": [
+   "F3",
+   "R3",
+   "F4",
+   "F9",
+   "F10",
+   "F13"
+  ],
+  "hidden_by_stage": {
+   "requirements": 1,
+   "application_design": 0,
+   "functional_design": 5
+  },
+  "flipped": [
+   {
+    "id": "D1",
+    "reason": "leaks after a rewrite retry"
+   },
+   {
+    "id": "D4",
+    "reason": "leaks after a rewrite retry"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Flipt's database connection must be expressible either as a single connection URL or as individual settings (protocol, host, port, database name, user, password). Settings given individually must be loaded rather than ignored in favour of the default URL, must be validated, and must reach the driver when opening a connection for SQLite, PostgreSQL or MySQL.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad 'database key/value' expects discrete fields loaded; TestValidate db cases; TestParse discrete-field cases for sqlite/postgres/mysql produce driver/DSN.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "R2, F1, F8, F12 and F13 together cover URL-or-discrete settings that are loaded, validated and passed to the driver.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Database configuration accepts, besides the connection URL `db.url`, the discrete configuration keys `db.protocol`, `db.host`, `db.port`, `db.user`, `db.password` and `db.name`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "db.url",
+    "db.protocol",
+    "db.host",
+    "db.port",
+    "db.user",
+    "db.password",
+    "db.name"
+   ],
+   "own_identifiers": [
+    "db.protocol",
+    "db.host",
+    "db.port",
+    "db.user",
+    "db.password",
+    "db.name"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test patch never uses the key names db.protocol, db.host etc. The database.yml fixture is not supplied by the patch, so the implementer writes it alongside the loader and the exact key spelling is not observed by any test.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The discrete key names are defined here; other atoms mention them only as references.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When the configuration sets any of the discrete keys `db.protocol`, `db.host`, `db.port`, `db.user`, `db.password` or `db.name` and no `db.url`, loading must populate the database Protocol, Host, Port, User, Password and Name from the configured values and must leave the connection URL empty.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "db.protocol",
+    "db.host",
+    "db.port",
+    "db.user",
+    "db.password",
+    "db.name",
+    "db.url"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad 'database key/value' expects Protocol: DatabaseMySQL, Host, Port, User, Password, Name populated and URL empty in the expected DatabaseConfig.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "R1 requires that discrete settings be loaded rather than replaced by the default URL. R3 shows such loading yields the fields with an empty URL.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When a connection URL is present it takes precedence over the discrete database keys.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test combines a URL with discrete fields. TestParse and TestOpen URL cases have no discrete fields set, so precedence is not observed.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom says the URL wins over discrete keys.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "A configuration that provides neither a database URL nor any discrete database key must keep the built-in database defaults unchanged.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad case with expected: Default() requires the default database settings (URL etc.) to stay unchanged when no db keys are given.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Keeping the defaults when nothing is configured is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The project must ship an example configuration file named `database.yml` at `config/testdata/config/database.yml`, alongside the existing example configuration files `advanced.yml` and `default.yml`, whose only active section is the database block, set to protocol `mysql`, host `localhost`, port `3306`, name `flipt`, user `flipt` and password `s3cr3t!`; loading that file must yield exactly those database settings, with the connection URL empty and every other setting at its built-in default.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "database.yml",
+    "config/testdata/config/database.yml",
+    "advanced.yml",
+    "default.yml",
+    "mysql",
+    "localhost",
+    "3306",
+    "flipt",
+    "s3cr3t!"
+   ],
+   "own_identifiers": [
+    "database.yml",
+    "config/testdata/config/database.yml",
+    "s3cr3t!"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad loads ./testdata/config/database.yml and asserts Protocol DatabaseMySQL, Host localhost, Port 3306, User flipt, Password s3cr3t!, Name flipt, with all other settings at their defaults.",
+   "grep_hits": [
+    "database.yml",
+    "mysql",
+    "localhost",
+    "3306",
+    "flipt",
+    "s3cr3t!"
+   ],
+   "inferable": false,
+   "inferable_reason": "The file name, its location and the password value appear only here.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "`DatabaseConfig` must gain exactly the fields `Protocol` of type `DatabaseProtocol`, `Host`, `Port` as an integer, `User`, `Password` and `Name` (plus the existing `URL`, `MigrationsPath`, `MaxIdleConn`, etc.), with no other new field.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "DatabaseConfig",
+    "Protocol",
+    "DatabaseProtocol",
+    "Host",
+    "Port",
+    "User",
+    "Password",
+    "Name",
+    "URL",
+    "MigrationsPath",
+    "MaxIdleConn"
+   ],
+   "own_identifiers": [
+    "DatabaseConfig",
+    "Protocol",
+    "Host",
+    "Port",
+    "User",
+    "Password",
+    "Name"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad, TestValidate and TestParse construct DatabaseConfig with fields Protocol, Host, Port (int literal 3306/5432), User, Password, Name.",
+   "grep_hits": [
+    "DatabaseConfig",
+    "Protocol",
+    "Host",
+    "Port",
+    "User",
+    "Password",
+    "Name",
+    "URL",
+    "MigrationsPath",
+    "MaxIdleConn"
+   ],
+   "inferable": false,
+   "inferable_reason": "The struct name, the integer type of Port and the exact field set are defined only here.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "No new non-zero default may be added for the new database fields; existing defaults (`MigrationsPath` `/etc/flipt/config/migrations`, `MaxIdleConn` `2`) stay as they are.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "MigrationsPath",
+    "/etc/flipt/config/migrations",
+    "MaxIdleConn",
+    "2"
+   ],
+   "own_identifiers": [
+    "/etc/flipt/config/migrations"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad expected DatabaseConfig includes MigrationsPath \"/etc/flipt/config/migrations\" and MaxIdleConn 2, with other fields zero.",
+   "grep_hits": [
+    "MigrationsPath",
+    "/etc/flipt/config/migrations",
+    "MaxIdleConn"
+   ],
+   "inferable": false,
+   "inferable_reason": "The ban on new defaults and the MigrationsPath default value appear only here.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The database protocol must be a dedicated configuration type named `DatabaseProtocol` whose supported values are available outside the configuration package as the exported constants `DatabaseSQLite`, `DatabasePostgres` and `DatabaseMySQL`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "DatabaseProtocol",
+    "DatabaseSQLite",
+    "DatabasePostgres",
+    "DatabaseMySQL"
+   ],
+   "own_identifiers": [
+    "DatabaseProtocol",
+    "DatabaseSQLite",
+    "DatabasePostgres",
+    "DatabaseMySQL"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests reference DatabaseMySQL, DatabaseSQLite, config.DatabasePostgres and config.DatabaseMySQL from outside the config package (storage/db tests).",
+   "grep_hits": [
+    "DatabaseSQLite",
+    "DatabasePostgres",
+    "DatabaseMySQL"
+   ],
+   "inferable": false,
+   "inferable_reason": "The type and constant names are defined here; other atoms only reference them.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "A database protocol that was never configured must remain distinguishable from all three supported values `DatabaseSQLite`, `DatabasePostgres` and `DatabaseMySQL`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "DatabaseSQLite",
+    "DatabasePostgres",
+    "DatabaseMySQL"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidate 'db: missing protocol' uses an empty DatabaseConfig{} and expects 'database.protocol cannot be empty'; a zero value equal to a supported protocol would fail this.",
+   "grep_hits": [
+    "DatabaseSQLite",
+    "DatabasePostgres",
+    "DatabaseMySQL"
+   ],
+   "inferable": true,
+   "inferable_reason": "F8 requires detecting an unset protocol and rejecting it, which forces the zero value to differ from the supported values.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`db.protocol` strings must resolve to the supported engine type as: `sqlite` or `file` -> `DatabaseSQLite`, `postgres` -> `DatabasePostgres`, `mysql` -> `DatabaseMySQL`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "db.protocol",
+    "sqlite",
+    "file",
+    "postgres",
+    "mysql",
+    "DatabaseSQLite",
+    "DatabasePostgres",
+    "DatabaseMySQL"
+   ],
+   "own_identifiers": [
+    "sqlite"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad database.yml sets protocol mysql and expects Protocol: DatabaseMySQL, so the 'mysql' -> DatabaseMySQL resolution is asserted.",
+   "grep_hits": [
+    "sqlite",
+    "file",
+    "postgres",
+    "mysql",
+    "DatabaseSQLite",
+    "DatabasePostgres",
+    "DatabaseMySQL"
+   ],
+   "inferable": false,
+   "inferable_reason": "The string-to-engine mapping, including both 'sqlite' and 'file', is not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "New method `DatabaseProtocol.String` in `config/config.go`, taking no input and returning a string.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "DatabaseProtocol.String",
+    "config/config.go"
+   ],
+   "own_identifiers": [
+    "DatabaseProtocol.String",
+    "config/config.go"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test calls DatabaseProtocol.String or depends on its location.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The file location config/config.go and the method's existence are not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "`DatabaseProtocol.String` returns the wire-format protocol name: `file` for `DatabaseSQLite`, `postgres` for `DatabasePostgres` and `mysql` for `DatabaseMySQL`; it is used when building connection URLs from discrete database configuration fields.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "DatabaseProtocol.String",
+    "file",
+    "postgres",
+    "mysql",
+    "DatabaseSQLite",
+    "DatabasePostgres",
+    "DatabaseMySQL"
+   ],
+   "own_identifiers": [
+    "file",
+    "postgres",
+    "mysql"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "String() is never called directly. TestParse checks only the resulting driver/DSN, which can be built without this method.",
+   "grep_hits": [
+    "file",
+    "postgres",
+    "mysql",
+    "DatabaseSQLite",
+    "DatabasePostgres",
+    "DatabaseMySQL"
+   ],
+   "inferable": false,
+   "inferable_reason": "Whether String returns 'file' or 'sqlite' for SQLite is ambiguous from F6.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "When the database URL is empty, validation must check protocol, then host, then name, and return an error for the first missing field with the byte-exact message `database.protocol cannot be empty`, `database.host cannot be empty` or `database.name cannot be empty` respectively, including when protocol is unset and all discrete fields are empty (so a configuration with no usable connection is rejected at validation).",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "database.protocol cannot be empty",
+    "database.host cannot be empty",
+    "database.name cannot be empty"
+   ],
+   "own_identifiers": [
+    "database.protocol cannot be empty",
+    "database.host cannot be empty",
+    "database.name cannot be empty"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidate cases 'db: missing protocol/host/name' assert EqualError with the exact messages, in order protocol, host, name.",
+   "grep_hits": [
+    "database.protocol cannot be empty",
+    "database.host cannot be empty",
+    "database.name cannot be empty"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact error messages and the check order are unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "When server protocol is HTTPS and the cert file or key setting is empty, validation must return an error whose message is `server.cert_file cannot be empty when using HTTPS` or `server.cert_key cannot be empty when using HTTPS` respectively (messages name the configuration section).",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "server.cert_file cannot be empty when using HTTPS",
+    "server.cert_key cannot be empty when using HTTPS"
+   ],
+   "own_identifiers": [
+    "server.cert_file cannot be empty when using HTTPS",
+    "server.cert_key cannot be empty when using HTTPS"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidate expects 'server.cert_file cannot be empty when using HTTPS' and 'server.cert_key cannot be empty when using HTTPS'.",
+   "grep_hits": [
+    "server.cert_file cannot be empty when using HTTPS",
+    "server.cert_key cannot be empty when using HTTPS"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact HTTPS error messages are unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "When server protocol is HTTPS and the cert file or key does not exist on disk, validation must return `cannot find TLS server.cert_file at \"<path>\"` or `cannot find TLS server.cert_key at \"<path>\"` respectively.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "cannot find TLS server.cert_file at \"<path>\"",
+    "cannot find TLS server.cert_key at \"<path>\""
+   ],
+   "own_identifiers": [
+    "cannot find TLS server.cert_file at \"<path>\"",
+    "cannot find TLS server.cert_key at \"<path>\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidate expects 'cannot find TLS server.cert_file at \"foo.pem\"' and 'cannot find TLS server.cert_key at \"bar.pem\"'.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The exact missing-file error messages are unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "Database validation runs after the existing server/TLS validation: when server protocol is HTTPS and a certificate setting is invalid, validation must report that certificate error even when the database settings are empty.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidate HTTPS cert cases have no Database config yet expect the cert error, so server validation must run before database validation.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The ordering of validation steps is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The unexported `parse` and `open` helpers that derive a driver connection must take the complete configuration value in place of their connection URL string parameter, with signatures `parse(cfg config.Config, migrate bool)` and `open(cfg config.Config, migrate bool)`, taking the configuration by value (not `*config.Config`).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "parse",
+    "open",
+    "parse(cfg config.Config, migrate bool)",
+    "open(cfg config.Config, migrate bool)",
+    "config.Config",
+    "*config.Config"
+   ],
+   "own_identifiers": [
+    "parse",
+    "open",
+    "parse(cfg config.Config, migrate bool)",
+    "open(cfg config.Config, migrate bool)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParse calls parse(config.Config{Database: cfg}, false). The run() helper calls open(cfg, true) with a config.Config value (used by TestMigratorRun and others).",
+   "grep_hits": [
+    "parse",
+    "open",
+    "config.Config"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact signatures and by-value parameter are not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "When the connection URL is empty and the protocol is SQLite, connection parsing must use Host as the database file path and produce the same driver and DSN as the equivalent SQLite URL configuration.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParse 'sqlite' case: Protocol DatabaseSQLite, Host flipt.db expects SQLite driver and dsn 'flipt.db?_fk=true&cache=shared'.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Using Host as the SQLite file path is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "When the connection URL is empty and the protocol is Postgres or MySQL, connection parsing must accept an optional port and an optional password and must produce exactly the same driver and DSN as the equivalent URL configuration for the same engine and credential scenarios (with and without port, with and without password).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParse postgres no port/no password/with password and mysql no password/with password cases assert exact DSNs.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The DSN-equivalence contract with optional port and password is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F14",
+   "stage": "functional_design",
+   "text": "When the connection URL is empty, the protocol is MySQL and no port is set, connection parsing must use port 3306.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "3306"
+   ],
+   "own_identifiers": [
+    "3306"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParse 'mysql no port' expects dsn 'mysql:foo@tcp(localhost:3306)/flipt?...'.",
+   "grep_hits": [
+    "3306"
+   ],
+   "inferable": false,
+   "inferable_reason": "The MySQL default port when unset is not stated elsewhere; R3 only uses 3306 as an example value.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "Connection opening must continue to work from existing URLs for SQLite, Postgres, and MySQL.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestOpen and TestParse 'sqlite url', 'postres url' and 'mysql url' cases still expect the correct driver and DSN.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "R1 keeps URL configuration as an option. F12 and F13 compare against URL-based behaviour, implying it still works.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

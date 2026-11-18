@@ -1,0 +1,312 @@
+{
+ "summary": {
+  "instance_id": "instance_NodeBB__NodeBB-f083cd559d69c16481376868c8da65172729c0ca-vnan",
+  "n_atoms": 12,
+  "n_test_coupled": 8,
+  "n_eligible": 5,
+  "hidden": [
+   "D1",
+   "F2",
+   "F3"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 2
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Core purpose: the database layer should expose new helpers that return sorted-set members together with their scores (value and numeric score) in a consistent shape and order, since existing helpers only return values and callers need scores for rank/ordering logic. They complement (not replace) the existing values-only helpers.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both new tests assert that the helpers return members together with their scores, e.g. [{ value: 'v1', score: 1 }, ...].",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D1 and D2 define both with-scores helpers and their output shape, and R3 says the existing values-only helpers stay, so the purpose follows.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Provide both a single-key variant and a multi-key variant of the with-scores helper.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should return members of sorted set with scores' calls the single-key db.getSortedSetMembersWithScores; 'should return members of multiple sorted sets with scores' calls the multi-key db.getSortedSetsMembersWithScores.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D1 and D2 define a single-key helper and a multi-key helper respectively.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "Keep `getSortedSetMembers` and `getSortedSetsMembers` unchanged; they should continue returning only member values without scores.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "getSortedSetMembers",
+    "getSortedSetsMembers"
+   ],
+   "own_identifiers": [
+    "getSortedSetMembers",
+    "getSortedSetsMembers"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "The existing values-only getSortedSetMembers/getSortedSetsMembers tests are not in the graded list, and the new tests do not check these helpers.",
+   "grep_hits": [
+    "getSortedSetMembers",
+    "getSortedSetsMembers"
+   ],
+   "inferable": false,
+   "inferable_reason": "The names of the existing helpers, and the requirement that they stay unchanged, are not stated in any other atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Single-key helper: asynchronous method `module.getSortedSetMembersWithScores` in `src/database/redis/sorted.js`, input key (string), output Promise<Array<{ value, score }>>; returns sorted set members with their scores for a single key in Redis.",
+   "sources": [
+    "interface",
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "module.getSortedSetMembersWithScores",
+    "getSortedSetMembersWithScores",
+    "src/database/redis/sorted.js",
+    "key"
+   ],
+   "own_identifiers": [
+    "module.getSortedSetMembersWithScores",
+    "getSortedSetMembersWithScores",
+    "src/database/redis/sorted.js"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should return members of sorted set with scores' calls db.getSortedSetMembersWithScores(key) by this exact name.",
+   "grep_hits": [
+    "getSortedSetMembersWithScores"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact name of the single-key method is not fixed by other atoms; deriving it from D2's name would only be a plausible guess.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Multi-key helper: asynchronous method `module.getSortedSetsMembersWithScores`, input keys (string[]), output Promise<Array<Array<{ value, score }>>>; returns sorted set members with scores for multiple keys in Redis.",
+   "sources": [
+    "interface",
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "module.getSortedSetsMembersWithScores",
+    "getSortedSetsMembersWithScores",
+    "src/database/redis/sorted.js",
+    "keys"
+   ],
+   "own_identifiers": [
+    "module.getSortedSetsMembersWithScores",
+    "getSortedSetsMembersWithScores"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should return members of multiple sorted sets with scores' calls db.getSortedSetsMembersWithScores([...]) and indexes the result as an array of arrays.",
+   "grep_hits": [
+    "getSortedSetsMembersWithScores"
+   ],
+   "inferable": false,
+   "inferable_reason": "The multi-key method name appears elsewhere only as a reference, so it is this atom's own information.",
+   "visibility": "visible",
+   "original_text": "Multi-key helper: asynchronous method `module.getSortedSetsMembersWithScores` in `src/database/redis/sorted.js`, input keys (string[]), output Promise<Array<Array<{ value, score }>>>; returns sorted set members with scores for multiple keys in Redis.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Each returned member is an object with properties `value` and `score`.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "value",
+    "score"
+   ],
+   "own_identifiers": [
+    "value",
+    "score"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both tests deepEqual against objects with exactly the keys { value, score }.",
+   "grep_hits": [
+    "value",
+    "score"
+   ],
+   "inferable": true,
+   "inferable_reason": "The return types in D1 and D2 already specify objects of the form { value, score }.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Members in each per-key result array are sorted by score in ascending order.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both tests deepEqual against the ordered array v1, v2, v3, which is ascending by score.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Ascending sort by score is not stated anywhere else; R1 only says 'consistent order'.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "For `getSortedSetsMembersWithScores(keys)`, the i-th element of the result corresponds to `keys[i]`, preserving the input key order.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "getSortedSetsMembersWithScores",
+    "keys"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The multi-key test expects d[0] to match 'doesnotexist' and d[1] to match 'getSortedSetsMembersWithScores', i.e. input key order.",
+   "grep_hits": [
+    "getSortedSetsMembersWithScores"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom explicitly states that result index i corresponds to keys[i].",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "For non-existent keys or keys with no members, the corresponding result is an empty array; for an empty `keys` list, the multi-key function returns an empty array.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "keys"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The multi-key test asserts deepEqual(d[0], []) for the non-existent key.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Empty-result behaviour for missing keys or an empty key list is not specified elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The single-key variant should be consistent with the multi-key behavior and return only the first per-key array (i.e., delegate to the multi-key result).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Whether the single-key helper delegates to the multi-key one is internal and not observed; the test checks only its output.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Delegating the single-key helper to the multi-key result is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Scores must be returned as numbers, not strings.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "assert.deepEqual (legacy, loose) compares primitives with ==, so the string '1' would equal the number 1; numeric type is not enforced.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "R1 already says the score is numeric.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Where multiple members share the same score, order among those ties may be backend-defined.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test uses tied scores.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "How ties between equal scores are ordered is not addressed in any other atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

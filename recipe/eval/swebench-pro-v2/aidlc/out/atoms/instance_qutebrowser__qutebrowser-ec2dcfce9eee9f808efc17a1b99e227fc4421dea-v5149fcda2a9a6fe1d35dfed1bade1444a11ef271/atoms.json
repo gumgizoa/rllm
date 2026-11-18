@@ -1,0 +1,250 @@
+{
+ "summary": {
+  "instance_id": "instance_qutebrowser__qutebrowser-ec2dcfce9eee9f808efc17a1b99e227fc4421dea-v5149fcda2a9a6fe1d35dfed1bade1444a11ef271",
+  "n_atoms": 8,
+  "n_test_coupled": 8,
+  "n_eligible": 7,
+  "hidden": [
+   "R2",
+   "F1",
+   "F2"
+  ],
+  "hidden_by_stage": {
+   "requirements": 1,
+   "application_design": 0,
+   "functional_design": 2
+  },
+  "flipped": [
+   {
+    "id": "D2",
+    "reason": "leaks after a rewrite retry"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Users should be able to suppress specific JavaScript log/error messages (e.g. repetitive Content Security Policy violation errors from userscripts like `_qute_stylesheet`, such as \"ERROR: JS: [userscript:_qute_stylesheet:66] Refused to apply inline style because it violates the following Content Security Policy directive...\") based on patterns in their text content, in addition to the existing filtering by source and level, so known noisy errors can be hidden without losing other errors from the same source. Currently `content.javascript.log_message` can only filter by source and level.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "_qute_stylesheet",
+    "content.javascript.log_message"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_js_log_to_ui covers filtering by message text in addition to source/level: the 'Filtered error message' case expects False, while 'Unfiltered error message' expects True.",
+   "grep_hits": [
+    "content.javascript.log_message"
+   ],
+   "inferable": true,
+   "inferable_reason": "The motivation (filter JS messages by text patterns per source, in addition to source/level) follows from R2, D1 and F2 together.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "There should be a new configuration option `content.javascript.log_message.excludes` that determines which JavaScript log messages are excluded from being shown in the UI.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "content.javascript.log_message.excludes"
+   ],
+   "own_identifiers": [
+    "content.javascript.log_message.excludes"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_js_log_to_ui sets config_stub.val.content.javascript.log_message.excludes, so the option must exist under this exact name.",
+   "grep_hits": [
+    "content.javascript.log_message.excludes"
+   ],
+   "inferable": false,
+   "inferable_reason": "The option name is this atom's own identifier; other atoms mention it only as a reference.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The new configuration option is a dictionary mapping source glob patterns to lists of message glob patterns.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "content.javascript.log_message.excludes"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_js_log_to_ui assigns excludes values such as {\"qute:*\": [\"filter*\"]} and {\"qutie:*\": [\"*\"]}, i.e. a dict of source globs mapped to lists of message globs.",
+   "grep_hits": [
+    "content.javascript.log_message.excludes"
+   ],
+   "inferable": false,
+   "inferable_reason": "F2 implies a per-source mapping, but nothing else states that message patterns are globs rather than regexes or substrings.",
+   "visibility": "visible",
+   "original_text": "`content.javascript.log_message.excludes` is a dictionary mapping source glob patterns to lists of message glob patterns.",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The `content.javascript.log_message.levels` configuration, a dictionary mapping source glob patterns to lists of log level names, should be checked to determine which JavaScript log messages are eligible to be shown.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "content.javascript.log_message.levels"
+   ],
+   "own_identifiers": [
+    "content.javascript.log_message.levels"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_js_log_to_ui sets content.javascript.log_message.levels as {\"qute:*\": [\"error\"]}; the info-level cases (not logged vs logged) depend on this setting being checked.",
+   "grep_hits": [
+    "content.javascript.log_message.levels"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact option name and its dict-of-level-lists shape are only referenced by other atoms, never defined there.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Both `content.javascript.log_message.levels` and `content.javascript.log_message.excludes` must accept an empty dictionary (`{}`) as a valid value; assigning an empty dict must not raise a configuration validation error and simply disables the corresponding matching (no levels-eligible sources, or no exclusion patterns, respectively).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "content.javascript.log_message.levels",
+    "content.javascript.log_message.excludes",
+    "{}"
+   ],
+   "own_identifiers": [
+    "{}"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The 'Empty settings' case assigns {} to both levels and excludes and expects False with no message; several other cases assign excludes={}. This requires empty dicts to validate.",
+   "grep_hits": [
+    "content.javascript.log_message.levels",
+    "content.javascript.log_message.excludes"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom states that empty dicts must pass validation, or what an empty dict means.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A helper function named `_js_log_to_ui(level, source, line, msg)` should exist and return `True` if a JavaScript message is displayed to the UI or `False` if not, with behavior matching the exclusion and inclusion rules.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "_js_log_to_ui",
+    "level",
+    "source",
+    "line",
+    "msg",
+    "True",
+    "False"
+   ],
+   "own_identifiers": [
+    "_js_log_to_ui",
+    "level",
+    "source",
+    "line",
+    "msg"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test calls shared._js_log_to_ui(level=level, source=source, line=0, msg=msg) with keyword args and asserts ret == expected_ret (True/False).",
+   "grep_hits": [
+    "_js_log_to_ui",
+    "level",
+    "source",
+    "line",
+    "msg",
+    "True",
+    "False"
+   ],
+   "inferable": false,
+   "inferable_reason": "The helper's name and parameter list are this atom's own identifiers; F3 only references it.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Filtering order: first match the source using glob patterns in `levels` and confirm the level is enabled; then check for a matching source in `excludes`; finally, if present, match the message `msg` against the exclusion patterns for that source. If a match occurs, the message is not shown in the UI and the function returns `False`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "levels",
+    "excludes",
+    "msg",
+    "False"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Cases check ordering and matching: a filtered msg returns False, an exclude for a different domain ('qutie:*') still returns True, and a level not enabled returns False.",
+   "grep_hits": [
+    "levels",
+    "excludes",
+    "msg",
+    "False"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific order (levels first, then source match in excludes, then message match) is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When a JavaScript message is shown to the UI via `_js_log_to_ui`, it is sent at the message level corresponding to the JavaScript log level, formatted exactly as `\"JS: [{source}:{line}] {msg}\"`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "_js_log_to_ui",
+    "JS: [{source}:{line}] {msg}"
+   ],
+   "own_identifiers": [
+    "JS: [{source}:{line}] {msg}"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test asserts message_mock.getmsg(expected_level).text == f\"JS: [{source}:0] {msg}\" at MessageLevel.error/info.",
+   "grep_hits": [
+    "_js_log_to_ui"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact format string is not derivable; R1's example only hints at it.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

@@ -1,0 +1,376 @@
+{
+ "summary": {
+  "instance_id": "instance_future-architect__vuls-86b60e1478e44d28b1aff6b9ac7e95ceb05bc5fc",
+  "n_atoms": 12,
+  "n_test_coupled": 12,
+  "n_eligible": 11,
+  "hidden": [
+   "D2",
+   "F1",
+   "F4",
+   "F6",
+   "F7",
+   "F8"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 5
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Server host target enumeration should accept IPv4/IPv6 CIDR notation and deterministically enumerate discrete targets from the range (instead of treating a CIDR as a literal value). A list of ignore values should remove the listed IPs or CIDR subranges from that set, and invalid ignore entries should be validated.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHosts exercises CIDR enumeration (192.168.1.1/30, IPv6 /126) and ignore removal, including an invalid ignore entry that must produce an error.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "The CIDR enumeration, ignore subtraction and ignore validation are all stated by D1, F4, F6, F7 and F8 together.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Three helpers are introduced: `isCIDRNotation` (CIDR detection), `enumerateHosts(host string) ([]string, error)` and `hosts(host string, ignores []string) ([]string, error)`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "isCIDRNotation",
+    "enumerateHosts(host string) ([]string, error)",
+    "hosts(host string, ignores []string) ([]string, error)",
+    "enumerateHosts",
+    "hosts"
+   ],
+   "own_identifiers": [
+    "isCIDRNotation",
+    "enumerateHosts(host string) ([]string, error)",
+    "hosts(host string, ignores []string) ([]string, error)",
+    "enumerateHosts",
+    "hosts"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHosts calls `actual, err := hosts(tt.in, tt.ignore)` directly, which depends on the hosts name and its (string, []string) ([]string, error) signature.",
+   "grep_hits": [
+    "hosts"
+   ],
+   "inferable": false,
+   "inferable_reason": "The helper names and signatures are defined only here; other atoms mention them only as references.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The `isCIDRNotation`, `enumerateHosts`, and `hosts` helpers must be package-private (lowercase) functions defined in the `config` package that owns the TOML-based configuration loader (`TOMLLoader` in `config/tomlloader.go`), so other code in that package can call them unqualified; they must not be placed in `scanner`, `subcmds`, or a new sibling package. The enumeration logic is invoked from the TOML loader.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "isCIDRNotation",
+    "enumerateHosts",
+    "hosts",
+    "config",
+    "TOMLLoader",
+    "config/tomlloader.go",
+    "scanner",
+    "subcmds"
+   ],
+   "own_identifiers": [
+    "config",
+    "TOMLLoader",
+    "config/tomlloader.go",
+    "scanner",
+    "subcmds"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test file config/tomlloader_test.go is in `package config` and calls `hosts` unqualified, so the helper must be package-private in the config package.",
+   "grep_hits": [
+    "hosts",
+    "config"
+   ],
+   "inferable": false,
+   "inferable_reason": "The package location (config, tomlloader.go) and the private placement are not stated anywhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The CIDR-detection helper treats a host string as CIDR only when the input is a valid IP/prefix CIDR; any string containing `/` whose prefix is not a valid IP is treated as non-CIDR.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "isCIDRNotation",
+    "/"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHosts case in \"ssh/host\" expects []string{\"ssh/host\"} with no error, so a string containing '/' must not be treated as CIDR.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The exact detection rule (only a valid IP/prefix counts as CIDR) is not forced; F2 covers just one example, and F3's 'invalid CIDR' leaves the boundary ambiguous.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "`enumerateHosts` returns a single-element slice containing the input when `host` is a plain address or a non-IP hostname; a non-IP value such as `ssh/host` is treated as a single literal target.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "enumerateHosts",
+    "ssh/host"
+   ],
+   "own_identifiers": [
+    "ssh/host"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHosts cases \"127.0.0.1\" -> {\"127.0.0.1\"} and \"ssh/host\" -> {\"ssh/host\"}.",
+   "grep_hits": [
+    "ssh/host"
+   ],
+   "inferable": false,
+   "inferable_reason": "The single-element literal behaviour and the ssh/host example are only hinted at by F6, not stated.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`enumerateHosts` returns an error for an invalid CIDR or for a mask too broad to enumerate; `hosts` likewise returns an error when `host` is an invalid CIDR or its mask is too broad to enumerate.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "enumerateHosts",
+    "hosts"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHosts case \"2001:4860:4860::8888/32\" expects err: true.",
+   "grep_hits": [
+    "hosts"
+   ],
+   "inferable": false,
+   "inferable_reason": "F9 covers the too-broad IPv6 case, but the error for an invalid CIDR is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "`hosts(host, ignores)` returns the addresses produced by `enumerateHosts(host)` after removing every address produced by `enumerateHosts(ignore)` for each `ignore` in `ignores`, regardless of whether `host` is a plain address, a non-IP hostname, or a CIDR.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "hosts",
+    "enumerateHosts",
+    "ignores"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHosts ignore cases: 127.0.0.1 minus 127.0.0.1 -> {}; /30 minus 192.168.1.1 -> {192.168.1.2}; /30 minus /30 -> {}.",
+   "grep_hits": [
+    "hosts"
+   ],
+   "inferable": false,
+   "inferable_reason": "R1 states ignore removal only loosely; the exact contract via enumerateHosts of each ignore, regardless of host type, is not forced.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When the resulting set of addresses is empty, `hosts` returns an initialized empty slice (`[]string{}`), never nil, and no error.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "hosts",
+    "[]string{}"
+   ],
+   "own_identifiers": [
+    "[]string{}"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "reflect.DeepEqual(actual, []string{}) in TestHosts fails if hosts returns nil for the empty-result cases.",
+   "grep_hits": [
+    "hosts",
+    "[]string{}"
+   ],
+   "inferable": false,
+   "inferable_reason": "The non-nil empty-slice return contract is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`hosts` returns an error when any entry in `ignores` enumerates to a single value that is not a valid IP address, with a message indicating that a non-IP address was supplied in `ignoreIPAddresses`.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "hosts",
+    "ignores",
+    "ignoreIPAddresses"
+   ],
+   "own_identifiers": [
+    "ignoreIPAddresses"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHosts case ignore: []string{\"ignore\"} expects err: true; the message itself is not checked.",
+   "grep_hits": [
+    "hosts"
+   ],
+   "inferable": false,
+   "inferable_reason": "The error condition and the ignoreIPAddresses message are unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "IPv4 CIDR enumeration follows standard usable-host semantics: /32 yields the single given address (`192.168.1.1/32` -> `192.168.1.1`); /31 yields both addresses of the pair (`192.168.1.1/31` -> `192.168.1.0`, `192.168.1.1`); /30 or wider excludes the network and broadcast addresses (`192.168.1.1/30` -> `192.168.1.1`, `192.168.1.2`).",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "192.168.1.1/32",
+    "192.168.1.1/31",
+    "192.168.1.1/30",
+    "192.168.1.0",
+    "192.168.1.1",
+    "192.168.1.2"
+   ],
+   "own_identifiers": [
+    "192.168.1.1/32",
+    "192.168.1.1/31",
+    "192.168.1.1/30",
+    "192.168.1.0",
+    "192.168.1.1",
+    "192.168.1.2"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHosts expects /30 -> {192.168.1.1, 192.168.1.2}, /31 -> {192.168.1.0, 192.168.1.1}, and /32 -> {192.168.1.1}.",
+   "grep_hits": [
+    "192.168.1.1/32",
+    "192.168.1.1/31",
+    "192.168.1.1/30",
+    "192.168.1.0",
+    "192.168.1.1",
+    "192.168.1.2"
+   ],
+   "inferable": false,
+   "inferable_reason": "The IPv4 usable-host semantics (/31 and /32 handling) are specific and not derivable from other atoms.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "IPv6 CIDR enumeration returns every address in the block: `2001:4860:4860::8888/126` -> `2001:4860:4860::8888`, `2001:4860:4860::8889`, `2001:4860:4860::888a`, `2001:4860:4860::888b`; /127 yields two addresses; /128 yields the single given address.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "2001:4860:4860::8888/126",
+    "2001:4860:4860::8888",
+    "2001:4860:4860::8889",
+    "2001:4860:4860::888a",
+    "2001:4860:4860::888b"
+   ],
+   "own_identifiers": [
+    "2001:4860:4860::8888/126",
+    "2001:4860:4860::8888",
+    "2001:4860:4860::8889",
+    "2001:4860:4860::888a",
+    "2001:4860:4860::888b"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHosts IPv6 cases /126 (four addresses), /127 (two addresses) and /128 (one address).",
+   "grep_hits": [
+    "2001:4860:4860::8888/126",
+    "2001:4860:4860::8888",
+    "2001:4860:4860::8889",
+    "2001:4860:4860::888a",
+    "2001:4860:4860::888b"
+   ],
+   "inferable": false,
+   "inferable_reason": "That IPv6 enumeration includes every address in the block, with these examples, is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "An IPv6 mask too broad to enumerate safely, such as a `/32` IPv6 prefix, must return an error.",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "2001:4860:4860::8888/32"
+   ],
+   "own_identifiers": [
+    "2001:4860:4860::8888/32"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHosts case in: \"2001:4860:4860::8888/32\" expects err: true.",
+   "grep_hits": [
+    "2001:4860:4860::8888/32"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific too-broad IPv6 example and its threshold are not given elsewhere.",
+   "visibility": "visible",
+   "original_text": "An IPv6 mask too broad to enumerate safely, such as `2001:4860:4860::8888/32`, must return an error.",
+   "selected_hidden": false
+  }
+ ]
+}

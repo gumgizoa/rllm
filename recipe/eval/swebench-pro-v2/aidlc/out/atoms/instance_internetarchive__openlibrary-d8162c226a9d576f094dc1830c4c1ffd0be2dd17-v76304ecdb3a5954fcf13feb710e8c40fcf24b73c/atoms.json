@@ -1,0 +1,272 @@
+{
+ "summary": {
+  "instance_id": "instance_internetarchive__openlibrary-d8162c226a9d576f094dc1830c4c1ffd0be2dd17-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c",
+  "n_atoms": 9,
+  "n_test_coupled": 8,
+  "n_eligible": 5,
+  "hidden": [
+   "D2",
+   "F2",
+   "F4"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 1,
+   "functional_design": 2
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Import records that contain Amazon codes (ASINs) beginning with \"B\" and no ISBN must be explicitly recognised so they are not treated as lacking relevant identifiers and ignored downstream (leading to incomplete catalogues), particularly affecting promise records in batch imports.",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Motivational statement about downstream import handling; no graded test exercises the import pipeline or promise batch imports.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom states the motivation: records being ignored downstream, incomplete catalogues, or the effect on promise records in batch imports.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Provide a capability to extract the non-ISBN ASIN code from a record dictionary.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_non_isbn_asin exercises the ASIN extraction capability with parametrized records and asserts the returned code.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D1 and F1 define a function that extracts the non-ISBN ASIN from a record dict, which is this capability.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "Provide a capability to determine whether a record possesses only an ASIN and no ISBN numbers, so it can be handled differently.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_is_asin_only exercises the ASIN-only check and asserts True/False across its parametrized cases.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D2 and F4 define a boolean check for a record having an ASIN but no ISBN, which is this capability.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Function `utils.get_non_isbn_asin` in `openlibrary/catalog/utils/__init__.py`, input dict, output str | None.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "utils.get_non_isbn_asin",
+    "get_non_isbn_asin",
+    "openlibrary/catalog/utils/__init__.py",
+    "rec",
+    "str | None"
+   ],
+   "own_identifiers": [
+    "utils.get_non_isbn_asin",
+    "get_non_isbn_asin",
+    "openlibrary/catalog/utils/__init__.py",
+    "str | None"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports get_non_isbn_asin from openlibrary.catalog.utils and calls get_non_isbn_asin(rec) with a dict, comparing the result to a str or None.",
+   "grep_hits": [
+    "get_non_isbn_asin",
+    "rec"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name and module path are only referenced elsewhere and are not defined by any other atom.",
+   "visibility": "visible",
+   "original_text": "Function `utils.get_non_isbn_asin` in `openlibrary/catalog/utils/__init__.py`, input rec: dict, output str | None.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Function `utils.is_asin_only` in `openlibrary/catalog/utils/__init__.py`, input rec: dict, output bool.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "utils.is_asin_only",
+    "is_asin_only",
+    "openlibrary/catalog/utils/__init__.py",
+    "rec",
+    "bool"
+   ],
+   "own_identifiers": [
+    "utils.is_asin_only",
+    "is_asin_only",
+    "rec",
+    "bool"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports is_asin_only from openlibrary.catalog.utils and calls is_asin_only(rec), comparing the result to True/False.",
+   "grep_hits": [
+    "is_asin_only",
+    "rec"
+   ],
+   "inferable": false,
+   "inferable_reason": "The name is_asin_only appears elsewhere only as a reference; the exact function name cannot be derived.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "get_non_isbn_asin returns the first non-ISBN ASIN code (a string beginning with \"B\", e.g. B012345678) found in the identifiers.amazon list of the record.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "identifiers.amazon",
+    "B",
+    "B012345678"
+   ],
+   "own_identifiers": [
+    "identifiers.amazon",
+    "B",
+    "B012345678"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_non_isbn_asin: {'identifiers': {'amazon': ['B01234568']}} must return 'B01234568', and {'amazon': ['123456890']} must return None.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The first-match rule and the identifiers.amazon location of the primary lookup are not stated or forced by other atoms.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "If no non-ISBN ASIN is found in identifiers.amazon, get_non_isbn_asin searches the source_records list for entries starting with \"amazon:B\" and extracts the code from them.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "source_records",
+    "amazon:B",
+    "identifiers.amazon"
+   ],
+   "own_identifiers": [
+    "source_records",
+    "amazon:B"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_non_isbn_asin: source_records ['amazon:B01234568'] must return 'B01234568'; 'amazon:123456890' and 'ia:BLOB' must return None.",
+   "grep_hits": [
+    "source_records",
+    "amazon:B"
+   ],
+   "inferable": false,
+   "inferable_reason": "The fallback to source_records and the exact 'amazon:B' prefix are not specified by other atoms.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "If no valid ASIN exists, get_non_isbn_asin returns None.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "None"
+   ],
+   "own_identifiers": [
+    "None"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_non_isbn_asin: several cases expect None (rec1-5, rec7-9).",
+   "grep_hits": [
+    "None"
+   ],
+   "inferable": true,
+   "inferable_reason": "D1's str | None return type, together with the extraction behaviour, forces a None return when no ASIN is found.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "is_asin_only checks for the absence of the isbn_10 and isbn_13 keys; if they are missing, it verifies the presence of an ASIN beginning with \"B\" in the Amazon identifiers or in the source records. It returns True only if an ASIN is present and no ISBN; in all other cases it returns False.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "isbn_10",
+    "isbn_13",
+    "True",
+    "False"
+   ],
+   "own_identifiers": [
+    "isbn_10",
+    "isbn_13",
+    "True",
+    "False"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_is_asin_only: records containing isbn_10/isbn_13 return False; a B-ASIN in identifiers.amazon or source_records returns True; {} returns False.",
+   "grep_hits": [
+    "isbn_10",
+    "isbn_13",
+    "True",
+    "False"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact key names isbn_10 and isbn_13 and the detailed check logic are not given elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  }
+ ]
+}

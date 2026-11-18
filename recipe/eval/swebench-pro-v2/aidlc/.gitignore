@@ -1,0 +1,10 @@
+.env
+.cache/
+__pycache__/
+# raw rollouts (conversations, sandboxes' aidlc-docs, UAT logs): kept on disk only
+out/runs/*/*/
+# raw model calls of the atom pipeline and service logs
+out/atoms/*/log.jsonl
+out/logs/
+# per-condition rLLM logs carry the official verdicts (analyze.py reads them)
+!out/runs/*/*.log

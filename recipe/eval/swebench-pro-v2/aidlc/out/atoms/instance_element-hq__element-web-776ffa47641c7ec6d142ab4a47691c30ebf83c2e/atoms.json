@@ -1,0 +1,556 @@
+{
+ "summary": {
+  "instance_id": "instance_element-hq__element-web-776ffa47641c7ec6d142ab4a47691c30ebf83c2e",
+  "n_atoms": 21,
+  "n_test_coupled": 19,
+  "n_eligible": 17,
+  "hidden": [
+   "D1",
+   "D2",
+   "F3",
+   "F4",
+   "R2",
+   "R4",
+   "F5",
+   "D5",
+   "D7"
+  ],
+  "hidden_by_stage": {
+   "requirements": 2,
+   "application_design": 4,
+   "functional_design": 3
+  },
+  "flipped": [],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The current session section of the device manager lacks a dedicated context menu for session-specific actions. The \"Current session\" header must include a kebab trigger that opens a context menu of session actions (such as signing out of the current session and signing out of all other sessions), so users managing sessions from that section have an entry point for these actions.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both CurrentDeviceSection-test and SessionManagerTab-test find the kebab trigger with getByTestId('current-session-menu') inside the 'Current session' header. The kebab-menu tests then click it.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D9, D11, R2 and R3 together establish that the Current session header has a kebab trigger. They also establish that it opens a context menu with the session sign-out actions.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The kebab trigger must be disabled while the device list is loading, and it must remain rendered (visible) in that state.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'disables current session context menu while devices are loading' asserts aria-disabled='true' on the rendered kebab while loading.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom says the trigger is disabled while loading.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The kebab trigger must be disabled when there is no current device, and it must remain rendered (visible) in that state.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'disables current session context menu when there is no current device' (devices: []) and CurrentDeviceSection 'handles when device is falsy' both assert the kebab is rendered and aria-disabled.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom ties the disabled state to the absence of a current device.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "While the kebab trigger is disabled, the trigger wrapper must carry `aria-disabled=\"true\"` and the `disabled` attribute with an empty value (`disabled=\"\"`), and its class must be `mx_AccessibleButton mx_AccessibleButton_disabled`; `tabindex=\"0\"` and `role=\"button\"` must remain present.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "aria-disabled=\"true\"",
+    "disabled=\"\"",
+    "mx_AccessibleButton mx_AccessibleButton_disabled",
+    "tabindex=\"0\"",
+    "role=\"button\""
+   ],
+   "own_identifiers": [
+    "aria-disabled=\"true\"",
+    "disabled=\"\"",
+    "mx_AccessibleButton mx_AccessibleButton_disabled"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The loading-state and falsy-device tests expect aria-disabled 'true', disabled '' and className 'mx_AccessibleButton mx_AccessibleButton_disabled', plus role/tabindex.",
+   "grep_hits": [
+    "mx_AccessibleButton mx_AccessibleButton_disabled"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact disabled attributes and the disabled class name are not stated anywhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "While the kebab trigger is enabled it must not carry `aria-disabled`, it must not carry `aria-describedby` on the wrapper, and its class must be `mx_AccessibleButton`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "aria-disabled",
+    "aria-describedby",
+    "mx_AccessibleButton"
+   ],
+   "own_identifiers": [
+    "aria-describedby",
+    "mx_AccessibleButton"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The CurrentDeviceSection verified/unverified tests expect aria-disabled to be null, aria-describedby to be null and className 'mx_AccessibleButton'.",
+   "grep_hits": [
+    "aria-disabled",
+    "aria-describedby",
+    "mx_AccessibleButton"
+   ],
+   "inferable": false,
+   "inferable_reason": "The absence of aria-describedby and the exact enabled class name are not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The kebab trigger wrapper must expose `role=\"button\"` and `tabindex=\"0\"` whether it is enabled or disabled.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "role=\"button\"",
+    "tabindex=\"0\""
+   ],
+   "own_identifiers": [
+    "role=\"button\"",
+    "tabindex=\"0\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "expectHeaderShape and the SessionManagerTab tests assert role 'button' and tabindex '0' in both the enabled and disabled states.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D1 says role=\"button\" and tabindex=\"0\" must remain present when disabled. This implies they are present in both the enabled and disabled states.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The kebab trigger must carry `aria-haspopup=\"true\"`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "aria-haspopup=\"true\""
+   ],
+   "own_identifiers": [
+    "aria-haspopup=\"true\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "expectHeaderShape and the 'renders current session section' tests assert aria-haspopup is 'true'.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "aria-haspopup is not mentioned elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The kebab trigger must carry a dynamic `aria-expanded` value: `aria-expanded=\"false\"` while its context menu is closed and `aria-expanded=\"true\"` while the menu is open.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "aria-expanded",
+    "aria-expanded=\"false\"",
+    "aria-expanded=\"true\""
+   ],
+   "own_identifiers": [
+    "aria-expanded",
+    "aria-expanded=\"false\"",
+    "aria-expanded=\"true\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'Signs out of current device from kebab menu' expects aria-expanded 'true' after the click. The header-shape tests expect 'false' while the menu is closed.",
+   "grep_hits": [
+    "aria-expanded"
+   ],
+   "inferable": false,
+   "inferable_reason": "F4 only covers the closed state. The dynamic true/false contract of aria-expanded is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Selecting any action from the context menu must close the menu and return the kebab trigger to `aria-expanded=\"false\"`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "aria-expanded=\"false\""
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'Signs out of current device from kebab menu' clicks 'Sign out', then expects aria-expanded to be 'false'.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The rule that selecting an action closes the menu is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The context menu must always offer a \"Sign out\" action, and activating that action must open the sign-out dialog for the current session.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'Signs out of current device from kebab menu' expects modalSpy to be called with LogoutDialog after clicking 'Sign out'.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "That Sign out is always present and opens the sign-out dialog is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The context menu must offer an action for signing out of all other sessions only when at least one session other than the current one exists.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'does not render sign out other devices option when only one device' expects queryByLabelText('Sign out all other sessions') to be falsy.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The condition requiring other sessions to exist is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "The context menu must offer a \"Sign out all other sessions\" action only when at least one session other than the current one exists.",
+   "selected_hidden": false
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "Activating \"Sign out all other sessions\" must sign out every session except the current one; this is implemented in `SessionManagerTab.tsx`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "SessionManagerTab.tsx"
+   ],
+   "own_identifiers": [
+    "SessionManagerTab.tsx"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'signs out of all other devices from current session context menu' asserts that deleteMultipleDevices is called with the other devices' IDs.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The implementation location SessionManagerTab.tsx is not given elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When signing out all other sessions, only the identifiers of the non-current sessions (device IDs) must be passed to the bulk sign-out, in the order those devices appear in the device list.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "That test asserts deleteMultipleDevices.mock.calls[0][0] toEqual [alicesMobileDevice.device_id, alicesOlderMobileDevice.device_id], which fixes both content and order.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Passing only non-current device IDs, in device-list order, is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Each context-menu item must carry an `aria-label` attribute equal to its label text: the \"Sign out\" item has accessible name `Sign out` and the \"Sign out all other sessions\" item has accessible name `Sign out all other sessions`. The accessible name must be exposed via `aria-label`, not only via text content; in `IconizedContextMenu.tsx`, each menu item exposes its accessible name from its `label` prop (the existing `MenuItem` already does this when given a `label`).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "aria-label",
+    "Sign out",
+    "Sign out all other sessions",
+    "IconizedContextMenu.tsx",
+    "label",
+    "MenuItem"
+   ],
+   "own_identifiers": [
+    "aria-label",
+    "Sign out",
+    "Sign out all other sessions",
+    "IconizedContextMenu.tsx",
+    "label",
+    "MenuItem"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The menu items are found with getByLabelText('Sign out') and getByLabelText('Sign out all other sessions'), so an accessible label is required.",
+   "grep_hits": [
+    "Sign out",
+    "Sign out all other sessions"
+   ],
+   "inferable": false,
+   "inferable_reason": "The aria-label mechanism and the IconizedContextMenu/MenuItem details are not given elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "In `CurrentDeviceSection.tsx`, the `data-testid=\"current-session-menu\"` attribute must be set on the kebab trigger wrapper element, not on the inner icon `<div>`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "CurrentDeviceSection.tsx",
+    "data-testid=\"current-session-menu\""
+   ],
+   "own_identifiers": [
+    "CurrentDeviceSection.tsx",
+    "data-testid=\"current-session-menu\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "getByTestId('current-session-menu') must return the wrapper that carries role, aria attributes and class. expectHeaderShape also asserts the icon's data-testid is null.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The test id and its placement on the wrapper are not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "In `KebabContextMenu.tsx`, the trigger's icon element must be the first child of the trigger wrapper, must be a direct child `<div>`, and must carry `mx_KebabContextMenu_icon` as its only class.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "KebabContextMenu.tsx",
+    "mx_KebabContextMenu_icon"
+   ],
+   "own_identifiers": [
+    "mx_KebabContextMenu_icon"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "expectHeaderShape checks firstElementChild has tagName DIV and className 'mx_KebabContextMenu_icon'. SessionManagerTab also queries '.mx_KebabContextMenu_icon'.",
+   "grep_hits": [
+    "mx_KebabContextMenu_icon"
+   ],
+   "inferable": false,
+   "inferable_reason": "The icon class name and its position as first child are not given elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "The current-session section wrapper must render with the class `mx_SettingsSubsection` and carry `data-testid=\"current-session-section\"`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "mx_SettingsSubsection",
+    "data-testid=\"current-session-section\""
+   ],
+   "own_identifiers": [
+    "mx_SettingsSubsection",
+    "data-testid=\"current-session-section\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "getByTestId('current-session-section') is used, and section.className is expected to be 'mx_SettingsSubsection'.",
+   "grep_hits": [
+    "mx_SettingsSubsection"
+   ],
+   "inferable": false,
+   "inferable_reason": "The section class and test id are not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "The current-session header must render as a `<div class=\"mx_SettingsSubsectionHeading\">` containing an `<h3 class=\"mx_Heading_h3 mx_SettingsSubsectionHeading_heading\">` with the text `Current session`, followed by the kebab trigger as a direct sibling of the `<h3>` (placed inside the header after the title text).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "mx_SettingsSubsectionHeading",
+    "mx_Heading_h3 mx_SettingsSubsectionHeading_heading",
+    "Current session"
+   ],
+   "own_identifiers": [
+    "mx_SettingsSubsectionHeading",
+    "mx_Heading_h3 mx_SettingsSubsectionHeading_heading",
+    "Current session"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests assert the parent className is 'mx_SettingsSubsectionHeading'. The previous sibling must be an H3 with class 'mx_Heading_h3 mx_SettingsSubsectionHeading_heading' and text 'Current session'.",
+   "grep_hits": [
+    "mx_SettingsSubsectionHeading",
+    "mx_Heading_h3 mx_SettingsSubsectionHeading_heading",
+    "Current session"
+   ],
+   "inferable": false,
+   "inferable_reason": "The heading markup and class names are not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "The rendered DOM output for the current-session header and its kebab trigger, including tag names, class names, attribute names, attribute values, and child element ordering, must match the specified shapes exactly; a semantically equivalent but structurally different DOM (different wrapper elements, missing or reordered attributes, alternate class names, or a different parent/child arrangement) does not satisfy the requirement.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use exact className equality, firstElementChild and previousElementSibling structure checks, and exact attribute values.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The exact-DOM-match constraint is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "A new file `src/components/views/context_menus/KebabContextMenu.tsx` (module `KebabContextMenu.tsx`) exports the `KebabContextMenu` component.",
+   "sources": [
+    "interface",
+    "requirements"
+   ],
+   "identifiers": [
+    "src/components/views/context_menus/KebabContextMenu.tsx",
+    "KebabContextMenu.tsx",
+    "KebabContextMenu"
+   ],
+   "own_identifiers": [
+    "src/components/views/context_menus/KebabContextMenu.tsx",
+    "KebabContextMenu.tsx"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test imports KebabContextMenu or its file path; only the rendered DOM is checked.",
+   "grep_hits": [
+    "KebabContextMenu"
+   ],
+   "inferable": false,
+   "inferable_reason": "The new file path is not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D11",
+   "stage": "application_design",
+   "text": "`KebabContextMenu` is a function component taking `props (options: React.ReactNode[], title: string, ...AccessibleButton props)` and returning `JSX.Element`; it renders a kebab icon button that, when clicked, opens a context menu displaying the provided options.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "KebabContextMenu",
+    "options",
+    "React.ReactNode[]",
+    "title",
+    "AccessibleButton",
+    "JSX.Element"
+   ],
+   "own_identifiers": [
+    "KebabContextMenu",
+    "options",
+    "React.ReactNode[]",
+    "title",
+    "AccessibleButton",
+    "JSX.Element"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "The component's props signature is never referenced by the tests; behaviour is checked only through the DOM.",
+   "grep_hits": [
+    "KebabContextMenu",
+    "AccessibleButton"
+   ],
+   "inferable": false,
+   "inferable_reason": "The component's props names and types are not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

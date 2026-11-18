@@ -1,0 +1,7 @@
+# Triage: iter3
+
+- discordant failures: 2
+- workflow helped (C1 failed, C2 or C6 resolved): ['instance_flipt-io__flipt-cd2f3b0a9d4d8b8a6d3d56afab65851ecdc408e8']
+
+- **NodeBB__NodeBB-be43cd25974681c9743d424238b7536c357d** (c6-L2): natural_model_failure. The only failing test asserts `backlinks.includes('1')` on the per-post backlink sorted set, so the earlier count and event assertions passed. The patch stores references under `post:${pid}:backlinks`. The D2 answer at G5 Q3 described the set as 'identified by the post's `pid` together with a `backlinks` suffix', which points to a `pid:{pid}:backlinks` key. The agent kept its own proposed `post:{pid}:backlinks` naming, while the simulator disclosed the atom faithfully, with the same wording the complete spec C1 solved from. 
+- **flipt-io__flipt-cd2f3b0a9d4d8b8a6d3d56afab65851ecdc** (c6-L2): natural_model_failure. The tests expect `errors.ErrInvalid("invalid value provided for property \"foo\" of type string")`, but the agent invented a custom `constraintValueErr` type that wraps `InvalidFieldError`. The message text is right, but the error value and type differ, so equality fails. All relevant hidden atoms (F8, F9, D1) were disclosed, including the exact messages. The agent already used `errs.ErrInvalidf` in the evaluator, so the repository's existing validation-error constructor was in plain view. The same pattern also breaks the visible too-many-items case, which C2 got right. 

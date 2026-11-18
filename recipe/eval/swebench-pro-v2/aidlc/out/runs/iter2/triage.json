@@ -1,0 +1,32 @@
+{
+ "discordant": [
+  {
+   "instance_id": "instance_NodeBB__NodeBB-767973717be700f46f06f3e7f4fc550c63509046-vnan",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter2/c6-L2/instance_NodeBB__NodeBB-767973717be700f46f06f3e7f4fc550c63509046-vnan/attempt0-1113172042",
+   "cause": "gate_router_defect",
+   "evidence": "UAT round 0 never executed any hidden test: f2p_failed=[] and p2p_failed=[], and the error is 'docker run ... invalid reference format: repository name (library/rllm-task-instance_NodeBB__NodeBB-...) must be lowercase'. This is an orchestrator/harness bug in building the image name. The patch looks on track for the unrecovered atoms anyway: it returns early on empty or non-array input, missing fields are created by $inc/HINCRBY/COALESCE(...,0), and mongo dotted fields go through fieldToString. The agent then spent its remaining context on a G8 rework loop about this harness failure (t13–t18), ending in context_exceeded.",
+   "fix": "Lowercase the task-instance image reference (or sanitize the instance id) in the orchestrator's acceptance-test docker run, then re-run UAT for this task."
+  },
+  {
+   "instance_id": "instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+   "condition": "c2",
+   "comparison": "was resolved by C1 (complete spec, no workflow) but not by C2",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter2/c2/instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt0-1113165455",
+   "cause": "natural_model_failure",
+   "evidence": "All gates G1–G9 were approved with no skipped gates or premature finishes. The simulator answered correctly: it confirmed the favorites behavior from the spec (F5) and said 'use your judgment' for things the spec did not cover. The final patch contains a complete FilePathCategory, the config changes and tests, so the context_exceeded end came after the implementation was essentially finished, not mid-work. The likely failure comes from the agent's own design choices beyond the spec, e.g. prefix-filtering partial paths, file:// stripping and ~ expansion, or the way it builds entry paths, which diverge from expected behavior.",
+   "fix": ""
+  },
+  {
+   "instance_id": "instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+   "condition": "c6-L2",
+   "comparison": "was resolved by C1 but not by C6 at round 0",
+   "rollout": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter2/c6-L2/instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt0-1113171410",
+   "cause": "natural_model_failure",
+   "evidence": "The run hit context_exceeded only at t11, after G7 (code generation) was approved. By then the final patch was essentially complete: FilePathCategory, the urlmodel wiring, the configdata entries and tests. So the budget did not cut off an on-track implementation that would otherwise have passed. The simulator correctly disclosed F6 when asked and enforced D5 via its G5 change request, and the patch reflects both. The G5 skip flag and the repeated G5 approvals did not prevent progress. D1 and F4 were never asked for, and the remaining hidden-test failure stems from the agent's own implementation choices (e.g. constructor signature or category behaviour) rather than a setup error.",
+   "fix": ""
+  }
+ ],
+ "workflow_helped": []
+}

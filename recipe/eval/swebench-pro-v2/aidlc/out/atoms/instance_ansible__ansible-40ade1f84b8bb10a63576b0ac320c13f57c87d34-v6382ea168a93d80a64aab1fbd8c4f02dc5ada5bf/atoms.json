@@ -1,0 +1,2938 @@
+{
+ "summary": {
+  "instance_id": "instance_ansible__ansible-40ade1f84b8bb10a63576b0ac320c13f57c87d34-v6382ea168a93d80a64aab1fbd8c4f02dc5ada5bf",
+  "n_atoms": 105,
+  "n_test_coupled": 93,
+  "n_eligible": 68,
+  "hidden": [
+   "F1",
+   "F6",
+   "F8",
+   "F9",
+   "F11",
+   "F12",
+   "F13",
+   "F16",
+   "F17",
+   "F20",
+   "F28",
+   "F32",
+   "F33",
+   "D6",
+   "F37",
+   "F40",
+   "F41",
+   "F42",
+   "F43",
+   "F44",
+   "F45",
+   "F52",
+   "F54",
+   "F61",
+   "F63",
+   "F67",
+   "D8",
+   "D9",
+   "D10",
+   "D13",
+   "D15",
+   "D17",
+   "D19"
+  ],
+  "hidden_by_stage": {
+   "requirements": 0,
+   "application_design": 8,
+   "functional_design": 25
+  },
+  "flipped": [
+   {
+    "id": "D18",
+    "reason": "leaks after a rewrite retry"
+   },
+   {
+    "id": "D2",
+    "reason": "leaks after a rewrite retry"
+   }
+  ],
+  "excluded": false,
+  "pipeline_version": "atoms-v2"
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add a new `mount_facts` Ansible module that reports the filesystem mounts of a POSIX host. A host records its mounts in several places that disagree: static configuration, the live mount table, and, on platforms that keep neither in a file, the output of the `mount` command. Each uses its own format, and the formats differ across Linux, Solaris, the BSDs and AIX. Currently only the local host's live mount table is reported, so a mount recorded only in a Solaris or AIX file, or reported only by the mount command on a BSD host, cannot be obtained.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "mount_facts"
+   ],
+   "own_identifiers": [
+    "mount_facts"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_mount_facts.py does `from ansible.modules import mount_facts` and every test calls into it.",
+   "grep_hits": [
+    "mount_facts"
+   ],
+   "inferable": true,
+   "inferable_reason": "D1 and D4 already define the new mount_facts module and say it reports mounted filesystems from several sources.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The caller must be able to say which mount sources to read (static configuration files, live mount table files, mount command output), and the module must read the non-local formats (Linux, Solaris, BSD, AIX).",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_gen_mounts_by_sources parametrizes static/dynamic/all/mount sources over Linux, FreeBSD, AIX, OpenBSD and Solaris data.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F2–F4 and F12 already cover selecting sources and parsing the vfstab, mnttab, fstab and AIX formats.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The caller must be able to restrict the reported mounts to particular devices or filesystem types.",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_mounts_facts_filtering passes devices/fstypes filters and asserts a single result.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F50 already defines filtering by device and fstype patterns.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "The `timeout` parameter must bound how long each mount-information operation may take, the mount binary run and the mount-size gathering included, so a slow or unresponsive mount point cannot hold up the caller indefinitely; `on_timeout` controls what happens when an operation exceeds it.",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "timeout",
+    "on_timeout"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_gen_mounts_by_source_timeout and test_get_mount_size_timeout exercise timeout/on_timeout.",
+   "grep_hits": [
+    "timeout",
+    "on_timeout"
+   ],
+   "inferable": true,
+   "inferable_reason": "F59 and F62–F65 already define how timeout bounds operations and how on_timeout handles overruns.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The module is the new file `lib/ansible/modules/mount_facts.py` (name `mount_facts.py`, type file): an Ansible module retrieving detailed information about mounted filesystems from various static and dynamic sources on a POSIX host, with filtering by device and filesystem type.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "lib/ansible/modules/mount_facts.py",
+    "mount_facts.py"
+   ],
+   "own_identifiers": [
+    "lib/ansible/modules/mount_facts.py",
+    "mount_facts.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Import path ansible.modules.mount_facts.",
+   "grep_hits": [
+    "mount_facts.py"
+   ],
+   "inferable": true,
+   "inferable_reason": "D3 and D7 already place functions in lib/ansible/modules/mount_facts.py.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The module accepts the parameters `sources` (list of str), `mount_binary` (raw), `devices` (list of str), `fstypes` (list of str), `timeout` (float), `on_timeout` (str, one of `error`/`warn`/`ignore`), and `include_aggregate_mounts` (bool).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "sources",
+    "mount_binary",
+    "devices",
+    "fstypes",
+    "timeout",
+    "on_timeout",
+    "include_aggregate_mounts",
+    "raw",
+    "error",
+    "warn",
+    "ignore"
+   ],
+   "own_identifiers": [
+    "sources",
+    "mount_binary",
+    "devices",
+    "fstypes",
+    "timeout",
+    "on_timeout",
+    "include_aggregate_mounts",
+    "raw",
+    "error",
+    "warn",
+    "ignore"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests pass sources, mount_binary, devices, fstypes, timeout, on_timeout ('warn','ignore','error'), include_aggregate_mounts via set_module_args/get_mock_module.",
+   "grep_hits": [
+    "sources",
+    "mount_binary",
+    "devices",
+    "fstypes",
+    "timeout",
+    "on_timeout",
+    "include_aggregate_mounts",
+    "error",
+    "warn",
+    "ignore"
+   ],
+   "inferable": false,
+   "inferable_reason": "The parameter names and types are this atom's own information; other atoms only reference them.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Parameter defaults: `sources` null, `mount_binary` `\"mount\"`, `devices` null, `fstypes` null, `timeout` null, `on_timeout` `error`, `include_aggregate_mounts` null.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "sources",
+    "mount_binary",
+    "\"mount\"",
+    "devices",
+    "fstypes",
+    "timeout",
+    "on_timeout",
+    "error",
+    "include_aggregate_mounts"
+   ],
+   "own_identifiers": [
+    "\"mount\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_gen_mounts_by_source_timeout without mount_binary expects \"Command '[^']*mount' timed out\" (default mount); the on_timeout None case raises (default error); test_invocation with {} relies on the sources default.",
+   "grep_hits": [
+    "sources",
+    "mount_binary",
+    "\"mount\"",
+    "devices",
+    "fstypes",
+    "timeout",
+    "on_timeout",
+    "error",
+    "include_aggregate_mounts"
+   ],
+   "inferable": false,
+   "inferable_reason": "The mount_binary default of \"mount\" is stated nowhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "`get_argument_spec()` in `lib/ansible/modules/mount_facts.py` (no input) returns the module's argument specification as a dict.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "get_argument_spec",
+    "lib/ansible/modules/mount_facts.py"
+   ],
+   "own_identifiers": [
+    "get_argument_spec"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "get_mock_module calls mount_facts.get_argument_spec().",
+   "grep_hits": [
+    "get_argument_spec"
+   ],
+   "inferable": false,
+   "inferable_reason": "The get_argument_spec function is not mentioned anywhere else.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The `sources` parameter accepts the aliases `all`, `static` and `dynamic`, a literal file path, and the literal value `mount`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "sources",
+    "all",
+    "static",
+    "dynamic",
+    "mount"
+   ],
+   "own_identifiers": [
+    "all",
+    "static",
+    "dynamic",
+    "mount"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_gen_mounts_by_sources uses 'static','dynamic','all','mount','/etc/fstab','/etc/mtab'.",
+   "grep_hits": [
+    "sources",
+    "all",
+    "static",
+    "dynamic",
+    "mount"
+   ],
+   "inferable": true,
+   "inferable_reason": "F3–F7 and F30 already define the static, dynamic and all aliases, literal paths and the literal mount.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`static` resolves to `/etc/fstab`, `/etc/vfstab` and `/etc/filesystems`, in that order.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "static",
+    "/etc/fstab",
+    "/etc/vfstab",
+    "/etc/filesystems"
+   ],
+   "own_identifiers": [
+    "/etc/fstab",
+    "/etc/vfstab",
+    "/etc/filesystems"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_duplicate_source expects resolved_sources ['/etc/fstab','/etc/vfstab','/etc/filesystems','/etc/fstab'].",
+   "grep_hits": [
+    "static",
+    "/etc/fstab",
+    "/etc/vfstab",
+    "/etc/filesystems"
+   ],
+   "inferable": true,
+   "inferable_reason": "F7's example shows static resolving to /etc/fstab, /etc/vfstab, /etc/filesystems in that order.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "`dynamic` resolves to `/etc/mtab`, `/proc/mounts` and `/etc/mnttab`, in that order.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "dynamic",
+    "/etc/mtab",
+    "/proc/mounts",
+    "/etc/mnttab"
+   ],
+   "own_identifiers": [
+    "/etc/mtab",
+    "/proc/mounts",
+    "/etc/mnttab"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The ['dynamic'] cases expect mtab_parsed with source '/etc/mtab'; the Solaris 'all' case reads /etc/mnttab.",
+   "grep_hits": [
+    "dynamic",
+    "/etc/mtab",
+    "/proc/mounts",
+    "/etc/mnttab"
+   ],
+   "inferable": false,
+   "inferable_reason": "The dynamic file list and its order are not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "`all` resolves to the dynamic files followed by the static files; under `all`, mounts emitted from the dynamic sources come before mounts emitted from the static sources.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "all"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The ['all'] case expects rhel9_4.mtab_parsed + rhel9_4.fstab_parsed, and Solaris mnttab_parsed + vfstab_parsed.",
+   "grep_hits": [
+    "all"
+   ],
+   "inferable": false,
+   "inferable_reason": "The rule that all puts dynamic sources before static ones is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "When `sources` is null, the module resolves and behaves as if it were `[\"all\"]`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "sources",
+    "[\"all\"]"
+   ],
+   "own_identifiers": [
+    "[\"all\"]"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_mount_facts with {} expects 7 results (mtab + fstab); test_invocation also uses {}.",
+   "grep_hits": [
+    "sources",
+    "[\"all\"]"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says that a null sources behaves as all.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "A literal file path, and the literal `mount`, are carried into the resolved source list unchanged; e.g. resolving the user sources `[\"static\", \"/etc/fstab\"]` produces `[\"/etc/fstab\", \"/etc/vfstab\", \"/etc/filesystems\", \"/etc/fstab\"]`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "mount",
+    "[\"static\", \"/etc/fstab\"]",
+    "[\"/etc/fstab\", \"/etc/vfstab\", \"/etc/filesystems\", \"/etc/fstab\"]"
+   ],
+   "own_identifiers": [
+    "[\"static\", \"/etc/fstab\"]",
+    "[\"/etc/fstab\", \"/etc/vfstab\", \"/etc/filesystems\", \"/etc/fstab\"]"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_duplicate_source asserts the resolved list for user sources ['static','/etc/fstab'].",
+   "grep_hits": [
+    "mount",
+    "[\"static\", \"/etc/fstab\"]",
+    "[\"/etc/fstab\", \"/etc/vfstab\", \"/etc/filesystems\", \"/etc/fstab\"]"
+   ],
+   "inferable": true,
+   "inferable_reason": "F3 gives the static expansion, and F9/F11 imply entries stay unchanged with duplicates kept, which yields the example.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "When any entry in `sources` is an empty string, the module (via `get_sources`) fails with the message `sources contains an empty string`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "sources",
+    "get_sources",
+    "sources contains an empty string"
+   ],
+   "own_identifiers": [
+    "sources contains an empty string"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invalid_source matches 'sources contains an empty string'.",
+   "grep_hits": [
+    "sources",
+    "sources contains an empty string"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact error message is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "When the resolved source list contains the same entry more than once, the module emits exactly one warning with text `mount_facts option 'sources' contains duplicate entries, repeat sources will be ignored: <resolved_sources_list>`, the list rendered by its default repr.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "mount_facts option 'sources' contains duplicate entries, repeat sources will be ignored: <resolved_sources_list>"
+   ],
+   "own_identifiers": [
+    "mount_facts option 'sources' contains duplicate entries, repeat sources will be ignored: <resolved_sources_list>"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_duplicate_source asserts exactly one warn call with the exact text plus the list repr.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The exact warning text is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "A source already read, or one whose symlink target has already been read, is skipped, and skipping it produces no warning of its own.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_duplicate_source asserts len(mock_warn.call_args_list) == 1.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F9 (repeats ignored, exactly one warning) and F11 (symlink target used to detect already-read sources) imply this.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "A file source is read, and reported as its source, under the path exactly as it appears in the resolved list, even when that path is a symlink (`/etc/mtab` stays `/etc/mtab`); its symlink target is resolved only to recognise a source that was already read.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "/etc/mtab"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected results report the source as '/etc/mtab' (e.g. test_get_mounts_facts_filtering expected_context) while realpath is not mocked.",
+   "grep_hits": [
+    "/etc/mtab"
+   ],
+   "inferable": false,
+   "inferable_reason": "Reporting a source under its unresolved path is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "A file source is parsed by trying the `/etc/vfstab` parser, then the `/etc/mnttab` parser, then the `/etc/fstab` parser, then the AIX `/etc/filesystems` parser, using the first one that succeeds.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "/etc/vfstab",
+    "/etc/mnttab",
+    "/etc/fstab",
+    "/etc/filesystems"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_gen_mounts_by_sources needs vfstab, mnttab, fstab and AIX files each parsed by the correct parser (Solaris, AIX cases).",
+   "grep_hits": [
+    "/etc/vfstab",
+    "/etc/mnttab",
+    "/etc/fstab",
+    "/etc/filesystems"
+   ],
+   "inferable": false,
+   "inferable_reason": "The order in which parsers are tried is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "A column-based parser must fail (not skip the line) on input containing a non-comment, non-blank line with fewer fields than its format requires, so that such input, AIX stanzas included, falls through to the next parser.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The AIX 'all' case expects aix filesystems_parsed, so the column parsers must fail on AIX stanzas.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The fail-on-short-line rule is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F14",
+   "stage": "functional_design",
+   "text": "The `/etc/fstab` parser yields, per mount, a dict whose `device`, `mount`, `fstype` and `options` keys come from the first four whitespace-separated fields of each non-comment, non-blank line.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "/etc/fstab",
+    "device",
+    "mount",
+    "fstype",
+    "options"
+   ],
+   "own_identifiers": [
+    "device",
+    "fstype",
+    "options"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_list_mounts with gen_fstab_entries compares device/mount/fstype/options dicts.",
+   "grep_hits": [
+    "/etc/fstab",
+    "device",
+    "mount",
+    "fstype",
+    "options"
+   ],
+   "inferable": false,
+   "inferable_reason": "The fstab parser's key mapping is not defined elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F15",
+   "stage": "functional_design",
+   "text": "When an `/etc/fstab` line carries a fifth and a sixth field, the dict also carries integer `dump` and `passno` keys taken from them.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "/etc/fstab",
+    "dump",
+    "passno"
+   ],
+   "own_identifiers": [
+    "dump",
+    "passno"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "fstab_parsed has int dump/passno; the OpenBSD swap line without them has no such keys.",
+   "grep_hits": [
+    "/etc/fstab",
+    "dump",
+    "passno"
+   ],
+   "inferable": false,
+   "inferable_reason": "The dump and passno keys are unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F16",
+   "stage": "functional_design",
+   "text": "The `/etc/vfstab` parser yields, per mount, a dict with the keys `device`, `device_to_fsck`, `mount`, `fstype`, `passno`, `mount_at_boot` and `options`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "/etc/vfstab",
+    "device",
+    "device_to_fsck",
+    "mount",
+    "fstype",
+    "passno",
+    "mount_at_boot",
+    "options"
+   ],
+   "own_identifiers": [
+    "device_to_fsck",
+    "mount_at_boot"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_list_mounts with gen_vfstab_entries expects device_to_fsck and mount_at_boot keys.",
+   "grep_hits": [
+    "/etc/vfstab",
+    "device",
+    "device_to_fsck",
+    "mount",
+    "fstype",
+    "passno",
+    "mount_at_boot",
+    "options"
+   ],
+   "inferable": false,
+   "inferable_reason": "The vfstab key names (device_to_fsck, mount_at_boot) are unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F17",
+   "stage": "functional_design",
+   "text": "A vfstab `passno` is converted to an int when numeric, and left as the original string otherwise, as with `\"-\"`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "passno",
+    "\"-\""
+   ],
+   "own_identifiers": [
+    "\"-\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "vfstab_parsed has passno 3 (int) and '-' (string).",
+   "grep_hits": [
+    "passno",
+    "\"-\""
+   ],
+   "inferable": false,
+   "inferable_reason": "The passno conversion rule is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F18",
+   "stage": "functional_design",
+   "text": "The `/etc/mnttab` parser yields, per mount, a dict with the keys `device`, `mount`, `fstype`, `options` and an integer `time`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "/etc/mnttab",
+    "device",
+    "mount",
+    "fstype",
+    "options",
+    "time"
+   ],
+   "own_identifiers": [
+    "time"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "mnttab_parsed has an int time key.",
+   "grep_hits": [
+    "/etc/mnttab",
+    "device",
+    "mount",
+    "fstype",
+    "options",
+    "time"
+   ],
+   "inferable": false,
+   "inferable_reason": "The mnttab keys, including time, are unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F19",
+   "stage": "functional_design",
+   "text": "Input counts as mnttab when at least one of its lines carries a ten-character timestamp column; input where no line does is rejected (the mnttab parser raises).",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_gen_mounts_by_sources requires the mnttab parser to reject fstab/mtab content so it falls through to the fstab parser.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The ten-character timestamp detection rule is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F20",
+   "stage": "functional_design",
+   "text": "Once mnttab input is accepted, every one of its lines is parsed, including a line whose own timestamp column is shorter.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The Solaris mnttab line 'rpool/ROOT/solaris / zfs dev=4490002 0' is parsed with time 0.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Parsing every line once mnttab input is accepted is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F21",
+   "stage": "functional_design",
+   "text": "The AIX `/etc/filesystems` parser groups the file into one stanza per mount point.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "/etc/filesystems"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_list_mounts gen_aix_filesystems_entries expects one entry per stanza.",
+   "grep_hits": [
+    "/etc/filesystems"
+   ],
+   "inferable": true,
+   "inferable_reason": "D23 already says AIX content is grouped into one stanza per mount point.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F22",
+   "stage": "functional_design",
+   "text": "In AIX `/etc/filesystems` content, a line beginning with `*` is a comment.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "*"
+   ],
+   "own_identifiers": [
+    "*"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The AIX data starts with '*' comment lines that must not appear in the output.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The * comment rule is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F23",
+   "stage": "functional_design",
+   "text": "Each AIX stanza yields a dict with the keys `mount`, `device`, `fstype` and `attributes`, where `attributes` holds every `attr = value` pair in the stanza.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "mount",
+    "device",
+    "fstype",
+    "attributes"
+   ],
+   "own_identifiers": [
+    "attributes"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "aix filesystems_parsed dicts have mount/device/fstype/attributes.",
+   "grep_hits": [
+    "mount",
+    "device",
+    "fstype",
+    "attributes"
+   ],
+   "inferable": false,
+   "inferable_reason": "The full AIX key set, including mount, is not fully given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F24",
+   "stage": "functional_design",
+   "text": "An AIX stanza's `fstype` is taken from its `vfs` attribute.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "fstype",
+    "vfs"
+   ],
+   "own_identifiers": [
+    "vfs"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The /home/joe/1 stanza has fstype 'nfs' taken from vfs.",
+   "grep_hits": [
+    "fstype",
+    "vfs"
+   ],
+   "inferable": false,
+   "inferable_reason": "Taking fstype from the vfs attribute is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F25",
+   "stage": "functional_design",
+   "text": "When an AIX stanza does not yield a `device` or an `fstype`, each missing one defaults to `\"unknown\"`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "device",
+    "fstype",
+    "\"unknown\""
+   ],
+   "own_identifiers": [
+    "\"unknown\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The default and / stanzas expect fstype/device 'unknown'.",
+   "grep_hits": [
+    "device",
+    "fstype",
+    "\"unknown\""
+   ],
+   "inferable": false,
+   "inferable_reason": "The \"unknown\" default is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F26",
+   "stage": "functional_design",
+   "text": "An AIX stanza's `device` is derived from its `nodename` and `dev` attributes, joined as `nodename:dev` when both are present.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "device",
+    "nodename",
+    "dev",
+    "nodename:dev"
+   ],
+   "own_identifiers": [
+    "nodename",
+    "dev",
+    "nodename:dev"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected device 'vance:/home/joe/1'.",
+   "grep_hits": [
+    "device",
+    "nodename",
+    "dev"
+   ],
+   "inferable": false,
+   "inferable_reason": "The nodename:dev derivation is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F27",
+   "stage": "functional_design",
+   "text": "The line recorded for an AIX stanza is the stanza's own lines joined by a newline, each kept exactly as it appears in the file including leading whitespace, with comment and blank lines left out.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected line strings are newline-joined stanza lines with leading whitespace.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The rule for building an AIX stanza's recorded line is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F28",
+   "stage": "functional_design",
+   "text": "Content that is not AIX-style, such as a Linux `/etc/filesystems` listing filesystem type names, yields no entries; `list_aix_filesystems_stanzas` returns an empty list for it.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "/etc/filesystems",
+    "list_aix_filesystems_stanzas"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_etc_filesystems_linux asserts gen_mounts_by_source returns [] for Linux /etc/filesystems content.",
+   "grep_hits": [
+    "/etc/filesystems"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says non-AIX content yields an empty list.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F29",
+   "stage": "functional_design",
+   "text": "`gen_mounts_by_file` yields nothing when the file is missing or empty.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "gen_mounts_by_file"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "In test_gen_mounts_by_sources the missing files (e.g. /etc/vfstab for rhel) must yield nothing.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The missing-or-empty file behaviour is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F30",
+   "stage": "functional_design",
+   "text": "When `sources` contains the literal `mount`, or when a dynamic source is requested and no dynamic source yields a mount, the configured `mount_binary` is run to collect mounts.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "sources",
+    "mount",
+    "mount_binary"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The FreeBSD ['dynamic'] case expects mount_parsed from the mocked run_mount_bin; the ['mount'] cases do too.",
+   "grep_hits": [
+    "sources",
+    "mount",
+    "mount_binary"
+   ],
+   "inferable": true,
+   "inferable_reason": "F31 already describes both triggers for running the mount binary.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F31",
+   "stage": "functional_design",
+   "text": "When `mount_binary` is null, the run triggered by a dynamic source yielding no mounts is skipped, while a literal `mount` entry in `sources` still runs it.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "mount_binary",
+    "mount",
+    "sources"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test sets mount_binary to null.",
+   "grep_hits": [
+    "mount_binary",
+    "mount",
+    "sources"
+   ],
+   "inferable": false,
+   "inferable_reason": "Skipping the fallback when mount_binary is null is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F32",
+   "stage": "functional_design",
+   "text": "The mount-binary fallback's entries are emitted after every entry emitted from a file source, never before or interleaved among them.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The FreeBSD/AIX/OpenBSD 'all' cases expect fstab_parsed + mount_parsed ordering.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The ordering of fallback entries after file entries is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F33",
+   "stage": "functional_design",
+   "text": "The mount binary is located through the module's bin-path lookup; when it cannot be found the module fails with a message of the form `Failed to find required executable \"<name>\" in paths: ...`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Failed to find required executable \"<name>\" in paths: ..."
+   ],
+   "own_identifiers": [
+    "Failed to find required executable \"<name>\" in paths: ..."
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invalid_mount_binary matches 'Failed to find required executable \"ansible_test_missing_binary\" in paths: .*'.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The bin-path lookup and its failure message are not given elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The `mount_facts` Python module imports `os` and `subprocess` at module level so they are reachable as the module attributes `mount_facts.os` and `mount_facts.subprocess`; the `check_output`, `listdir` and `realpath` functions are looked up through `mount_facts.subprocess`, `mount_facts.os` and `mount_facts.os.path` at call time, so replacing those attributes at runtime takes effect.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "mount_facts",
+    "os",
+    "subprocess",
+    "mount_facts.os",
+    "mount_facts.subprocess",
+    "check_output",
+    "listdir",
+    "realpath",
+    "mount_facts.os.path"
+   ],
+   "own_identifiers": [
+    "os",
+    "subprocess",
+    "mount_facts.os",
+    "mount_facts.subprocess",
+    "check_output",
+    "listdir",
+    "realpath",
+    "mount_facts.os.path"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_partition_uuid monkeypatches mount_facts.subprocess.check_output, mount_facts.os.listdir and mount_facts.os.path.realpath.",
+   "grep_hits": [
+    "mount_facts",
+    "subprocess",
+    "mount_facts.os",
+    "mount_facts.subprocess",
+    "check_output",
+    "listdir",
+    "realpath",
+    "mount_facts.os.path"
+   ],
+   "inferable": true,
+   "inferable_reason": "F34 and F35 already require subprocess/os module-level lookups at call time for check_output, listdir and realpath.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F34",
+   "stage": "functional_design",
+   "text": "Every external command the module runs, the mount binary and the UUID lookups alike, is run by calling `subprocess.check_output` through the module-level `subprocess` name at call time, with its output handled as text (`str`), rather than through the `AnsibleModule` command runner.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "subprocess.check_output",
+    "subprocess",
+    "AnsibleModule"
+   ],
+   "own_identifiers": [
+    "subprocess.check_output",
+    "AnsibleModule"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The UUID tests mock subprocess.check_output to return str snippets; the mount binary errors come from CalledProcessError/TimeoutExpired messages.",
+   "grep_hits": [
+    "subprocess",
+    "AnsibleModule"
+   ],
+   "inferable": true,
+   "inferable_reason": "D4 and F59 already say every external command goes through subprocess.check_output at call time, and return types are str.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F35",
+   "stage": "functional_design",
+   "text": "Listing `/dev/disk/by-uuid` and resolving symlink targets call `os.listdir` and `os.path.realpath` through the module-level `os` name at call time.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "/dev/disk/by-uuid",
+    "os.listdir",
+    "os.path.realpath",
+    "os"
+   ],
+   "own_identifiers": [
+    "os.listdir",
+    "os.path.realpath"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "setup_list_uuids_linux_preferred mocks os.listdir and os.path.realpath.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D4 already covers the os.listdir and os.path.realpath call-time lookups.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Mount binary output is obtained through `run_mount_bin`, and partition UUIDs through the partition UUID helper; each command runner is looked up as a module-level name when called, so it can be replaced at runtime.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "run_mount_bin",
+    "get_partition_uuid"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests monkeypatch mount_facts.run_mount_bin and mount_facts.get_partition_uuid.",
+   "grep_hits": [
+    "run_mount_bin",
+    "get_partition_uuid"
+   ],
+   "inferable": false,
+   "inferable_reason": "The runtime replaceability of run_mount_bin and get_partition_uuid is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "Mount binary output is obtained through `run_mount_bin`, and partition UUIDs through `get_partition_uuid`; each command runner is looked up as a module-level name when called, so it can be replaced at runtime.",
+   "selected_hidden": false
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "File contents are read through `get_file_content`, and mount sizes gathered through `get_mount_size`, each looked up as a module-level name of `mount_facts` when called, so they can be swapped at runtime.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "get_file_content",
+    "get_mount_size",
+    "mount_facts"
+   ],
+   "own_identifiers": [
+    "get_file_content",
+    "get_mount_size"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The set_file_content fixture patches mount_facts.get_file_content; tests patch mount_facts.get_mount_size.",
+   "grep_hits": [
+    "get_file_content",
+    "get_mount_size",
+    "mount_facts"
+   ],
+   "inferable": false,
+   "inferable_reason": "get_file_content is not mentioned anywhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F36",
+   "stage": "functional_design",
+   "text": "The mount binary is run with its resolved path string itself as the whole command, not wrapped in a list.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Regexes \"Command '[^']*false' returned...\" and \"Command '[^']*mount' timed out\" fail if the command is a list.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F37/F38 quote '<resolved_path>' as the Command, which Python only produces when the command is a plain string, not a list.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F37",
+   "stage": "functional_design",
+   "text": "When the mount binary exits non-zero, the module fails with `Failed to execute <resolved_path>: Command '<resolved_path>' returned non-zero exit status 1`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Failed to execute <resolved_path>: Command '<resolved_path>' returned non-zero exit status 1"
+   ],
+   "own_identifiers": [
+    "Failed to execute <resolved_path>: Command '<resolved_path>' returned non-zero exit status 1"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invalid_mount_binary 'false' case matches the exact message.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The \"Failed to execute\" prefix is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F38",
+   "stage": "functional_design",
+   "text": "When the mount binary times out, the message reported is `Command '<resolved_path>' timed out after <N> seconds`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Command '<resolved_path>' timed out after <N> seconds"
+   ],
+   "own_identifiers": [
+    "Command '<resolved_path>' timed out after <N> seconds"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_gen_mounts_by_source_timeout matches \"Command '[^']*mount' timed out after 0.0 seconds\".",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "The string-command check_output timeout (F34, F36, F59) produces exactly Python's standard TimeoutExpired text, partly shown in F59.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F39",
+   "stage": "functional_design",
+   "text": "Parsing the mount binary stdout detects on its own whether the output is Linux-style, BSD-style or AIX-style.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_mount_bin_stdout passes Linux, BSD and AIX output to gen_mounts_from_stdout.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D13 already states that the output format is auto-detected.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F40",
+   "stage": "functional_design",
+   "text": "A Linux-style mount output line is read as `<device> on <mount> type <fstype> (<options>)`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "<device> on <mount> type <fstype> (<options>)"
+   ],
+   "own_identifiers": [
+    "<device> on <mount> type <fstype> (<options>)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "rhel_mount_parsed and openbsd_mount_parsed.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The exact Linux line pattern is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F41",
+   "stage": "functional_design",
+   "text": "A BSD-style line is read as `<device> on <mount> (<fstype-and-options>)`, where the parenthesised group is split at its first comma, with surrounding whitespace stripped from both parts, into `fstype` and `options`: `(ufs, local, soft-updates)` gives `fstype` `ufs` and `options` `local, soft-updates`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "<device> on <mount> (<fstype-and-options>)",
+    "fstype",
+    "options",
+    "(ufs, local, soft-updates)",
+    "ufs",
+    "local, soft-updates"
+   ],
+   "own_identifiers": [
+    "<device> on <mount> (<fstype-and-options>)",
+    "(ufs, local, soft-updates)",
+    "ufs",
+    "local, soft-updates"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "freebsd_mount_parsed: fstype 'ufs', options 'local, soft-updates, acls'.",
+   "grep_hits": [
+    "fstype",
+    "options",
+    "ufs",
+    "local, soft-updates"
+   ],
+   "inferable": false,
+   "inferable_reason": "The BSD line pattern and comma-split rule are unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F42",
+   "stage": "functional_design",
+   "text": "A BSD-style line whose parenthesised group holds no comma yields that whole group as `fstype` and carries no `options` key at all.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "fstype",
+    "options"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The devfs entry has no options key.",
+   "grep_hits": [
+    "fstype",
+    "options"
+   ],
+   "inferable": false,
+   "inferable_reason": "The no-comma behaviour is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F43",
+   "stage": "functional_design",
+   "text": "In AIX-style mount output the first two header lines are ignored.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The AIX mount header lines do not appear in aix_mount_parsed.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Skipping two AIX header lines is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F44",
+   "stage": "functional_design",
+   "text": "An AIX-style mount output line yields the keys `device`, `mount`, `fstype`, `time` and `options`, where `time` is the date column kept as the string it appears as and `options` is the rest of the line kept verbatim, including its internal spacing.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "device",
+    "mount",
+    "fstype",
+    "time",
+    "options"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "aix_mount_parsed has time 'Dec 17 08:04' and options 'rw, log  =/dev/hd8'.",
+   "grep_hits": [
+    "device",
+    "mount",
+    "fstype",
+    "time",
+    "options"
+   ],
+   "inferable": false,
+   "inferable_reason": "The AIX output keys and verbatim handling are unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F45",
+   "stage": "functional_design",
+   "text": "When an AIX-style mount output line carries a non-empty node column, that node is joined to the device as `node:device`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "node:device"
+   ],
+   "own_identifiers": [
+    "node:device"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected device 'sue:/home/local/src'.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The node:device join is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F46",
+   "stage": "functional_design",
+   "text": "Mount binary output that is none of the Linux, BSD or AIX shapes yields no entries; `get_mount_pattern` returns null for it.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "get_mount_pattern"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_mount_bin_stdout_unknown expects empty facts for 'nonsense'.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D22 already says get_mount_pattern returns None for unrecognised output, which implies no entries.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F47",
+   "stage": "functional_design",
+   "text": "Entries collected from the mount binary report the literal string `mount` as their source (`ansible_context.source`).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "mount",
+    "ansible_context.source"
+   ],
+   "own_identifiers": [
+    "ansible_context.source"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The mount_parsed tuples have source 'mount', compared in test_gen_mounts_by_sources.",
+   "grep_hits": [
+    "mount"
+   ],
+   "inferable": false,
+   "inferable_reason": "The source value reported for mount-binary entries is not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F48",
+   "stage": "functional_design",
+   "text": "Each parsed mount becomes a result dict carrying the parsed fields at the top level plus exactly two further keys: `ansible_context`, a dict of `source` and `source_data` holding the source and the line the mount came from, and `uuid`, which is null when no UUID could be determined.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "ansible_context",
+    "source",
+    "source_data",
+    "uuid"
+   ],
+   "own_identifiers": [
+    "ansible_context",
+    "source",
+    "source_data",
+    "uuid"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_mounts_facts_filtering asserts dict(ansible_context={source, source_data}, uuid=None, **mount_info).",
+   "grep_hits": [
+    "ansible_context",
+    "source",
+    "source_data",
+    "uuid"
+   ],
+   "inferable": false,
+   "inferable_reason": "source_data and the exact key set are not given elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F49",
+   "stage": "functional_design",
+   "text": "For each mount that survives filtering, the mount point's disk usage statistics are gathered and merged into the result dict, subject to timeout handling; they are merged only when the helper returns a truthy dict, otherwise nothing is merged.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "get_mount_size"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_mounts_size merges the size dict; test_get_mount_facts/filtering return None and nothing is merged.",
+   "grep_hits": [
+    "get_mount_size"
+   ],
+   "inferable": false,
+   "inferable_reason": "The truthy-dict merge condition is unique to this atom.",
+   "visibility": "visible",
+   "original_text": "For each mount that survives filtering, the mount point's disk usage statistics are gathered (via `get_mount_size`) and merged into the result dict, subject to timeout handling; they are merged only when the helper returns a truthy dict, otherwise nothing is merged.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F50",
+   "stage": "functional_design",
+   "text": "A mount is kept only when its `device` matches at least one `devices` pattern, or `devices` is null, and its `fstype` matches at least one `fstypes` pattern, or `fstypes` is null.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "device",
+    "devices",
+    "fstype",
+    "fstypes"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_mounts_facts_filtering with devices/fstypes ['proc'] yields 1 result.",
+   "grep_hits": [
+    "device",
+    "devices",
+    "fstype",
+    "fstypes"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact matching logic is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F51",
+   "stage": "functional_design",
+   "text": "The module deduplicates by mount point through a step returning a `(mount_points, aggregate_mounts)` pair.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "mount_points",
+    "aggregate_mounts"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_handle_deduplication unpacks mount_points, aggregate_mounts.",
+   "grep_hits": [
+    "mount_points",
+    "aggregate_mounts"
+   ],
+   "inferable": true,
+   "inferable_reason": "D18 already gives the deduplication step returning the (mount_points, aggregate_mounts) pair.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F52",
+   "stage": "functional_design",
+   "text": "`mount_points` is a dict keyed by mount point holding the first occurrence of each, so the first source and device win a collision.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "mount_points"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Asserts mount_points['/mnt/mount1']['device'] == 'foo'.",
+   "grep_hits": [
+    "mount_points"
+   ],
+   "inferable": false,
+   "inferable_reason": "The first-occurrence-wins rule is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F53",
+   "stage": "functional_design",
+   "text": "`aggregate_mounts` is an empty list when `include_aggregate_mounts` is not truthy.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "aggregate_mounts",
+    "include_aggregate_mounts"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Asserts aggregate_mounts == [] when include_aggregate_mounts is falsy.",
+   "grep_hits": [
+    "aggregate_mounts",
+    "include_aggregate_mounts"
+   ],
+   "inferable": false,
+   "inferable_reason": "The empty-list rule for aggregate_mounts is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F54",
+   "stage": "functional_design",
+   "text": "When one source reports the same mount point more than once and `include_aggregate_mounts` is null, the module warns about ignoring repeat mounts, naming the sources that repeat.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "include_aggregate_mounts"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_handle_deduplication_warning[None-True] expects warn called.",
+   "grep_hits": [
+    "include_aggregate_mounts"
+   ],
+   "inferable": false,
+   "inferable_reason": "The repeat-mount warning condition is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F55",
+   "stage": "functional_design",
+   "text": "The same mount point arriving from two different sources does not produce the repeat-mounts warning, and neither does an explicitly true or false `include_aggregate_mounts`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "include_aggregate_mounts"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_handle_deduplication expects no warning; the [False-False] and [True-False] cases too.",
+   "grep_hits": [
+    "include_aggregate_mounts"
+   ],
+   "inferable": false,
+   "inferable_reason": "The cases where no repeat-mount warning is produced are unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F56",
+   "stage": "functional_design",
+   "text": "On success the module returns an `ansible_facts` dict of the exact shape `{\"mount_points\": <dict>, \"aggregate_mounts\": <list>}`.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "ansible_facts",
+    "mount_points",
+    "aggregate_mounts"
+   ],
+   "own_identifiers": [
+    "ansible_facts",
+    "mount_points",
+    "aggregate_mounts"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invocation matches the ansible_facts dict shape.",
+   "grep_hits": [
+    "ansible_facts",
+    "mount_points",
+    "aggregate_mounts"
+   ],
+   "inferable": true,
+   "inferable_reason": "D19 and F57 already give the ansible_facts shape.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F57",
+   "stage": "functional_design",
+   "text": "When no mount is found, the output is exactly `{'ansible_facts': {'mount_points': {}, 'aggregate_mounts': []}}`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "{'ansible_facts': {'mount_points': {}, 'aggregate_mounts': []}}"
+   ],
+   "own_identifiers": [
+    "{'ansible_facts': {'mount_points': {}, 'aggregate_mounts': []}}"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invocation and test_parse_mount_bin_stdout_unknown match the exact string.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F56 and F58 together force this exact empty output.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F58",
+   "stage": "functional_design",
+   "text": "On success the module calls `module.exit_json(ansible_facts=...)` with `ansible_facts` as the only keyword argument.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "module.exit_json",
+    "ansible_facts"
+   ],
+   "own_identifiers": [
+    "module.exit_json"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The exit_json match string ends with '}}', so extra kwargs would break it.",
+   "grep_hits": [
+    "ansible_facts"
+   ],
+   "inferable": true,
+   "inferable_reason": "F57's exact output shows ansible_facts as the only key.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F59",
+   "stage": "functional_design",
+   "text": "Each external command (via `subprocess.check_output`) receives the configured `timeout` unchanged, a value of `0.0` included (reported as `... timed out after 0.0 seconds`); non-positive values are rejected only at the module entry point.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "subprocess.check_output",
+    "timeout",
+    "0.0",
+    "... timed out after 0.0 seconds"
+   ],
+   "own_identifiers": [
+    "0.0",
+    "... timed out after 0.0 seconds"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_gen_mounts_by_source_timeout uses timeout 0 and expects 'timed out after 0.0 seconds'.",
+   "grep_hits": [
+    "timeout",
+    "0.0"
+   ],
+   "inferable": false,
+   "inferable_reason": "Passing the timeout unchanged, including 0.0, is not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F60",
+   "stage": "functional_design",
+   "text": "At the module entry point, a `timeout` that is neither null nor greater than zero causes failure with the message `argument 'timeout' must be a positive number or null`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "timeout",
+    "argument 'timeout' must be a positive number or null"
+   ],
+   "own_identifiers": [
+    "argument 'timeout' must be a positive number or null"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invalid_timeout matches the message.",
+   "grep_hits": [
+    "timeout",
+    "argument 'timeout' must be a positive number or null"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact error message is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F61",
+   "stage": "functional_design",
+   "text": "At the module entry point, a `mount_binary` that is neither null nor a string causes failure with the message `argument 'mount_binary' must be a string or null, not <value>`.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "mount_binary",
+    "argument 'mount_binary' must be a string or null, not <value>"
+   ],
+   "own_identifiers": [
+    "argument 'mount_binary' must be a string or null, not <value>"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invalid_mount_binary list case matches \"argument 'mount_binary' must be a string or null, not \\['one', 'two'\\]\".",
+   "grep_hits": [
+    "mount_binary"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact error message is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F62",
+   "stage": "functional_design",
+   "text": "When an operation exceeds the timeout and `on_timeout` is `error` (also the unset default), the module fails with the underlying timeout message: the mount binary timeout message for the mount binary, and the size-gathering timeout message for size gathering.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "on_timeout",
+    "error"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Timeout tests with None/error expect AnsibleFailJson with the timeout message.",
+   "grep_hits": [
+    "on_timeout",
+    "error"
+   ],
+   "inferable": true,
+   "inferable_reason": "F1 (default error), F72 (fail mode), F38 and F63 (the timeout messages) together cover this.",
+   "visibility": "visible",
+   "original_text": "When an operation exceeds the timeout and `on_timeout` is `error` (also the unset default), the module fails with the underlying timeout message: the mount binary timeout message for the mount binary, and the `Timer expired` message for size gathering.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F63",
+   "stage": "functional_design",
+   "text": "When mount-size gathering exceeds `timeout`, the message produced is `Timer expired after <N> seconds` (for example `Timer expired after 0.1 seconds`), and that timeout is what triggers `on_timeout` handling.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "timeout",
+    "Timer expired after <N> seconds",
+    "Timer expired after 0.1 seconds",
+    "on_timeout"
+   ],
+   "own_identifiers": [
+    "Timer expired after <N> seconds",
+    "Timer expired after 0.1 seconds"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_mount_size_timeout matches 'Timer expired after 0.1 seconds'.",
+   "grep_hits": [
+    "timeout",
+    "Timer expired after 0.1 seconds",
+    "on_timeout"
+   ],
+   "inferable": false,
+   "inferable_reason": "The Timer expired message is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F64",
+   "stage": "functional_design",
+   "text": "When an operation exceeds the timeout and `on_timeout` is `warn`, the module emits that timeout message as a warning and carries on with that operation's result left out.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "on_timeout",
+    "warn"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The warn cases assert mock_warn.called and that results omit the timed-out data.",
+   "grep_hits": [
+    "on_timeout",
+    "warn"
+   ],
+   "inferable": false,
+   "inferable_reason": "That the warning text is the timeout message is not forced by other atoms.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F65",
+   "stage": "functional_design",
+   "text": "When an operation exceeds the timeout and `on_timeout` is `ignore`, the module carries on silently with that operation's result left out.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "on_timeout",
+    "ignore"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The ignore cases assert no warn and results without the timed-out data.",
+   "grep_hits": [
+    "on_timeout",
+    "ignore"
+   ],
+   "inferable": true,
+   "inferable_reason": "F72 already says the module stays silent and returns default.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F66",
+   "stage": "functional_design",
+   "text": "Resolving a partition UUID on Linux consults the entries under `/dev/disk/by-uuid`, then the device and UUID pairs reported by `lsblk`, then a `udevadm` property query, in that order, returning the first UUID found or null.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "/dev/disk/by-uuid",
+    "lsblk",
+    "udevadm"
+   ],
+   "own_identifiers": [
+    "/dev/disk/by-uuid",
+    "lsblk",
+    "udevadm"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_partition_uuid exercises the by-uuid, lsblk and udevadm fallbacks in order.",
+   "grep_hits": [
+    "lsblk",
+    "udevadm"
+   ],
+   "inferable": true,
+   "inferable_reason": "D15 already gives the by-uuid, lsblk, udevadm order and the str-or-None return.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F67",
+   "stage": "functional_design",
+   "text": "An entry under `/dev/disk/by-uuid` is matched through its symlink target: it names the device's UUID when that target equals the device name exactly as it was given (compared to the device string as given).",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "/dev/disk/by-uuid"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "setup_list_uuids_linux_preferred mock_realpath must return the exact device path.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The exact symlink-target match rule is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "F68",
+   "stage": "functional_design",
+   "text": "The `lsblk` and `udevadm` steps locate their binary with `module.get_bin_path` and are skipped when it is absent; `lsblk` lines without a UUID column are ignored; the `udevadm` UUID is read from its `ID_FS_UUID=` line.",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "lsblk",
+    "udevadm",
+    "module.get_bin_path",
+    "ID_FS_UUID="
+   ],
+   "own_identifiers": [
+    "module.get_bin_path",
+    "ID_FS_UUID="
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "setup_missing_uuid patches module.get_bin_path; the udevadm snippet has ID_FS_UUID=; the lsblk snippet has lines without a UUID.",
+   "grep_hits": [
+    "lsblk",
+    "udevadm",
+    "ID_FS_UUID="
+   ],
+   "inferable": false,
+   "inferable_reason": "The use of get_bin_path and the ID_FS_UUID= line are unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F69",
+   "stage": "functional_design",
+   "text": "The `lsblk`-based listing (`run_lsblk`) and the `/dev/disk/by-uuid` listing, as well as `get_device_by_uuid` and `get_udevadm_device_uuid`, are each memoized with a cache exposing a `cache_clear()` attribute.",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "run_lsblk",
+    "list_uuids_linux",
+    "get_device_by_uuid",
+    "get_udevadm_device_uuid",
+    "cache_clear()"
+   ],
+   "own_identifiers": [
+    "cache_clear()"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call mount_facts.run_lsblk.cache_clear() and mount_facts.list_uuids_linux.cache_clear().",
+   "grep_hits": [
+    "run_lsblk",
+    "list_uuids_linux",
+    "cache_clear()"
+   ],
+   "inferable": false,
+   "inferable_reason": "Memoization with cache_clear is not stated elsewhere.",
+   "visibility": "visible",
+   "original_text": "The `lsblk`-based listing (`run_lsblk`) and the `/dev/disk/by-uuid` listing (`list_uuids_linux`), as well as `get_device_by_uuid` and `get_udevadm_device_uuid`, are each memoized with a cache exposing a `cache_clear()` attribute.",
+   "selected_hidden": false
+  },
+  {
+   "id": "F70",
+   "stage": "functional_design",
+   "text": "`get_device_by_uuid` returns the device reported for a filesystem UUID by the system's UUID lookup binary, or null when that binary is unavailable or the lookup fails.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "get_device_by_uuid"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "get_device_by_uuid is not tested.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The behaviour of get_device_by_uuid is not described elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F71",
+   "stage": "functional_design",
+   "text": "`replace_octal_escapes` returns the value with three-digit octal escape sequences decoded to the characters they denote.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "replace_octal_escapes"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "replace_octal_escapes is not tested.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The three-digit octal decoding semantics are not stated elsewhere.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F72",
+   "stage": "functional_design",
+   "text": "`handle_timeout` is a decorator factory that runs the wrapped callable and, when it times out, fails the module, warns, or stays silent according to `on_timeout`, returning `default` in the cases that do not fail.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "handle_timeout",
+    "on_timeout",
+    "default"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "handle_timeout is not referenced; the timeout behaviour is covered by other atoms.",
+   "grep_hits": [
+    "on_timeout",
+    "default"
+   ],
+   "inferable": true,
+   "inferable_reason": "F62, F64, F65 and D25 together define handle_timeout's behaviour.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "`get_mount_facts(module: AnsibleModule) -> list` in `lib/ansible/modules/mount_facts.py`: lists and filters mounts from all resolved sources, returning each mount as a dict of parsed fields merged with `ansible_context`, `uuid`, and size information.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "get_mount_facts",
+    "AnsibleModule",
+    "lib/ansible/modules/mount_facts.py",
+    "ansible_context",
+    "uuid"
+   ],
+   "own_identifiers": [
+    "get_mount_facts"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_mount_facts and others call mount_facts.get_mount_facts(module).",
+   "grep_hits": [
+    "get_mount_facts",
+    "AnsibleModule",
+    "ansible_context",
+    "uuid"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name get_mount_facts appears nowhere else.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "`gen_mounts_by_source(module: AnsibleModule)` returns an iterable of tuples: iterates the resolved sources and yields `(source, mount_point, line, fields)` tuples for every parsed mount, applying duplicate-source warnings and the mount-binary fallback.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "gen_mounts_by_source",
+    "AnsibleModule",
+    "(source, mount_point, line, fields)"
+   ],
+   "own_identifiers": [
+    "gen_mounts_by_source",
+    "(source, mount_point, line, fields)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_gen_mounts_by_sources compares the yielded (source, mount, line, fields) tuples.",
+   "grep_hits": [
+    "gen_mounts_by_source",
+    "AnsibleModule"
+   ],
+   "inferable": false,
+   "inferable_reason": "The name and tuple shape are unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "`gen_fstab_entries(lines: list[str])` returns an Iterable of `MountInfo`: parses `/etc/fstab`-style lines into per-mount entries.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "gen_fstab_entries",
+    "MountInfo",
+    "/etc/fstab"
+   ],
+   "own_identifiers": [
+    "gen_fstab_entries"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_list_mounts calls getattr(mount_facts, 'gen_fstab_entries')(lines).",
+   "grep_hits": [
+    "gen_fstab_entries",
+    "/etc/fstab"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name appears nowhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "`gen_vfstab_entries(lines: list[str])` returns an Iterable of `MountInfo`: parses `/etc/vfstab`-style lines into per-mount entries.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "gen_vfstab_entries",
+    "MountInfo",
+    "/etc/vfstab"
+   ],
+   "own_identifiers": [
+    "gen_vfstab_entries"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_list_mounts uses gen_vfstab_entries.",
+   "grep_hits": [
+    "gen_vfstab_entries",
+    "/etc/vfstab"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name appears nowhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D11",
+   "stage": "application_design",
+   "text": "`gen_mnttab_entries(lines: list[str])` returns an Iterable of `MountInfo`: parses `/etc/mnttab`-style lines into per-mount entries, raising when the input is not mnttab-shaped.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "gen_mnttab_entries",
+    "MountInfo",
+    "/etc/mnttab"
+   ],
+   "own_identifiers": [
+    "gen_mnttab_entries"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_list_mounts uses gen_mnttab_entries.",
+   "grep_hits": [
+    "gen_mnttab_entries",
+    "/etc/mnttab"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name appears nowhere else.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D12",
+   "stage": "application_design",
+   "text": "`gen_aix_filesystems_entries(lines: list[str])` returns an Iterable of `MountInfoOptions`: parses AIX `/etc/filesystems` stanzas into per-mount entries with an `attributes` dict.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "gen_aix_filesystems_entries",
+    "MountInfoOptions",
+    "/etc/filesystems",
+    "attributes"
+   ],
+   "own_identifiers": [
+    "gen_aix_filesystems_entries"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_list_mounts uses gen_aix_filesystems_entries.",
+   "grep_hits": [
+    "gen_aix_filesystems_entries",
+    "/etc/filesystems",
+    "attributes"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name appears nowhere else.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D13",
+   "stage": "application_design",
+   "text": "`gen_mounts_from_stdout(stdout: str)` returns an Iterable of `MountInfo`: auto-detects the mount-binary output format (Linux, BSD, or AIX) and yields per-mount entries.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "gen_mounts_from_stdout",
+    "MountInfo"
+   ],
+   "own_identifiers": [
+    "gen_mounts_from_stdout"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_mount_bin_stdout calls mount_facts.gen_mounts_from_stdout(stdout).",
+   "grep_hits": [
+    "gen_mounts_from_stdout"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name appears nowhere else.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D14",
+   "stage": "application_design",
+   "text": "`run_mount_bin(module: AnsibleModule, mount_bin: str) -> str`: locates and executes the mount binary with the configured timeout and returns its stdout.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "run_mount_bin",
+    "AnsibleModule",
+    "mount_bin"
+   ],
+   "own_identifiers": [
+    "run_mount_bin",
+    "mount_bin"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests monkeypatch mount_facts.run_mount_bin.",
+   "grep_hits": [
+    "run_mount_bin",
+    "AnsibleModule",
+    "mount_bin"
+   ],
+   "inferable": false,
+   "inferable_reason": "The signature and the mount_bin parameter are unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D15",
+   "stage": "application_design",
+   "text": "`get_partition_uuid(module: AnsibleModule, partname: str)` returns str or None: resolves a partition's UUID by checking `/dev/disk/by-uuid`, then `lsblk`, then `udevadm`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "get_partition_uuid",
+    "AnsibleModule",
+    "partname",
+    "/dev/disk/by-uuid",
+    "lsblk",
+    "udevadm"
+   ],
+   "own_identifiers": [
+    "get_partition_uuid",
+    "partname"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_partition_uuid calls get_partition_uuid(module, dev).",
+   "grep_hits": [
+    "get_partition_uuid",
+    "AnsibleModule",
+    "lsblk",
+    "udevadm"
+   ],
+   "inferable": false,
+   "inferable_reason": "The signature and the partname parameter are unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D16",
+   "stage": "application_design",
+   "text": "`run_lsblk(module: AnsibleModule) -> list[list[str]]`: returns device/UUID pairs reported by `lsblk`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "run_lsblk",
+    "AnsibleModule",
+    "lsblk"
+   ],
+   "own_identifiers": [
+    "run_lsblk"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "mount_facts.run_lsblk.cache_clear() is called.",
+   "grep_hits": [
+    "run_lsblk",
+    "AnsibleModule",
+    "lsblk"
+   ],
+   "inferable": false,
+   "inferable_reason": "The signature and return type are unique to this atom; other mentions are references only.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D17",
+   "stage": "application_design",
+   "text": "`list_uuids_linux() -> list[str]` (no input): lists UUID entries found under `/dev/disk/by-uuid`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "list_uuids_linux",
+    "/dev/disk/by-uuid"
+   ],
+   "own_identifiers": [
+    "list_uuids_linux"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "mount_facts.list_uuids_linux.cache_clear() is called.",
+   "grep_hits": [
+    "list_uuids_linux"
+   ],
+   "inferable": false,
+   "inferable_reason": "The signature is unique to this atom.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D18",
+   "stage": "application_design",
+   "text": "`handle_deduplication(module: AnsibleModule, mounts: list[dict])` returns tuple(dict, list) `(mount_points, aggregate_mounts)`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "handle_deduplication",
+    "AnsibleModule",
+    "mounts",
+    "mount_points",
+    "aggregate_mounts"
+   ],
+   "own_identifiers": [
+    "handle_deduplication",
+    "mounts"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_handle_deduplication calls handle_deduplication(module, mounts).",
+   "grep_hits": [
+    "handle_deduplication",
+    "AnsibleModule",
+    "mounts",
+    "mount_points",
+    "aggregate_mounts"
+   ],
+   "inferable": false,
+   "inferable_reason": "The name handle_deduplication is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D19",
+   "stage": "application_design",
+   "text": "`main()` (no input/output) is the module entry point that validates parameters, gathers and deduplicates mounts, and exits with `ansible_facts` containing `mount_points` and `aggregate_mounts`.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "main",
+    "ansible_facts",
+    "mount_points",
+    "aggregate_mounts"
+   ],
+   "own_identifiers": [
+    "main"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_invocation, test_invalid_timeout and others call mount_facts.main().",
+   "grep_hits": [
+    "main",
+    "ansible_facts",
+    "mount_points",
+    "aggregate_mounts"
+   ],
+   "inferable": false,
+   "inferable_reason": "main is only a conventional guess and is not stated elsewhere.",
+   "visibility": "hidden",
+   "selected_hidden": true
+  },
+  {
+   "id": "D20",
+   "stage": "application_design",
+   "text": "`get_sources(module: AnsibleModule) -> list[str]`: returns the resolved list of source filenames for the requested sources.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "get_sources",
+    "AnsibleModule"
+   ],
+   "own_identifiers": [
+    "get_sources"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "get_sources is not called directly.",
+   "grep_hits": [
+    "AnsibleModule"
+   ],
+   "inferable": false,
+   "inferable_reason": "The signature is unique to this atom; F8 only references the name.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D21",
+   "stage": "application_design",
+   "text": "`gen_mounts_by_file(file: str)` returns an Iterable of `MountInfo` or `MountInfoOptions`: yields the entries produced by the first parser that succeeds for the given file.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "gen_mounts_by_file",
+    "MountInfo",
+    "MountInfoOptions"
+   ],
+   "own_identifiers": [
+    "gen_mounts_by_file"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "gen_mounts_by_file is not called directly.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The signature is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D22",
+   "stage": "application_design",
+   "text": "`get_mount_pattern(stdout: str)` returns `re.Pattern` or None: the pattern matching the format of the mount binary output (Linux, BSD or AIX).",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "get_mount_pattern",
+    "re.Pattern"
+   ],
+   "own_identifiers": [
+    "get_mount_pattern",
+    "re.Pattern"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "get_mount_pattern is not referenced.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The signature is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D23",
+   "stage": "application_design",
+   "text": "`list_aix_filesystems_stanzas(lines: list[str]) -> list[list[str]]`: groups AIX `/etc/filesystems` content into one stanza of lines per mount point.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "list_aix_filesystems_stanzas",
+    "/etc/filesystems"
+   ],
+   "own_identifiers": [
+    "list_aix_filesystems_stanzas"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "list_aix_filesystems_stanzas is not referenced.",
+   "grep_hits": [
+    "/etc/filesystems"
+   ],
+   "inferable": false,
+   "inferable_reason": "The signature is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D24",
+   "stage": "application_design",
+   "text": "`replace_octal_escapes(value: str) -> str` is a function in the module.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "replace_octal_escapes"
+   ],
+   "own_identifiers": [
+    "replace_octal_escapes"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "replace_octal_escapes is not referenced.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The signature is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D25",
+   "stage": "application_design",
+   "text": "`handle_timeout(module: AnsibleModule, default: any)` returns a callable (decorator factory).",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "handle_timeout",
+    "AnsibleModule",
+    "default"
+   ],
+   "own_identifiers": [
+    "handle_timeout",
+    "default"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "handle_timeout is not referenced.",
+   "grep_hits": [
+    "AnsibleModule",
+    "default"
+   ],
+   "inferable": false,
+   "inferable_reason": "The signature is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D26",
+   "stage": "application_design",
+   "text": "`get_device_by_uuid(module: AnsibleModule, uuid: str)` returns str or None.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "get_device_by_uuid",
+    "AnsibleModule"
+   ],
+   "own_identifiers": [
+    "get_device_by_uuid"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "get_device_by_uuid is not referenced.",
+   "grep_hits": [
+    "AnsibleModule"
+   ],
+   "inferable": false,
+   "inferable_reason": "The signature is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D27",
+   "stage": "application_design",
+   "text": "`get_udevadm_device_uuid(module: AnsibleModule, device: str)` returns str or None: the device's UUID from a `udevadm` property query, the fallback used when `lsblk` cannot report device paths.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "get_udevadm_device_uuid",
+    "AnsibleModule",
+    "udevadm",
+    "lsblk"
+   ],
+   "own_identifiers": [
+    "get_udevadm_device_uuid"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "get_udevadm_device_uuid is not called directly.",
+   "grep_hits": [
+    "AnsibleModule",
+    "udevadm",
+    "lsblk"
+   ],
+   "inferable": false,
+   "inferable_reason": "The signature is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D28",
+   "stage": "application_design",
+   "text": "`MountInfo` is a dataclass with fields `mount_point: str`, `line: str`, `fields: dict`, holding a parsed mount's mount point, originating line, and parsed fields dict.",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "MountInfo",
+    "mount_point",
+    "line",
+    "fields"
+   ],
+   "own_identifiers": [
+    "MountInfo",
+    "mount_point",
+    "line",
+    "fields"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_list_mounts and test_parse_mount_bin_stdout use astuple(mount_info) expecting a (mount_point, line, fields) dataclass.",
+   "grep_hits": [
+    "mount_point",
+    "line"
+   ],
+   "inferable": false,
+   "inferable_reason": "The MountInfo dataclass definition is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D29",
+   "stage": "application_design",
+   "text": "`MountInfoOptions` is a dataclass with fields `mount_point: str`, `line: str`, `fields: dict`, holding a parsed mount's mount point, originating line(s), and parsed fields dict including nested attributes (used for AIX `/etc/filesystems`).",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "MountInfoOptions",
+    "mount_point",
+    "line",
+    "fields",
+    "/etc/filesystems"
+   ],
+   "own_identifiers": [
+    "MountInfoOptions"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "astuple is applied to the AIX gen_aix_filesystems_entries results, expecting a (mount_point, line, fields) dataclass.",
+   "grep_hits": [
+    "mount_point",
+    "line",
+    "/etc/filesystems"
+   ],
+   "inferable": false,
+   "inferable_reason": "The MountInfoOptions definition is unique to this atom.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}
