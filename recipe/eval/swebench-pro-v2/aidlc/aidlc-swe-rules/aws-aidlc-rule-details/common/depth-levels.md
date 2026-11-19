@@ -1,22 +1,15 @@
 # Adaptive Depth
 
-> **AI-DLC SWE note**: this workflow has no User Stories, Units Generation, NFR Requirements, NFR Design,
-> Infrastructure Design or Operations stages and no extensions. Ignore any reference to them below.
-
 **Purpose**: Explain how AI-DLC adapts detail level to problem complexity
 
 ## Core Principle
 
 **When a stage executes, ALL its defined artifacts are created. The "depth" refers to the level of detail and rigor within those artifacts, which adapts to the problem's complexity.**
 
-## Stage Selection vs Detail Level
+## Detail Level (Adaptive)
 
-### Stage Selection (Binary)
-- **Workflow Planning** decides: EXECUTE or SKIP for each stage
-- **If EXECUTE**: Stage runs and creates ALL its defined artifacts
-- **If SKIP**: Stage doesn't run at all
-
-### Detail Level (Adaptive)
+Every stage executes and creates all its defined artifacts. Requirements Analysis sets its own depth;
+Workflow Planning sets the depth of Application Design and Functional Design:
 - **Simple problems**: Concise artifacts with essential detail
 - **Complex problems**: Comprehensive artifacts with extensive detail
 - **Model decides**: Based on problem characteristics, not prescriptive rules

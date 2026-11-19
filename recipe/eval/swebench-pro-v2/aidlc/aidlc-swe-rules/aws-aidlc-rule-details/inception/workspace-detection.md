@@ -70,7 +70,7 @@ Create `aidlc-docs/aidlc-state.md`:
 
 ## Step 5: Record Completion Message
 
-AI-DLC SWE: a reply without a tool call ends your turn. Write this message to `aidlc-docs/audit.md` (do not end your turn with it):
+A reply without a tool call ends your turn. Write this message to `aidlc-docs/audit.md` (do not end your turn with it):
 
 **For Brownfield Projects:**
 ```markdown

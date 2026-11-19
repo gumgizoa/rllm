@@ -150,7 +150,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
      2. **AI Summary** (optional): Provide structured bullet-point summary
         - **Brownfield**: Distinguish modified vs created files (e.g., "• Modified: `src/services/user-service.ts`", "• Created: `src/services/auth-service.ts`")
         - **Greenfield**: List created files with paths (e.g., "• Created: `src/services/user-service.ts`")
-        - List tests, documentation, deployment artifacts with paths
+        - List tests and documentation with paths
         - Keep factual, no workflow instructions
      3. **Formatted Workflow Message** (mandatory): Always end with this exact format:
 
@@ -193,9 +193,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 
 **Structure patterns by project type**:
 - **Brownfield**: Use existing structure (e.g., `src/main/java/`, `lib/`, `pkg/`)
-- **Greenfield single unit**: `src/`, `tests/`, `config/` in workspace root
-- **Greenfield multi-unit (microservices)**: `{unit-name}/src/`, `{unit-name}/tests/`
-- **Greenfield multi-unit (monolith)**: `src/{unit-name}/`, `tests/{unit-name}/`
+- **Greenfield**: `src/`, `tests/`, `config/` in workspace root
 
 ### Brownfield File Modification Rules
 - Check if file exists before generating

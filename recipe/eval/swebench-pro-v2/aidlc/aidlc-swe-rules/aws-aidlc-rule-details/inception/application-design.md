@@ -11,7 +11,7 @@ Application Design focuses on:
 
 **Note**: Detailed business logic design happens later in Functional Design (CONSTRUCTION phase)
 
-**AI-DLC SWE**: This stage ALWAYS executes.
+This stage ALWAYS executes.
 
 ## Prerequisites
 - Workspace Detection must be complete
@@ -23,7 +23,7 @@ Application Design focuses on:
 ### 1. Analyze Context
 - Read `aidlc-docs/inception/requirements/requirements.md` and the reverse engineering artifacts
 - Identify key business capabilities and functional areas
-- Determine design scope and complexity
+- Use the depth set for Application Design in `aidlc-docs/inception/plans/execution-plan.md`
 
 ### 2. Create Application Design Plan
 - Generate plan with checkboxes [] for application design

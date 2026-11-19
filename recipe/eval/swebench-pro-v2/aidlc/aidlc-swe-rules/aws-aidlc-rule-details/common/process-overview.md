@@ -1,9 +1,9 @@
-# AI-DLC SWE Workflow Overview
+# AI-DLC Workflow Overview
 
 **Purpose**: Technical reference for the AI model to understand the complete workflow structure.
 
-AI-DLC SWE is AI-DLC v1.0.1 refined for implementing one change (one pull request) in an existing
-repository. The stages are fixed; none is skipped.
+The workflow takes a request on an existing codebase through a fixed sequence of stages; none is
+skipped. The depth of each stage adapts to the work.
 
 ## The Two Phases:
 • **INCEPTION PHASE**: Planning and architecture (Workspace Detection, Reverse Engineering, Requirements Analysis, Workflow Planning, Application Design)
@@ -27,7 +27,7 @@ repository. The stages are fixed; none is skipped.
 • **Option "Other"** is used to give a custom answer when the provided options do not match
 • **Reviews and approves** each stage before you proceed, or requests changes
 
-## AI-DLC SWE Workflow:
+## Workflow Diagram:
 
 ```mermaid
 flowchart TD

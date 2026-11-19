@@ -1,8 +1,5 @@
 # Error Handling and Recovery Procedures
 
-> **AI-DLC SWE note**: this workflow has no User Stories, Units Generation, NFR Requirements, NFR Design,
-> Infrastructure Design or Operations stages and no extensions. Ignore any reference to them below.
-
 ## General Error Handling Principles
 
 ### When Errors Occur
@@ -48,11 +45,6 @@
 - **Solution**: Ask user if they want to start fresh or attempt recovery
 - **Recovery**: Create backup, start new state file
 
-**Error**: Cannot determine required stages
-- **Cause**: Insufficient information from user
-- **Solution**: Ask clarifying questions about intent and scope
-- **Workaround**: Default to comprehensive execution plan
-
 ### Requirements Analysis Errors
 
 **Error**: User provides contradictory requirements
@@ -70,23 +62,6 @@
 - **Solution**: Highlight unanswered questions, provide examples
 - **Do Not Proceed**: Until all required questions are answered
 
-### User Stories Errors
-
-**Error**: Cannot map requirements to stories
-- **Cause**: Requirements too vague, missing functional details
-- **Solution**: Return to Requirements Analysis for clarification
-- **Workaround**: Create stories based on available information, mark as incomplete
-
-**Error**: User provides ambiguous story planning answers
-- **Cause**: Unclear options, complex decision
-- **Solution**: Add follow-up questions with specific examples
-- **Do Not Proceed**: Until ambiguities are resolved
-
-**Error**: Story generation plan has uncompleted steps
-- **Cause**: Execution interrupted, steps skipped
-- **Solution**: Resume from first uncompleted step
-- **Recovery**: Review completed steps, continue from checkpoint
-
 ### Application Design Errors
 
 **Error**: Architectural decision is unclear or contradictory
@@ -94,56 +69,24 @@
 - **Solution**: Add follow-up questions to clarify decision
 - **Do Not Proceed**: Until decision is clear and documented
 
-**Error**: Cannot determine number of services/units
-- **Cause**: Insufficient information about boundaries
-- **Solution**: Ask specific questions about deployment, team structure, scaling
-- **Workaround**: Default to monolith, allow change later
+### Functional Design Errors
 
-### Design Errors
-
-**Error**: Unit dependencies are circular
-- **Cause**: Poor boundary definition, tight coupling
-- **Solution**: Identify circular dependencies, suggest refactoring
-- **Recovery**: Revise unit boundaries to break cycles
-
-**Error**: Unit design plan has missing steps
+**Error**: Functional design plan has missing steps
 - **Cause**: Plan generation incomplete, template error
 - **Solution**: Regenerate plan with all required steps
 - **Recovery**: Add missing steps to existing plan
 
 **Error**: Cannot generate design artifacts
-- **Cause**: Missing unit information, unclear requirements
-- **Solution**: Return to Units Generation to clarify unit definition
+- **Cause**: Unclear requirements or application design
+- **Solution**: Add follow-up questions, or return to Application Design
 - **Workaround**: Generate partial design, mark gaps
-
-### NFR Implementation Errors
-
-**Error**: Technology stack choices are incompatible
-- **Cause**: Conflicting requirements, platform limitations
-- **Solution**: Highlight incompatibilities, ask user to choose
-- **Do Not Proceed**: Until compatible choices are made
-
-**Error**: Organizational constraints cannot be met
-- **Cause**: Network restrictions, security policies
-- **Solution**: Document constraints, ask user for workarounds
-- **Escalation**: May require human intervention for setup
-
-**Error**: NFR implementation step requires human action
-- **Cause**: AI cannot perform certain tasks (network config, credentials)
-- **Solution**: Clearly mark as **HUMAN TASK**, provide instructions
-- **Wait**: For user confirmation before proceeding
 
 ### Code Generation Planning Errors
 
 **Error**: Code generation plan is incomplete
 - **Cause**: Missing design artifacts, unclear requirements
-- **Solution**: Return to Design stage to complete artifacts
+- **Solution**: Return to Functional Design to complete artifacts
 - **Recovery**: Generate plan with available information, mark gaps
-
-**Error**: Unit dependencies not satisfied
-- **Cause**: Dependent units not yet generated
-- **Solution**: Reorder generation sequence to respect dependencies
-- **Workaround**: Generate with stub dependencies, integrate later
 
 ### Code Generation Errors (Part 2: Code Generation)
 
@@ -159,20 +102,19 @@
 
 **Error**: Test generation fails
 - **Cause**: Complex logic, missing test framework setup
-- **Solution**: Generate basic test structure, mark for manual completion
-- **Workaround**: Proceed without tests, add in Operations phase
+- **Solution**: Set up the test framework the repository already uses, then write the tests
+- **Validation**: Run the tests in Build and Test
 
-### Operations Errors
+### Build and Test Errors
 
-**Error**: Cannot determine build tool
+**Error**: Cannot determine how to build or run the tests
 - **Cause**: Unusual project structure, multiple build systems
-- **Solution**: Ask user to specify build tool and commands
-- **Workaround**: Provide generic instructions, user adapts
+- **Solution**: Look for the commands in the repository (CI configuration, Makefile, package manifest, README)
+- **Workaround**: Ask in a question file
 
-**Error**: Deployment target is unclear
-- **Cause**: Multiple environments, complex infrastructure
-- **Solution**: Ask user to specify deployment targets and methods
-- **Workaround**: Provide instructions for common platforms
+**Error**: Existing tests fail
+- **Cause**: The change broke existing behavior, or the test failed before the change
+- **Solution**: Fix the code if the change caused the failure; otherwise record the failure and its cause in the build and test summary
 
 ## Recovery Procedures
 
@@ -220,17 +162,6 @@
 4. Clear stage checkboxes in plan files
 5. Re-execute stage from beginning
 
-### User Wants to Skip Stage
-
-**Scenario**: User wants to skip a stage that was planned
-
-**Recovery Steps**:
-1. Confirm user understands implications
-2. Document skip reason in `audit.md`
-3. Mark stage as "SKIPPED" in `aidlc-state.md`
-4. Proceed to next stage
-5. Note: May cause issues in later stages if dependencies missing
-
 ## Escalation Guidelines
 
 ### When to Ask for User Help
@@ -253,7 +184,6 @@
 - Multiple stages have errors
 - State file is severely corrupted
 - User requirements have changed significantly
-- Architectural decision needs to be reversed
 - User cannot provide missing information
 - Artifacts are inconsistent across phases
 
@@ -262,7 +192,7 @@
 2. Document lessons learned
 3. Identify what to preserve
 4. Get user confirmation
-5. Create new execution plan
+5. Restart from Requirements Analysis
 
 ## Session Resumption Errors
 

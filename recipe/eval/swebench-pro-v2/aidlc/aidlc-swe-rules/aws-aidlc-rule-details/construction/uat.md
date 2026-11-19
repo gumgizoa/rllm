@@ -2,7 +2,7 @@
 
 **Purpose**: Handle acceptance feedback that arrives after you called the finish tool
 
-**AI-DLC SWE**: After the workflow is complete, the change may be checked by acceptance tests that you
+After the workflow is complete, the change may be checked by acceptance tests that you
 cannot see. If they fail, the user replies with a message that starts with
 "Request Changes: acceptance tests failed" followed by feedback (it may be only a pass/fail verdict,
 the names of failing checks, or error output).

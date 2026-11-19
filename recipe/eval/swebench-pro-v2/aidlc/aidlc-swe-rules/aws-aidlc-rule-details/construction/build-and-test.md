@@ -2,8 +2,7 @@
 
 **Purpose**: Build the change and RUN tests, recording what was actually run
 
-**AI-DLC SWE**: AI-DLC v1 wrote five instruction documents here without running anything. In AI-DLC SWE
-this stage runs the build and the tests and records the commands actually run in ONE artifact.
+This stage runs the build and the tests and records the commands actually run in ONE artifact.
 
 ## Prerequisites
 - Code Generation must be approved

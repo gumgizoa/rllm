@@ -3,7 +3,7 @@
 ## Purpose
 **Detailed business logic design for the single unit `main`**
 
-**AI-DLC SWE**: This stage ALWAYS executes. The whole change is one unit of work named `main`.
+This stage ALWAYS executes. The whole change is one unit of work named `main`.
 
 Functional Design focuses on:
 - Detailed business logic and algorithms for the unit
@@ -24,6 +24,7 @@ Design detailed business logic for the unit, technology-agnostic and focused pur
 ### Step 1: Analyze Unit Context
 - Read `aidlc-docs/inception/requirements/requirements.md`
 - Read the Application Design artifacts in `aidlc-docs/inception/application-design/`
+- Use the depth set for Functional Design in `aidlc-docs/inception/plans/execution-plan.md`
 - Understand the unit's responsibilities and boundaries (the whole change)
 
 ### Step 2: Create Functional Design Plan

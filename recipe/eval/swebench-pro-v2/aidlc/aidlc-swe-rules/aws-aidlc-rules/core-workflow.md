@@ -1,9 +1,17 @@
 # PRIORITY: This workflow OVERRIDES all other built-in workflows
 # When user requests software development, ALWAYS follow this workflow FIRST
 
-## AI-DLC SWE
-This is AI-DLC SWE: the AI-DLC v1.0.1 workflow refined for implementing one change (one pull request)
-in an existing repository. The stages that remain, their order and their gates are fixed below.
+## Workflow Principle
+**Every stage executes, in a fixed order; the depth of each stage adapts to the work.**
+
+The workflow takes a request on an existing codebase from understanding the code, through
+requirements, planning and design, to code that is built and tested. Every stage after Workspace
+Detection ends at a gate where the user reviews the result before the next stage starts. The depth of each stage (minimal,
+standard or comprehensive) is set by:
+1. User's stated intent and clarity
+2. Existing codebase state
+3. Complexity and scope of change
+4. Risk and impact assessment
 
 ## MANDATORY: Rule Details Loading
 **CRITICAL**: When performing any stage, you MUST read and use the relevant rule detail file. The rule
@@ -135,19 +143,12 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
 
 1. **MANDATORY**: Log any user input during this stage in audit.md
 2. Load all steps from `inception/workflow-planning.md`
-3. **MANDATORY**: Load content validation rules from `common/content-validation.md`
-4. Load all prior context:
-   - Reverse engineering artifacts
-   - Intent analysis
-   - Requirements
-5. Execute workflow planning:
-   - Confirm the stages to execute (all stages of AI-DLC SWE execute)
-   - Determine depth level for each stage
-   - Create multi-package change sequence (if several packages change)
-   - Generate workflow visualization (VALIDATE Mermaid syntax before writing)
-6. **MANDATORY**: Validate all content before file creation per content-validation.md rules
-7. **Wait for Explicit Approval**: Present the plan using the message format of workflow-planning.md Step 9 - DO NOT PROCEED until user confirms
-8. **MANDATORY**: Log user's response in audit.md with complete raw input
+3. Load `requirements.md` and the reverse engineering component inventory and dependencies
+4. Execute workflow planning:
+   - Set the depth of Application Design and Functional Design
+   - Create the package change sequence (only if several packages change)
+5. **Wait for Explicit Approval**: Present the plan using the message format of workflow-planning.md Step 6 - DO NOT PROCEED until user confirms
+6. **MANDATORY**: Log user's response in audit.md with complete raw input
 
 ## Application Design (ALWAYS EXECUTE)
 

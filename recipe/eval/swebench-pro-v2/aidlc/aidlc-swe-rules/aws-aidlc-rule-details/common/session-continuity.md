@@ -1,8 +1,5 @@
 # Session Continuity Templates
 
-> **AI-DLC SWE note**: this workflow has no User Stories, Units Generation, NFR Requirements, NFR Design,
-> Infrastructure Design or Operations stages and no extensions. Ignore any reference to them below.
-
 ## Welcome Back Prompt Template
 When a user returns to continue work on an existing AI-DLC project, present this prompt:
 
@@ -11,7 +8,7 @@ When a user returns to continue work on an existing AI-DLC project, present this
 
 Based on your aidlc-state.md, here's your current status:
 - **Project**: [project-name]
-- **Current Phase**: [INCEPTION/CONSTRUCTION/OPERATIONS]
+- **Current Phase**: [INCEPTION/CONSTRUCTION]
 - **Current Stage**: [Stage Name]
 - **Last Completed**: [Last completed step]
 - **Next Step**: [Next step to work on]
@@ -31,22 +28,15 @@ B) Review a previous stage ([Show available stages])
 3. **MANDATORY: Load Previous Stage Artifacts** - Before resuming any stage, automatically read all relevant artifacts from previous stages:
    - **Reverse Engineering**: Read architecture.md, code-structure.md, api-documentation.md
    - **Requirements Analysis**: Read requirements.md, requirement-verification-questions.md
-   - **User Stories**: Read stories.md, personas.md, story-generation-plan.md
    - **Application Design**: Read application-design artifacts (components.md, component-methods.md, services.md)
-   - **Design (Units)**: Read unit-of-work.md, unit-of-work-dependency.md, unit-of-work-story-map.md
-   - **Per-Unit Design**: Per-unit artifacts live under `aidlc-docs/construction/{unit-name}/` in
-     `functional-design/`, `nfr-requirements/`, `nfr-design/`, and `infrastructure-design/`
-     subdirectories. On resume, determine the in-progress unit from `aidlc-state.md` and load that
-     unit's design artifacts, plus the design artifacts of any units it depends on (per
-     `unit-of-work-dependency.md`). The exact files in each subdirectory are enumerated by the
-     corresponding construction stage rules.
+   - **Functional Design**: Read the artifacts in `aidlc-docs/construction/main/functional-design/`
    - **Code Stages**: Read all code files, plans, AND all previous artifacts
 4. **Smart Context Loading by Stage**:
    - **Early Stages (Workspace Detection, Reverse Engineering)**: Load workspace analysis
-   - **Requirements/Stories**: Load reverse engineering + requirements artifacts
-   - **Design Stages**: Load requirements + stories + architecture + design artifacts
+   - **Requirements Analysis**: Load reverse engineering + requirements artifacts
+   - **Design Stages**: Load requirements + architecture + design artifacts
    - **Code Stages**: Load ALL artifacts + existing code files
-5. **Adapt options** based on architectural choice and current phase
+5. **Adapt options** based on the current stage
 6. **Show specific next steps** rather than generic descriptions
 7. **Log the continuity prompt** in audit.md with timestamp
 8. **Context Summary**: After loading artifacts, provide brief summary of what was loaded for user awareness

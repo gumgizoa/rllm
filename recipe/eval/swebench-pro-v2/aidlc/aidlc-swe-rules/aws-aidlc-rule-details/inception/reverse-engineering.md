@@ -10,7 +10,7 @@
 
 ## Step 1: Request-Scoped Discovery
 
-AI-DLC SWE: analyse in depth only the packages and modules related to the initial request (already
+Analyse in depth only the packages and modules related to the initial request (already
 logged in `aidlc-docs/audit.md`); summarise every other package in one line. Do not read the whole
 repository.
 
@@ -48,7 +48,7 @@ Create `aidlc-docs/inception/reverse-engineering/architecture.md`:
 - **Purpose**: [What it does]
 - **Responsibilities**: [Key responsibilities]
 - **Dependencies**: [What it depends on]
-- **Type**: [Application/Infrastructure/Model/Client/Test]
+- **Type**: [Application/Library/Model/Client/Test]
 
 ## Data Flow
 [Short description or Mermaid diagram of the data flow through the packages the request touches]
@@ -58,10 +58,6 @@ Create `aidlc-docs/inception/reverse-engineering/architecture.md`:
 - **Databases**: [List with purposes]
 - **Third-party Services**: [List with purposes]
 
-## Infrastructure Components
-- **CDK Stacks**: [List with purposes]
-- **Deployment Model**: [Description]
-- **Networking**: [VPC, subnets, security groups]
 ```
 
 ## Step 4: Generate Code Structure Documentation
@@ -72,7 +68,7 @@ Create `aidlc-docs/inception/reverse-engineering/code-structure.md`:
 # Code Structure
 
 ## Build System
-- **Type**: [Maven/Gradle/npm/Brazil]
+- **Type**: [Go modules/npm/pip/Maven/Gradle/...]
 - **Configuration**: [Key build files and settings]
 
 ## Key Classes/Modules
@@ -135,9 +131,6 @@ Create `aidlc-docs/inception/reverse-engineering/component-inventory.md`:
 ## Application Packages
 - [Package name] - [Purpose]
 
-## Infrastructure Packages
-- [Package name] - [CDK/Terraform] - [Purpose]
-
 ## Shared Packages
 - [Package name] - [Models/Utilities/Clients] - [Purpose]
 
@@ -147,7 +140,6 @@ Create `aidlc-docs/inception/reverse-engineering/component-inventory.md`:
 ## Total Count
 - **Total Packages**: [Number]
 - **Application**: [Number]
-- **Infrastructure**: [Number]
 - **Shared**: [Number]
 - **Test**: [Number]
 ```
@@ -164,9 +156,6 @@ Create `aidlc-docs/inception/reverse-engineering/technology-stack.md`:
 
 ## Frameworks
 - [Framework] - [Version] - [Purpose]
-
-## Infrastructure
-- [Service] - [Purpose]
 
 ## Build Tools
 - [Tool] - [Version] - [Purpose]
