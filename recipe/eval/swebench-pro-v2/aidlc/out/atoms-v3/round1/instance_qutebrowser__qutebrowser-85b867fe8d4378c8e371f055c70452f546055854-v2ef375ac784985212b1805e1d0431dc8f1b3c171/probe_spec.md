@@ -1,0 +1,22 @@
+# Inconsistent Coordinate String Parsing
+
+## Description
+
+The qutebrowser codebase lacks a standardized method for parsing user-provided coordinate strings (such as "13,-42") into QPoint objects. Currently, coordinate parsing is handled inconsistently across different parts of the application, leading to manual string manipulation when users provide coordinate input. This makes the codebase more fragile when dealing with coordinate-based commands and features.
+
+## Current Behavior
+
+Coordinate string parsing is handled ad-hoc throughout the codebase, with no shared helper for turning an "x,y" string into a QPoint. There is no consistent way to reject malformed coordinate input.
+
+## Expected Behavior
+
+The application should provide a centralized coordinate string parsing function that turns a valid "x,y" string into the corresponding QPoint, so that coordinate-related functionality can rely on a single, consistent helper. When the input cannot be interpreted as a pair of integer coordinates, the function should signal this to callers by raising a ValueError.
+
+## Requirements
+- A function for parsing coordinate strings should accept a string in "x,y" format and return a QPoint whose x and y coordinates are the two integer values from the string.
+
+- Parsing should split the input on a comma into exactly two values and convert each value to an integer, so that a string such as "123,789" yields a QPoint at x=123, y=789.
+
+- Negative integer coordinates should be supported, so that a string such as "-123,-789" yields a QPoint at x=-123, y=-789.
+
+- When the input is not a valid "x,y" pair of integers (for example, it does not contain exactly two comma-separated values, or a value is not an integer), the function should raise a ValueError.

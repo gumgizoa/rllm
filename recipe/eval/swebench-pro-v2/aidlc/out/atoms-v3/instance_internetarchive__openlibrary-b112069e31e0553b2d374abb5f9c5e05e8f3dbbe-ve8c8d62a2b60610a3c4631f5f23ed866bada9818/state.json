@@ -1,0 +1,212 @@
+{
+ "instance_id": "instance_internetarchive__openlibrary-b112069e31e0553b2d374abb5f9c5e05e8f3dbbe-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+ "candidates": [
+  "F1",
+  "F4",
+  "F6",
+  "F8"
+ ],
+ "hidden": [],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F1",
+    "F4",
+    "F6",
+    "F8"
+   ],
+   "derived": [
+    "F1",
+    "F4",
+    "F6",
+    "F8"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-b112069e31e0553b2d374abb5f9c5e05e8f3dbbe-ve8c8d62a2b60610a3c4631f5f23ed866bada9818/attempt0-1118130441/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "returns True when the record satisfies the model",
+        "non-empty title",
+        "non-empty list of non-empty source_records",
+        "non-empty list of authors, each with a non-empty name",
+        "non-empty list of non-empty publishers",
+        "non-empty publish_date"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer lists every required field and constraint and the True return value, all traced to the existing Book model and validate() in import_validator.py.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "CompleteBookPlus(BaseModel) in import_validator.py has exactly the fields of the current Book model: title: NonEmptyStr; source_records: NonEmptyList[NonEmptyStr]; authors: NonEmptyList[Author] (Author has name: NonEmptyStr); publishers: NonEmptyList[NonEmptyStr]; publish_date: NonEmptyStr. All are required (no defaults). validate() returns True when the record satisfies this model (the same as the existing behaviour, where it returns True).",
+        "basis": "existing_code",
+        "evidence": "openlibrary/plugins/importapi/import_validator.py defines Book with these fields, and validate() returns True. The interface listing gives the field types NonEmptyStr, NonEmptyList[NonEmptyStr], NonEmptyList[Author], NonEmptyList[NonEmptyStr], NonEmptyStr in the same order. The existing test asserts `validator.validate(valid_values) is True`.",
+        "confidence": 0.9
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "raises ValidationError when neither model is satisfied"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer commits to re-raising pydantic ValidationError, which matches the existing code and tests it cites.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "validate() first tries CompleteBookPlus.model_validate(data) and returns True on success. If that raises pydantic ValidationError, it tries StrongIdentifierBookPlus.model_validate(data) and returns True on success. If that also raises, it re-raises the pydantic ValidationError (`raise e`). It does not raise a custom exception or return False.",
+        "basis": "existing_code",
+        "evidence": "The current validate() catches pydantic ValidationError and re-raises it. The tests use pytest.raises(ValidationError) for invalid records. import_edition_builder.py calls the validator and relies on this exception.",
+        "confidence": 0.85
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "placeholder is publishers == [\"????\"]",
+        "removed by popping the publishers field"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the exact placeholder value and the pop of publishers, both present in the existing normalize_import_record code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "The placeholder is the list [\"????\"]. In normalize_import_record (openlibrary/catalog/add_book/__init__.py), keep `if rec.get('publishers') == [\"????\"]: rec.pop('publishers')`. Only the publishers placeholder is removed, so a missing publishers key is what downstream logic sees. Real author and publish_date values are left untouched. The existing author and publish_date placeholder stripping may stay.",
+        "basis": "existing_code",
+        "evidence": "add_book/__init__.py lines ~797-806 already pop publishers == ['????'], authors == [{'name': '????'}] and publish_date == '????'. scripts/promise_batch_imports.py sets publishers to [... or '????']. test_add_book.py (~line 1593) uses '????' placeholders. The description names only the publisher placeholder, so I take the change to be that publishers is the one that must be popped. It may be unclear whether the author and date stripping stays.",
+        "confidence": 0.75
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "fails unless at least one of isbn_10, isbn_13 or lccn is provided",
+        "raises ValueError"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The condition and the ValueError type match the atom, and they follow from the pydantic convention and the description; only the message text is a guess, and the atom does not require it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "The model validator is @model_validator(mode='after'). It fails when none of self.isbn_10, self.isbn_13 and self.lccn is truthy, i.e. all three are None or empty. It raises ValueError, e.g. ValueError('At least one of the following must be provided: isbn_10, isbn_13, lccn'). Pydantic wraps this into a ValidationError. Otherwise it returns self. The three fields are typed NonEmptyList[NonEmptyStr] | None = None, so [''] already fails field validation and counts as absent.",
+        "basis": "convention",
+        "evidence": "Pydantic v2 convention: validators raise ValueError, which pydantic wraps as ValidationError. The spec says the method takes self and returns self, and the three optional fields are NonEmptyList[NonEmptyStr] | None. The spec also requires that an isbn_13 of [''] be rejected. The exact message text is a guess.",
+        "confidence": 0.7
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-b112069e31e0553b2d374abb5f9c5e05e8f3dbbe-ve8c8d62a2b60610a3c4631f5f23ed866bada9818/attempt1-1118132607/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "validate returns True when record satisfies complete-record model",
+        "non-empty title",
+        "non-empty list of non-empty source_records",
+        "non-empty list of authors each with non-empty name",
+        "non-empty list of non-empty publishers",
+        "non-empty publish_date"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer lists exactly the required fields and constraints, which it traces to the existing Book model in import_validator.py, and says validate returns True.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "CompleteBookPlus(BaseModel) has exactly the fields of the existing Book model: title: NonEmptyStr; source_records: NonEmptyList[NonEmptyStr]; authors: NonEmptyList[Author] (Author.name is NonEmptyStr); publishers: NonEmptyList[NonEmptyStr]; publish_date: NonEmptyStr. All are required (no defaults); empty strings, empty lists and lists containing '' are rejected. Book is replaced/renamed by CompleteBookPlus. validate() returns True when the record satisfies this model (or the strong-identifier model).",
+        "basis": "existing_code",
+        "evidence": "openlibrary/plugins/importapi/import_validator.py defines Book with these fields and validate() returns True; the interface spec lists input types NonEmptyStr, NonEmptyList[NonEmptyStr], NonEmptyList[Author], NonEmptyList[NonEmptyStr], NonEmptyStr in the same order; test_import_validator.py asserts validate(...) is True.",
+        "confidence": 0.9
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "raises ValidationError when neither model is satisfied"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer commits to raising pydantic ValidationError, consistent with the existing validate code and tests that use pytest.raises(ValidationError).",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "validate() tries CompleteBookPlus.model_validate(data); on success return True. On pydantic ValidationError it records the error, then tries StrongIdentifierBookPlus.model_validate(data); on success return True. If both fail, it raises pydantic.ValidationError (the first error, i.e. the CompleteBookPlus one, re-raised: `raise errors[0]`). No other exception type is used.",
+        "basis": "existing_code",
+        "evidence": "Current validate() catches pydantic ValidationError and re-raises it; code.py POST catches pydantic ValidationError to return 'invalid-value'; existing tests use pytest.raises(ValidationError). Which of the two errors is raised is a guess (first).",
+        "confidence": 0.8
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "placeholder publishers value is [\"????\"]",
+        "removed by popping the publishers field"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the placeholder value and the pop removal, citing the existing normalization code and tests.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "The placeholder publisher value is the list [\"????\"]. In normalize_import_record (openlibrary/catalog/add_book/__init__.py), `if rec.get('publishers') == [\"????\"]: rec.pop('publishers')` - i.e. the key is deleted entirely from the record (not set to empty), alongside the existing removal of authors == [{\"name\": \"????\"}] and publish_date == \"????\", which remain unchanged; real values are left alone.",
+        "basis": "existing_code",
+        "evidence": "catalog/add_book/__init__.py lines ~797-806 already pop '????' placeholders for publishers/authors/publish_date; test_dummy_data_to_satisfy_parse_data_is_removed in test_add_book.py expects keys removed (rec == {'title','source_records'}).",
+        "confidence": 0.85
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "raises ValueError",
+        "fails unless at least one of isbn_10, isbn_13, lccn is provided"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The condition and the ValueError match the atom; ValueError follows the standard pydantic validator convention and the condition follows from the model's purpose.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "In StrongIdentifierBookPlus, a @model_validator(mode='after') method at_least_one_valid_strong_identifier(self) fails when none of isbn_10, isbn_13, lccn is truthy (all are None; since NonEmptyList[NonEmptyStr] rejects [] and [''] at field level, those would already be errors). It raises ValueError (e.g. 'At least one of the following must be provided: isbn_10, isbn_13, lccn'), which pydantic wraps into ValidationError; otherwise it returns self. Fields isbn_10/isbn_13/lccn default to None.",
+        "basis": "convention",
+        "evidence": "Spec: 'Output: self', 'Model validator'; pydantic v2 convention is to raise ValueError (or AssertionError) inside validators, which is converted to ValidationError; repo uses pydantic ValidationError handling. Exact message is a guess.",
+        "confidence": 0.75
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F1": "What exactly does the complete-record model (CompleteBookPlus) require for a record to count as complete — which field names, with which non-emptiness constraints (including any constraints on nested author entries)? And what value should the import validator's `validate` method return when a record satisfies this model?",
+  "F4": "What should the import validator's `validate` method do when a record satisfies neither the complete-record model nor the strong-identifier model? If it raises, which exact exception type should it raise?",
+  "F6": "What is the exact placeholder publisher value that import normalization should treat as a placeholder, and how exactly should normalization remove it from the record?",
+  "F8": "In the `at_least_one_valid_strong_identifier` model validator, under what exact condition should validation fail, and which exact exception type should it raise in that case?"
+ },
+ "done": true
+}

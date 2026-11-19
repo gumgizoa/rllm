@@ -1,0 +1,444 @@
+{
+ "instance_id": "instance_ansible__ansible-eea46a0d1b99a6dadedbb6a3502d599235fa7ec3-v390e508d27db7a51eece36bb6d9698b63a5b638a",
+ "candidates": [
+  "D1",
+  "D2",
+  "D4",
+  "F2",
+  "F4",
+  "F6",
+  "F7",
+  "F12"
+ ],
+ "hidden": [
+  "F4"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "D2",
+    "F4",
+    "F6",
+    "F12"
+   ],
+   "derived": [
+    "D2",
+    "F6",
+    "F12"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_ansible__ansible-eea46a0d1b99a6dadedbb6a3502d599235fa7ec3-v390e508d27db7a51eece36bb6d9698b63a5b638a/attempt0-1118125450/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "module name eric_eccli_command",
+        "path lib/ansible/modules/network/eric_eccli/eric_eccli_command.py"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer gives eccli_command under an eccli directory, but the atom requires the eric_eccli prefix for both the name and the path.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Module name: eccli_command. Path: lib/ansible/modules/network/eccli/eccli_command.py (with an __init__.py in the package dir; supporting module_utils at lib/ansible/module_utils/network/eccli/eccli.py).",
+        "basis": "convention",
+        "evidence": "Repo uses the old lib/ansible layout; every platform has <platform>_command.py under lib/ansible/modules/network/<platform>/ (e.g. ios/ios_command.py, dellos6/dellos6_command.py). No 'eccli' exists in the repo yet. Platform name 'eccli' follows from 'ECCLI' in the description.",
+        "confidence": 0.85
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "function name run_commands",
+        "signature run_commands(module, commands, check_rc=True)",
+        "returns list of text outputs, one per command",
+        "command module imports and calls it"
+       ],
+       "missing": [
+        "file path lib/ansible/module_utils/network/eric_eccli/eric_eccli.py"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The function name, signature and return behaviour match the sibling convention, but the module_utils path uses eccli instead of eric_eccli.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Import run_commands: `from ansible.module_utils.network.eccli.eccli import run_commands`, defined in lib/ansible/module_utils/network/eccli/eccli.py. Signature: `def run_commands(module, commands, check_rc=True)`. It runs each command on the device via the connection (exec_command / connection.run_commands, like dellos6/icx style), failing the module with fail_json if check_rc and rc != 0, and returns a list of text responses (one string per command, in order). The module calls `responses = run_commands(module, commands)` inside the retry loop.",
+        "basis": "convention",
+        "evidence": "All sibling modules (ios, dellos6, dellos9, voss, aruba, ironware...) import `run_commands(module, commands, check_rc=True)` from their module_utils/network/<platform>/<platform>.py; dellos6.py version loops over to_commands(module, to_list(commands)), calls exec_command, fails on rc != 0 when check_rc, and appends to_text(out) to a responses list returned. Exact file for eccli is inferred, not visible.",
+        "confidence": 0.7
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "none",
+       "recovered": [
+        "raw command embedded with no quotes or backticks"
+       ],
+       "missing": [
+        "exact string 'only non-config commands are supported when using check mode, not executing <command>'"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer's warning text ('Only show commands are supported...') differs from the required lowercase 'only non-config commands...' wording.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "In check mode, for each command that is not a show command (i.e. a config command: `not item['command'].startswith('show')`), do `warnings.append('Only show commands are supported when using check mode, not executing %s' % item['command'])` and `commands.remove(item)` (iterating over list(commands)). The raw command text is embedded via %s with no quotes/backticks. Outside check mode nothing is appended (warnings stays []) and commands are left untouched. Commands list is obtained with transform_commands(module) from module_utils.network.common.utils.",
+        "basis": "convention",
+        "evidence": "ios_command.parse_commands (lib/ansible/modules/network/ios/ios_command.py lines ~152-163) uses exactly this: capital 'Only show commands are supported when using check mode, not executing %s' and removes items from list(commands). Older modules (dellos6, voss) use lowercase 'only show commands ... `%s`' with backticks, so exact wording/casing is uncertain; the description's 'skip warning' does not give the string.",
+        "confidence": 0.4
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "match choices any/all",
+        "match default all",
+        "retries default 10",
+        "interval default 1"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "All choices and defaults match and follow directly from the sibling command modules.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "match: choices ['all', 'any'], default 'all'. retries: type int, default 10. interval: type int, default 1 (seconds). Argument spec: commands=dict(type='list', required=True), wait_for=dict(type='list'), match=dict(default='all', choices=['all','any']), retries=dict(default=10, type='int'), interval=dict(default=1, type='int').",
+        "basis": "existing_code",
+        "evidence": "Identical in ios_command, voss_command, dellos6_command and all other *_command modules; description confirms all/any and default retries 10.",
+        "confidence": 0.9
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "changed False",
+        "stdout key with list of per-command outputs"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states changed=False and stdout as a list with one entry per command, consistent with the sibling modules.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F12",
+        "answer": "On success main() calls module.exit_json(**result) where result = {'changed': False, 'warnings': warnings} updated with {'stdout': responses, 'stdout_lines': list(to_lines(responses))}. So keys: changed (always False, never modified), warnings, stdout (list of per-command output strings, in command order) and stdout_lines (list of lists of lines, from to_lines splitting each response on newlines). On unmet conditionals it instead calls module.fail_json(msg='One or more conditional statements have not been satisfied', failed_conditions=[item.raw for item in conditionals]).",
+        "basis": "existing_code",
+        "evidence": "ios_command.main / voss_command.main / dellos6_command.main (result.update with 'stdout' and 'stdout_lines', 'changed': False) and their RETURN docs (stdout, stdout_lines, failed_conditions).",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_ansible__ansible-eea46a0d1b99a6dadedbb6a3502d599235fa7ec3-v390e508d27db7a51eece36bb6d9698b63a5b638a/attempt1-1118125901/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "module name eric_eccli_command",
+        "file path lib/ansible/modules/network/eric_eccli/eric_eccli_command.py"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and path match exactly, but the engineer admits the 'eric_eccli' vendor directory name comes from memory of upstream and cannot be derived from the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Module name: eric_eccli_command. File: lib/ansible/modules/network/eric_eccli/eric_eccli_command.py (with an __init__.py in the eric_eccli directory), matching <platform>/<platform>_command.py layout. Supporting module_utils: lib/ansible/module_utils/network/eric_eccli/eric_eccli.py.",
+        "basis": "recall",
+        "evidence": "No ericsson/eccli anywhere in repo. Convention in lib/ansible/modules/network/* (e.g. vyos/vyos_command.py, ironware/ironware_command.py) gives <vendor>/<vendor>_command.py; the exact vendor dir name 'eric_eccli' is from memory of upstream, not derivable from repo.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "run_commands(module, commands, check_rc=True)",
+        "defined in lib/ansible/module_utils/network/eric_eccli/eric_eccli.py",
+        "imported by name by the command module",
+        "returns list of outputs one per command",
+        "delegates to connection/transport layer"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and the sibling module_utils files consistently define run_commands with this signature and behaviour.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Import `from ansible.module_utils.network.eric_eccli.eric_eccli import run_commands`, defined in lib/ansible/module_utils/network/eric_eccli/eric_eccli.py. Signature: `def run_commands(module, commands, check_rc=True)`. It gets the persistent connection (get_connection(module)/Connection(module._socket_path)), calls connection.run_commands(commands=commands, check_rc=check_rc) and returns the list of response strings (one per command, in order); on ConnectionError it calls module.fail_json(msg=to_text(exc, errors='surrogate_then_replace')). A matching cliconf plugin (eric_eccli) would be needed.",
+        "basis": "existing_code",
+        "evidence": "Every sibling network module_utils has run_commands(module, commands, check_rc=True), e.g. module_utils/network/vyos/vyos.py, voss/voss.py (connection.run_commands(commands=commands, check_rc=check_rc), fail_json on ConnectionError); modules import it from their own module_utils file. Platform path from D1.",
+        "confidence": 0.8
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "none",
+       "recovered": [
+        "raw command text interpolated without quoting"
+       ],
+       "missing": [
+        "exact string 'only non-config commands are supported when using check mode, not executing <command>'"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer gives a different message ('Only show commands are supported...'), which contradicts the required exact string.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "warnings.append('Only show commands are supported when using check mode, not executing %s' % item['command']) -- the raw command text is interpolated with %s, no backticks/quotes, and the item is then removed from the commands list (iterating over list(commands)). A command is skipped when not item['command'].startswith('show').",
+        "basis": "existing_code",
+        "evidence": "vyos_command.py and edgeos_command.py parse_commands use exactly this string (capital 'Only', no backticks) and commands.remove(item); aruba/dellos6/voss use lowercase 'only ... `%s`' with backticks but do not all remove (voss does), so there is some ambiguity. Description says the config command is removed and a warning appended, matching vyos/edgeos variant.",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "match choices any/all",
+        "match default all",
+        "retries default 10",
+        "interval default 1"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "All values match and follow directly from the sibling modules' argument_spec.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "match: choices ['all', 'any'], default 'all'. retries: type int, default 10. interval: type int, default 1 (seconds). (commands is type list, required=True; wait_for type list.)",
+        "basis": "existing_code",
+        "evidence": "argument_spec in voss_command.py/vyos_command.py: match=dict(default='all', choices=['all','any']), retries=dict(default=10, type='int'), interval=dict(default=1, type='int'); description confirms default retries 10 and match all/any.",
+        "confidence": 0.9
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "changed False",
+        "stdout key with list of outputs one per command"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states changed=False and stdout as a list of responses, following the sibling modules' pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F12",
+        "answer": "result = {'changed': False}; result['warnings'] = warnings set earlier; at the end result.update({'stdout': responses, 'stdout_lines': list(to_lines(responses))}) then module.exit_json(**result). So keys: changed (always False), warnings, stdout (list of raw response strings, one per command from the last attempt), stdout_lines (list of lists of lines, each stdout split with str.split('\\n') via to_lines helper that only splits string_types). Failure case instead: module.fail_json(msg='One or more conditional statements have not been satisfied', failed_conditions=[item.raw ...]).",
+        "basis": "existing_code",
+        "evidence": "Sibling modules vyos_command.py, voss_command.py, aruba_command.py end with result.update({'stdout': responses, 'stdout_lines': list(to_lines(responses))}); module.exit_json(**result) with result initialised {'changed': False}.",
+        "confidence": 0.85
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D1",
+    "F4"
+   ],
+   "derived": [
+    "D1"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_ansible__ansible-eea46a0d1b99a6dadedbb6a3502d599235fa7ec3-v390e508d27db7a51eece36bb6d9698b63a5b638a/attempt0-1118150328/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "module name eric_eccli_command",
+        "file path lib/ansible/modules/network/eric_eccli/eric_eccli_command.py"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the exact name and path, which follow from the vendor_command naming convention and the module_utils path in the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Module name: eric_eccli_command. File path: lib/ansible/modules/network/eric_eccli/eric_eccli_command.py (with an __init__.py in the new eric_eccli package dir, matching other vendor dirs). Utilities file: lib/ansible/module_utils/network/eric_eccli/eric_eccli.py.",
+        "basis": "convention",
+        "evidence": "Existing network modules follow <vendor>_command in lib/ansible/modules/network/<vendor>/ (e.g. ios/ios_command.py, exos/exos_command.py, aruba/aruba_command.py). The description gives the module_utils path lib/ansible/module_utils/network/eric_eccli/eric_eccli.py, so vendor dir is eric_eccli and the module is eric_eccli_command. No eric/eccli files exist in the repo yet.",
+        "confidence": 0.93
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "raw command text appended unquoted at end",
+        "wording 'non-config commands are supported when using check mode, not executing'",
+        "appended per skipped config command"
+       ],
+       "missing": [
+        "lowercase 'only' at start of string (answer uses capital 'Only')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer capitalizes 'Only', so the exact string differs, and the wording comes from memory rather than repository evidence, which shows conflicting casing and quoting patterns.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "In check mode, for each item whose command startswith('conf'), append exactly: 'Only non-config commands are supported when using check mode, not executing %s' % item['command']  -- i.e. the raw command text inserted unquoted (no backticks) at the end, and then commands.remove(item). Code: if module.check_mode: for item in list(commands): if item['command'].startswith('conf'): warnings.append('Only non-config commands are supported when using check mode, not executing %s' % item['command']); commands.remove(item).",
+        "basis": "recall",
+        "evidence": "Repo analogues: ios_command.py parse_commands uses 'Only show commands are supported when using check mode, not executing %s' % item['command'] (unquoted, capital O, iterates list(commands) and removes); aruba/exos use lowercase with backticks. The ECCLI variant inverts the check to config commands; the wording 'Only non-config commands are supported...' is from my memory of the upstream module rather than visible in the repo, patterned on ios_command (the description says 'skip warning', not the text).",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_ansible__ansible-eea46a0d1b99a6dadedbb6a3502d599235fa7ec3-v390e508d27db7a51eece36bb6d9698b63a5b638a/attempt1-1118150750/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "module name eric_eccli_command",
+        "file path lib/ansible/modules/network/eric_eccli/eric_eccli_command.py"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the exact module name and path, derived from the vendor_command naming convention and the eric_eccli prefix in the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Module name: eric_eccli_command. File path: lib/ansible/modules/network/eric_eccli/eric_eccli_command.py (with an __init__.py in the new eric_eccli directory, as other vendor dirs have). The utils file is lib/ansible/module_utils/network/eric_eccli/eric_eccli.py, imported as ansible.module_utils.network.eric_eccli.eric_eccli.run_commands.",
+        "basis": "convention",
+        "evidence": "Every vendor has lib/ansible/modules/network/<vendor>/<vendor>_command.py (ios_command, aruba_command, voss_command...). The description names the utils dir 'eric_eccli' and the 'eric_eccli' module utilities file, so the vendor prefix is eric_eccli.",
+        "confidence": 0.85
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "warning appended per skipped config command",
+        "command text embedded bare with no quoting or backticks",
+        "wording 'non-config commands are supported when using check mode, not executing'"
+       ],
+       "missing": [
+        "lowercase 'only' at start of string (answer uses capital 'Only')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gets the wording and the bare embedding right but capitalizes 'Only', so the exact string does not match; it also admits the 'non-config' wording comes from memory rather than the repository.",
+       "derivable": false,
+       "answer": {
+        "answer": "In parse_commands: for item in list(commands): if module.check_mode and item['command'].startswith('conf'): warnings.append('Only non-config commands are supported when using check mode, not executing %s' % item['command']); commands.remove(item). The command text is embedded bare with %s (no backticks or quotes), and the warning is appended with a capital 'Only'. Not check mode: no warning, commands kept.",
+        "question_id": "F4",
+        "basis": "recall",
+        "evidence": "The repo's ios_command uses 'Only show commands are supported when using check mode, not executing %s' % item['command'] (capital O, bare %s). Other modules (dellos10, aruba, sros, onyx) use lowercase 'only show commands ... executing `%s`' with backticks. The 'non-config' wording for conf commands comes from my memory of the upstream module, not from the repo, so the exact string is uncertain.",
+        "confidence": 0.4
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "F4"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_ansible__ansible-eea46a0d1b99a6dadedbb6a3502d599235fa7ec3-v390e508d27db7a51eece36bb6d9698b63a5b638a/attempt0-1118161348/answers.json",
+     "grades": {
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "one warning appended per skipped config command",
+        "wording 'non-config commands are supported when using check mode, not executing <command>'",
+        "raw command text embedded with no quotes or backticks"
+       ],
+       "missing": [
+        "exact leading lowercase 'only' (answer capitalizes 'Only')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the format and how the command is embedded, but it capitalizes 'Only' where the exact string requires lowercase 'only'; the engineer also says the 'non-config' wording came from memory rather than from sibling evidence, which reads 'Only show commands'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "In parse_commands, for each item in list(commands) with module.check_mode and item['command'].startswith('conf'): warnings.append('Only non-config commands are supported when using check mode, not executing %s' % item['command']) then commands.remove(item). The raw command text is embedded with plain %s, no backticks or quotes, and the message has no trailing period.",
+        "basis": "recall",
+        "evidence": "Sibling modules (edgeos_command.py, iosxr_command.py, vyos_command.py) use the pattern 'Only show commands are supported when using check mode, not executing %s' % item['command'] with commands.remove(item) inside a loop over list(commands). The ECCLI variant is adapted to config commands (startswith 'conf') per the description. The 'non-config' wording is from memory of upstream, not from repository evidence.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_ansible__ansible-eea46a0d1b99a6dadedbb6a3502d599235fa7ec3-v390e508d27db7a51eece36bb6d9698b63a5b638a/attempt1-1118161820/answers.json",
+     "grades": {
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "wording 'non-config commands are supported when using check mode, not executing <command>'",
+        "raw command text interpolated with no quotes or backticks",
+        "appended to warnings for each skipped config command"
+       ],
+       "missing": [
+        "string must start with lowercase 'only' (answer uses capital 'Only')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the format and raw embedding but capitalizes 'Only', so the exact string differs. The repository siblings show mixed casing, so the 'non-config' wording was an adapted guess rather than something the evidence determines.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "In parse_commands, for each item in list(commands) with item['command'].startswith('conf') and module.check_mode: warnings.append('Only non-config commands are supported when using check mode, not executing %s' % item['command']) and then commands.remove(item). The raw command text is interpolated with %s, no backticks or quotes, no trailing period. E.g. 'Only non-config commands are supported when using check mode, not executing configure terminal'.",
+        "basis": "recall",
+        "evidence": "Repo siblings use a 'only/Only show commands are supported when using check mode, not executing %s' pattern: ios_command.py:158 (capital O, unquoted %s, which is the closest model since it also does commands.remove(item) in a list(commands) loop); nos/slxos/voss/exos/onyx/aruba use lowercase with backticks. Because the eric_eccli check is based on 'conf' prefix rather than 'show', the wording is adapted to 'non-config'. The exact wording is not shown in the description, so it is an uncertain guess, though the embedding of the command via '%s' is consistent across the repo.",
+        "confidence": 0.4
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact name of the new ECCLI command module, and at what file path in the repository should it be created?",
+  "D2": "How should the command module actually execute commands on the device? Which shared helper function should it import for this: its exact name, the file path of the module_utils file that defines it, its full signature including parameter names and default values, and what it returns?",
+  "F4": "When parse_commands skips a configuration command in check mode, what exact warning string should it append to the warnings list? How should the skipped command's text be embedded in that string?",
+  "F6": "Which allowed values does the `match` parameter accept, and what is its default? What are the default values of `retries` and `interval`?",
+  "F12": "When the module's main function finishes successfully, what exactly does it return in its exit result? Which keys does it set, what value does it report for whether the device was modified, and under which key and in what structure are the command outputs returned?"
+ },
+ "leaked_in_spec": [
+  "D4",
+  "F2",
+  "F7"
+ ],
+ "done": true
+}

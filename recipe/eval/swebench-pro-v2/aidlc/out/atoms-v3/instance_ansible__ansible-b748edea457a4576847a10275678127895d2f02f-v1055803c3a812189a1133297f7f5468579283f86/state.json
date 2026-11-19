@@ -1,0 +1,730 @@
+{
+ "instance_id": "instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86",
+ "candidates": [
+  "D1",
+  "R2",
+  "F2",
+  "F3",
+  "F5",
+  "F6",
+  "F7",
+  "F10",
+  "F11",
+  "F12",
+  "F13",
+  "F15"
+ ],
+ "hidden": [
+  "D1",
+  "F2",
+  "F11",
+  "F13"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "F2",
+    "F3",
+    "F5",
+    "F6",
+    "F7",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F15"
+   ],
+   "derived": [
+    "F3",
+    "F5",
+    "F6",
+    "F7",
+    "F10",
+    "F12",
+    "F15"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86/attempt0-1118134013/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name prepare_multipart",
+        "defined in lib/ansible/module_utils/urls.py",
+        "importable as ansible.module_utils.urls.prepare_multipart",
+        "fields: Mapping",
+        "returns Tuple[str, bytes]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, location and types match the atom, but the evidence says the name comes from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "def prepare_multipart(fields): defined in lib/ansible/module_utils/urls.py, importable as ansible.module_utils.urls.prepare_multipart. Signature: prepare_multipart(fields) with fields a Mapping (docstring ':arg fields: Mapping'); repo is py2/3 compatible so no inline annotations; return is a tuple (content_type, body) (str, bytes). If annotations were demanded: fields: Mapping -> Tuple[str, bytes].",
+        "basis": "recall",
+        "evidence": "lib/ansible/module_utils/urls.py has no multipart helper; galaxy/api.py publish_collection hand-builds a multipart body (shared helper motivation). Py2-compatible code base (six) so no annotations. Name from memory of upstream ansible.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "one part per field",
+        "sorted alphabetically by field name"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Matches the atom, but alphabetical ordering is taken from upstream memory rather than anything the evidence determines.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Exactly one MIME part per entry of the input mapping (no extra parts), emitted in sorted order of field name (sorted(fields.items())), not insertion order.",
+        "basis": "recall",
+        "evidence": "No visible spec; deterministic ordering needed to match a fixture; sorted by key as in upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "form-data; name=\"<field>\"",
+        "filename appended when given",
+        "basename of filename"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom; using the basename follows the description hint and the existing galaxy/api.py usage.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Content-Disposition: form-data; name=\"<field name>\" for every part; when a filename is given it is appended as ; filename=\"<name>\" (email add_header('Content-Disposition','form-data', name=field, filename=filename)), and the given path is reduced to its basename (os.path.basename) before being used. No filename param when none given.",
+        "basis": "guess",
+        "evidence": "Description hints at 'transformation applied to the given path'; basename is the natural one (galaxy/api.py also uses os.path.basename for filename). Upstream may have used it unmodified.",
+        "confidence": 0.5
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "TypeError when fields is not a mapping"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Raising TypeError for a non-mapping argument is the standard convention and matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "If fields is not a collections Mapping (isinstance(fields, Mapping) false), raise TypeError, e.g. TypeError('Mapping is required, cannot be type %s' % fields.__class__.__name__).",
+        "basis": "convention",
+        "evidence": "Python convention for wrong argument type; repo raises ValueError for headers must be a dict in urls.py but TypeError is the correct standard type; matches recall of upstream.",
+        "confidence": 0.7
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "values must be string or mapping",
+        "TypeError otherwise"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "Matches the atom; the allowed value types come from the description and TypeError is the convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Entry values may be a string (string_types: plain text form field) or a Mapping (sub-mapping with optional keys filename, content, mime_type). Any other value type raises TypeError (e.g. 'value must be a string or Mapping, cannot be type X').",
+        "basis": "recall",
+        "evidence": "Description speaks of 'sub-mapping field' and 'plain string field'; error type TypeError by convention.",
+        "confidence": 0.7
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "ValueError when neither filename nor content is given"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "Matches the atom; ValueError is the natural choice for a bad value of the correct type.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "If a sub-mapping provides neither filename nor content (both missing/falsy; not any((filename, content))) raise ValueError('at least one of filename or content must be provided').",
+        "basis": "recall",
+        "evidence": "Description F7 requires an exception; ValueError is the standard type for a bad value of correct type.",
+        "confidence": 0.7
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "76-character line wrapping",
+        "RFC 2045"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom, citing the stdlib base64 behaviour and RFC 2045.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Base64 payloads are wrapped in lines of at most 76 characters, separated by newlines, per RFC 2045 (MIME) section 6.8 - as produced by Python's email package/base64.encodebytes.",
+        "basis": "language_default",
+        "evidence": "Python email.mime.application.MIMEApplication uses encode_base64 -> encodebytes with 76-char lines; RFC 2045.",
+        "confidence": 0.85
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "partial",
+       "recovered": [
+        "byte-identical to MIMEMultipart('form-data')",
+        "default ===============N== boundary format"
+       ],
+       "missing": [
+        "serialized with email.policy.HTTP on Python 3"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer omits the email.policy.HTTP serialization requirement and relies on recall for the rest.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F11",
+        "answer": "Body must match, byte for byte, the serialization of Python's stdlib email.mime.multipart.MIMEMultipart('form-data') with the parts attached (as defined by the fixture test/units/module_utils/urls/fixtures/multipart.txt), except the boundary which is the email library default random form '===============<digits>==' (e.g. ===============3996062709511591449==); content_type is 'multipart/form-data; boundary=\"===============...==\"' (taken from the message); the boundary is the one in the Content-Type; the top-level headers (MIME-Version, Content-Type) are stripped so body starts with '--<boundary>'.",
+        "basis": "recall",
+        "evidence": "No fixture exists yet in test/units/module_utils/urls/fixtures; python email default boundary format. Exactness of top-level header stripping is inferred.",
+        "confidence": 0.55
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "inline content emitted as raw bytes",
+        "no Content-Transfer-Encoding even when filename is given",
+        "only disk-read parts are base64-encoded"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom and follows from the visible spec, which mentions base64 only for file-on-disk parts.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F12",
+        "answer": "Inline content is NOT base64 encoded: it is set as a raw payload (set_payload(to_bytes(content))) in a MIMENonMultipart part with no Content-Transfer-Encoding header; a filename does not change this (filename only affects Content-Disposition and mime guess). Only parts whose payload is read from a file on disk (filename given, no content) are base64-encoded with 'Content-Transfer-Encoding: base64'. Plain string fields are not encoded either.",
+        "basis": "visible_spec",
+        "evidence": "Requirements: file-on-disk parts include Content-Transfer-Encoding: base64; inline payload has none mentioned.",
+        "confidence": 0.7
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "only Content-Transfer-Encoding/Content-Type/Content-Disposition headers",
+        "fixture multipart.txt",
+        "no Content-Type parameters",
+        "Content-Type: text/plain for plain fields"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Matches the atom, but the fixture name and exact header details come from recall, not from evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Each part's header block may contain only Content-Transfer-Encoding (only for base64 file-from-disk parts), Content-Type, and Content-Disposition, in that order; no MIME-Version header in parts and no other headers. Fixture file: test/units/module_utils/urls/fixtures/multipart.txt. Content-Type carries no parameters (no charset, no name). A plain string field yields exactly 'Content-Type: text/plain'.",
+        "basis": "recall",
+        "evidence": "Description's header-order requirement; fixture path follows existing test/units/module_utils/urls/fixtures directory; text/plain without charset from MIMENonMultipart('text','plain') + set_payload(bytes).",
+        "confidence": 0.65
+       }
+      },
+      "F15": {
+       "id": "F15",
+       "verdict": "exact",
+       "recovered": [
+        "mimetypes.guess_type called via the module at call time",
+        "any exception treated as unknown type"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom; late binding and exception handling follow from the description's patch-based test hint.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F15",
+        "answer": "When mime_type is missing, call mimetypes.guess_type(filename or '', strict=False)[0] (module imported as 'import mimetypes' and referenced as mimetypes.guess_type at call time, i.e. late bound, so tests can monkeypatch mimetypes.guess_type), taking the first element. If it returns None/empty, or if the call raises any Exception (caught with except Exception), fall back to 'application/octet-stream'.",
+        "basis": "visible_spec",
+        "evidence": "Description: guess returns None or raises -> application/octet-stream; module imports in urls.py do not include mimetypes yet; late binding implied by 'raises an exception' test via patching.",
+        "confidence": 0.75
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86/attempt1-1118134344/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name prepare_multipart",
+        "defined in lib/ansible/module_utils/urls.py",
+        "importable as ansible.module_utils.urls.prepare_multipart",
+        "single parameter fields of type Mapping",
+        "returns Tuple[str, bytes]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the correct name, location, parameter and types, but the engineer says the name comes from memory of upstream, and nothing in the repo determines it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Function `prepare_multipart`, defined in lib/ansible/module_utils/urls.py (import path ansible.module_utils.urls.prepare_multipart). Signature: `def prepare_multipart(fields):` where fields is a Mapping (docstring: ':arg fields: Mapping'); returns a tuple (content_type, body), i.e. (str, bytes). The repo has no type-annotation convention (py2/py3 compat code), so any annotation is only documented in the docstring: fields: Mapping -> Tuple[str, bytes].",
+        "basis": "recall",
+        "evidence": "Name not in the description. The description says 'URL utilities module' = lib/ansible/module_utils/urls.py, which has no multipart helper yet. The only multipart code is hand-rolled in lib/ansible/galaxy/api.py publish_collection. The module is py2/py3 compatible, so there are no annotations. The name and parameter come from memory of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "one MIME part per field",
+        "parts sorted alphabetically by field name"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both facts are correct, but the sorted ordering is explicitly from memory and the description does not specify it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "One MIME part per entry in the input mapping (1:1, no extra parts). Parts are emitted in sorted order of the field names (`for field, value in sorted(fields.items())`), so the output is deterministic.",
+        "basis": "recall",
+        "evidence": "The description gives no ordering. Sorting keeps the body deterministic so it can be compared with a fixture. Sorted order is from memory of upstream, not from repo evidence.",
+        "confidence": 0.5
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "Content-Disposition: form-data; name=\"<field>\"",
+        "filename appended when given",
+        "basename of the filename used"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The header and the basename transformation match the atom, and both follow from standard form-data and the existing basename use in galaxy/api.py.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Every part carries `Content-Disposition: form-data; name=\"<field>\"` (the field is the mapping key). When a filename is given, add `; filename=\"<name>\"`, i.e. `Content-Disposition: form-data; name=\"file1\"; filename=\"multipart.txt\"`. The filename is transformed with os.path.basename(), so only the base file name appears and the directory is dropped. The file is still opened using the full original path. Without a filename there is no filename parameter. It is built with part.add_header('Content-Disposition', 'form-data', name=field, filename=filename).",
+        "basis": "recall",
+        "evidence": "The description says 'any transformation applied to the given path'. basename is the only plausible transformation. galaxy/api.py also uses os.path.basename for filename in a form-data part. The form-data disposition is standard.",
+        "confidence": 0.55
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "raise TypeError when fields is not a mapping"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "TypeError for a non-mapping argument matches the atom and is the natural Python convention, though the message wording is recalled.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "If `fields` is not a Mapping (check with isinstance(fields, Mapping), Mapping imported from ansible.module_utils.common._collections_compat), raise TypeError, e.g. TypeError('Mapping is required, cannot be type %s' % fields.__class__.__name__).",
+        "basis": "recall",
+        "evidence": "Python convention is TypeError for a wrong argument type. _collections_compat.py exists in module_utils/common and is the project's py2/py3-safe Mapping import. The message wording is from memory.",
+        "confidence": 0.8
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "values must be string or mapping",
+        "TypeError for other types"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The allowed types and the TypeError match the atom and follow from the description and Python convention, though the message is recalled.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Entry values may be either a string (isinstance(value, string_types), six.string_types) or a Mapping (sub-mapping with the keys 'filename', 'content', 'mime_type'). Any other value type raises TypeError, e.g. TypeError('value must be a string, or mapping, cannot be type %s' % value.__class__.__name__).",
+        "basis": "recall",
+        "evidence": "The description speaks of 'sub-mapping field' and 'plain string field'. TypeError is the Python convention for wrong value types.",
+        "confidence": 0.8
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "ValueError when a sub-mapping has neither filename nor content"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "ValueError for a missing filename/content matches the atom and is the conventional choice, though the message is recalled.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "If a sub-mapping has neither a filename nor content (both missing or falsy; `if not any((filename, content))`), raise ValueError, e.g. ValueError('at least one of filename or content must be provided').",
+        "basis": "recall",
+        "evidence": "Correct type but invalid value gives ValueError by Python convention. The message is from memory.",
+        "confidence": 0.8
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "base64 wrapped at 76 characters",
+        "RFC 2045"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The 76-character wrap per RFC 2045 matches the atom and follows from the standard and Python's email defaults.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Base64 payloads are wrapped at a maximum of 76 characters per line, with lines ended by CRLF in the HTTP serialization. This is the MIME base64 Content-Transfer-Encoding rule of RFC 2045 (section 6.8). It is what email.encoders.encode_base64 / MIMEApplication produces, and it matches base64.encodebytes.",
+        "basis": "language_default",
+        "evidence": "RFC 2045 sets a 76-character line limit for base64. Python's email package (MIMEApplication/encode_base64) wraps at 76 by default.",
+        "confidence": 0.85
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "exact",
+       "recovered": [
+        "byte-identical to MIMEMultipart('form-data') with email.policy.HTTP",
+        "default ===============N== boundary format"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the engineer admits the email-package serialization and byte-exact match come from memory with no repo evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F11",
+        "answer": "The assembled body must match the serialization of Python's stdlib email package: email.mime.multipart.MIMEMultipart('form-data') with the parts attached, serialized with the HTTP policy (email.policy.HTTP, CRLF line endings) via as_bytes. On py2 the equivalent is a generator on a StringIO with CRLF. The match is byte-for-byte, exact, after stripping the top-level MIME headers (everything before the first blank line, including MIME-Version and the Content-Type line), so the body starts with the first boundary line. The boundary is the stdlib default format `===============<random digits>==` (e.g. ===============3996062709511591449==). The returned content_type is `multipart/form-data; boundary=\"===============...==\"` (the header value taken from the message, not including the 'Content-Type:' name).",
+        "basis": "recall",
+        "evidence": "The description requires a Content-Type parsable as multipart/form-data with a non-empty boundary. The fixed header order is typical of email.mime output. The email-package serialization and byte-exact match are from memory of upstream, and there is no repo evidence for them.",
+        "confidence": 0.5
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "inline content emitted raw with no Content-Transfer-Encoding",
+        "unchanged when filename is also given",
+        "only disk-read parts are base64-encoded"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the raw-inline behaviour is stated to come from memory and the description does not determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "Inline content is NOT base64-encoded. It is set as-is with part.set_payload(to_bytes(content)) on a MIMENonMultipart(main_type, sub_type), and no Content-Transfer-Encoding header appears. This does not change when a filename is also given: inline content with a filename is still sent raw and the filename only appears in Content-Disposition. Only parts whose payload is read from a file on disk (filename given and no content) are base64-encoded. Those carry `Content-Transfer-Encoding: base64`, produced via MIMEApplication(f.read()) with the default Content-Type deleted and replaced by the resolved MIME type.",
+        "basis": "recall",
+        "evidence": "The description says that a file-name-only part is read from disk and carries Content-Transfer-Encoding: base64. It mentions no CTE for inline payloads. The raw-inline detail is from memory of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "only CTE (when applicable), Content-Type, Content-Disposition headers",
+        "fixture multipart.txt",
+        "Content-Type carries no parameters",
+        "plain string field gives Content-Type: text/plain"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All facts match the atom, but the fixture name and the no-parameters rule are admitted to be inferred or recalled.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Only these headers may appear in a part's header block: Content-Transfer-Encoding (only on base64 file-read parts), Content-Type and Content-Disposition, in that order. There is no MIME-Version and no other header. The expected output is defined by the fixture file test/units/module_utils/urls/fixtures/multipart.txt. Content-Type carries no parameters, so there is no charset=... and the value is just type/subtype. A plain string field produces exactly `Content-Type: text/plain`.",
+        "basis": "recall",
+        "evidence": "The description gives the header order and application/octet-stream for inline content without a type, and the string-field case stays text/plain. The existing fixtures dir test/units/module_utils/urls/fixtures is where a multipart.txt fixture would live. The exact fixture name and the 'no parameters' rule are inferred or from memory.",
+        "confidence": 0.5
+       }
+      },
+      "F15": {
+       "id": "F15",
+       "verdict": "exact",
+       "recovered": [
+        "call mimetypes.guess_type via module attribute at call time",
+        "any exception treated as unknown type"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The call-time module-attribute lookup and the catch-all exception handling match the atom, are supported by the repo's existing mimetypes usage and the description, though strict=False is recalled.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F15",
+        "answer": "Infer the MIME type with mimetypes.guess_type(filename or '', strict=False)[0], taking element [0]. Reference it as a module attribute at call time (`import mimetypes` at the top of urls.py and call `mimetypes.guess_type(...)`, not `from mimetypes import guess_type`), so the lookup is bound at call time and can be patched with mock.patch('mimetypes.guess_type'). If it returns None or raises ANY Exception (wrap in try/except Exception), fall back to 'application/octet-stream'. The exception is swallowed with no re-raise. The explicit mime_type from the mapping takes precedence, and guessing is only done if it is falsy.",
+        "basis": "recall",
+        "evidence": "The description says the MIME type guess may return None or raise, and the fallback is application/octet-stream. The repo already uses `import mimetypes; mimetypes.guess_type(src)[0]` in test/support/integration/plugins/modules/aws_s3.py. Late binding via the module attribute is the patchable form. The strict=False argument is from memory.",
+        "confidence": 0.7
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D1",
+    "F2",
+    "F11",
+    "F13"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86/attempt0-1118154100/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name prepare_multipart",
+        "defined in lib/ansible/module_utils/urls.py",
+        "importable from ansible.module_utils.urls",
+        "single parameter fields: Mapping",
+        "returns Tuple[str, bytes]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the right name, location, parameter and types, but the evidence admits the name comes from upstream recall rather than from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Function name `prepare_multipart`, defined in lib/ansible/module_utils/urls.py (importable as ansible.module_utils.urls.prepare_multipart). Signature: `def prepare_multipart(fields):` with the parameter named `fields` (a Mapping) and returning a tuple (content_type, body); conceptually `prepare_multipart(fields: Mapping) -> Tuple[str, bytes]`, with the types documented in the docstring because module_utils must remain py2/py3 compatible.",
+        "basis": "convention",
+        "evidence": "No such helper exists yet; the only multipart construction is inline in lib/ansible/galaxy/api.py (~line 430). urls.py is the shared URL-handling module in module_utils (py2/py3, uses six), so annotations go in the docstring. The name and parameter name are partly from upstream-style recall.",
+        "confidence": 0.6
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "none",
+       "recovered": [
+        "one MIME part per input field"
+       ],
+       "missing": [
+        "parts ordered alphabetically by field name"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer explicitly says there is no sorting and uses iteration order, which contradicts the alphabetical ordering requirement.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "One MIME part per key/value entry in the input mapping (exactly len(fields) parts, none merged or added), emitted in the mapping's iteration order (insertion order for dicts/OrderedDict; no sorting).",
+        "basis": "visible_spec",
+        "evidence": "Description: each MIME part carries Content-Disposition name=\"<field>\"; no sorting rule is stated, so iteration order is the natural choice.",
+        "confidence": 0.7
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "partial",
+       "recovered": [
+        "matches stdlib email MIMEMultipart('form-data') serialization",
+        "default ===============N== boundary format",
+        "byte-identical apart from boundary"
+       ],
+       "missing": [
+        "serialized with email.policy.HTTP on Python 3"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer identifies MIMEMultipart('form-data') and its boundary format, but it does not name email.policy.HTTP (it cites BytesGenerator and says line endings are uncertain), and it rests on recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F11",
+        "answer": "The body must match, byte-for-byte (apart from the random boundary, which the test normalizes/patches), the serialization produced by Python's standard `email` package: an email.mime.multipart.MIMEMultipart('form-data') with MIMENonMultipart parts flattened via email.generator.BytesGenerator (maxheaderlen=0), compared against the fixture test/units/module_utils/urls/fixtures/multipart.txt. Boundary format is the email default `===============<random digits>==`; closing line `--<boundary>--`; no MIME-Version header in the body. content_type is 'multipart/form-data; boundary=\"===============...==\"'.",
+        "basis": "recall",
+        "evidence": "Description requires exact header order, base64 wrapped at 76 chars, and a content_type parsable as multipart/form-data with a non-empty boundary. The repo has no such fixture yet (test/units/module_utils/urls/fixtures has only client.key/pem/txt, netrc). The existing galaxy code uses a uuid boundary '--------------------------<hex>' with CRLF, but the described behaviour points to the stdlib email serialization; exact line endings and boundary details are uncertain.",
+        "confidence": 0.4
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "only CTE, Content-Type, Content-Disposition headers",
+        "fixture multipart.txt",
+        "Content-Type carries no parameters",
+        "plain string gives Content-Type: text/plain"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches every fact in the atom, but the fixture filename and the parameter-less text/plain are guesses or recall that the cited evidence does not determine.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Each part's header block may contain only: Content-Transfer-Encoding (only for parts read from disk, base64), Content-Type, and Content-Disposition, in that order; no MIME-Version, Content-Length, or other headers. Content-Type carries no parameters (just type/subtype, e.g. `Content-Type: image/png`, no charset). A plain string field produces exactly `Content-Type: text/plain` followed by `Content-Disposition: form-data; name=\"<field>\"`. The expected output is defined by the fixture test/units/module_utils/urls/fixtures/multipart.txt.",
+        "basis": "visible_spec",
+        "evidence": "Description gives header order (CTE, Content-Type, Content-Disposition), the octet-stream default, and that strings are plain text. The fixture path follows the existing test/units/module_utils/urls/fixtures convention; 'text/plain' without parameters is inferred (omitting charset is a guess).",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86/attempt0-1118155914/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name prepare_multipart",
+        "defined in lib/ansible/module_utils/urls.py",
+        "importable from ansible.module_utils.urls",
+        "single parameter fields of type Mapping",
+        "returns Tuple[str, bytes]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the name, location, parameter and the Mapping -> Tuple[str, bytes] types, but it explicitly says the name and parameter are recalled from upstream rather than derived from the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Function name: prepare_multipart. Defined in lib/ansible/module_utils/urls.py (importable as ansible.module_utils.urls.prepare_multipart; public, no underscore). Signature: def prepare_multipart(fields): -- parameter named `fields` (a mapping of field name -> str or mapping with filename/content/mime_type). The module is py2/py3 compatible code without annotations (no type hints used in urls.py), so the type info goes in the docstring: fields: Mapping[str, Union[str, Mapping]], returns Tuple[str, bytes] (content_type, body). If annotations were literally required: def prepare_multipart(fields: Mapping[str, Union[str, Mapping[str, str]]]) -> Tuple[str, bytes]; but the repo style (py2.6+ compatible, `__metaclass__ = type`) suggests no annotations.",
+        "basis": "recall",
+        "evidence": "lib/ansible/module_utils/urls.py has no type annotations and is py2/py3 module_utils code; it hosts generic URL helpers (rfc2822_date_string, basic_auth_header, etc.). Galaxy api.py publish_collection hand-builds multipart (lines ~440-460) and would be the caller. Name/param `fields` is recalled from upstream Ansible, not derivable from repo.",
+        "confidence": 0.6
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "none",
+       "recovered": [
+        "one MIME part per input field"
+       ],
+       "missing": [
+        "parts ordered alphabetically by field name"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer says parts follow insertion order with no sorting, which contradicts the alphabetical ordering in the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "One MIME part per input entry (exactly len(fields) parts, no extra parts, none merged or dropped), in the iteration order of the input mapping (insertion order), i.e. the first key's part first. No sorting.",
+        "basis": "convention",
+        "evidence": "Description: 'Each MIME part in the returned body' for each mapping entry; mapping iteration order is the natural deterministic order and a fixture comparison requires a stable order. Existing galaxy code emits parts in the order listed (sha256 then file).",
+        "confidence": 0.75
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "partial",
+       "recovered": [
+        "byte-identical to stdlib email MIMEMultipart('form-data') output",
+        "default ===============N== boundary format"
+       ],
+       "missing": [
+        "serialized with email.policy.HTTP (Python 3)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The reference implementation and boundary format match, but the answer is vague about the serialization policy and never names email.policy.HTTP; the specifics are recalled from upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F11",
+        "answer": "The body must match, byte for byte (exact, after normalising only the random boundary), the serialization produced by Python's stdlib email package: a MIMEMultipart('form-data') (email.mime.multipart) whose parts are attached MIMENonMultipart parts, serialised with email.generator / as_bytes-style output (MIME-Version header deleted from the parts). The expected output is compared against a fixture file (multipart.txt) with the boundary substituted. Boundary format is the stdlib email default: '===============<random digits>==' (i.e. `--===============NNNNNNNNNNNNNNNNNNN==` as the delimiter line, closing `--===============NNN==--`), NOT the galaxy-style '--------------------------<uuid hex>'. The returned Content-Type is 'multipart/form-data; boundary=\"===============NNN==\"' style: parsable with non-empty boundary.",
+        "basis": "recall",
+        "evidence": "Repo only has the old hand-rolled uuid boundary in lib/ansible/galaxy/api.py:445; description requires header order (CTE, Content-Type, Content-Disposition), 76-char base64 wrapping (RFC 2045) and application/octet-stream default, all email-package behaviours. The exact boundary format and 'matches email package output' come from memory of upstream, not repo.",
+        "confidence": 0.5
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "only CTE/Content-Type/Content-Disposition headers in that order",
+        "fixture multipart.txt",
+        "Content-Type carries no parameters",
+        "plain string gives Content-Type: text/plain"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All facts match, but the fixture name and the parameterless text/plain are admitted to come from recall and are not in the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Only these headers may appear in a part, in this order: Content-Transfer-Encoding (only for parts read from disk, value base64), Content-Type, Content-Disposition. No MIME-Version header, no Content-Length, no charset or other headers. The expected output is defined by the fixture file test/units/module_utils/urls/fixtures/multipart.txt (next to client.pem, netrc in the existing fixtures dir). Content-Type must carry NO parameters (no charset=..., no name=...): just type/subtype. A plain string field must produce exactly 'Content-Type: text/plain' (not 'text/plain; charset=\"utf-8\"'), followed by 'Content-Disposition: form-data; name=\"<field>\"' and the raw string as payload with no Content-Transfer-Encoding header. Inline-content parts without mime_type/filename-guess get 'Content-Type: application/octet-stream'.",
+        "basis": "recall",
+        "evidence": "Header ordering/CTE rules are in the description; existing fixtures dir test/units/module_utils/urls/fixtures/ is where fixture files live. Fixture name multipart.txt and the no-parameters 'text/plain' for string fields are recalled from upstream rather than shown in repo (fixture not present).",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact name of the new multipart helper function? In which source file and importable module path must it be defined? What is its exact signature, including the parameter name and type annotation and the return type annotation?",
+  "F2": "How does the number of MIME parts in the returned body relate to the input fields, and in what order must the parts appear in the body?",
+  "F3": "What exact Content-Disposition header value must each MIME part carry, and how is the field's file name, when given, represented in that header (including any transformation applied to the given path)?",
+  "F5": "What should the helper do when the argument it receives is not a mapping, and which exact exception type should it raise in that case?",
+  "F6": "Which value types are allowed for the entries of the input mapping, and what exact exception type should be raised when an entry's value is of any other type?",
+  "F7": "What should happen when a sub-mapping field provides neither a file name nor an inline payload, and which exact exception type should be raised?",
+  "F10": "How must base64-encoded part payloads be laid out in terms of line wrapping? What exact maximum line length applies, and which standard governs it?",
+  "F11": "What reference implementation or serialization must the overall assembled body match, and to what degree of exactness? Which boundary string format must be used?",
+  "F12": "For a sub-mapping field whose payload is supplied inline, how must the payload be encoded in the part, and which transfer-encoding header, if any, must appear? Does this change when a file name is also given, and which parts exactly are base64-encoded?",
+  "F13": "Exactly which headers may appear in each part's header block, and which fixture file defines the expected output? May the Content-Type value carry any parameters? What exact Content-Type header must a plain string field produce?",
+  "F15": "How exactly should the MIME type be inferred from a file name: which function should be called, and how should it be referenced (in terms of when the lookup is bound)? How must any exception raised by it be handled?"
+ },
+ "leaked_in_spec": [
+  "R2"
+ ],
+ "done": true
+}

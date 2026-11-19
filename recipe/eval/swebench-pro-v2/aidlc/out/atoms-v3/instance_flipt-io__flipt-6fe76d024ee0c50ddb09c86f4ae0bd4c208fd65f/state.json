@@ -1,0 +1,808 @@
+{
+ "instance_id": "instance_flipt-io__flipt-6fe76d024ee0c50ddb09c86f4ae0bd4c208fd65f",
+ "candidates": [
+  "F1",
+  "F2",
+  "F5",
+  "F6",
+  "D1",
+  "D2",
+  "F8",
+  "D3",
+  "F9"
+ ],
+ "hidden": [
+  "F2",
+  "D2",
+  "F8"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F1",
+    "F2",
+    "F5",
+    "F6",
+    "D1",
+    "D2",
+    "F8",
+    "D3",
+    "F9"
+   ],
+   "derived": [
+    "F1",
+    "F5",
+    "F6",
+    "D3",
+    "F9"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-6fe76d024ee0c50ddb09c86f4ae0bd4c208fd65f/attempt0-1118130618/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "authorization metadata key",
+        "exact 'Bearer <token>' format",
+        "other formats rejected as unauthenticated"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom's header key, exact prefix format and rejection behaviour, all traced to existing middleware code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Metadata key \"authorization\" (const authenticationHeaderKey, looked up via md.Get). The first value must be exactly \"Bearer <clientToken>\" (strings.TrimPrefix with \"Bearer \"; the token is the remainder). If the header is present but lacks the \"Bearer \" prefix (malformed), log an error with reason \"authorization malformed\" and return errUnauthenticated immediately, WITHOUT falling back to the cookie.",
+        "basis": "existing_code",
+        "evidence": "internal/server/auth/middleware.go existing code uses authenticationHeaderKey = \"authorization\" and TrimPrefix \"Bearer \"; description requirement says a present-but-invalid header must be rejected with no cookie fallback.",
+        "confidence": 0.9
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "used only when authorization header absent",
+        "grpcgateway-cookie metadata key",
+        "parse multiple cookies via http Cookie header",
+        "flipt_client_token cookie key",
+        "missing cookie rejected as unauthenticated"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All facts match, but the engineer admits the cookie name 'flipt_client_token' is a guess not found in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Only when no authorization header values are present (len(md.Get(\"authorization\")) < 1). Read the cookie from incoming gRPC metadata key \"grpcgateway-cookie\" (grpc-gateway v2 prefixes the permanent HTTP header Cookie with runtime.MetadataPrefix \"grpcgateway-\", lowercased in metadata). Take the value(s) md.Get(\"grpcgateway-cookie\"), parse them into http.Cookie via an http.Request{Header: http.Header{\"Cookie\": values}} (r.Cookie(name)), and look up the cookie named \"flipt_client_token\" (const tokenCookieKey). Its Value is the clientToken. If the cookie metadata is missing or the cookie is absent (http.ErrNoCookie), log an error with a reason (e.g. reason \"no authorization provided\" / \"error retrieving cookie\") and return errUnauthenticated.",
+        "basis": "convention",
+        "evidence": "grpc-gateway v2.14.0 runtime/context.go: MetadataPrefix = \"grpcgateway-\" and Cookie is a permanent header, so the default matcher forwards it as grpcgateway-cookie; no cookie code exists yet in repo. The cookie name \"flipt_client_token\" is not in the repo (the description only says 'a known key'), so it is a guess.",
+        "confidence": 0.5
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "reject with errUnauthenticated"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names the existing errUnauthenticated value as the error for every failure path.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "The package-level errUnauthenticated = status.Error(codes.Unauthenticated, \"request was not authenticated\") (existing var in middleware.go), returned as the error (with ctx as the first return value, as existing code does) for every failure path: missing metadata, missing/malformed header, missing cookie, unknown token, expired token.",
+        "basis": "existing_code",
+        "evidence": "internal/server/auth/middleware.go defines errUnauthenticated and tests compare with require.Equal(t, errUnauthenticated, err).",
+        "confidence": 0.93
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "lookup via GetAuthenticationByClientToken",
+        "expired if ExpiresAt before now",
+        "reject with errUnauthenticated"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The validation and expiry rule match the atom and follow the existing code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Call authenticator.GetAuthenticationByClientToken(ctx, clientToken); if it returns an error, log error (reason \"error retrieving authentication for client token\", zap.Error(err)) and return errUnauthenticated. Then, if auth.ExpiresAt != nil && auth.ExpiresAt.AsTime().Before(time.Now()), log an error (reason \"authorization expired\", authentication_id = auth.Id) and return errUnauthenticated. Tokens without ExpiresAt never expire.",
+        "basis": "existing_code",
+        "evidence": "Existing logic in internal/server/auth/middleware.go lines ~58-72; the Authenticator interface.",
+        "confidence": 0.93
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "InterceptorOptions type name",
+        "in internal/server/auth/middleware.go",
+        "holds servers allowed to bypass authentication"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and location match, but the exact type name is an admitted guess that no repository pattern determines.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "type InterceptorOptions struct { skippedServers []any } in internal/server/auth/middleware.go (package auth); it holds the server instances that bypass authentication.",
+        "basis": "guess",
+        "evidence": "No such type exists yet; repo uses containers.Option[T] functional options (internal/containers/option.go) with options structs, so an InterceptorOptions struct with a skippedServers slice follows the convention. Exact name is a best guess.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "WithServerSkipsAuthentication(server any) containers.Option[InterceptorOptions]",
+        "in middleware.go",
+        "registers server to skip auth",
+        "passed to UnaryInterceptor"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches exactly, but the specific function name cannot be derived from the evidence cited.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "func WithServerSkipsAuthentication(server any) containers.Option[InterceptorOptions] in internal/server/auth/middleware.go; it returns a func(o *InterceptorOptions) that appends server to o.skippedServers. The result is passed as a variadic argument to UnaryInterceptor (e.g. auth.UnaryInterceptor(logger, store, auth.WithServerSkipsAuthentication(oidcServer))).",
+        "basis": "convention",
+        "evidence": "internal/containers/option.go defines Option[T] and ApplyAll; no existing registration function, name inferred from the description ('register a server instance that should bypass authentication').",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "check happens before metadata extraction",
+        "based on info.Server",
+        "proceed directly to handler without validating a token"
+       ],
+       "missing": [
+        "log a debug message"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gets the bypass check and handler call right but omits the required debug log.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "At the very start of the interceptor, before reading metadata or any token extraction/validation, check info.Server (the grpc.UnaryServerInfo.Server field, the service implementation instance) against the registered skipped servers (compare with ==, i.e. info.Server == skipped). If it matches, immediately return handler(ctx, req) without authenticating (and without setting an authentication on the context).",
+        "basis": "visible_spec",
+        "evidence": "grpc.UnaryServerInfo has Server interface{} field; description says 'bypass the authentication middleware entirely' for registered servers. Existing tests pass nil info, so the check should only dereference info when skipped servers are registered / info is non-nil.",
+        "confidence": 0.75
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "variadic containers.Option[InterceptorOptions] parameter",
+        "options applied at construction time"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature and the construction-time application of options match, following the existing containers.Option convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "func UnaryInterceptor(logger *zap.Logger, authenticator Authenticator, o ...containers.Option[InterceptorOptions]) grpc.UnaryServerInterceptor. Options are applied once at construction time (containers.ApplyAll(&opts, o...) before returning the closure), not per request.",
+        "basis": "convention",
+        "evidence": "Current signature UnaryInterceptor(logger *zap.Logger, authenticator Authenticator); internal/containers/option.go provides Option and ApplyAll for variadic options.",
+        "confidence": 0.7
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "attach *authrpc.Authentication to context with predefined key"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer uses the existing authenticationContextKey and the *authrpc.Authentication type.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Store the resolved authentication on the context passed to the handler: handler(context.WithValue(ctx, authenticationContextKey{}, auth), req), where the value is *authrpc.Authentication (go.flipt.io/flipt/rpc/flipt/auth), retrievable via GetAuthenticationFrom(ctx).",
+        "basis": "existing_code",
+        "evidence": "middleware.go: authenticationContextKey{} and GetAuthenticationFrom casting to *authrpc.Authentication.",
+        "confidence": 0.95
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-6fe76d024ee0c50ddb09c86f4ae0bd4c208fd65f/attempt1-1118131039/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "authorization metadata key",
+        "exact 'Bearer <token>' format",
+        "other formats rejected as unauthenticated"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom on header key, format and rejection, all grounded in existing middleware code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Metadata key \"authorization\" (const authenticationHeaderKey, read via md.Get, first value). Value must be exactly \"Bearer <clientToken>\" (prefix \"Bearer \" with trailing space, stripped with strings.TrimPrefix). Any other format (no prefix) is rejected: log error \"unauthenticated\" reason \"authorization malformed\" and return errUnauthenticated, with NO fallback to cookies.",
+        "basis": "existing_code",
+        "evidence": "internal/server/auth/middleware.go current logic + requirement that a present-but-invalid Authorization header is rejected without cookie fallback",
+        "confidence": 0.9
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "fallback to cookies when no authorization header",
+        "grpcgateway-cookie metadata key",
+        "multi-cookie parsing via http.Request Cookie header",
+        "flipt_client_token cookie name",
+        "missing cookie rejected as unauthenticated"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The content matches, but the engineer says the cookie key names come from memory of upstream Flipt, and the repo has no cookie handling to derive flipt_client_token from.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Only when no authorization header values are present. Read incoming gRPC metadata key \"grpcgateway-cookie\" (the key grpc-gateway uses to forward the HTTP Cookie header; const cookieHeaderKey). Take the values, build an http.Request{Header: http.Header{\"Cookie\": values}} and use its Cookie(\"flipt_client_token\") (const tokenCookieKey) to parse; the cookie Value is the clientToken. If the metadata key is missing or the cookie is absent (http.ErrNoCookie), log error \"unauthenticated\" with a reason (e.g. \"no authorization provided\" / \"cookie not found\") and return errUnauthenticated.",
+        "basis": "recall",
+        "evidence": "No cookie handling exists in repo (grep). Key names grpcgateway-cookie and flipt_client_token are from memory of upstream Flipt; grpc-gateway's default prefix for forwarded headers is 'grpcgateway-' for non-permanent headers like Cookie.",
+        "confidence": 0.6
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "reject with errUnauthenticated"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names the existing errUnauthenticated variable, as shown in the code and tests.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "errUnauthenticated, i.e. the package-level var status.Error(codes.Unauthenticated, \"request was not authenticated\") in internal/server/auth/middleware.go (existing), returned for all failure paths (tests compare with require.Equal to errUnauthenticated).",
+        "basis": "existing_code",
+        "evidence": "middleware.go var errUnauthenticated; middleware_test.go expectedErr: errUnauthenticated",
+        "confidence": 0.95
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "lookup via GetAuthenticationByClientToken",
+        "expired if ExpiresAt before now",
+        "reject with errUnauthenticated"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the existing validation logic in middleware.go.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Look up token via authenticator.GetAuthenticationByClientToken(ctx, clientToken); on error log \"unauthenticated\" reason \"error retrieving authentication for client token\" with zap.Error and return errUnauthenticated. Then expired if auth.ExpiresAt != nil && auth.ExpiresAt.AsTime().Before(time.Now()): log error reason \"authorization expired\" with authentication_id, and return errUnauthenticated. Nil ExpiresAt means never expires.",
+        "basis": "existing_code",
+        "evidence": "middleware.go existing validation block",
+        "confidence": 0.92
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "InterceptorOptions type name",
+        "in internal/server/auth/middleware.go",
+        "holds servers allowed to skip auth"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and location are correct, but the engineer says they come from upstream memory rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "type InterceptorOptions struct { skippedServers []any } in internal/server/auth/middleware.go (package auth), configured via containers.Option[InterceptorOptions].",
+        "basis": "recall",
+        "evidence": "Repo has internal/containers/option.go with Option[T]/ApplyAll and uses the functional-option pattern (internal/storage/auth/auth.go); name/field from upstream memory.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "WithServerSkipsAuthentication(server any) containers.Option[InterceptorOptions]",
+        "in middleware.go",
+        "registers server to skip auth",
+        "passed to UnaryInterceptor"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature and usage are correct, but the exact name is explicitly from upstream memory and not derivable from the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "func WithServerSkipsAuthentication(server any) containers.Option[InterceptorOptions] in internal/server/auth/middleware.go; it returns an option func(*InterceptorOptions) that appends server to o.skippedServers. The result is passed as a variadic argument to UnaryInterceptor (e.g. auth.UnaryInterceptor(logger, store, auth.WithServerSkipsAuthentication(oidcServer))) in cmd/flipt/main.go.",
+        "basis": "recall",
+        "evidence": "containers.Option pattern in repo; exact name from upstream memory, not derivable from repo",
+        "confidence": 0.6
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "check info.Server before metadata extraction",
+        "proceed directly to handler without auth"
+       ],
+       "missing": [
+        "log a debug message"
+       ],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The bypass check and its placement match, but the answer omits the required debug log; the behaviour itself follows naturally from grpc.UnaryServerInfo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "At the very start of the interceptor, before reading metadata, check info.Server (the grpc.UnaryServerInfo.Server value, the registered service implementation) against o.skippedServers: if info.Server equals any skipped server (iterate, ==), immediately return handler(ctx, req) without any authentication and without setting auth on the context. Guard info != nil (existing tests pass nil info).",
+        "basis": "recall",
+        "evidence": "grpc.UnaryServerInfo.Server field; existing tests pass nil info so nil guard needed; spec says excluded servers bypass the middleware entirely",
+        "confidence": 0.7
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "variadic containers.Option[InterceptorOptions] parameter",
+        "options applied at construction via ApplyAll",
+        "full auth flow per request"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature and construction-time application of options follow the repo's containers.ApplyAll convention and the existing signature.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "func UnaryInterceptor(logger *zap.Logger, authenticator Authenticator, o ...containers.Option[InterceptorOptions]) grpc.UnaryServerInterceptor - variadic options (existing two-arg calls keep compiling). Options are applied once at construction, before returning the closure: var opts InterceptorOptions; containers.ApplyAll(&opts, o...).",
+        "basis": "convention",
+        "evidence": "containers.ApplyAll in internal/containers/option.go; existing signature middleware.go:43; call site cmd/flipt/main.go:486",
+        "confidence": 0.75
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "attach *authrpc.Authentication to context",
+        "use predefined context key"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the existing context storage of the authentication record.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "On success, store the resolved *authrpc.Authentication (go.flipt.io/flipt/rpc/flipt/auth) on the context with context.WithValue(ctx, authenticationContextKey{}, auth) and call handler(newCtx, req); downstream retrieves via GetAuthenticationFrom(ctx), which type-asserts to *authrpc.Authentication.",
+        "basis": "existing_code",
+        "evidence": "middleware.go GetAuthenticationFrom and final handler call",
+        "confidence": 0.95
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F2",
+    "D1",
+    "D2",
+    "F8"
+   ],
+   "derived": [
+    "D1"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-6fe76d024ee0c50ddb09c86f4ae0bd4c208fd65f/attempt0-1118145321/answers.json",
+     "grades": {
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "only when authorization header absent",
+        "grpcgateway-cookie metadata key carries the Cookie header",
+        "multiple cookies parsed via http.Request Cookie parsing",
+        "cookie name flipt_client_token",
+        "missing cookie results in unauthenticated rejection"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches every fact, but the cookie name flipt_client_token is admittedly from memory and not traceable to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Only when the 'authorization' metadata header is absent (if present but not a valid 'Bearer <token>', reject without cookie fallback), read the incoming gRPC metadata key 'grpcgateway-cookie' (the key grpc-gateway v2 uses to forward the HTTP Cookie header). Parse the values with the standard library: build an http.Request{Header: http.Header{\"Cookie\": md.Get(\"grpcgateway-cookie\")}} and call r.Cookie(\"flipt_client_token\"). The cookie holding the client token is named 'flipt_client_token' (const clientTokenCookieKey). If the metadata key or the cookie is absent (http.ErrNoCookie), log an error with reason (e.g. 'unauthenticated', reason 'no authorization provided' / 'failed to extract client token from cookie') and return errUnauthenticated. The cookie value is used directly as the client token (no Bearer prefix).",
+        "basis": "recall",
+        "evidence": "Repo middleware (internal/server/auth/middleware.go) currently only reads 'authorization'; no cookie handling exists anywhere. The repo uses grpc-gateway v2 (rpc/flipt/*.pb.gw.go), whose default header matcher forwards permanent headers like Cookie as 'grpcgateway-cookie'. The cookie name and exact key are from memory of upstream, not repo-visible.",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "struct name InterceptorOptions",
+        "located in internal/server/auth/middleware.go",
+        "holds servers allowed to bypass authentication"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "Name and location match, and the name follows naturally from the description's 'interceptor options' wording, though the engineer cites recollection.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "A struct named InterceptorOptions in internal/server/auth/middleware.go (package auth), with an unexported field skippedServers []any holding server instances that bypass authentication. Options are expressed as `type InterceptorOption func(*InterceptorOptions)`, and UnaryInterceptor(logger *zap.Logger, authenticator Authenticator, o ...InterceptorOption) applies them to a zero-valued InterceptorOptions at construction time.",
+        "basis": "recall",
+        "evidence": "Description says UnaryInterceptor takes 'variadic interceptor options' applied at construction; the repo has no existing options type in internal/server/auth/middleware.go, so name chosen per recollection/Go functional-options convention.",
+        "confidence": 0.55
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "function name WithServerSkipsAuthentication",
+        "parameter server any",
+        "located in middleware.go",
+        "result passed to UnaryInterceptor as variadic option"
+       ],
+       "missing": [
+        "return type containers.Option[InterceptorOptions] (answer says a custom InterceptorOption type)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, parameter and usage are correct, but the return type differs from containers.Option[InterceptorOptions], and the exact name came from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In internal/server/auth/middleware.go: `func WithServerSkipsAuthentication(server any) InterceptorOption` returning an InterceptorOption closure `func(o *InterceptorOptions) { o.skippedServers = append(o.skippedServers, server) }`. Its result is passed as a variadic argument to UnaryInterceptor, e.g. auth.UnaryInterceptor(logger, authenticationStore, auth.WithServerSkipsAuthentication(oidcServer)) in cmd/flipt/main.go.",
+        "basis": "recall",
+        "evidence": "Description: 'configurable mechanism that allows certain servers to bypass the authentication middleware' and 'UnaryInterceptor (taking a logger, an authenticator, and variadic interceptor options)'. Current call site in cmd/flipt/main.go:486 passes no options. Exact name from memory of upstream.",
+        "confidence": 0.55
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "check happens before metadata extraction or token validation",
+        "based on info.Server matching registered servers",
+        "proceed directly to handler without token validation"
+       ],
+       "missing": [
+        "log a debug message when skipping"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gets the timing, the info.Server comparison and the bypass behaviour, but omits the required debug log message.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "At the very start of the interceptor, before reading metadata or extracting any token, check info.Server (the grpc.UnaryServerInfo.Server field, the service implementation instance) against the registered skippedServers list (compare by equality, e.g. for _, s := range o.skippedServers { if s == info.Server { ... } }). If it matches, call and return handler(ctx, req) immediately with the unmodified context: no authentication, no token validation, no Authentication attached to the context, no error.",
+        "basis": "visible_spec",
+        "evidence": "Description: skipped servers 'bypass the authentication middleware entirely'; grpc.UnaryServerInfo exposes Server interface{} as the implementation, which matches the `server any` registered via the option. Existing interceptor signature already receives info (currently unused) in middleware.go.",
+        "confidence": 0.8
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-6fe76d024ee0c50ddb09c86f4ae0bd4c208fd65f/attempt1-1118145729/answers.json",
+     "grades": {
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "only when authorization header absent",
+        "read grpcgateway-cookie metadata",
+        "parse as Cookie header handling multiple cookies",
+        "cookie name flipt_client_token",
+        "absent cookie -> unauthenticated"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches every fact, but the cookie name flipt_client_token is explicitly taken from memory and nothing in the repository supports it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Only when the 'authorization' metadata header is absent, read the incoming gRPC metadata key 'grpcgateway-cookie' (the key grpc-gateway v2 gives to the HTTP Cookie header; md.Get returns []string). Parse it by building an http.Request{Header: http.Header{\"Cookie\": md.Get(\"grpcgateway-cookie\")}} and calling req.Cookie(\"flipt_client_token\"). Constants in internal/server/auth/middleware.go: authenticationHeaderKey = \"authorization\", cookieHeaderKey = \"grpcgateway-cookie\", tokenCookieKey = \"flipt_client_token\". If the cookie is absent (http.ErrNoCookie or no cookie metadata) log an error with a reason (e.g. reason 'error retrieving client token cookie') and return errUnauthenticated. If the authorization header is present but not a valid 'Bearer <token>', reject without checking the cookie.",
+        "basis": "recall",
+        "evidence": "Repo has no cookie handling yet (grep for cookie finds nothing in Go code); middleware.go reads only 'authorization'. Gateway is grpc-gateway v2 (go.mod, cmd/flipt/main.go ~596) whose default header matcher maps Cookie to 'grpcgateway-cookie' metadata. The cookie name 'flipt_client_token' is not in the repo, so it comes from memory of upstream Flipt.",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "InterceptorOptions type",
+        "in internal/server/auth/middleware.go",
+        "holds skipped servers"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and location are correct, but the name is admittedly recalled from upstream and has no repository pattern behind it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "type InterceptorOptions struct { skippedServers []any } declared in internal/server/auth/middleware.go (same file as UnaryInterceptor). Signature: func UnaryInterceptor(logger *zap.Logger, authenticator Authenticator, o ...containers.Option[InterceptorOptions]) grpc.UnaryServerInterceptor if a generic containers.Option helper exists; otherwise a plain functional option type `type InterceptorOption func(*InterceptorOptions)` applied in a loop at construction time.",
+        "basis": "recall",
+        "evidence": "internal/server/auth/middleware.go is where UnaryInterceptor lives; the description says UnaryInterceptor takes variadic interceptor options applied at construction time, and options hold servers to skip. No existing options pattern in internal/ for this. The name InterceptorOptions is recalled from upstream Flipt, not visible in the repo.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "WithServerSkipsAuthentication(server any)",
+        "returns containers.Option[InterceptorOptions]",
+        "in middleware.go",
+        "registers server to skip",
+        "passed to UnaryInterceptor"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The primary committed signature matches the atom exactly, but the name comes from recall rather than from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In internal/server/auth/middleware.go: `func WithServerSkipsAuthentication(server any) containers.Option[InterceptorOptions]` (or InterceptorOption if using a plain func type), returning a func(*InterceptorOptions) that appends server to o.skippedServers. It is passed as a variadic argument to the interceptor, e.g. auth.UnaryInterceptor(logger, authenticationStore, auth.WithServerSkipsAuthentication(oidcServer)) in cmd/flipt/main.go.",
+        "basis": "recall",
+        "evidence": "Description: 'configurable mechanism that allows certain servers to bypass the authentication middleware', e.g. OIDC server; UnaryInterceptor accepts variadic options. cmd/flipt/main.go line ~486 is the only call site. The exact name WithServerSkipsAuthentication is recalled from upstream.",
+        "confidence": 0.55
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "check before metadata extraction/token validation",
+        "based on info.Server",
+        "proceed directly to handler"
+       ],
+       "missing": [
+        "log a debug message"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The flow and the info.Server check are correct and naturally follow from the gRPC API, but the answer omits the required debug log.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "At the very start of the returned interceptor function, before reading metadata or extracting any token, compare info.Server (the grpc.UnaryServerInfo.Server field, the service implementation instance) against each registered skipped server (== on the any values, i.e. same instance). If it matches, call and return handler(ctx, req) directly without authentication (no auth attached to context, no error). Otherwise proceed with the normal authentication flow.",
+        "basis": "recall",
+        "evidence": "grpc.UnaryServerInfo has a Server field holding the service implementation; the existing interceptor already receives info (currently unused). Description: access to explicitly excluded servers should not be blocked by authentication checks.",
+        "confidence": 0.75
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "F2",
+    "D2",
+    "F8"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_flipt-io__flipt-6fe76d024ee0c50ddb09c86f4ae0bd4c208fd65f/attempt0-1118162513/answers.json",
+     "grades": {
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "fallback only when authorization header absent",
+        "grpcgateway-cookie metadata key",
+        "parse Cookie header handling multiple cookies",
+        "cookie name flipt_client_token",
+        "reject unauthenticated if cookie absent"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches every fact, but the cookie name is admittedly a guess that the repository does not contain.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Only when the authorization header is absent (header present-but-invalid is rejected, no fallback). Read the incoming gRPC metadata key \"grpcgateway-cookie\" (the key grpc-gateway v2 uses to forward the HTTP Cookie header): md.Get(\"grpcgateway-cookie\"); if empty, log a debug reason (e.g. 'no cookie provided'/'no authorization provided') and return errUnauthenticated. Parse by building an http.Request with Header{\"Cookie\": values} (http.Header / (&http.Request{Header: ...}).Cookie(name)) or equivalent, and look up the cookie named \"flipt_client_token\". Its Value is the client token. If the cookie is missing (http.ErrNoCookie) or parsing fails, log the reason ('failed to parse cookies' / 'cookie not present') and return errUnauthenticated. The token then goes through the same GetAuthenticationByClientToken + expiry check.",
+        "basis": "recall",
+        "evidence": "Repo has grpc-gateway/v2 v2.14.0 (go.mod) with the gateway mux in cmd/flipt/main.go ~596, which forwards the HTTP Cookie header as 'grpcgateway-cookie' metadata. Current middleware (internal/server/auth/middleware.go) only reads 'authorization'. The cookie name 'flipt_client_token' is not in the repo; it is a best guess from the project's naming (flipt_ prefix).",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "name WithServerSkipsAuthentication",
+        "signature (server any) containers.Option[InterceptorOptions]",
+        "file internal/server/auth/middleware.go",
+        "registers server to skip auth",
+        "passed to UnaryInterceptor as option"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, signature, location and usage are correct, but the exact function name is admitted guess/recall and is not derivable from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In /app/internal/server/auth/middleware.go: `func WithServerSkipsAuthentication(server any) containers.Option[InterceptorOptions]` (containers = go.flipt.io/flipt/internal/containers). It returns `func(o *InterceptorOptions) { o.skippedServers = append(o.skippedServers, server) }`, where `type InterceptorOptions struct { skippedServers []any }`. It is passed as a variadic option to the interceptor: `UnaryInterceptor(logger *zap.Logger, authenticator Authenticator, o ...containers.Option[InterceptorOptions]) grpc.UnaryServerInterceptor`, which calls `containers.ApplyAll(&opts, o...)` at construction time. In cmd/flipt/main.go it is called e.g. `auth.UnaryInterceptor(logger, authenticationStore, auth.WithServerSkipsAuthentication(oidcServer))` (the OIDC server instance).",
+        "basis": "convention",
+        "evidence": "internal/containers/option.go defines Option[T] and ApplyAll; internal/storage/auth/auth.go uses containers.Option[...] with With* option constructors (WithID, WithMethod). Description says 'InterceptorOptions' and 'UnaryInterceptor takes a logger, an authenticator and variadic interceptor options'. The exact name WithServerSkipsAuthentication and element type (any) are my best guess/recall.",
+        "confidence": 0.6
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "check info.Server before metadata extraction/validation",
+        "proceed directly to handler if registered"
+       ],
+       "missing": [
+        "log a debug message when skipping"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gets the timing, the info.Server check and the bypass right, but omits the required debug log.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "At the very start of the interceptor, before reading metadata or doing any token extraction/validation, check info.Server (the grpc.UnaryServerInfo.Server field, the service implementation instance) against the registered skipped servers (compare by equality, e.g. a map[any]struct{} / loop with ==). If it matches, immediately return handler(ctx, req) without authentication, without adding an Authentication to the context, and without any error.",
+        "basis": "existing_code",
+        "evidence": "Current interceptor signature takes info *grpc.UnaryServerInfo (unused so far); grpc.UnaryServerInfo.Server is the server implementation passed to RegisterXServer in cmd/flipt/main.go (e.g. authServer, tokenServer), which is the same instance registered via WithServerSkipsAuthentication. Description: 'bypass the authentication middleware entirely'.",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_flipt-io__flipt-6fe76d024ee0c50ddb09c86f4ae0bd4c208fd65f/attempt1-1118160908/answers.json",
+     "grades": {
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "only when authorization header absent",
+        "read from grpcgateway-cookie metadata",
+        "parse as Cookie header handling multiple cookies",
+        "cookie name flipt_client_token",
+        "reject as unauthenticated when absent"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches every fact of the atom, but it admits the cookie name flipt_client_token comes from memory of upstream code with no basis in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Only when the authorization header is absent (no 'authorization' metadata value at all), read the cookie from the incoming gRPC metadata key 'grpcgateway-cookie' (the key grpc-gateway v2 uses when forwarding the HTTP Cookie header). Parse it by building an http.Request{Header: http.Header{\"Cookie\": md.Get(\"grpcgateway-cookie\")}} and calling r.Cookie(\"flipt_client_token\"); the cookie's Value is the client token. If the metadata key is missing or the cookie is absent (http.ErrNoCookie), log a debug/error 'unauthenticated' with a reason like 'no authorization provided' / 'cookie not present' and return errUnauthenticated. If the authorization header is present, never consult the cookie (even if the header is malformed).",
+        "basis": "recall",
+        "evidence": "Repo has grpc-gateway v2 (cmd/flipt/main.go uses grpc_gateway runtime; go.mod v2.14.0), which forwards Cookie as 'grpcgateway-cookie' metadata by default. Current middleware (internal/server/auth/middleware.go) only reads 'authorization'. Cookie name 'flipt_client_token' is not in the repo (no OIDC/cookie code exists); it comes from memory of upstream Flipt, so the name is recall-based.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "name WithServerSkipsAuthentication",
+        "signature (server any) containers.Option[InterceptorOptions]",
+        "location internal/server/auth/middleware.go",
+        "registers server to skip auth",
+        "passed to UnaryInterceptor as option"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, signature and location all match, but the function name and parameter type are admitted to come from upstream recall rather than a repository convention.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In /app/internal/server/auth/middleware.go: `func WithServerSkipsAuthentication(server any) containers.Option[InterceptorOptions]`, using go.flipt.io/flipt/internal/containers. It returns a func(o *InterceptorOptions) that does o.skippedServers = append(o.skippedServers, server). InterceptorOptions is `type InterceptorOptions struct { skippedServers []any }`. It is passed as a variadic arg: `UnaryInterceptor(logger *zap.Logger, authenticator Authenticator, o ...containers.Option[InterceptorOptions]) grpc.UnaryServerInterceptor`, and UnaryInterceptor applies them at construction time with containers.ApplyAll(&opts, o...). In main.go it would be e.g. auth.UnaryInterceptor(logger, authenticationStore, auth.WithServerSkipsAuthentication(oidcServer)).",
+        "basis": "convention",
+        "evidence": "internal/containers/option.go defines generic Option[T] and ApplyAll, used by internal/storage/auth/auth.go for functional options; spec says 'UnaryInterceptor takes a logger, an authenticator and variadic interceptor options' and 'apply any provided options at construction time'; InterceptorOptions is named in spec. The exact function name WithServerSkipsAuthentication and 'any' param type are from upstream memory (recall) / guess.",
+        "confidence": 0.55
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "check before metadata extraction/token validation",
+        "based on info.Server",
+        "proceed directly to handler without auth"
+       ],
+       "missing": [
+        "log a debug message when skipping"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The ordering and the info.Server check match the atom, but the answer omits the required debug log and even suggests no logging.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "At the very start of the interceptor handler, before reading metadata or any token (before any authentication logic), check info.Server (the grpc.UnaryServerInfo.Server field, the service implementation instance). If info.Server is one of the registered skipped servers (compared by equality, e.g. loop over opts.skippedServers with `==`; storing as a set/map keyed by any also works), immediately return handler(ctx, req) without authentication, with no auth put on the context and no error/logging of failure.",
+        "basis": "visible_spec",
+        "evidence": "Spec: 'certain servers to bypass the authentication middleware entirely' and 'holds the set of server instances allowed to bypass'; grpc.UnaryServerInfo has a Server field (the instance passed to RegisterXServer in cmd/flipt/main.go). Must be before extraction since bypassed requests carry no token.",
+        "confidence": 0.8
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F1": "From which metadata key does the middleware read the header-based client token, and what exact token format must that header value have to be accepted (and how are other formats handled)?",
+  "F2": "When no header-based token is present, how exactly does the middleware locate the client token in cookies: which incoming gRPC metadata key carries the cookie data, how is it parsed, what is the cookie name holding the client token, and what happens if that cookie is absent?",
+  "F5": "When no valid token can be extracted from headers or cookies, which exact error value must the middleware return to reject the request?",
+  "F6": "After a token has been extracted, how must the middleware validate it, and what is the exact rule and resulting error when the token is considered expired?",
+  "D1": "What is the exact name and file location of the configuration type for the authentication unary interceptor that holds the servers allowed to bypass authentication?",
+  "D2": "What is the exact name, signature, return type and file location of the function used to register a server instance that should bypass authentication, and how is its result supplied to the interceptor?",
+  "F8": "At what point in the request flow, and based on which value from the gRPC call info, must the middleware decide that a request belongs to a server registered to bypass authentication, and what must it do in that case?",
+  "D3": "What is the exact signature of the authentication unary interceptor constructor after this change, including how the bypass options are passed, and when must those options be applied?",
+  "F9": "On successful authentication, what must the middleware do with the resolved authentication record so downstream handlers can access it, and what is the exact type of that value?"
+ },
+ "done": true
+}

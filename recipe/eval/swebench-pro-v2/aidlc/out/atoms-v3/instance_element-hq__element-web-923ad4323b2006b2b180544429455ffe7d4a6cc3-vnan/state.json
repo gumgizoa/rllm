@@ -1,0 +1,484 @@
+{
+ "instance_id": "instance_element-hq__element-web-923ad4323b2006b2b180544429455ffe7d4a6cc3-vnan",
+ "candidates": [
+  "R2",
+  "R3",
+  "D1",
+  "D2",
+  "D3"
+ ],
+ "hidden": [
+  "R2",
+  "D1"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R2",
+    "R3",
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "derived": [
+    "R3",
+    "D2"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_element-hq__element-web-923ad4323b2006b2b180544429455ffe7d4a6cc3-vnan/attempt0-1118134353/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "label text 'Polls history' (answer gives 'Poll history')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer commits to 'Poll history', but the atom requires 'Polls history'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "\"Poll history\" (rendered via _t(\"Poll history\") in a Button with className mx_RoomSummaryCard_icon_poll, and added to en_EN.json)",
+        "basis": "recall",
+        "evidence": "Repo has no poll history strings; existing sibling buttons use sentence-case labels like \"Export chat\", \"Share room\". Sentence-case 'Poll history' follows that convention and the feature name in the description ('poll history button').",
+        "confidence": 0.8
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "labs feature flag",
+        "identifier feature_poll_history"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The flag name matches exactly and follows the feature_<name> convention used throughout Settings.tsx.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "feature_poll_history (new entry in src/settings/Settings.tsx, isFeature: true, labsGroup: LabGroup.Messaging, supportedLevels: LEVELS_FEATURE, displayName _td(\"Polls history\"), default: false); checked with useFeatureEnabled(\"feature_poll_history\")",
+        "basis": "convention",
+        "evidence": "All labs flags in Settings.tsx are named feature_<snake_case_name> (feature_pinning, feature_location_share_live, ...). Description says 'poll history experimental feature flag'. RoomSummaryCard already uses useFeatureEnabled(\"feature_pinning\") to gate buttons.",
+        "confidence": 0.75
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "src/components/views/dialogs/polls/PollHistoryDialog.tsx"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The path matches, but the polls/ subfolder is an arbitrary choice the evidence does not determine, and the basis is recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "src/components/views/dialogs/polls/PollHistoryDialog.tsx",
+        "basis": "recall",
+        "evidence": "No polls dir exists yet (src/components/views/dialogs has flat files plus subfolders security/ and spotlight/ for groups). Dialog components are named <Name>Dialog.tsx in views/dialogs; a polls/ subfolder is the grouping convention for a new feature family.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "functional component PollHistoryDialog",
+        "props onFinished and roomId: string",
+        "returns JSX.Element",
+        "renders dialog for poll history"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer gives the same name, FC type, props and return type, and these follow from the description and existing FC dialog patterns.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "PollHistoryDialog: a React function component, `export const PollHistoryDialog: React.FC<PollHistoryDialogProps>` where `type PollHistoryDialogProps = Pick<IDialogProps, \"onFinished\"> & { roomId: string }` (roomId: string; onFinished(...args: any): void from IDialogProps). Returns JSX.Element: <BaseDialog title={_t(\"Polls\")} onFinished={onFinished}>{placeholder content}</BaseDialog>. Opened from RoomSummaryCard via Modal.createDialog(PollHistoryDialog, { roomId: room.roomId }).",
+        "basis": "recall",
+        "evidence": "Description: 'wraps its content in a BaseDialog with a title' and 'receiving its room ID'. AppDownloadDialog.tsx is an FC<IDialogProps> pattern; Modal.createDialog injects onFinished. RoomSummaryCard's other dialogs (ExportDialog) are opened by Modal.createDialog with room props.",
+        "confidence": 0.6
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "named export PollHistoryDialog",
+        "consumers use named import"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer is correct, but its own evidence admits both export styles exist, so the choice rests on recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Named export: `export const PollHistoryDialog = ...` (no default export). Consumers: `import { PollHistoryDialog } from \"../dialogs/polls/PollHistoryDialog\";` (from RoomSummaryCard in views/right_panel).",
+        "basis": "recall",
+        "evidence": "Newer function-component dialogs in repo use named exports (AppDownloadDialog, AnalyticsLearnMoreDialog) while older class dialogs use default exports; both styles exist, so uncertain. RoomSummaryCard imports dialogs with relative paths '../dialogs/...'.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_element-hq__element-web-923ad4323b2006b2b180544429455ffe7d4a6cc3-vnan/attempt1-1118134804/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "button labeled \"Polls history\""
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The label matches exactly, but the answer comes from memory, and the repo evidence does not settle the wording.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "\"Polls history\" -- i.e. <Button className=\"mx_RoomSummaryCard_icon_poll\" onClick={onRoomPollHistoryClick}>{_t(\"Polls history\")}</Button>",
+        "basis": "recall",
+        "evidence": "RoomSummaryCard.tsx buttons use _t(\"People\"), _t(\"Files\"), _t(\"Export chat\") etc.; the description only says 'poll history button' without exact text. Label wording from memory of upstream; repo does not settle it.",
+        "confidence": 0.4
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "labs feature flag feature_poll_history"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The identifier matches and follows the feature_<snake_case> convention shown in Settings.tsx.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "\"feature_poll_history\" (added to Settings.tsx SETTINGS with isFeature: true, labsGroup LabGroup.Messaging, supportedLevels LEVELS_FEATURE, displayName _td(\"Poll history\"), default false; read in RoomSummaryCard via useFeatureEnabled(\"feature_poll_history\"))",
+        "basis": "convention",
+        "evidence": "All labs flags in src/settings/Settings.tsx follow the \"feature_<snake_case>\" pattern (feature_pinning, feature_favourite_messages, feature_location_share_live); title 'Poll history, setup labs setting' implies a new labs flag named after poll history.",
+        "confidence": 0.7
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "path src/components/views/dialogs/polls/PollHistoryDialog.tsx"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The path matches, but the polls/ subfolder is an admitted guess or recall that the repo evidence does not determine.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "src/components/views/dialogs/polls/PollHistoryDialog.tsx",
+        "basis": "recall",
+        "evidence": "Dialogs live in src/components/views/dialogs/ (flat, one file per component, file named after the component, e.g. EndPollDialog.tsx; subfolders exist like security/, spotlight/, devtools/). A polls/ subfolder is the guess for grouping; no polls dir exists yet.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "functional component PollHistoryDialog",
+        "props onFinished: () => void and roomId: string",
+        "returns JSX.Element rendering a dialog"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the same name, props and return type, which follow from the description and the function-component dialog conventions in the repo.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Function component named PollHistoryDialog, typed React.FC<PollHistoryDialogProps> with `type PollHistoryDialogProps = Pick<IDialogProps, 'onFinished'> & { roomId: string }` (i.e. roomId: string; onFinished: () => void). Returns JSX.Element: <BaseDialog title={_t(\"Polls\")} onFinished={onFinished}>{/* placeholder content */}</BaseDialog>. Modal.createDialog(PollHistoryDialog, { roomId: room.roomId }) is used from the card.",
+        "basis": "convention",
+        "evidence": "Description: 'wraps its content in a BaseDialog with a title' and 'receiving its room ID'. Function-component dialogs in repo use `const X: React.FC<IProps>` with IDialogProps (IDialogProps.ts) and BaseDialog (e.g. BetaFeedbackDialog, AddExistingSubspaceDialog). Exact title text and whether onFinished is required are guesses.",
+        "confidence": 0.5
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "named export PollHistoryDialog",
+        "consumers use named import"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Named export is correct, but the engineer admits it came from memory because the repo mixes default and named exports.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Named export: `export const PollHistoryDialog: React.FC<PollHistoryDialogProps> = ...`; consumers use `import { PollHistoryDialog } from \"../dialogs/polls/PollHistoryDialog\";` (from RoomSummaryCard.tsx). No default export.",
+        "basis": "recall",
+        "evidence": "Repo mixes default exports (EndPollDialog, BetaFeedbackDialog, ExportDialog) and named exports (AnalyticsLearnMoreDialog: `export const AnalyticsLearnMoreDialog: React.FC`). Choice of named export is from memory of upstream, not settled by the repo.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "R2",
+    "D1",
+    "D3"
+   ],
+   "derived": [
+    "D3"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_element-hq__element-web-923ad4323b2006b2b180544429455ffe7d4a6cc3-vnan/attempt0-1118155913/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "label text is exactly \"Polls history\""
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives \"Poll history\", but the atom requires \"Polls history\", so the exact string does not match.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "The button label is \"Poll history\" (_t(\"Poll history\")), rendered as <Button className=\"mx_RoomSummaryCard_icon_poll\" onClick={...}> only when SettingsStore feature flag feature_poll_history is enabled (useFeatureEnabled).",
+        "basis": "recall",
+        "evidence": "The description only names the 'poll history button' and the feature 'Poll history'; RoomSummaryCard buttons use short _t labels (People, Files, Export chat, Share room), and the repo has no existing poll history string. The exact label is not in the repo, so it is inferred from the feature name.",
+        "confidence": 0.45
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "file path src/components/views/dialogs/polls/PollHistoryDialog.tsx"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The path matches exactly, but the basis is recall, and the new 'polls' subfolder is a plausible choice rather than one the evidence determines.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "src/components/views/dialogs/polls/PollHistoryDialog.tsx",
+        "basis": "recall",
+        "evidence": "Dialogs live in src/components/views/dialogs/ with subfolders by area (spotlight/, security/, devtools/). There is no polls folder yet and no PollHistoryDialog in the repo. A polls subfolder is the natural fit for a new poll-related dialog.",
+        "confidence": 0.5
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "PollHistoryDialog is a named export",
+        "consumers use a named import"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer commits to a named export and a named import, which follows the repository convention for function components in dialog subfolders that the engineer cites.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Named export: `export const PollHistoryDialog: React.FC<IDialogProps & { roomId: string }> = ({ onFinished }) => <BaseDialog title={_t(\"Polls\")} onFinished={onFinished}>...</BaseDialog>;` Consumers import it as `import { PollHistoryDialog } from \"../dialogs/polls/PollHistoryDialog\";` and open it with Modal.createDialog(PollHistoryDialog, { roomId: room.roomId }).",
+        "basis": "convention",
+        "evidence": "The spec calls PollHistoryDialog a 'function' with props ({onFinished, roomId}) returning JSX.Element. Function components in dialogs subfolders (spotlight/PublicRoomResultDetails.tsx, RoomResultContextMenus.tsx, Option.tsx) use named exports. Older class dialogs use default exports. The 'function' wording makes a named export more likely.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_element-hq__element-web-923ad4323b2006b2b180544429455ffe7d4a6cc3-vnan/attempt1-1118155913/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "button label is exactly \"Polls history\""
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the label \"Polls\" rather than \"Polls history\", and the engineer says the text came from memory of upstream, not the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "\"Polls\" - i.e. <Button className=\"mx_RoomSummaryCard_icon_poll\" onClick={onRoomPollHistoryClick}>{_t(\"Polls\")}</Button>, rendered only when SettingsStore.getValue(\"feature_poll_history\") is true (in the About group, alongside Files/Pinned/Export chat).",
+        "basis": "recall",
+        "evidence": "The description gives no label. Existing buttons in RoomSummaryCard use short nouns (People, Files, Pinned, Export chat, Share room), and 'Polls' is not yet in en_EN.json as a standalone string (only 'Poll', 'Show polls button'). The exact text comes from memory of upstream, not from the repo.",
+        "confidence": 0.55
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "file path src/components/views/dialogs/polls/PollHistoryDialog.tsx"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The path matches exactly, but the engineer admits the polls/ subfolder comes from recall and that the repo alone would suggest a different path.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "src/components/views/dialogs/polls/PollHistoryDialog.tsx",
+        "basis": "recall",
+        "evidence": "Other dialogs live in src/components/views/dialogs/ (flat, with subfolders such as security/, spotlight/, devtools/), and there is no existing polls directory. A polls/ subfolder is my recall of upstream. The repo alone would only suggest src/components/views/dialogs/PollHistoryDialog.tsx.",
+        "confidence": 0.5
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "named export PollHistoryDialog",
+        "consumers use named import, no default export"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer commits to a named export and named import, which follows the repo convention for function-component dialogs such as AppDownloadDialog.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Named export: `export const PollHistoryDialog: React.FC<PollHistoryDialogProps> = ({ roomId, onFinished }) => <BaseDialog title={_t(\"Polls\")} onFinished={onFinished}>...</BaseDialog>;` with `interface PollHistoryDialogProps { roomId: string; onFinished: () => void; }`. Consumers import it with `import { PollHistoryDialog } from \"../dialogs/polls/PollHistoryDialog\";` and open it with `Modal.createDialog(PollHistoryDialog, { roomId: room.roomId })`. No default export.",
+        "basis": "convention",
+        "evidence": "Recent function-component dialogs in the repo use named exports: AppDownloadDialog (`export const AppDownloadDialog: FC<IDialogProps>`) and SlidingSyncOptionsDialog. Older class-based dialogs such as ExportDialog and EndPollDialog use default exports. The description calls it a 'function' with props ({onFinished, roomId}), so a named export fits. Partly informed by recall of upstream.",
+        "confidence": 0.65
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "R2",
+    "D1"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_element-hq__element-web-923ad4323b2006b2b180544429455ffe7d4a6cc3-vnan/attempt0-1118160910/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "exact label \"Polls history\" (answer gives \"Poll history\")"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer commits to \"Poll history\", which differs from the required \"Polls history\" label, and it says the string comes mostly from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "\"Poll history\" (i.e. _t(\"Poll history\"), rendered in a Button with className mx_RoomSummaryCard_icon_poll, in the About group, gated by SettingsStore.getValue(\"feature_poll_history\"))",
+        "basis": "recall",
+        "evidence": "The repo has no poll history code. Sibling buttons in RoomSummaryCard.tsx use short sentence-case labels (\"Export chat\", \"Share room\", \"Room settings\"), so \"Poll history\" fits. The exact string comes mostly from memory of upstream.",
+        "confidence": 0.7
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "file path src/components/views/dialogs/polls/PollHistoryDialog.tsx"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The path matches exactly, but the engineer says the polls/ subfolder comes from memory, and the repository evidence does not determine that subfolder over placing the file directly in dialogs/.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "src/components/views/dialogs/polls/PollHistoryDialog.tsx, with a named export `export const PollHistoryDialog`",
+        "basis": "recall",
+        "evidence": "Dialogs live in src/components/views/dialogs/. Feature subfolders such as devtools, security and spotlight already exist there, and no polls folder exists yet. The description requires a named export. The exact polls/ subfolder is mostly from memory of upstream.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_element-hq__element-web-923ad4323b2006b2b180544429455ffe7d4a6cc3-vnan/attempt1-1118161410/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "label text \"Polls history\" (plural)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer says \"Poll history\", but the required label is \"Polls history\", so the exact string does not match.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "\"Poll history\" (button label via _t(\"Poll history\"), added to en_EN.json next to \"Export chat\"/\"Share room\")",
+        "basis": "convention",
+        "evidence": "Description repeatedly calls it the 'poll history button'/'Poll history'; sibling buttons in RoomSummaryCard.tsx use short sentence-case labels ('Files', 'Export chat', 'Share room', 'Room settings') present in en_EN.json ~line 2226.",
+        "confidence": 0.8
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "path src/components/views/dialogs/polls/PollHistoryDialog.tsx",
+        "contains PollHistoryDialog component"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The path matches exactly, but the engineer says the polls/ subfolder comes from memory of upstream and that the repo does not determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "src/components/views/dialogs/polls/PollHistoryDialog.tsx (named export `export const PollHistoryDialog`)",
+        "basis": "recall",
+        "evidence": "Dialogs live in src/components/views/dialogs/ with feature subfolders (security/, spotlight/, devtools/); no polls folder exists yet. A polls/ subfolder is my recollection of the upstream layout; the repo itself doesn't determine it.",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R2": "What exact label text should the new poll history button in the RoomSummaryCard display?",
+  "R3": "What is the exact identifier of the experimental (labs) feature flag that gates the poll history button?",
+  "D1": "At what exact file path should the new poll history dialog component's module be created?",
+  "D2": "What is the exact component name, component type, props (names and types) and return type of the new poll history dialog component?",
+  "D3": "How should the poll history dialog component be exported from its module, and how do consumers import it?"
+ },
+ "done": true
+}

@@ -1,0 +1,121 @@
+{
+ "instance_id": "instance_qutebrowser__qutebrowser-85b867fe8d4378c8e371f055c70452f546055854-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+ "candidates": [
+  "D1",
+  "F4"
+ ],
+ "hidden": [],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "F4"
+   ],
+   "derived": [
+    "D1",
+    "F4"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_qutebrowser__qutebrowser-85b867fe8d4378c8e371f055c70452f546055854-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt0-1118130051/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name parse_point",
+        "file qutebrowser/utils/utils.py",
+        "param s: str",
+        "returns QPoint"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom exactly and follows the sibling parse_rect(s: str) -> QRect convention in the same file.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "def parse_point(s: str) -> QPoint, in qutebrowser/utils/utils.py (next to parse_rect; add QPoint to the PyQt5.QtCore import). Parameter name `s` (str), returns QPoint.",
+        "basis": "convention",
+        "evidence": "utils.py already has parse_rect(s: str) -> QRect at the end of the file, a sibling string-to-Qt-geometry parser raising ValueError; the 'parse_*' naming and the `s` parameter follow it. The description only says 'parse coordinate strings into QPoint'; the exact name is inferred.",
+        "confidence": 0.65
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "out-of-range ints raise ValueError",
+        "no other exception type propagates"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer says to convert OverflowError into ValueError, mirroring the existing parse_rect pattern, which satisfies the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Callers should see a ValueError. Wrap the QPoint(x, y) construction in try/except OverflowError and re-raise as ValueError(e), exactly like parse_rect does. So an out-of-range pair such as '99999999999,1' raises ValueError, not OverflowError.",
+        "basis": "existing_code",
+        "evidence": "utils.parse_rect in qutebrowser/utils/utils.py does `try: rect = QRect(x, y, w, h) except OverflowError as e: raise ValueError(e)`. PyQt5 raises OverflowError for ints that don't fit a C int. The description says the function signals unparseable input by raising ValueError.",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_qutebrowser__qutebrowser-85b867fe8d4378c8e371f055c70452f546055854-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt1-1118132132/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name parse_point",
+        "located in qutebrowser/utils/utils.py",
+        "signature s: str -> QPoint"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the name, file and signature exactly, and the evidence points to the sibling parse_rect(s: str) -> QRect convention in utils.py.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Function `parse_point` in qutebrowser/utils/utils.py (next to parse_rect), signature: `def parse_point(s: str) -> QPoint:` (QPoint imported from PyQt5.QtCore at top of utils.py). Implementation: `x, y = map(int, s.split(','))`; return QPoint(x, y). Unpacking failures and int() failures raise ValueError.",
+        "basis": "convention",
+        "evidence": "utils.py already has `parse_rect(s: str) -> QRect` at the end of the file, raising ValueError on bad input, with tests in tests/unit/utils/test_utils.py using utils.parse_rect; a sibling helper for QPoint naturally follows (parse_point). The name is not stated in the description, so it is a guess by analogy.",
+        "confidence": 0.6
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "out-of-range values raise ValueError",
+        "no other exception type propagates"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer converts OverflowError to ValueError, following parse_rect's existing pattern, so out-of-range input raises only ValueError as the atom requires.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Out-of-range values should be converted to ValueError, like parse_rect does: wrap `QPoint(x, y)` in `try/except OverflowError as e: raise ValueError(e)`. Callers therefore only ever see ValueError, never OverflowError.",
+        "basis": "existing_code",
+        "evidence": "utils.parse_rect catches OverflowError from the QRect constructor and re-raises ValueError(e). The description says the function should signal invalid input via ValueError. PyQt raises OverflowError for ints exceeding C int range.",
+        "confidence": 0.65
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact name of the new coordinate-string parsing function, in which module file of the qutebrowser codebase should it live, and what is its exact signature (parameter name and type, return type)?",
+  "F4": "How should the coordinate parsing function behave when both values are syntactically valid integers but their magnitude exceeds what a QPoint coordinate can hold — which exception, if any, should callers see in that case?"
+ },
+ "done": true
+}

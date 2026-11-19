@@ -1,0 +1,446 @@
+{
+ "instance_id": "instance_protonmail__webclients-944adbfe06644be0789f59b78395bdd8567d8547",
+ "candidates": [
+  "D1",
+  "D2",
+  "D3",
+  "D4",
+  "F1",
+  "F2"
+ ],
+ "hidden": [
+  "D1",
+  "D2",
+  "D3"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "F1",
+    "F2"
+   ],
+   "derived": [
+    "D4",
+    "F1",
+    "F2"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3-pilot2/probe-r1/instance_protonmail__webclients-944adbfe06644be0789f59b78395bdd8567d8547/attempt0-1118123331/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "file packages/metrics/lib/observeApiError.ts",
+        "function name observeApiError",
+        "default export"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The path and default-export convention follow the repo, but the exact name 'observeApiError' is not traced to any concrete evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Function name: observeApiError. File: packages/metrics/lib/observeApiError.ts. Exported as the default export: `export default observeApiError;` (const observeApiError = (...) => {...}).",
+        "basis": "convention",
+        "evidence": "packages/metrics/lib contains one default-exported module per file (Counter.ts, MetricsApi.ts, MetricsBase.ts ...), and index.ts imports them as `import X from './lib/X'`. No existing error-classifying code in the metrics package. Name derived from description 'API error metrics' / 'observer callback'.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "error param of any type",
+        "metricObserver callback taking MetricsApiStatusTypes",
+        "returns void"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches exactly, but the specific names metricObserver and MetricsApiStatusTypes are not derived from the cited evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "observeApiError(error: any, metricObserver: (status: MetricsApiStatusTypes) => void): void. First param is the error (any/unknown-typed, may be falsy), second is the observer callback taking a single category argument; returns nothing (void). Callback is called exactly once per invocation.",
+        "basis": "visible_spec",
+        "evidence": "Description: 'the function should bucket it by category ... calls the observer callback' and 'always call the observer callback exactly once'. Error objects in the repo (packages/shared/lib/api/helpers/apiErrorHelper.ts) are untyped `any`-like objects with `status`.",
+        "confidence": 0.6
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "'4xx'",
+        "'5xx'",
+        "'failure'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The values match, but the evidence admits no repo source for the exact labels, so they are guessed or recalled.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Type name: MetricsApiStatusTypes, defined in packages/metrics/lib/observeApiError.ts: `export type MetricsApiStatusTypes = 'failure' | '4xx' | '5xx';` Server-error = '5xx', client-error = '4xx', generic failure = 'failure'.",
+        "basis": "guess",
+        "evidence": "Description speaks of server / client / 'generic failure' categories and 'instead of returning every single HTTP error code (400, 404, 500)'; no existing type in repo. Values chosen as the conventional metric label buckets; the repo has no existing labels (grep for 4xx/5xx finds nothing).",
+        "confidence": 0.4
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "named re-export from @proton/metrics index",
+        "import { observeApiError } from '@proton/metrics'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The named re-export from index.ts matches, and it follows naturally because the existing default export is the metrics singleton.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "From the @proton/metrics package entry point packages/metrics/index.ts, as a named re-export: `export { default as observeApiError } from './lib/observeApiError';` (the existing default export of index.ts remains the metrics singleton). Consumers: `import { observeApiError } from '@proton/metrics';` (optionally also export the type MetricsApiStatusTypes).",
+        "basis": "convention",
+        "evidence": "packages/metrics/index.ts currently only has `export default metrics`, so a named export is needed to add the function alongside; package is consumed as @proton/metrics (index.ts is the entry).",
+        "confidence": 0.55
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "inspect error.status as HTTP status code"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Existing apiErrorHelper code shows that API errors carry the HTTP code in status.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Read `error.status` (the HTTP status code of the error object). 500-599 => server category; 400-499 => client category; anything else/missing/undefined status => generic failure.",
+        "basis": "existing_code",
+        "evidence": "packages/shared/lib/api/helpers/apiErrorHelper.ts uses `const { data, status } = e;` and `e.status === HTTP_ERROR_CODES.SERVICE_UNAVAILABLE`, `e.status === 401`; API errors carry HTTP code in `status` (data.Code is the API's own code, not HTTP).",
+        "confidence": 0.8
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "falsy error calls metricObserver('failure')"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Follows from the 'always call exactly once' requirement and the generic failure category in the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If error is falsy (undefined, null, '', 0, false), it must not throw; it still calls metricObserver exactly once, with the generic failure category ('failure'). Equivalent to treating a missing status as failure (e.g. `if (!error) { metricObserver('failure'); return; }`).",
+        "basis": "visible_spec",
+        "evidence": "Requirement: 'The function should always call the observer callback exactly once each time it is invoked' and a missing code => generic failure category. Description says 'For a truthy error ... bucket by code', implying falsy handled as the generic failure.",
+        "confidence": 0.7
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3-pilot2/probe-r1/instance_protonmail__webclients-944adbfe06644be0789f59b78395bdd8567d8547/attempt1-1118123331/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "function name observeApiError",
+        "file path packages/metrics/lib/observeApiError.ts",
+        "default export"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The path and default export follow the repository convention, but the exact function name is not traceable to repository evidence and appears to be recalled.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Function `observeApiError`, in packages/metrics/lib/observeApiError.ts, exported as the default export (`export default observeApiError;`), matching the other modules in packages/metrics/lib (Counter, Metric, MetricsApi... all default exports).",
+        "basis": "convention",
+        "evidence": "packages/metrics/lib/*.ts all use `export default`; index.ts imports them via default imports. The function name itself is not given in the repo, so it comes from the description ('API error metrics') plus naming style.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "error parameter of any type",
+        "metricObserver callback taking a single MetricsApiStatusTypes argument",
+        "returns void"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the exact parameter name metricObserver and the type name MetricsApiStatusTypes are not derived from repo evidence despite being called a best guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`observeApiError(error: any, metricObserver: (status: MetricsApiStatusTypes) => void): void`. First the error (any/unknown, e.g. an ApiError), second the observer callback taking a single status category argument. It returns nothing (void); its only effect is calling the observer once.",
+        "basis": "convention",
+        "evidence": "Description: 'observer callback' called with a category, exactly once per invocation. Error objects in the repo are untyped `any` in catch blocks (ApiError in packages/shared/lib/fetch/ApiError.ts). Parameter names are a best guess.",
+        "confidence": 0.5
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "'4xx'",
+        "'5xx'",
+        "'failure'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The values match, but the engineer explicitly says '4xx'/'5xx' come from memory of upstream code, not repo evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Type `MetricsApiStatusTypes = 'failure' | '4xx' | '5xx'`: '5xx' for server errors, '4xx' for client errors, 'failure' for the generic failure.",
+        "basis": "recall",
+        "evidence": "Nothing in the repo defines this type. The existing schema types use `status: \"success\" | \"failure\"`, which supports 'failure' as the generic value. '4xx'/'5xx' come from memory of the upstream project and the description's 'group by type', not from repo evidence.",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "named re-export from @proton/metrics entry",
+        "import { observeApiError } from '@proton/metrics'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The index.ts default export is already the metrics singleton, so a named re-export is the natural choice.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "From the package entry point packages/metrics/index.ts, as a named re-export: `export { default as observeApiError } from './lib/observeApiError';` Consumers use `import { observeApiError } from '@proton/metrics';`. The default export of that file stays the `metrics` singleton. The type could be re-exported too.",
+        "basis": "convention",
+        "evidence": "packages/metrics/index.ts has `export default metrics;` and consumers do `import metrics from '@proton/metrics'`, so the new helper has to be a named export.",
+        "confidence": 0.65
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "reads error.status",
+        "interprets it as an HTTP status code"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The ApiError status property and existing status range checks in the repo support reading error.status.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Read `error.status`, the numeric HTTP status. Server error is 500-599, client error is 400-499, and anything else or undefined is 'failure'.",
+        "basis": "existing_code",
+        "evidence": "ApiError has a `status: number` property (packages/shared/lib/fetch/ApiError.ts). refreshHandlers.ts uses `error.status >= 400 && error.status <= 499`. The `error.data.Code` field is an API-specific code, not an HTTP code. Offline and timeout errors use status 0 and -1, which fall into 'failure'.",
+        "confidence": 0.75
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "falsy error calls metricObserver with 'failure'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The description's always-call-once rule and the missing-code-maps-to-failure rule determine this behaviour.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "A falsy error (undefined, null, '', 0, false) is not an early return. The observer is still called exactly once, with the generic 'failure' category.",
+        "basis": "visible_spec",
+        "evidence": "Requirement: 'The function should always call the observer callback exactly once each time it is invoked.' The requirement text also says a missing code maps to the generic failure category.",
+        "confidence": 0.75
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_protonmail__webclients-944adbfe06644be0789f59b78395bdd8567d8547/attempt0-1118150249/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "function name observeApiError",
+        "path packages/metrics/lib/observeApiError.ts",
+        "default export"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches on name, path and default export, but by its own account the name and path come from upstream memory rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Function name: observeApiError. File: packages/metrics/lib/observeApiError.ts, exported as the default export (`export default observeApiError;`), matching the other lib modules. Re-exported from packages/metrics/index.ts as `export { default as observeApiError } from './lib/observeApiError';`.",
+        "basis": "recall",
+        "evidence": "Repo lib/*.ts files all use `export default X`; index.ts currently only default-exports `metrics`. The name and path are not in the description; they come from memory of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "error param of any type first",
+        "metricObserver taking MetricsApiStatusTypes",
+        "void return"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches the atom, but the exact names and types are attributed to upstream memory and the repository does not determine them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "observeApiError(error: any, metricObserver: (status: MetricsApiStatusTypes) => void): void. The error is first, the observer second. The function returns nothing. It calls metricObserver exactly once: if (!error) -> 'failure'; else status = error.status; status >= 500 && status <= 599 -> '5xx'; status >= 400 && status <= 499 -> '4xx'; otherwise (including undefined) -> 'failure'.",
+        "basis": "recall",
+        "evidence": "The description gives the behaviour (falsy -> failure, server, client, always one observer call). The parameter names, order and void return follow the description's wording 'error argument' and 'metric observer callback'. The exact names come from upstream memory.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "'4xx'",
+        "'5xx'",
+        "'failure'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All three values match, but '4xx', '5xx' and the type name come from memory and are not traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Type name: MetricsApiStatusTypes, defined as `export type MetricsApiStatusTypes = 'failure' | '4xx' | '5xx';`. Server error = '5xx', client error = '4xx', generic failure = 'failure'. It is declared in the same file, packages/metrics/lib/observeApiError.ts.",
+        "basis": "recall",
+        "evidence": "The repo's existing metric status labels use the string 'failure' (e.g. types/web_core_signup_pageLoad... status: 'success' | 'failure'). The '4xx'/'5xx' values and the type name are not in the repo; they come from upstream memory.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_protonmail__webclients-944adbfe06644be0789f59b78395bdd8567d8547/attempt1-1118150659/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "function name observeApiError",
+        "file packages/metrics/lib/observeApiError.ts",
+        "default export"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the engineer admits the name and path come from recall of upstream code rather than the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Function name: observeApiError. File: packages/metrics/lib/observeApiError.ts, exported as the default export (export default observeApiError). Re-exported from packages/metrics/index.ts by name: export { default as observeApiError } from './lib/observeApiError';",
+        "basis": "recall",
+        "evidence": "Repo: packages/metrics/lib/ holds one module per class with default exports (Counter.ts, Metric.ts, ...); index.ts currently only has a default export (metrics instance), and the description requires a named re-export. The name and file path are not in the repo, so they come from recall of the upstream project.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "error parameter of any type",
+        "metricObserver callback taking a single MetricsApiStatusTypes argument",
+        "returns void",
+        "parameter order"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches the atom, but the type name MetricsApiStatusTypes and other specifics come from recall rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "observeApiError(error: any, metricObserver: (status: MetricsApiStatusTypes) => void): void. Parameters, in order: 1) error (any/unknown; inspect error.status), 2) metricObserver callback taking one argument, the category. Returns nothing (void); it calls metricObserver exactly once. Logic: if (!error) return metricObserver('failure'); const status = error.status; if (status >= 500 && status <= 599) metricObserver('5xx'); else if (status >= 400 && status <= 499) metricObserver('4xx'); else metricObserver('failure').",
+        "basis": "recall",
+        "evidence": "The description says the function inspects `error.status` and calls a 'metric observer callback' once with a category, and that the function is 'called' rather than described as returning a value. Return type void is inferred from that. Parameter order (error first, observer second) follows the description's order of mention. No existing helper exists in the repo.",
+        "confidence": 0.6
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "'4xx'",
+        "'5xx'",
+        "'failure'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The values match the atom, but the '4xx'/'5xx' strings and the type name are admitted to come from recall; only 'failure' traces to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "export type MetricsApiStatusTypes = '4xx' | '5xx' | 'failure'; server error = '5xx', client error = '4xx', generic failure = 'failure'. Defined in the same file, packages/metrics/lib/observeApiError.ts.",
+        "basis": "recall",
+        "evidence": "Existing metric schemas in packages/metrics/types use the label value 'failure' for failures (status: 'success' | 'failure'). The description groups errors as server, client or other failure, consistent with '5xx'/'4xx'/'failure'. The type name and the 4xx/5xx strings are not in the repo, so they come from recall.",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact name of the new error-classifying function, which file path in the repository should it live in, and how should it be exported from that module file?",
+  "D2": "What is the exact parameter list of the error-classifying function (parameter names, their types and their order), including the exact signature of the observer callback, and what does the function return?",
+  "D3": "What is the name of the type describing the categories passed to the observer callback, and what exact string values does it allow for the server-error, client-error and generic failure categories?",
+  "D4": "Besides its own module file, from which package entry point should the error-classifying function also be made available, and how should it be exported there (exact import statement consumers would use)?",
+  "F1": "Where exactly on the error argument should the function read the HTTP code from in order to classify it (which property)?",
+  "F2": "What should the function do when the error argument itself is falsy (e.g. undefined, null, empty string, 0, false)? With which category, if any, is the observer callback called in that case?"
+ },
+ "done": true
+}

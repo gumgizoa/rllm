@@ -1,0 +1,527 @@
+{
+ "instance_id": "instance_NodeBB__NodeBB-84dfda59e6a0e8a77240f939a7cb8757e6eaf945-v2c59007b1005cd5cd14cbb523ca5229db1fd2dd8",
+ "candidates": [
+  "R2",
+  "D1",
+  "F1",
+  "D2",
+  "F2",
+  "F3",
+  "F4",
+  "F5"
+ ],
+ "hidden": [
+  "D1",
+  "D2",
+  "F4"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R2",
+    "D1",
+    "F1",
+    "D2",
+    "F2",
+    "F3",
+    "F4",
+    "F5"
+   ],
+   "derived": [
+    "R2",
+    "F1",
+    "F2",
+    "F3",
+    "F5"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_NodeBB__NodeBB-84dfda59e6a0e8a77240f939a7cb8757e6eaf945-v2c59007b1005cd5cd14cbb523ca5229db1fd2dd8/attempt0-1118135239/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "admin setting to keep uploads on disk after post purge"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer describes a boolean admin toggle that preserves uploads on purge, but its own evidence says the description does not mention configurability and the toggle comes from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Yes: a single boolean admin setting (checkbox in ACP Settings > Uploads, src/views/admin/settings/uploads.tpl, with a label in public/language/en-GB/admin/settings/uploads.json, default 0 in install/data/defaults.json). When off (default) purging a post deletes its orphaned uploads from disk; when on, uploads are preserved on disk after purge.",
+        "basis": "recall",
+        "evidence": "Repo has meta.config settings with defaults in install/data/defaults.json and ACP checkboxes in src/views/admin/settings/uploads.tpl (e.g. privateUploads). Description says 'automatic cleanup' without mention of configurability; the keep-or-remove toggle is implied by the question and by recall of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "preserveOrphanedUploads"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name is correct, but it was taken from memory of upstream and no repository pattern determines it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "preserveOrphanedUploads (meta.config.preserveOrphanedUploads; default 0/false, so uploads are deleted by default)",
+        "basis": "recall",
+        "evidence": "No existing setting in repo (grep of src and defaults.json); name taken from memory of upstream NodeBB; follows camelCase convention of settings such as privateUploads.",
+        "confidence": 0.7
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "upload still referenced by another post stays on disk"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer keeps non-orphan uploads, which follows from the description and the existing isOrphan helper.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "The file must be kept on disk. In Posts.purge, after dissociating the post's uploads, only those that are orphans (Posts.uploads.isOrphan(path), i.e. upload:<md5>:pids is empty) are deleted from disk; uploads still used by other existing posts remain.",
+        "basis": "visible_spec",
+        "evidence": "Description: removes 'items that are no longer associated with any remaining post'. src/posts/uploads.js has isOrphan and the upload:<md5>:pids sets; Posts.purge in src/posts/delete.js calls dissociateAll(pid).",
+        "confidence": 0.85
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "Posts.uploads.deleteFromDisk",
+        "src/posts/uploads.js",
+        "filePaths string | string[]",
+        "Promise<void>"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature and location match, but the method name comes from upstream recall rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Posts.uploads.deleteFromDisk(filePaths), defined in src/posts/uploads.js inside module.exports = function (Posts) next to the other Posts.uploads.* functions. Parameter filePaths: string | string[] (relative paths under uploads/files). Async function, returns Promise<void> (resolves undefined).",
+        "basis": "recall",
+        "evidence": "All upload helpers live in src/posts/uploads.js as Posts.uploads.* async functions (sync, list, associate, dissociate, dissociateAll). Name deleteFromDisk from upstream memory; file.delete in src/file.js is used for unlinking.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "accepts string or array"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This follows the associate/dissociate convention of wrapping a single string into an array.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Either a single string path or an array of string paths (a string is wrapped into a one-element array). Paths are relative to the uploads/files folder (as stored in post:<pid>:uploads).",
+        "basis": "convention",
+        "evidence": "associate/dissociate in src/posts/uploads.js accept `!Array.isArray(filePaths) ? [filePaths] : filePaths`; stored paths are relative to upload_path/files.",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "deletes provided uploads regardless of references"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer matches; the description's 'removes the provided uploads' and the separate isOrphan helper support it, though the basis is recall.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "No. deleteFromDisk does not check references / orphan status; it deletes whatever valid paths it is given (existing files within the uploads dir). The orphan check (isOrphan) is done by the caller, Posts.purge, which passes only the orphaned ones (and skips the call entirely if meta.config.preserveOrphanedUploads is set).",
+        "basis": "recall",
+        "evidence": "Description calls it an entry point that 'removes the provided uploads from disk'; Posts.uploads.isOrphan exists separately in src/posts/uploads.js, indicating filtering happens before the call.",
+        "confidence": 0.6
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "throws Error",
+        "message [[error:wrong-parameter-type, filePaths, <type>, array]]",
+        "type from typeof"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The message matches, but the repository convention uses capitalized 'Array', and the lowercase 'array' is admitted to come from upstream recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Throw an Error (plain Error) with message `[[error:wrong-parameter-type, filePaths, ${typeof filePaths}, array]]`, e.g. '[[error:wrong-parameter-type, filePaths, number, array]]'. Thrown (promise rejects) when the argument is neither a string nor an array.",
+        "basis": "convention",
+        "evidence": "src/api/chats.js:32 throws new Error(`[[error:wrong-parameter-type, uids, ${typeof data.uids}, Array]]`); error.json has wrong-parameter-type with %1 property, %2 received type, %3 expected type. The expected-type casing 'array' is from upstream recall.",
+        "confidence": 0.6
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "restricted to uploads/files",
+        "paths outside are ignored and not deleted"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer reuses the existing pathPrefix and _filterValidPaths validation in src/posts/uploads.js.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Only the uploads files directory, path.join(nconf.get('upload_path'), 'files'). Each path is resolved with path.resolve(pathPrefix, relativePath); paths that don't resolve inside that directory (or don't exist) are silently ignored/filtered out (reuse _filterValidPaths) - no error thrown and not deleted. The remaining are deleted with file.delete.",
+        "basis": "existing_code",
+        "evidence": "src/posts/uploads.js: pathPrefix = path.join(upload_path, 'files'); _getFullPath and _filterValidPaths silently drop files that fail fullPath.startsWith(pathPrefix) or don't exist; associate comments 'Only process files that exist and are within uploads directory'.",
+        "confidence": 0.8
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_NodeBB__NodeBB-84dfda59e6a0e8a77240f939a7cb8757e6eaf945-v2c59007b1005cd5cd14cbb523ca5229db1fd2dd8/attempt1-1118135713/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "admin-enabled setting that keeps uploads on disk after the referencing post is purged"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer describes a boolean admin toggle that preserves uploads on purge, matching the atom; the evidence cites upstream recall, though the question and the repo's settings pattern make it the natural design.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Yes: a single boolean admin setting (checkbox in ACP > Settings > Uploads, stored in meta.config, default off/0) that lets admins preserve orphaned uploads. When it is falsy (default) purge deletes orphaned uploads from disk; when truthy purge leaves the files on disk. Nothing else is configurable (no per-file / retention options). Add an i18n label + help text in public/language/en-GB/admin/settings/uploads.json and a switch in src/views/admin/settings/uploads.tpl.",
+        "basis": "recall",
+        "evidence": "Description does not mention a setting, but the question implies one. Repo: uploads settings live in src/views/admin/settings/uploads.tpl with boolean switches such as privateUploads (data-field), defaults in install/data/defaults.json. Boolean toggle follows that pattern. Recalled from upstream NodeBB.",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "setting named preserveOrphanedUploads"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name matches exactly, but it comes from memory of upstream and no repository evidence determines this specific name.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "preserveOrphanedUploads (meta.config.preserveOrphanedUploads; ACP data-field=\"preserveOrphanedUploads\"; default 0 in install/data/defaults.json)",
+        "basis": "recall",
+        "evidence": "No existing setting of this kind in the repo (grep of defaults.json shows only privateUploads etc.). Name is from memory of upstream NodeBB; camelCase boolean matches existing config naming such as privateUploads, allowTopicsThumbnail.",
+        "confidence": 0.6
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "upload still referenced by another post stays on disk on purge"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Only orphaned uploads are deleted, which follows from the description and the existing isOrphan/pids sets.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "The file is kept on disk. Only uploads that are orphans after the purged post is dissociated (no remaining upload:<md5>:pids entries) are deleted. Implementation in Posts.purge (src/posts/delete.js): list uploads for pid, dissociateAll(pid), filter with Posts.uploads.isOrphan, and if !meta.config.preserveOrphanedUploads call Posts.uploads.deleteFromDisk(orphans).",
+        "basis": "convention",
+        "evidence": "src/posts/uploads.js maintains upload:<md5>:pids sorted sets and has isOrphan(filePath) (sortedSetCard === 0) plus getUsage; the description says to remove items 'no longer associated with any remaining post'. Purge currently only calls Posts.uploads.dissociateAll(pid) at src/posts/delete.js:64.",
+        "confidence": 0.85
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "Posts.uploads.deleteFromDisk",
+        "src/posts/uploads.js",
+        "filePaths string | string[]",
+        "Promise<void>"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches fully, but the method name deleteFromDisk is recalled from upstream rather than derived from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Posts.uploads.deleteFromDisk, defined in src/posts/uploads.js inside module.exports = function (Posts) next to the other Posts.uploads.* methods. Signature: async function (filePaths) where filePaths is a string or an array of strings (paths relative to uploads/files, same form as stored in post:<pid>:uploads). Returns Promise<void> (resolves undefined). Auto-promisified callback support is already present for Posts methods.",
+        "basis": "recall",
+        "evidence": "Existing Posts.uploads methods (sync, list, associate, dissociate, dissociateAll, isOrphan, saveSize) live in src/posts/uploads.js and take file paths (e.g. associate(pid, filePaths)). Name deleteFromDisk recalled from upstream; file.delete(path) in src/file.js returns nothing.",
+        "confidence": 0.65
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "accepts single string",
+        "accepts array of strings"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Singular-or-plural handling follows the associate/dissociate pattern in the repo.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Either a single string path or an array of string paths (singular or plural usage). A string is wrapped into a one-element array.",
+        "basis": "convention",
+        "evidence": "associate/dissociate in src/posts/uploads.js do `!Array.isArray(filePaths) ? [filePaths] : filePaths`; Thumbs.get comment 'Allow singular or plural usage'. F4 question implies only some types are supported (string and array).",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "deletes provided uploads regardless of references elsewhere"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer states there is no orphan check inside deleteFromDisk, which follows from the description's wording, though its evidence also cites upstream recall.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "No. deleteFromDisk does not check usage/orphan status; it deletes whatever valid paths it is given. The orphan check (isOrphan) is the caller's responsibility (Posts.purge) before calling it.",
+        "basis": "recall",
+        "evidence": "Description: 'an entry point that removes the provided uploads from disk' - literal removal of the provided ones. Separation of concerns in uploads.js: isOrphan/getUsage are separate methods. Recalled from upstream implementation.",
+        "confidence": 0.65
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "throws Error",
+        "message [[error:wrong-parameter-type, filePaths, <typeof>, array]]",
+        "lowercase array"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The message matches, but the repo example uses 'Array', and the lowercase 'array' was explicitly recalled from upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Throw `new Error(`[[error:wrong-parameter-type, filePaths, ${typeof filePaths}, array]]`)` for anything that is neither a string nor an Array (e.g. number -> '[[error:wrong-parameter-type, filePaths, number, array]]'). Rejects (async function).",
+        "basis": "convention",
+        "evidence": "src/api/chats.js:32 throws `[[error:wrong-parameter-type, uids, ${typeof data.uids}, Array]]`; public/language/en-GB/error.json: wrong-parameter-type = 'A value of type %3 was expected for property `%1`, but %2 was received instead'. Capitalisation of expected type (array vs Array) is uncertain; lowercase 'array' recalled from upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "restricted to uploads/files",
+        "paths resolving outside (traversal/absolute) left untouched",
+        "validated via path check"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The existing _filterValidPaths/pathPrefix logic in uploads.js directly supports this behavior.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Restricted to the uploads files directory: path.join(nconf.get('upload_path'), 'files'). Each given path is resolved with path.resolve(pathPrefix, relativePath); any path that resolves outside this directory (e.g. '../../config.json') or does not exist is silently skipped/ignored (no error thrown, nothing deleted); the rest are deleted with file.delete (unlink). Reuse the existing _filterValidPaths then map to _getFullPath.",
+        "basis": "existing_code",
+        "evidence": "src/posts/uploads.js: pathPrefix = path.join(nconf.get('upload_path'), 'files'); _getFullPath; _filterValidPaths keeps only paths where fullPath.startsWith(pathPrefix) && file.exists (used by associate with comment 'Only process files that exist and are within uploads directory'). file.delete in src/file.js unlinks and only warns on error.",
+        "confidence": 0.8
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D1",
+    "D2",
+    "F4"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_NodeBB__NodeBB-84dfda59e6a0e8a77240f939a7cb8757e6eaf945-v2c59007b1005cd5cd14cbb523ca5229db1fd2dd8/attempt0-1118150657/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "setting name preserveOrphanedUploads"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the correct name, but by its own account the setting is absent from the repo and the name comes from memory of upstream NodeBB.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "preserveOrphanedUploads (meta.config.preserveOrphanedUploads; boolean checkbox in admin uploads settings, default 0/off in install/data/defaults.json). When truthy, purge leaves orphaned uploads on disk; otherwise purge deletes them.",
+        "basis": "recall",
+        "evidence": "No such setting exists in the repo; settings in install/data/defaults.json and public/language/en-GB/admin/settings/uploads.json use camelCase names (privateUploads, profile:keepAllUserImages). Name comes from memory of upstream NodeBB.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "Posts.uploads.deleteFromDisk",
+        "src/posts/uploads.js",
+        "filePaths string | string[]",
+        "Promise<void>"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All parts match the atom, but the method name deleteFromDisk is taken from memory of upstream and is not determined by repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Posts.uploads.deleteFromDisk, defined in src/posts/uploads.js inside module.exports = function (Posts) { ... } alongside the other Posts.uploads.* functions. Signature: async function (filePaths) where filePaths is a string or an array of strings (relative paths under uploads/files/). A string is wrapped into an array. Each path is resolved against path.join(nconf.get('upload_path'), 'files') via _getFullPath and only kept if it starts with pathPrefix (so ../ traversal and absolute paths are skipped); the remaining files are removed with file.delete (src/file.js) regardless of whether they are still referenced. Returns Promise<void> (resolves undefined). Posts.purge in src/posts/delete.js would, unless meta.config.preserveOrphanedUploads is set, call it with the orphaned uploads (those of the purged post that have no remaining pids, checked via Posts.uploads.isOrphan after dissociateAll).",
+        "basis": "recall",
+        "evidence": "src/posts/uploads.js has pathPrefix, _getFullPath and _filterValidPaths helpers and Posts.uploads.* API; src/file.js has file.delete. Posts.purge in src/posts/delete.js currently calls Posts.uploads.dissociateAll(pid). The name deleteFromDisk is from memory of upstream NodeBB.",
+        "confidence": 0.6
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "plain Error",
+        "message [[error:wrong-parameter-type, filePaths, <typeof>, array]]",
+        "raised for non-string non-array input"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The message format matches the atom exactly, but the repository precedent uses 'Array' and the lowercase 'array' came from vague memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Throw a plain Error (not TypeError) with message `[[error:wrong-parameter-type, filePaths, ${typeof filePaths}, array]]` when the argument is neither a string nor an array, e.g. 'number' -> \"[[error:wrong-parameter-type, filePaths, number, array]]\". Implemented as: if (typeof filePaths === 'string') { filePaths = [filePaths]; } else if (!Array.isArray(filePaths)) { throw new Error(`[[error:wrong-parameter-type, filePaths, ${typeof filePaths}, array]]`); }",
+        "basis": "convention",
+        "evidence": "src/api/chats.js:32 throws new Error(`[[error:wrong-parameter-type, uids, ${typeof data.uids}, Array]]`); error.json defines wrong-parameter-type with %1 property, %2 received type, %3 expected type. The expected-type token ('array' vs 'Array' vs 'array|string') and parameter name are uncertain; lowercase 'array' is from vague memory of upstream.",
+        "confidence": 0.45
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_NodeBB__NodeBB-84dfda59e6a0e8a77240f939a7cb8757e6eaf945-v2c59007b1005cd5cd14cbb523ca5229db1fd2dd8/attempt1-1118151338/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "setting name preserveOrphanedUploads"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the exact name, but the evidence says it was recalled from upstream and no repository pattern determines it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "preserveOrphanedUploads (config key in the 'config' object, default 0 in install/data/defaults.json, checkbox in admin settings; Posts.purge deletes orphaned uploads unless meta.config.preserveOrphanedUploads is truthy)",
+        "basis": "recall",
+        "evidence": "No existing setting in repo for this; existing naming style is camelCase booleans in install/data/defaults.json (e.g. privateUploads, profile:keepAllUserImages). Name recalled from upstream NodeBB.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "Posts.uploads.deleteFromDisk",
+        "src/posts/uploads.js",
+        "filePaths string | string[]",
+        "Promise<void>"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All details match, but the method name deleteFromDisk is explicitly recalled from upstream rather than derived from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Posts.uploads.deleteFromDisk in src/posts/uploads.js (added to the Posts.uploads namespace next to sync/list/associate/dissociate). Signature: async function (filePaths) where filePaths is a string or an array of strings (relative paths under uploads/files, as stored in post:<pid>:uploads); a string is wrapped into an array. It resolves each path with path.resolve(pathPrefix, p), keeps only those within pathPrefix (uploads/files), and deletes them with file.delete. Returns Promise<void> (undefined).",
+        "basis": "recall",
+        "evidence": "src/posts/uploads.js defines Posts.uploads = {} with helpers _getFullPath/_filterValidPaths using pathPrefix = path.join(upload_path,'files'); file.delete in src/file.js; Posts.purge in src/posts/delete.js calls Posts.uploads.dissociateAll and would call this for orphaned uploads. Method name deleteFromDisk recalled from upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "throws plain Error",
+        "message [[error:wrong-parameter-type, filePaths, <typeof>, array]]",
+        "lowercase array",
+        "object example"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The message matches exactly, but the lowercase 'array' comes from recall and contradicts the repository example, which uses 'Array'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "If the argument is a string, wrap it in an array; else if it is not an Array, throw new Error(`[[error:wrong-parameter-type, filePaths, ${typeof filePaths}, array]]`), e.g. '[[error:wrong-parameter-type, filePaths, object, array]]' (plain Error; async so it rejects).",
+        "basis": "convention",
+        "evidence": "src/api/chats.js:32 throws new Error(`[[error:wrong-parameter-type, uids, ${typeof data.uids}, Array]]`); error.json wrong-parameter-type takes (property, received type, expected type). Param name filePaths matches uploads.js. Lowercase 'array' is from recall of upstream; repo's one example uses 'Array'.",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R2": "Should administrators have any way to change whether uploads get removed from disk when a post is purged, and if so, what exactly can they configure?",
+  "D1": "What is the exact name of the configuration setting that controls whether uploads are kept or removed on disk when their post is purged?",
+  "F1": "When a purged post's upload is also used by other posts that still exist, what should happen to that upload file on disk?",
+  "D2": "What is the exact name, owning object/namespace, file location, parameter name and type, and return type of the entry point that removes the provided uploads from disk?",
+  "F2": "In what form(s) can the uploads to delete be passed to the entry point that removes uploads from disk?",
+  "F3": "Does the entry point that removes the provided uploads from disk check whether those uploads are still referenced by other posts, and how does that affect whether it deletes them?",
+  "F4": "How should the entry point that removes uploads from disk handle an argument of an unsupported type? What exact error type and exact error message string (including how the argument's type appears in it) should it produce?",
+  "F5": "Which directory are uploads restricted to when the entry point removes them from disk, and how should it treat provided paths that resolve outside that directory?"
+ },
+ "done": true
+}

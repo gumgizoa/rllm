@@ -1,0 +1,535 @@
+{
+ "instance_id": "instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+ "candidates": [
+  "F1",
+  "D1",
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "D4",
+  "D5",
+  "D6"
+ ],
+ "hidden": [
+  "F1"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F1",
+    "D1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "D4",
+    "D5",
+    "D6"
+   ],
+   "derived": [
+    "D1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "D4",
+    "D5",
+    "D6"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt0-1118141408/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "default includes filesystem with searchengines, quickmarks, bookmarks, history",
+        "unconditionally included"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but it explicitly rests on recalling upstream, and nothing in the repository or description requires filesystem to be enabled by default.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "valid_values becomes [searchengines, quickmarks, bookmarks, history, filesystem]. Default becomes [searchengines, quickmarks, bookmarks, history, filesystem] (filesystem appended last, unconditionally; users can remove it). Existing categories keep their order.",
+        "basis": "recall",
+        "evidence": "configdata.yml:1141-1151 has the 4-item default and valid_values. The description does not give the default. Appending the new value last follows the existing order convention. I recall upstream also enabling it by default, so confidence is moderate.",
+        "confidence": 0.5
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "declared in qutebrowser/config/configdata.yml",
+        "type List with valtype String"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The file and the List/String type match and follow the configdata.yml convention for list options.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Declared in qutebrowser/config/configdata.yml, next to completion.open_categories (before downloads.open_dispatcher). Type: `type: {name: List, valtype: String}`, i.e. the config type identifier is `List` with valtype `String`. (Not Directory, so paths like ~ stay unvalidated strings.)",
+        "basis": "convention",
+        "evidence": "The description says 'list of strings'. configdata.yml uses `name: List` with `valtype:` for lists, e.g. completion.web_history.exclude at line 1055. All options live in configdata.yml.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "default is []"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The empty-list default matches and follows the convention of sibling list options.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Default is the empty list: `default: []`.",
+        "basis": "convention",
+        "evidence": "The description gives no default. Similar list options such as completion.web_history.exclude use `default: []`, and no sensible universal paths exist.",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "category always present when enabled",
+        "appears empty with zero rows"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states the category is added unguarded and shown with zero rows, which follows from the description's requirement.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "The Filesystem category is still added to the model whenever 'filesystem' is in open_categories, as a FilePathCategory with zero rows (rowCount() == 0). It is not omitted. The model has no `if paths` guard, unlike quickmarks and bookmarks. The history category is likewise listed with no rows.",
+        "basis": "visible_spec",
+        "evidence": "The requirement says the category must be present whenever filesystem is in open_categories. urlmodel.py guards the other categories on their data being non-empty, but the new one must not be guarded. The _check_completions test helper compares category names, including empty ones.",
+        "confidence": 0.7
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "other categories unaffected",
+        "same entries and shape"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The existing urlmodel structure builds each category independently, so the other categories are unaffected.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "None. Enabling or disabling Filesystem only adds or removes that one category. The other categories (Search engines, Quickmarks, Bookmarks, History) keep their entries, columns and relative order, and the order follows open_categories as before. Filesystem appears at its position in the open_categories list.",
+        "basis": "existing_code",
+        "evidence": "urlmodel.url builds models independently and then adds them in the order of the `categories` list (for category in categories: if category in models). Adding another entry to `models` does not touch the rest.",
+        "confidence": 0.85
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "empty pattern lists exactly favorite_paths",
+        "one row per path",
+        "(path, None, None) shape with path unchanged"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The content and row shape match; the engineer says it is partly recalled, but the description and the list-model design support it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "With an empty pattern, the category contains exactly the configured completion.favorite_paths, in configured order and unfiltered. Each row is a single-column entry: column 0 = the path string as configured, column 1 = None/empty, column 2 = None/empty. With the default empty favorite_paths there are no rows.",
+        "basis": "recall",
+        "evidence": "The description says favorite paths are a way to 'keep a set of frequently used paths within reach'. The model is a QAbstractListModel, so data() returns text only for column 0. _check_completions reads columns 1 and 2 and would get None. Row content is partly recalled.",
+        "confidence": 0.55
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "lists entries directly under the directory",
+        "path is typed pattern plus entry name",
+        "sorted ascending",
+        "columns 1 and 2 None"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The behaviour matches, but the answer admits the form and sorting are recalled rather than determined by the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "For an absolute pattern ending in the separator, e.g. '/home/user/', the category suggests the entries of that directory (os.listdir / Path.iterdir). Each is the full absolute path string, i.e. the directory pattern joined with the entry name, e.g. '/home/user/foo'. Entries are sorted alphabetically (sorted() on the path strings), with no 'file://' prefix, in column 0 only. Columns 1 and 2 are None. For a non-ending-separator absolute pattern, list the parent directory's entries starting with the typed prefix. A non-absolute pattern gives no rows. A missing or unreadable directory gives no rows.",
+        "basis": "recall",
+        "evidence": "The description only says suggestions help the user avoid typing the 'whole path or file:// URL'. The exact form, sorting and column content are not in the repo. The list-model design implies a single text column. Basis is mostly recall, with a language-default sorted() order.",
+        "confidence": 0.45
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "set_pattern(self, val: str) -> None",
+        "recomputes suggested paths from typed text"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name and signature follow the existing set_pattern convention used by the other categories.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "`def set_pattern(self, val: str) -> None:` on FilePathCategory. It recomputes self._paths from the typed text and wraps the change in beginResetModel()/endResetModel(). It has the same name as ListCategory.set_pattern and HistoryCategory.set_pattern, which CompletionModel.set_pattern calls for every category.",
+        "basis": "existing_code",
+        "evidence": "completionmodel.py set_pattern calls cat.set_pattern(pattern) on every category. listcategory.py has `def set_pattern(self, val)`.",
+        "confidence": 0.85
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "data(self, index: QModelIndex, role: int = Qt.DisplayRole) -> Optional[str]",
+        "returns path for display role"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature and behaviour match and follow the Qt API and how CompletionModel uses it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D5",
+        "answer": "`def data(self, index: QModelIndex, role: int = Qt.DisplayRole) -> Optional[str]:` It returns self._paths[index.row()] when role == Qt.DisplayRole and index.column() == 0. Otherwise it returns None (other roles, other columns).",
+        "basis": "convention",
+        "evidence": "Signature of QAbstractListModel.data(index, role=Qt.DisplayRole). completionmodel.data only handles Qt.DisplayRole and returns None otherwise. CompletionModel.data calls cat.data(cat.index(row, col)) for columns 0-2 and expects None for the empty columns.",
+        "confidence": 0.7
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "rowCount(self, parent: QModelIndex = QModelIndex()) -> int",
+        "returns number of path rows"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature and return value match the Qt API convention used in completionmodel.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D6",
+        "answer": "`def rowCount(self, parent: QModelIndex = QModelIndex()) -> int:` It returns 0 if parent.isValid() (a list model has no children), otherwise len(self._paths).",
+        "basis": "convention",
+        "evidence": "Signature of QAbstractListModel.rowCount(parent=QModelIndex()). completionmodel.rowCount uses the same default and calls cat.rowCount() with no arguments, so a default is needed. qtmodeltester requires 0 children for valid parents in a list model.",
+        "confidence": 0.8
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt1-1118135546/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "filesystem included in default alongside the four existing categories",
+        "unconditional inclusion"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but its basis is explicitly a recollection of upstream; nothing in the repository or description it cites requires filesystem in the default.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Default becomes [searchengines, quickmarks, bookmarks, history, filesystem]: the existing four in their current order, with 'filesystem' appended last, unconditionally (no platform/other condition). valid_values becomes [searchengines, quickmarks, bookmarks, history, filesystem].",
+        "basis": "recall",
+        "evidence": "configdata.yml completion.open_categories currently lists the four defaults; description gives no condition. Appending filesystem as the last default is from recollection of upstream; the repo only shows the current four-item default.",
+        "confidence": 0.5
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "declared in qutebrowser/config/configdata.yml",
+        "type List with valtype String"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "It names the correct file and the List/String type, following the description's 'list of strings' and sibling options.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Declared in qutebrowser/config/configdata.yml (next to completion.open_categories), as `completion.favorite_paths:` with type `{name: List, valtype: String}` (List of String; type identifiers 'List' with valtype 'String'). Also documented in doc/help/settings.asciidoc.",
+        "basis": "convention",
+        "evidence": "Description says 'list of strings'; existing similar options (url.yank_ignored_parameters, qt.args) use `name: List` + `valtype: String` in configdata.yml. Directory valtype would also be conceivable but spec says strings.",
+        "confidence": 0.6
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "default is empty list []"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The default matches, and it follows the convention of other List options with no preset values.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Default is the empty list: `default: []`.",
+        "basis": "convention",
+        "evidence": "Other List options with no preset values use default: []; no sensible machine-independent favorite paths exist. Empty pattern then yields no suggestions unless user configures favorites.",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "Filesystem category always present when enabled",
+        "appears as empty category when no matches"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states the category is added unconditionally with zero rows, which follows from the stated requirement.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "The Filesystem category is still added to the model (whenever 'filesystem' is in open_categories) with zero rows; i.e. it is present as an empty category, not omitted. Presence depends solely on the setting, not on matches.",
+        "basis": "visible_spec",
+        "evidence": "Requirement: model exposes category 'Filesystem' iff filesystem is in open_categories. Contrast with other categories in urlmodel.py which are conditional on non-empty data; the path category is dynamic (recomputed in set_pattern) so it must be added unconditionally.",
+        "confidence": 0.75
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "other categories unaffected",
+        "same entries and shape"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "It states there is no effect on other categories, based on how urlmodel.py builds a dict of independent category models.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "No effect: other categories (searchengines, quickmarks, bookmarks, history) and their entries are unchanged; the Filesystem category is just added/omitted, placed in the position given by its index in completion.open_categories (the final loop `for category in categories` orders models).",
+        "basis": "existing_code",
+        "evidence": "urlmodel.py builds a models dict by name and adds them in the order of config categories; adding a 'filesystem' key follows the same pattern and does not touch other entries.",
+        "confidence": 0.8
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "empty pattern lists exactly favorite_paths",
+        "one entry per path",
+        "path unchanged in first column",
+        "other columns None"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "Listing exactly the favorite paths with only column 0 populated is equivalent to (path, None, None) rows, and the description motivates it, though the engineer partly cites recollection.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "With an empty pattern the category contains exactly the configured completion.favorite_paths entries (in configured order; none if the list is empty). Each row has a single column (column 0) holding the path string itself; no description/other columns (columnCount of the list model is 1; data for other columns/roles returns None).",
+        "basis": "recall",
+        "evidence": "Description: 'a way to keep a set of frequently used paths within reach' via favorite_paths. QAbstractListModel is single column. Exact ordering from recollection of upstream implementation.",
+        "confidence": 0.55
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "entries directly under the directory",
+        "sorted ascending",
+        "path is typed pattern plus entry name",
+        "no other column data"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "Sorted full paths of the directory's entries with a single populated column match the atom, and this is the natural implementation of the described behaviour, although the engineer cites recollection of upstream.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "It suggests the entries of that directory (glob of the escaped directory path + '*'), as full absolute path strings (directory + entry name, no trailing slash added), sorted alphabetically (sorted() on the strings). One column: column 0 = the full path; nothing in other columns. If the input starts with 'file:///' the prefix is stripped before globbing; non-absolute patterns give no rows; '~' is expanded.",
+        "basis": "recall",
+        "evidence": "Nothing in the repo; derived from the description (absolute directory path ending with a separator) and recollection of glob-based upstream implementation.",
+        "confidence": 0.45
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "set_pattern(self, val: str) -> None",
+        "recomputes suggested paths"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature matches, and it follows from CompletionModel calling set_pattern on every category.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "def set_pattern(self, val: str) -> None  -- recomputes self._paths (wrapped in beginResetModel()/endResetModel()), same name as ListCategory.set_pattern which CompletionModel.set_pattern calls on every category.",
+        "basis": "existing_code",
+        "evidence": "completionmodel.py line ~175-184 calls cat.set_pattern(pattern) on each category; ListCategory.set_pattern(self, val).",
+        "confidence": 0.85
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "data(self, index: QModelIndex, role: int = Qt.DisplayRole) -> Optional[str]",
+        "returns path for display role"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature and behaviour match, following the Qt API and the existing data() in completionmodel.py.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D5",
+        "answer": "def data(self, index: QModelIndex, role: int = Qt.DisplayRole) -> Optional[str]: returns self._paths[index.row()] when role == Qt.DisplayRole and index.column() == 0; returns None for any other role/column.",
+        "basis": "convention",
+        "evidence": "Qt QAbstractItemModel.data(index, role=Qt.DisplayRole) signature, as used in completionmodel.py data(self, index, role=Qt.DisplayRole); repo uses type hints.",
+        "confidence": 0.65
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "rowCount(self, parent: QModelIndex = QModelIndex()) -> int",
+        "returns number of paths"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature and return value match the standard list-model idiom shown in completionmodel.py.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D6",
+        "answer": "def rowCount(self, parent: QModelIndex = QModelIndex()) -> int: returns 0 if parent.isValid() else len(self._paths).",
+        "basis": "convention",
+        "evidence": "completionmodel.py rowCount(self, parent=QModelIndex()); standard Qt list model idiom.",
+        "confidence": 0.7
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F1"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt0-1118152432/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "filesystem included in default alongside searchengines, quickmarks, bookmarks, history",
+        "unconditional inclusion"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer states that filesystem is unconditionally part of the default alongside the other four categories, which matches the atom, but the engineer says this choice comes from memory of upstream and not from evidence in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Default of completion.open_categories becomes [searchengines, quickmarks, bookmarks, history, filesystem] (existing four in existing order, with filesystem appended last), unconditionally (no condition; it is always in the default). valid_values becomes [searchengines, quickmarks, bookmarks, history, filesystem].",
+        "basis": "recall",
+        "evidence": "Current configdata.yml (line ~1141) default is [searchengines, quickmarks, bookmarks, history] and valid_values lists the same four; the description does not state the default or any condition. Categories are shown in list order (urlmodel.py loops over `categories`), so appending keeps existing order. Choice of including filesystem in the default is from memory of upstream, not from repo evidence; the visible description alone would also be consistent with leaving the default unchanged.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt1-1118145858/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "filesystem included in the default alongside searchengines, quickmarks, bookmarks, history",
+        "inclusion is unconditional"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer states the default includes filesystem unconditionally, which matches the atom; however, the engineer admits the description does not give the new default and relies on recall of upstream, so the evidence does not determine the inclusion.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Default of completion.open_categories becomes, in this order: [searchengines, quickmarks, bookmarks, history, filesystem]. filesystem is appended last, unconditionally (no platform or other condition). valid_values becomes [searchengines, quickmarks, bookmarks, history, filesystem]. The new completion.favorite_paths option (List/String, default []) is added separately.",
+        "basis": "recall",
+        "evidence": "configdata.yml line 1141-1151 currently has default searchengines, quickmarks, bookmarks, history, and valid_values lists the same four. The description does not state the new default. Appending filesystem at the end follows the existing pattern, where the list order is the display order. It also fits the description's wish to let users choose where filesystem sits. Putting it last is from recall of upstream. The existing tests set their own option, so they do not constrain the default.",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F1": "What exactly should the default value of `completion.open_categories` be after this change (the full list and its order), and under which conditions, if any, does `filesystem` belong in that default?",
+  "D1": "In which file is the `completion.favorite_paths` option declared, and what exact config type identifier should it be declared with?",
+  "F2": "What is the default value of the `completion.favorite_paths` option?",
+  "F3": "When `filesystem` is enabled in `completion.open_categories` but nothing matches the current input, how should the `Filesystem` category be represented in the URL completion model?",
+  "F4": "What effect, if any, should enabling or disabling the `Filesystem` category have on the other categories the `:open` completion model exposes and on their entries?",
+  "F5": "When the completion search pattern is empty, what exactly should the `Filesystem` category contain, and what is the exact shape of each row (which columns and what values in each)?",
+  "F6": "When the completion search pattern is an absolute directory path ending with a path separator, what exactly should the `Filesystem` category suggest, in what order, and what is the exact form and column content of each suggested row?",
+  "D4": "What is the exact name and signature (parameters, types, return) of the `FilePathCategory` method that receives the user's typed text and recomputes the suggested paths?",
+  "D5": "What is the exact signature (parameter names, types, defaults and return type) of the `FilePathCategory` method that returns a row's data as required by `QAbstractListModel`, and what does it return for which role?",
+  "D6": "What is the exact signature (parameter names, types, defaults and return type) of the `FilePathCategory` method that reports how many rows the category has, as required by `QAbstractListModel`, and what does it return?"
+ },
+ "done": true
+}

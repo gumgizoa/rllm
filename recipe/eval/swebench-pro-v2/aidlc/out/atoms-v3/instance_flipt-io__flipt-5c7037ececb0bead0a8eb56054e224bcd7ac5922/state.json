@@ -1,0 +1,305 @@
+{
+ "instance_id": "instance_flipt-io__flipt-5c7037ececb0bead0a8eb56054e224bcd7ac5922",
+ "candidates": [
+  "R2",
+  "D1",
+  "D2",
+  "D3",
+  "F2",
+  "D4"
+ ],
+ "hidden": [],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R2",
+    "D1",
+    "D2",
+    "D3",
+    "F2",
+    "D4"
+   ],
+   "derived": [
+    "R2",
+    "D1",
+    "D2",
+    "D3",
+    "F2",
+    "D4"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-5c7037ececb0bead0a8eb56054e224bcd7ac5922/attempt0-1118125908/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "log.encoding key in config.yml",
+        "FLIPT_LOG_ENCODING env var",
+        "values console and json"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom exactly, and the key and env var name follow from the existing log.level/log.file keys and the FLIPT prefix with its replacer.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Config file key `log.encoding` (YAML: `log:\\n  encoding: json`), constant `logEncoding = \"log.encoding\"`; env var FLIPT_LOG_ENCODING (prefix FLIPT, '.' replaced by '_'). Accepted values: \"console\" and \"json\"; default \"console\" when omitted.",
+        "basis": "convention",
+        "evidence": "config/config.go: logLevel=\"log.level\", logFile=\"log.file\"; Load uses viper.SetEnvPrefix(\"FLIPT\") with '.'->'_' replacer, so FLIPT_LOG_LEVEL style is used (examples/*/docker-compose.yml). Description says values console/json.",
+        "confidence": 0.9
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "exported LogEncoding type",
+        "config/config.go",
+        "maps console/json strings to constants"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name and location match, and they follow from the CacheBackend/DatabaseProtocol convention and the field naming.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "`LogEncoding`, defined as `type LogEncoding uint8` in package config, file config/config.go (next to LogConfig, same pattern as CacheBackend/DatabaseProtocol).",
+        "basis": "convention",
+        "evidence": "config/config.go defines CacheBackend uint8 and DatabaseProtocol uint8 enums in the same file with String() and string maps.",
+        "confidence": 0.8
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "LogEncodingConsole",
+        "LogEncodingJSON",
+        "type LogEncoding"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Both names match, following the type-prefix plus value pattern; JSON in all caps is the Go initialism convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`LogEncodingConsole` and `LogEncodingJSON`, both of type LogEncoding, declared as `const ( _ LogEncoding = iota; LogEncodingConsole; LogEncodingJSON )` so zero is reserved.",
+        "basis": "convention",
+        "evidence": "Pattern `_ CacheBackend = iota; CacheMemory; CacheRedis` in config.go; description requires console before json with zero reserved. Naming follows LogEncoding prefix; the exact JSON casing is a guess.",
+        "confidence": 0.7
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "String method",
+        "receiver e LogEncoding",
+        "no params, returns string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature matches exactly, and the sibling enums' String methods show the same pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "`func (e LogEncoding) String() string` returning logEncodingToString[e] (map LogEncoding->string); plus a parse map stringToLogEncoding used in Load.",
+        "basis": "existing_code",
+        "evidence": "CacheBackend.String(), DatabaseProtocol.String(), Scheme.String() all use value receiver, no params, return string via lookup map.",
+        "confidence": 0.85
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "console for LogEncodingConsole",
+        "json for LogEncodingJSON"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The returned strings match, and they follow from the description's values.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "LogEncodingConsole.String() == \"console\"; LogEncodingJSON.String() == \"json\" (lowercase).",
+        "basis": "visible_spec",
+        "evidence": "Description: string value (\"console\" or \"json\") maps to the constants; existing enums use lowercase strings.",
+        "confidence": 0.93
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "Encoding field",
+        "type LogEncoding",
+        "on LogConfig"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The field name and type match, following the LogConfig fields and the config key name.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "Field `Encoding LogEncoding` on LogConfig with tag `json:\"encoding,omitempty\"`; Default() sets Encoding: LogEncodingConsole; Load sets cfg.Log.Encoding = stringToLogEncoding[viper.GetString(logEncoding)] when viper.IsSet.",
+        "basis": "convention",
+        "evidence": "LogConfig has Level and File fields with json tags in config/config.go; config key is log.encoding so field name Encoding follows.",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-5c7037ececb0bead0a8eb56054e224bcd7ac5922/attempt1-1118130334/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "log.encoding key in config.yml",
+        "FLIPT_LOG_ENCODING env var",
+        "values console and json"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and it is derived from the existing viper prefix/replacer and log.* key conventions plus the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Config file key `log.encoding` (YAML: `log:\n  encoding: json`), constant `logEncoding = \"log.encoding\"`; environment variable `FLIPT_LOG_ENCODING` (via existing FLIPT prefix and '.'->'_' replacer). Accepted values: \"console\" (default) and \"json\".",
+        "basis": "existing_code",
+        "evidence": "config/config.go Load(): viper.SetEnvPrefix(\"FLIPT\"), key replacer '.'->'_', AutomaticEnv; existing keys log.level/log.file follow the same pattern (FLIPT_LOG_LEVEL). Description says values console/json.",
+        "confidence": 0.9
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "exported LogEncoding type",
+        "config package config/config.go",
+        "maps console/json to constants"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The type name, file and mapping follow the CacheBackend/DatabaseProtocol convention, which the evidence shows.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "`LogEncoding`, defined as `type LogEncoding uint8` in package config, file config/config.go (next to LogConfig).",
+        "basis": "convention",
+        "evidence": "Analogous typed enums CacheBackend (uint8), DatabaseProtocol (uint8) live in config/config.go with `_ T = iota` pattern and string<->enum maps.",
+        "confidence": 0.8
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "LogEncodingConsole",
+        "LogEncodingJSON",
+        "type LogEncoding"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The constant names follow the sibling naming pattern (CacheMemory, DatabaseSQLite) with the Go initialism for JSON.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`LogEncodingConsole` and `LogEncodingJSON`, both of type `LogEncoding`, declared as `const ( _ LogEncoding = iota; LogEncodingConsole; LogEncodingJSON )`.",
+        "basis": "convention",
+        "evidence": "Naming pattern CacheMemory/CacheRedis, DatabaseSQLite; requirement says console precedes json and zero value is reserved (the `_ = iota` pattern). Go naming for JSON initialism gives JSON.",
+        "confidence": 0.75
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "String method",
+        "receiver e LogEncoding",
+        "no params",
+        "returns string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The method signature matches exactly and follows the sibling String() methods.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "`func (e LogEncoding) String() string` with value receiver, no params, returning string; implemented as `return logEncodingToString[e]` with maps `logEncodingToString` and `stringToLogEncoding`.",
+        "basis": "convention",
+        "evidence": "CacheBackend.String(), DatabaseProtocol.String(), Scheme.String() all use value receiver and lookup in a *ToString map.",
+        "confidence": 0.85
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "console for LogEncodingConsole",
+        "json for LogEncodingJSON"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The returned strings match the description's values.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "LogEncodingConsole.String() returns \"console\"; LogEncodingJSON.String() returns \"json\".",
+        "basis": "visible_spec",
+        "evidence": "Description: string values \"console\" or \"json\" map to constants; existing maps use the same strings as config values.",
+        "confidence": 0.93
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "Encoding field",
+        "type LogEncoding",
+        "on LogConfig"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The field name and type match and follow the CacheConfig.Backend pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "Field `Encoding LogEncoding` with tag `json:\"encoding,omitempty\"` on LogConfig; Default() sets `Encoding: LogEncodingConsole`; Load sets `cfg.Log.Encoding = stringToLogEncoding[viper.GetString(logEncoding)]` when viper.IsSet(logEncoding).",
+        "basis": "convention",
+        "evidence": "LogConfig has Level/File with json tags in config/config.go; CacheConfig.Backend CacheBackend `json:\"backend,omitempty\"` is the analogous typed field; Default() in config.go sets Log defaults.",
+        "confidence": 0.88
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R2": "Through which exact configuration-file key and which exact environment variable name should an operator set the log output format, and which values are accepted?",
+  "D1": "What is the exact name of the new typed representation of the log encoding, what kind of Go type should it be, and in which package and file should it be defined?",
+  "D2": "What are the exact exported names of the two constants representing the console and json encodings, and what type do they have?",
+  "D3": "What method, if any, should the log encoding type expose to convert a value to text? Please give its exact name, receiver, parameters and return type.",
+  "F2": "What exact string should the encoding type's string-conversion method return for the console constant, and what exact string for the json constant?",
+  "D4": "What is the exact name and type of the field on `LogConfig` that holds the configured log encoding?"
+ },
+ "done": true
+}

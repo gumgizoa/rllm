@@ -1,0 +1,71 @@
+{
+  "dataset_name": "swebenchpro_v2_feat",
+  "model": "openai/claude-sonnet-5-5",
+  "agent": "aidlc_exp.harness:AidlcOpenHandsHarness",
+  "score": 0.0,
+  "total": 7,
+  "correct": 0,
+  "errors": 0,
+  "timestamp": "20261118_155909",
+  "signal_averages": {},
+  "attempts": 1,
+  "pass_at": {},
+  "items": [
+    {
+      "idx": 0,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 1,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 2,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 3,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 4,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 5,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    },
+    {
+      "idx": 6,
+      "attempt": 0,
+      "reward": 0.0,
+      "is_correct": false,
+      "error": null,
+      "signals": {}
+    }
+  ]
+}

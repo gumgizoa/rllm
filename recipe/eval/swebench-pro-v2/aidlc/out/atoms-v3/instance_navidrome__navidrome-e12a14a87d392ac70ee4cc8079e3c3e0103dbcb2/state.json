@@ -1,0 +1,239 @@
+{
+ "instance_id": "instance_navidrome__navidrome-e12a14a87d392ac70ee4cc8079e3c3e0103dbcb2",
+ "candidates": [
+  "D1",
+  "R3",
+  "D2"
+ ],
+ "hidden": [
+  "D2"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "R3",
+    "D2"
+   ],
+   "derived": [
+    "D1",
+    "R3"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_navidrome__navidrome-e12a14a87d392ac70ee4cc8079e3c3e0103dbcb2/attempt0-1118135710/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "\"channels\" key in the metadata map",
+        "value stored as a string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the \"channels\" key with a stringified count, which follows the bitrate/duration convention and the map[string][]string type shown in ffmpeg.go.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Key \"channels\" (lowercase, like \"duration\"/\"bitrate\"), stored as a one-element string slice holding the decimal integer count: tags[\"channels\"] = []string{\"2\"} for stereo (mono->\"1\", \"5.1\"->\"6\", etc.). Map type is map[string][]string, so the integer is stringified. Parsed in ffmpeg.go parseInfo from the Audio stream line with a regex over the stream line capturing the channel description (mono|stereo|N.N), via a helper that maps the description to a count.",
+        "basis": "convention",
+        "evidence": "scanner/metadata/ffmpeg/ffmpeg.go: tags are map[string][]string, e.g. tags[\"bitrate\"] = []string{match[2]}, tags[\"duration\"]; ffmpeg_test uses HaveKeyWithValue(\"bitrate\", []string{\"192\"}); stream lines like 'Audio: mp3, 44100 Hz, stereo, fltp, 192 kb/s'.",
+        "confidence": 0.8
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "TagLib wrapper must report channels",
+        "\"channels\" entry in the returned map"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names the TagLib wrapper adding a \"channels\" entry via go_map_put_int, which follows the existing bitrate/duration lines.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "The TagLib extractor (scanner/metadata/taglib, taglib_wrapper.cpp) must also report it: add `go_map_put_int(id, (char *)\"channels\", props->channels());` next to the bitrate line, so the map has key \"channels\" with a string value such as []string{\"2\"} (go_map_put_int stringifies ints).",
+        "basis": "existing_code",
+        "evidence": "taglib_wrapper.cpp lines 37-39 put \"duration\" and \"bitrate\" via go_map_put_int from AudioProperties; TagLib AudioProperties has channels(). taglib_test checks HaveKeyWithValue(\"bitrate\", ...).",
+        "confidence": 0.85
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "method name Channels",
+        "returns int",
+        "in scanner/metadata/metadata.go",
+        "defined on Tags"
+       ],
+       "missing": [
+        "pointer receiver t *Tags (answer uses value receiver t Tags)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Name, file and return type match, but the answer specifies a value receiver where the atom requires the pointer receiver *Tags.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`func (t Tags) Channels() int { return t.getInt(\"channels\") }` defined on the value receiver Tags in scanner/metadata/metadata.go, in the \"File properties\" section next to BitRate(). (Optionally mapped in scanner/mapping.go: mf.Channels = md.Channels(), with a Channels field on model.MediaFile.)",
+        "basis": "convention",
+        "evidence": "metadata.go: `func (t Tags) BitRate() int { return t.getInt(\"bitrate\") }` and Duration() in File properties; metadata_test calls m.BitRate(); mapping.go uses md.BitRate().",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_navidrome__navidrome-e12a14a87d392ac70ee4cc8079e3c3e0103dbcb2/attempt1-1118125447/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "key \"channels\" in metadata map",
+        "value stored as string (e.g. []string{\"2\"})"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the \"channels\" key with a string-slice value, following the parser's existing lowercase key and []string convention (e.g. \"bitrate\") and taglib's props->channels().",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Key \"channels\" (lowercase, like \"bitrate\"/\"duration\"), value is a one-element []string holding the decimal integer count, e.g. tags[\"channels\"] = []string{\"2\"} for stereo. In ffmpeg.go, extend the audio Stream regex (bitRateRx / a new channelsRx on `Stream #0:0: Audio: mp3, 44100 Hz, stereo, fltp, 192 kb/s`) to capture the layout word and map via a helper: mono->1, stereo->2, \"5.1\"->6 (e.g. 2.1->3, 4.0->4, 5.1->6, 7.1->8), stored with strconv.Itoa.",
+        "basis": "existing_code",
+        "evidence": "scanner/metadata/ffmpeg/ffmpeg.go parseInfo stores every value as []string under lowercase keys (tags[\"bitrate\"] = []string{match[2]}); ffmpeg_test.go asserts HaveKeyWithValue(\"bitrate\", []string{\"192\"}). Description says stereo -> integer 2. Key name 'channels' is inferred from the naming convention and taglib's props->channels().",
+        "confidence": 0.75
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "TagLib wrapper must report channels",
+        "stored under \"channels\" entry in returned map"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names the TagLib wrapper and adds a \"channels\" entry via go_map_put_int, as the existing bitrate and duration code shows.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "The TagLib extractor (scanner/metadata/taglib/taglib_wrapper.cpp). Right after the bitrate line add: go_map_put_int(id, (char *)\"channels\", props->channels()); so it appears in the returned map as tags[\"channels\"] = []string{\"<n>\"} (go_map_put_int converts the int to a decimal string), same key as ffmpeg.",
+        "basis": "existing_code",
+        "evidence": "taglib_wrapper.cpp lines 37-39 put duration/lengthinmilliseconds/bitrate via go_map_put_int from AudioProperties; taglib_wrapper.go go_map_put_int converts int to string and calls go_map_put_str. metadata.go has only the two parsers ffmpeg and taglib.",
+        "confidence": 0.85
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "method name Channels",
+        "defined on Tags",
+        "returns int",
+        "in scanner/metadata/metadata.go",
+        "returns number of audio channels"
+       ],
+       "missing": [
+        "pointer receiver t *Tags (answer uses value receiver t Tags)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Name, type, return type and file all match, but the answer gives a value receiver where the atom specifies the pointer receiver *Tags.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "func (t Tags) Channels() int { return t.getInt(\"channels\") } -- a value-receiver method on metadata.Tags, in scanner/metadata/metadata.go, in the \"File properties\" block next to Duration()/BitRate(). Returns int (0 if absent). (Optionally also wire through scanner/mapping.go as mf.Channels = md.Channels() with a model.MediaFile.Channels int field, but the accessor asked about is Tags.Channels.)",
+        "basis": "existing_code",
+        "evidence": "metadata.go: `func (t Tags) BitRate() int { return t.getInt(\"bitrate\") }` and Duration() in the File properties section; mapping.go uses md.BitRate() to fill model.MediaFile.",
+        "confidence": 0.8
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D2"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_navidrome__navidrome-e12a14a87d392ac70ee4cc8079e3c3e0103dbcb2/attempt0-1118153247/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "method name Channels",
+        "defined on Tags in scanner/metadata/metadata.go",
+        "returns int",
+        "returns the channel count from metadata"
+       ],
+       "missing": [
+        "receiver must be pointer t *Tags (answer uses value receiver t Tags)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name, file, return type and behaviour match. The receiver form differs: the answer gives a value receiver Tags, which follows the sibling accessors, while the atom requires *Tags.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In scanner/metadata/metadata.go, in the \"File properties\" block next to Duration() and BitRate(): `func (t Tags) Channels() int { return t.getInt(\"channels\") }` - value receiver `Tags`, returns `int`, reads the \"channels\" tag (string parsed with strconv.Atoi via getInt, 0 if absent).",
+        "basis": "existing_code",
+        "evidence": "scanner/metadata/metadata.go: `func (t Tags) BitRate() int { return t.getInt(\"bitrate\") }` and `Duration() float32` are the sibling file-property accessors on value-receiver Tags; getInt parses a string tag to int, matching the description's 'channels' string entry. scanner/mapping.go uses md.BitRate() to fill model.MediaFile; the accessor itself belongs on Tags.",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_navidrome__navidrome-e12a14a87d392ac70ee4cc8079e3c3e0103dbcb2/attempt0-1118155913/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "method name Channels",
+        "defined on Tags in scanner/metadata/metadata.go",
+        "returns int",
+        "returns number of audio channels from metadata"
+       ],
+       "missing": [
+        "pointer receiver t *Tags (answer says value receiver t Tags)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gets the name, file, return type and purpose right, but it specifies a value receiver where the atom requires the pointer receiver *Tags.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In scanner/metadata/metadata.go, in the \"File properties\" block next to BitRate(): `func (t Tags) Channels() int { return t.getInt(\"channels\") }` — value receiver on metadata.Tags, no arguments, returns int (0 when absent/unparseable, via getInt). Tested as m.Channels() == 2 for stereo.",
+        "basis": "existing_code",
+        "evidence": "metadata.go defines file properties as value-receiver Tags methods: `func (t Tags) BitRate() int { return t.getInt(\"bitrate\") }`, Duration() float32. The spec says the parsers store a string under the \"channels\" key, which getInt parses. Tests in metadata_test.go call m.BitRate(), so m.Channels() is the analogous form.",
+        "confidence": 0.85
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "In the FFmpeg-based metadata parser, under which key in the returned metadata map should the detected channel count be stored, and in what value type or format?",
+  "R3": "Besides the FFmpeg-based parser, which other metadata extractor in the repository must also report the channel count, and how should it expose that value in the metadata map it returns?",
+  "D2": "What is the exact public accessor that consuming code should call to get a track's channel count: method name, the type it is defined on, receiver form, return type, and which source file it belongs in?"
+ },
+ "done": true
+}

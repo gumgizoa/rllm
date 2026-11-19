@@ -1,0 +1,423 @@
+{
+ "instance_id": "instance_internetarchive__openlibrary-8a5a63af6e0be406aa6c8c9b6d5f28b2f1b6af5a-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+ "candidates": [
+  "D1",
+  "D2",
+  "F1",
+  "F2",
+  "F3",
+  "F4"
+ ],
+ "hidden": [
+  "D1",
+  "D2"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "D2",
+    "F1",
+    "F2",
+    "F3",
+    "F4"
+   ],
+   "derived": [
+    "F1",
+    "F2",
+    "F3",
+    "F4"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-8a5a63af6e0be406aa6c8c9b6d5f28b2f1b6af5a-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4/attempt0-1118131705/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "partial",
+       "recovered": [
+        "located in scripts/monitoring/utils.py",
+        "constructor takes no input",
+        "jobs registered via scheduled_job",
+        "jobs retrieved via get_job"
+       ],
+       "missing": [
+        "class name OlAsyncIOScheduler (answer says OlBlockingScheduler)",
+        "subclasses an asyncio-based APScheduler scheduler (answer says BlockingScheduler)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer describes the existing blocking scheduler, so the required class name and asyncio base contradict the atom, though the file path, no-arg constructor and registration/lookup methods match.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Class OlBlockingScheduler in scripts/monitoring/utils.py. Constructor takes no arguments besides self (__init__(self)); it calls super().__init__({'apscheduler.timezone': 'UTC'}) and registers job_listener for EVENT_JOB_EXECUTED | EVENT_JOB_ERROR | EVENT_JOB_SUBMITTED. It subclasses apscheduler.schedulers.blocking.BlockingScheduler. Jobs are registered via add_job(...) (overridden so the id defaults to func.__name__) and the @scheduler.scheduled_job(trigger, ...) decorator (which calls add_job); they are looked up with get_job(job_id) and get_jobs(), removed with remove_job(job_id).",
+        "basis": "existing_code",
+        "evidence": "scripts/monitoring/utils.py lines defining OlBlockingScheduler(BlockingScheduler); scripts/monitoring/monitor.py instantiates OlBlockingScheduler() and uses scheduler.scheduled_job / get_jobs; tests/test_utils_py.py uses scheduler.get_job('sample_job').",
+        "confidence": 0.85
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "decorator named limit_server",
+        "takes an allowlist of host patterns and the scheduler",
+        "conditionally registers the job"
+       ],
+       "missing": [
+        "first parameter named allowed_hosts (answer uses allowed_servers)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name, the decorator form and the two-argument structure match, but the first parameter's identifier differs from the atom's allowed_hosts.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A decorator factory (function returning a decorator) named limit_server(allowed_servers: list[str], scheduler: BlockingScheduler), in scripts/monitoring/utils.py. Used as @limit_server([\"ol-web*\", \"ol-covers0\"], scheduler) stacked above @scheduler.scheduled_job(...). The inner decorator(func) checks host and returns func unchanged. (Already exists in repo as un-registering via scheduler.remove_job(func.__name__); I would keep the name/signature.)",
+        "basis": "existing_code",
+        "evidence": "scripts/monitoring/utils.py limit_server; used in monitor.py for every job; tests/test_utils_py.py::test_limit_server.",
+        "confidence": 0.7
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "exact names",
+        "trailing-asterisk prefix wildcards"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Supports exact names and '*' glob patterns via fnmatch, which covers trailing-asterisk prefix matching.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "(1) Exact names, e.g. \"ol-covers0\" or \"ol-www0\"; (2) shell-style glob patterns using '*' wildcard (matched with fnmatch.fnmatch), e.g. \"ol-web*\" or \"allowed-server*\". fnmatch also supports ? and [seq], but the documented form is '*' globbing.",
+        "basis": "existing_code",
+        "evidence": "limit_server docstring: 'Can include `*` for globbing, eg \"ol-web*\"'; uses fnmatch.fnmatch(server, pattern); monitor.py uses [\"ol-web*\", \"ol-covers0\"].",
+        "confidence": 0.85
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "short pattern matches FQDN like ol-web0.us.archive.org"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Stripping the domain so that ol-web0 matches ol-web0.us.archive.org satisfies the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If the hostname ends with \".us.archive.org\", strip the domain: use only the part before the first '.' (hostname.split('.')[0]) as the server name and match the patterns against that short name (so 'ol-web0.us.archive.org' matches allowlist entry 'ol-web0' or 'ol-web*'). Hostnames not ending in .us.archive.org are matched whole (full string).",
+        "basis": "existing_code",
+        "evidence": "utils.py limit_server: `if hostname.endswith(\".us.archive.org\"): server = hostname.split(\".\")[0]`; test case with 'ol-web0.us.archive.org' vs ['ol-web0'].",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "read hostname via os.environ.get",
+        "not socket-based"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "States os.environ.get('HOSTNAME') rather than socket lookups, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "From the HOSTNAME environment variable, read at decoration/registration time via os.environ.get(\"HOSTNAME\") (assert/fail if unset), not socket.gethostname().",
+        "basis": "existing_code",
+        "evidence": "utils.py limit_server uses os.environ.get('HOSTNAME') with assert; monitor.py uses os.getenv('HOSTNAME') and raises ValueError if missing; tests patch os.environ.get; compose sets hostname: $HOSTNAME.",
+        "confidence": 0.8
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "job id defaults to function name",
+        "retrieved via scheduler.get_job('<function name>')"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom's default id and retrieval method exactly.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "The job id defaults to the decorated function's name (func.__name__), because OlBlockingScheduler.add_job uses `id or func.__name__`. It is retrieved with scheduler.get_job('<function_name>') (returns None if not registered on this host), e.g. scheduler.get_job('sample_job').",
+        "basis": "existing_code",
+        "evidence": "OlBlockingScheduler.add_job override ('Override to avoid duplicating the function name everywhere'); test_limit_server asserts scheduler.get_job('sample_job') is not None / is None.",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-8a5a63af6e0be406aa6c8c9b6d5f28b2f1b6af5a-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4/attempt1-1118132117/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "partial",
+       "recovered": [
+        "located in scripts/monitoring/utils.py",
+        "constructor takes no input",
+        "jobs registered via scheduled_job and retrieved via get_job"
+       ],
+       "missing": [
+        "class name OlAsyncIOScheduler (answer says OlBlockingScheduler)",
+        "subclasses an asyncio-based APScheduler scheduler (answer says BlockingScheduler)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names the existing blocking scheduler class and base class, which contradicts the required OlAsyncIOScheduler and asyncio base, though the file path and registration/lookup methods match.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Class OlBlockingScheduler in scripts/monitoring/utils.py. Constructor takes no arguments besides self: OlBlockingScheduler.__init__(self) calls super().__init__({'apscheduler.timezone': 'UTC'}) and adds job_listener for EVENT_JOB_EXECUTED | EVENT_JOB_ERROR | EVENT_JOB_SUBMITTED. It subclasses apscheduler.schedulers.blocking.BlockingScheduler. Jobs are registered via add_job(func, trigger=None, ..., id=None, ...) (overridden so id defaults to func.__name__) and via the @scheduler.scheduled_job('interval', seconds=60) decorator (which calls add_job); looked up with scheduler.get_job(job_id) and scheduler.get_jobs(); removed with remove_job.",
+        "basis": "existing_code",
+        "evidence": "scripts/monitoring/utils.py lines defining OlBlockingScheduler; scripts/monitoring/monitor.py uses it as `scheduler = OlBlockingScheduler()`; tests/test_utils_py.py uses scheduler.get_job('sample_job').",
+        "confidence": 0.9
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "decorator named limit_server",
+        "takes an allowlist and the scheduler"
+       ],
+       "missing": [
+        "first parameter named allowed_hosts (answer says allowed_servers)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The decorator name and its two-argument form match, but the first parameter is named allowed_servers instead of allowed_hosts.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A decorator factory (function returning a decorator) named limit_server in scripts/monitoring/utils.py, with signature limit_server(allowed_servers: list[str], scheduler: BlockingScheduler). It is used as @limit_server([...], scheduler) stacked on top of @scheduler.scheduled_job(...) in monitor.py; the inner decorator(func) returns func unchanged.",
+        "basis": "existing_code",
+        "evidence": "scripts/monitoring/utils.py limit_server(allowed_servers, scheduler) and its use in monitor.py and tests/test_utils_py.py::test_limit_server. The repo already has it (it currently removes the job on non-matching hosts rather than only registering on matching ones); I would keep this name/signature and make it the registration gate.",
+        "confidence": 0.75
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "exact hostname matching",
+        "trailing-asterisk prefix wildcard"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer supports exact names and `*` glob patterns via fnmatch, which covers the required forms.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Two forms: exact hostnames (e.g. \"ol-covers0\", \"ol-www0\") and shell-style glob patterns using `*` (e.g. \"ol-web*\"), matched with fnmatch.fnmatch(server, pattern) against each entry in allowed_servers (any match wins). Other fnmatch syntax (?, [seq]) would work as a side effect.",
+        "basis": "existing_code",
+        "evidence": "limit_server docstring: 'Can include `*` for globbing, eg \"ol-web*\"'; uses fnmatch.fnmatch; monitor.py uses [\"ol-web*\", \"ol-covers0\"].",
+        "confidence": 0.9
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "short pattern ol-web0 matches FQDN ol-web0.us.archive.org"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer strips the FQDN to its first label so that a short pattern matches, as the atom requires.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If the hostname ends with \".us.archive.org\", it is shortened to its first dot-separated label (hostname.split('.')[0], e.g. 'ol-web0.us.archive.org' -> 'ol-web0') before matching, so an allowlist entry 'ol-web0' matches the FQDN. Otherwise the full hostname is used as-is.",
+        "basis": "existing_code",
+        "evidence": "utils.py limit_server: `if hostname.endswith('.us.archive.org'): server = hostname.split('.')[0]`; last case in test_limit_server (ol-web0.us.archive.org vs ['ol-web0']).",
+        "confidence": 0.85
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "hostname read via os.environ.get",
+        "not socket-based"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer reads HOSTNAME via os.environ.get instead of socket lookups, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "From the HOSTNAME environment variable, read at decoration/registration time via os.environ.get(\"HOSTNAME\") (assert it is set; fail fast if missing). Not socket.gethostname().",
+        "basis": "existing_code",
+        "evidence": "utils.py limit_server reads os.environ.get('HOSTNAME') with `assert hostname`; monitor.py uses os.getenv('HOSTNAME') and raises ValueError if unset; compose files set hostname: \"$HOSTNAME\"; tests patch os.environ.get.",
+        "confidence": 0.85
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "job id defaults to function name",
+        "retrieved via scheduler.get_job(function name)"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that the id defaults to func.__name__ and that the job is retrieved with get_job, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "The job id defaults to the decorated function's name (func.__name__), because OlBlockingScheduler.add_job uses `id or func.__name__`. It is retrieved with scheduler.get_job('<function_name>') (e.g. scheduler.get_job('sample_job')), returning a Job on allowed hosts and None on non-allowed hosts; scheduler.get_jobs() lists all.",
+        "basis": "existing_code",
+        "evidence": "utils.py add_job override comment 'avoid duplicating the function name everywhere'; test_limit_server asserts scheduler.get_job('sample_job') is not None / is None; limit_server calls scheduler.remove_job(func.__name__).",
+        "confidence": 0.9
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D1",
+    "D2"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_internetarchive__openlibrary-8a5a63af6e0be406aa6c8c9b6d5f28b2f1b6af5a-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4/attempt0-1118145101/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "partial",
+       "recovered": [
+        "located in scripts/monitoring/utils.py",
+        "constructor takes no input",
+        "jobs registered via scheduled_job",
+        "jobs retrieved via get_job"
+       ],
+       "missing": [
+        "class name OlAsyncIOScheduler (answer says OlBlockingScheduler)",
+        "subclasses an asyncio-based APScheduler scheduler (answer says BlockingScheduler)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer describes the existing blocking scheduler, so its class name and base class contradict the required OlAsyncIOScheduler built on asyncio, though the file path and the registration and lookup API match.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Class OlBlockingScheduler in scripts/monitoring/utils.py. It subclasses apscheduler.schedulers.blocking.BlockingScheduler. Its constructor takes no arguments (__init__(self)); it calls super().__init__({'apscheduler.timezone': 'UTC'}) and adds job_listener for EVENT_JOB_EXECUTED | EVENT_JOB_ERROR | EVENT_JOB_SUBMITTED. It overrides add_job(...) so that id defaults to func.__name__ (id or func.__name__). Jobs are registered via the inherited scheduled_job(trigger, **trigger_args) decorator (e.g. @scheduler.scheduled_job('interval', seconds=60)), which calls add_job, or directly via add_job; they are looked up with scheduler.get_job(job_id) / get_jobs() (and removed with remove_job).",
+        "basis": "existing_code",
+        "evidence": "scripts/monitoring/utils.py lines defining OlBlockingScheduler; scripts/monitoring/monitor.py uses OlBlockingScheduler() with @scheduler.scheduled_job('interval', seconds=60); tests/test_utils_py.py uses scheduler.get_job('sample_job').",
+        "confidence": 0.95
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "name limit_server",
+        "is a decorator",
+        "takes an allowlist of host patterns and the scheduler"
+       ],
+       "missing": [
+        "first parameter named allowed_hosts (answer says allowed_servers)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The decorator name, its kind and its two-argument structure match, but the answer keeps the existing parameter name allowed_servers instead of allowed_hosts.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A decorator factory (function returning a decorator) named limit_server in scripts/monitoring/utils.py, with parameter list (allowed_servers: list[str], scheduler: BlockingScheduler). Usage: @limit_server([\"ol-web*\", \"ol-covers0\"], scheduler) stacked above @scheduler.scheduled_job('interval', seconds=60). It reads os.environ.get(\"HOSTNAME\"), strips a trailing .us.archive.org to the short name, and matches with fnmatch against each pattern; it returns the func unchanged. Existing implementation un-registers non-matching jobs via scheduler.remove_job(func.__name__); the change should make non-matching hosts end up with no job registered (get_job(name) is None) and matching hosts with the job registered under id = function name. Keep the name and signature as-is.",
+        "basis": "existing_code",
+        "evidence": "limit_server(allowed_servers, scheduler) in scripts/monitoring/utils.py, used in monitor.py and imported/tested in tests/test_utils_py.py::test_limit_server (patches os.environ.get).",
+        "confidence": 0.8
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_internetarchive__openlibrary-8a5a63af6e0be406aa6c8c9b6d5f28b2f1b6af5a-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4/attempt1-1118145443/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "none",
+       "recovered": [
+        "defined in scripts/monitoring/utils.py",
+        "constructor takes no arguments",
+        "jobs registered via scheduled_job and looked up via get_job"
+       ],
+       "missing": [
+        "class name OlAsyncIOScheduler",
+        "subclasses an asyncio-based APScheduler scheduler (not BlockingScheduler)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names OlBlockingScheduler subclassing BlockingScheduler, which contradicts the required OlAsyncIOScheduler built on an asyncio scheduler.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Class OlBlockingScheduler in scripts/monitoring/utils.py. Constructor takes no arguments besides self (OlBlockingScheduler()); it calls super().__init__({'apscheduler.timezone': 'UTC'}) and adds job_listener for EVENT_JOB_EXECUTED | EVENT_JOB_ERROR | EVENT_JOB_SUBMITTED. It subclasses apscheduler.schedulers.blocking.BlockingScheduler. Jobs are registered via the inherited scheduled_job(trigger, ...) decorator (e.g. @scheduler.scheduled_job('interval', seconds=60)), which calls the overridden add_job(func, trigger=None, ..., id=None, ...) that defaults id to func.__name__; they are looked up with get_job(job_id) / get_jobs() (and removed with remove_job).",
+        "basis": "existing_code",
+        "evidence": "scripts/monitoring/utils.py defines OlBlockingScheduler(BlockingScheduler) with add_job override using `id or func.__name__`; scripts/monitoring/monitor.py uses scheduler = OlBlockingScheduler() with @scheduler.scheduled_job and scheduler.get_jobs(); tests/test_utils_py.py uses scheduler.get_job('sample_job').",
+        "confidence": 0.93
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "name limit_server",
+        "is a decorator",
+        "takes allowlist of host patterns and scheduler",
+        "conditionally registers the job on the scheduler"
+       ],
+       "missing": [
+        "first parameter named allowed_hosts (answer says allowed_servers)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The construct, name and parameter order match, but the first parameter is named allowed_servers instead of allowed_hosts.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A decorator factory (function returning a decorator): limit_server(allowed_servers: list[str], scheduler: BlockingScheduler), in scripts/monitoring/utils.py. It reads os.environ.get('HOSTNAME'), strips the '.us.archive.org' suffix to get the short name, and matches with fnmatch against each pattern in allowed_servers; if it matches, the job is registered on the scheduler (e.g. scheduler.add_job(func) with id defaulting to func.__name__ via OlBlockingScheduler), otherwise skipped; returns func. Used as @limit_server([\"ol-web*\", \"ol-covers0\"], scheduler) on top of a job function.",
+        "basis": "existing_code",
+        "evidence": "Existing limit_server(allowed_servers, scheduler) in scripts/monitoring/utils.py, imported and used in monitor.py and tests/test_utils_py.py (tests patch os.environ.get). Description only changes it from register-then-remove to conditional registration, so the name/signature is kept.",
+        "confidence": 0.8
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact class name and module file path of the scheduler used for the monitoring jobs? What does its constructor take, what does it subclass, and through which methods are jobs registered and looked up on it?",
+  "D2": "What is the exact name and parameter list of the host-scoping mechanism that conditionally registers a scheduled job, and what kind of construct is it (function, decorator, class, etc.)?",
+  "F1": "Which forms of host patterns must the allowlist support when matching the current hostname, and what exact syntax does each form use?",
+  "F2": "How should an allowlist entry be matched when the current host's name is a fully qualified domain name but the allowlist entry is a shorter name?",
+  "F3": "From which source and by what mechanism should the current host's name be obtained when deciding whether to register a job?",
+  "F4": "When a job is registered on the scheduler through the host-scoping mechanism, what job id does it get by default, and how is it expected to be retrieved from the scheduler afterwards?"
+ },
+ "done": true
+}

@@ -1,0 +1,122 @@
+{
+ "instance_id": "instance_qutebrowser__qutebrowser-96b997802e942937e81d2b8a32d08f00d3f4bc4e-v5fc38aaf22415ab0b70567368332beee7955b367",
+ "candidates": [
+  "D1",
+  "F1"
+ ],
+ "hidden": [
+  "D1",
+  "F1"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "F1"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_qutebrowser__qutebrowser-96b997802e942937e81d2b8a32d08f00d3f4bc4e-v5fc38aaf22415ab0b70567368332beee7955b367/attempt0-1118130502/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "function name parse_duration",
+        "located in qutebrowser/utils/utils.py",
+        "parameter duration: str",
+        "return type int"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the function and parameter names do not follow a pattern shown in the evidence (the engineer calls the parameter name a guess), so they look like recall rather than derivation.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "def parse_duration(duration: str) -> int in qutebrowser/utils/utils.py (module-level function, next to format_seconds). Takes a str, returns an int number of milliseconds, or -1 if invalid. Tests would call utils.parse_duration(...) in tests/unit/utils/test_utils.py.",
+        "basis": "convention",
+        "evidence": "The description gives no name. utils.py already holds the time helper format_seconds(total_seconds: int) -> str, and tests/unit/utils/test_utils.py tests such helpers. The :later command in qutebrowser/misc/utilcmds.py takes ms as int, which fits a millisecond return value. parse_duration is the natural counterpart name. The parameter name 'duration' is a guess.",
+        "confidence": 0.6
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "order of units must not matter",
+        "1h1s and 1s1h give the same result"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer requires a fixed h-m-s order and rejects out-of-order input, which directly contradicts the atom's order-independence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "The units must appear in the fixed order hours, then minutes, then seconds (XhYmZs). Each unit is optional, appears at most once, and is a non-negative integer. Order does not change the sum: the result is (h*3600 + m*60 + s)*1000. Out-of-order input such as '1s1m' or repeated units such as '34ss' does not match the pattern and returns -1. Implement it with one anchored regex, e.g. re.fullmatch(r'(?:(?P<h>[0-9]+)h)?(?:(?P<m>[0-9]+)m)?(?:(?P<s>[0-9]+)s)?', s). A plain digit string is taken as seconds. An empty string or a string with no components returns -1.",
+        "basis": "convention",
+        "evidence": "The description names the format 'XhYmZs' (hours, minutes, seconds) and says malformed unit strings, including duplicate units, must return -1. The examples '1h1m10s' and '10h1m10s' all use h, m, s order. The spec does not say what happens with out-of-order units. A fixed-order regex is the usual way to express XhYmZs, so I'd reject out-of-order input.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_qutebrowser__qutebrowser-96b997802e942937e81d2b8a32d08f00d3f4bc4e-v5fc38aaf22415ab0b70567368332beee7955b367/attempt1-1118132626/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "function name parse_duration",
+        "located in qutebrowser/utils/utils.py",
+        "parameter duration: str",
+        "return type int"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer matches the name, location and signature exactly, but it admits the name was guessed without a repository pattern that would determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Function `parse_duration(duration: str) -> int` in qutebrowser/utils/utils.py (next to format_seconds), tested in tests/unit/utils/test_utils.py as utils.parse_duration. Returns milliseconds, or -1 for invalid input.",
+        "basis": "convention",
+        "evidence": "utils.py holds the generic time helper format_seconds(total_seconds: int) -> str; no existing duration parser in repo; utilcmds.later takes ms: int and checks ms < 0, consistent with -1 sentinel. Description gives no name, so the name parse_duration is inferred.",
+        "confidence": 0.6
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "order of units does not matter",
+        "1h1s and 1s1h give the same result"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer says out-of-order components are invalid and return -1, which contradicts the atom's requirement that order not matter.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Components must appear in fixed order hours, then minutes, then seconds (h before m before s); each is optional but at least one must be present, and each can occur at most once. Regex like ^((?P<hours>\\d+)h)?((?P<minutes>\\d+)m)?((?P<seconds>\\d+)s)?$ (after a plain-digits check ^\\d+$ interpreted as seconds). Order does not change the computation: total ms = (h*3600 + m*60 + s)*1000. Out-of-order input such as '1s1m' or duplicates like '34ss' or '1m1m' is invalid and returns -1; the empty string also returns -1.",
+        "basis": "convention",
+        "evidence": "Description says format 'XhYmZs' and duplicate units ('34ss') must return -1; examples 1h1m10s, 1m1s are all in h-m-s order. Out-of-order handling is not specified in the description; strict ordering is the natural reading of the XhYmZs format.",
+        "confidence": 0.65
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact name of the duration parsing function, which module/file should it live in, and what is its exact signature (parameter name and type, return type)?",
+  "F1": "When a duration string contains several unit components (hours, minutes, seconds), what rule governs the order in which those components may appear, and how does the order affect the computed result?"
+ },
+ "done": true
+}

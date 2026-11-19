@@ -1,0 +1,509 @@
+{
+ "instance_id": "instance_gravitational__teleport-46aa81b1ce96ebb4ebed2ae53fd78cd44a05da6c-vee9b09fb20c43af7e520f57e9239bbcf46b7113d",
+ "candidates": [
+  "R3",
+  "D1",
+  "D2",
+  "D3",
+  "F2",
+  "F5",
+  "F6",
+  "F7"
+ ],
+ "hidden": [
+  "F2",
+  "F5"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R3",
+    "D1",
+    "D2",
+    "D3",
+    "F2",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "derived": [
+    "R3",
+    "D1",
+    "D2",
+    "D3",
+    "F6",
+    "F7"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_gravitational__teleport-46aa81b1ce96ebb4ebed2ae53fd78cd44a05da6c-vee9b09fb20c43af7e520f57e9239bbcf46b7113d/attempt0-1118140436/answers.json",
+     "grades": {
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "MakeTable([]string) keeps existing behavior",
+        "AddRow([]string) keeps existing behavior",
+        "existing callers render unchanged"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer commits to preserving the existing constructor and row-adding behavior, which the existing code and the description support.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "Keep MakeTable(headers []string) Table, MakeHeadlessTable(columnCount int) Table and (*Table).AddRow(row []string) with unchanged signatures and unchanged output for existing callers. MakeTable builds Column{Title: header} for each header (MaxCellLength 0, FootnoteLabel \"\"), so nothing is truncated. MakeHeadlessTable(n) creates n empty-title columns (no truncation). AddRow keeps its current behavior (extra values beyond the number of columns are dropped) but now applies truncation per column (cell longer than MaxCellLength>0 gets truncated text) and updates column width from the rendered (truncated, with ellipsis and label) text, not the original.",
+        "basis": "existing_code",
+        "evidence": "lib/asciitable/table.go: MakeTable, MakeHeadlessTable, AddRow; table_test.go and example_test.go use them; description says columns named only by header have MaxCellLength 0 and empty label and render exactly as given.",
+        "confidence": 0.8
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "package asciitable in lib/asciitable/table.go",
+        "public struct Column",
+        "Title string",
+        "MaxCellLength int",
+        "FootnoteLabel string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The type, file and field names and types all match, and they follow from the described properties and Go naming conventions.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Package asciitable, file lib/asciitable/table.go: `type Column struct { Title string; MaxCellLength int; FootnoteLabel string }` (exported, replacing/alongside the private `column` type which keeps width internally).",
+        "basis": "convention",
+        "evidence": "Existing private type `column` with `title` and `width` is in lib/asciitable/table.go; description names the three properties 'title, maximum cell length, footnote label'.",
+        "confidence": 0.7
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "AddColumn(c Column)",
+        "no return value",
+        "appends column"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature matches the atom and follows the sibling AddRow method style.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "func (t *Table) AddColumn(c Column)  -- pointer receiver, no return value. It appends the column and initializes its width to len(c.Title).",
+        "basis": "convention",
+        "evidence": "AddRow is a pointer-receiver method with no return; description says 'A table should take a configured column'.",
+        "confidence": 0.65
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "AddFootnote(label string, note string)",
+        "no return value",
+        "associates note with label"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature and parameter order match, following the description and the AddRow convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "func (t *Table) AddFootnote(label string, note string)  -- pointer receiver, no return value; stores note in a map label->note (t.footnotes map[string]string, initialised in the constructors).",
+        "basis": "convention",
+        "evidence": "Description: 'explanatory text tied to a footnote label'; mirrors AddRow style (no returns).",
+        "confidence": 0.65
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "first MaxCellLength characters kept",
+        "literal ... appended",
+        "one space then label when label is non-empty",
+        "ends after ... when there is no label"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The format matches exactly, but the engineer admits the ellipsis string and the spacing are guesses not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If maxLen > 0 and len(cell) > maxLen: rendered = cell[:maxLen] + \"...\" and, if the column has a non-empty FootnoteLabel, then + \" \" + label (e.g. \"abcde... *\"). With no footnote label it is just cell[:maxLen] + \"...\" (no trailing space). Cells with len <= maxLen, or any cell when maxLen==0, are unchanged. Byte-length based (len), consistent with existing width calc. Column width = len of the rendered text.",
+        "basis": "convention",
+        "evidence": "Description: width counts 'any ellipsis and label'; cells <= max unchanged; existing code uses len() for widths. Exact ellipsis '...' and single space are my best guess (the spec does not state them).",
+        "confidence": 0.55
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "footnotes printed after the table body",
+        "blank line separator",
+        "format <label> <note>"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The layout matches the atom, but it is explicitly a guess with no repository evidence for the exact format.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Footnotes are printed in AsBuffer after the table body (after writer.Flush(), written straight to the buffer, not through tabwriter). A blank line separates body from footnotes: write \"\\n\" once, then one line per footnote formatted as \"<label> <note>\\n\" (label, single space, note text).",
+        "basis": "guess",
+        "evidence": "Description says nothing can currently be printed beneath the table body and the footnote tells the reader where the full text can be found; format is not given in the repo, chosen as simplest layout.",
+        "confidence": 0.4
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "each referenced label is emitted once",
+        "unreferenced footnotes are omitted"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Both rules match, and they are the natural implementation implied by the description and a label->note map.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Only footnotes whose label was actually referenced by at least one truncated cell are printed (registered but unused footnotes, and labels of columns whose cells were not truncated, are omitted). Each such footnote is printed exactly once, regardless of how many truncated cells reference the label. If no footnote is referenced, no blank line/footnote section is emitted at all. Order: deterministic (e.g. sorted by label or order of first use), not Go map-random.",
+        "basis": "guess",
+        "evidence": "Description: cells within the limit 'render unchanged without an ellipsis or footnote label'; implies label only appears when truncation happens; dedup is natural from a label->note map.",
+        "confidence": 0.55
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "headless tables render without a header row",
+        "excess row values are ignored"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Both rules match, backed by the existing AddRow, IsHeadless and the headless test.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "A table with no header names (all column titles empty; IsHeadless() true) renders only the body rows - no title line and no dashed separator line - exactly as today. A row with more values than configured columns is truncated to the number of columns: extra values are silently dropped (not rendered, don't affect widths, no panic or error), as in the existing AddRow `row[:limit]` and the existing TestHeadlessTable ('three' is dropped).",
+        "basis": "existing_code",
+        "evidence": "lib/asciitable/table.go AddRow (limit := min(len(row), len(t.columns))) and IsHeadless; table_test.go headlessTable expects \"one  two  \" for row {one,two,three}.",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_gravitational__teleport-46aa81b1ce96ebb4ebed2ae53fd78cd44a05da6c-vee9b09fb20c43af7e520f57e9239bbcf46b7113d/attempt1-1118140913/answers.json",
+     "grades": {
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "MakeTable([]string) keeps existing behavior",
+        "AddRow([]string) keeps existing behavior",
+        "existing callers' output unchanged"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that both functions keep their signatures and that output stays byte-identical, which the existing code and tests support.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "Nothing breaks: MakeTable(headers []string) Table and MakeHeadlessTable(columnCount int) Table keep their signatures, and (*Table).AddRow(row []string) keeps its signature. MakeTable builds each column as Column{Title: header} with MaxCellLength 0 and empty FootnoteLabel, so cells are never truncated and widths are as before. MakeHeadlessTable(n) creates n untitled, unbounded columns. AddRow still chops values beyond the column count, and now computes each column's width from the cell text that is actually stored, after truncation (via the column's MaxCellLength) including the ellipsis and label. Truncation is applied in AddRow, so the stored row holds the truncated text. Output for existing callers is byte-identical.",
+        "basis": "existing_code",
+        "evidence": "lib/asciitable/table.go MakeTable/MakeHeadlessTable/AddRow; existing tests TestFullTable and TestHeadlessTable must continue to pass; the description says a column named only by a header leaves max length 0 and an empty label.",
+        "confidence": 0.8
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "package asciitable in lib/asciitable/table.go",
+        "public struct Column",
+        "Title string",
+        "MaxCellLength int",
+        "FootnoteLabel string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The type and field names match exactly and follow from the existing unexported column type and the description's wording.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Package asciitable, file lib/asciitable/table.go (the existing file, replacing the unexported `column` type). Exported type: `type Column struct { Title string; MaxCellLength int; FootnoteLabel string }`. The existing unexported width field stays as an unexported field of Column, or in a separate internal struct.",
+        "basis": "convention",
+        "evidence": "lib/asciitable/table.go has the unexported column{width, title}. The description says a column is configurable with a title, a maximum cell length and a footnote label. Go naming: Title string, MaxCellLength int, FootnoteLabel string.",
+        "confidence": 0.7
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "method AddColumn(c Column)",
+        "no return value",
+        "appends the column"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature matches exactly and follows the AddRow mutator convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "func (t *Table) AddColumn(c Column)  — pointer receiver on Table, takes one Column by value, no return value. It appends the column and sets its width to len(c.Title).",
+        "basis": "convention",
+        "evidence": "Existing mutators such as AddRow(row []string) use a pointer receiver and return nothing. The description says 'A table should take a configured column'.",
+        "confidence": 0.7
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "method AddFootnote(label string, note string)",
+        "no return value",
+        "associates the note with the label"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature, parameter order and types match, following the description's ordering and the existing mutator style.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "func (t *Table) AddFootnote(label string, note string)  — pointer receiver, label first, then note text, no return value. It stores the note in a map keyed by label (the table needs a footnotes map[string]string, initialised in the constructors or lazily).",
+        "basis": "convention",
+        "evidence": "The description says 'explanatory text tied to a footnote label'. It names the label first, then the text. The existing mutator style returns nothing.",
+        "confidence": 0.65
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "first MaxCellLength characters kept",
+        "literal ... appended",
+        "one space then the label when the label is non-empty",
+        "no label gives just ..."
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The format matches the atom, but the engineer admits it comes from recollection of upstream and that the description does not fix it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If MaxCellLength > 0 and len(cell) > MaxCellLength, the cell is rendered as cell[:MaxCellLength] + \"...\" (the first MaxCellLength bytes, then a literal three-dot ASCII ellipsis). If FootnoteLabel is non-empty, a single space and the label follow: cell[:MaxCellLength] + \"...\" + \" \" + FootnoteLabel, e.g. \"This motto is... [*]\". With an empty FootnoteLabel it is just cell[:MaxCellLength] + \"...\", with no trailing space. Cells with len <= MaxCellLength, or in columns with MaxCellLength == 0, are unchanged, with no ellipsis or label.",
+        "basis": "recall",
+        "evidence": "The description requires ellipsis and label to be counted in the width but does not fix the exact format. The format given is my best recollection of how upstream formats it. It uses len() byte lengths, as the existing code does.",
+        "confidence": 0.55
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "footnotes printed after the body",
+        "blank line separator",
+        "format label space note"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The layout matches the atom but is explicitly a guess based on recollection of upstream, not derived from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Footnotes are printed after the table body, once the tabwriter has been flushed. If at least one footnote is to be printed, a single empty line (\"\\n\") separates it from the last body row. Then each footnote gets one line, formatted as label + \" \" + note + \"\\n\", e.g. \"[*] Full motto was truncated, use ... to view.\\n\". The lines are written directly to the output buffer rather than through the tabwriter, so they do not affect column alignment. With no footnotes there is no blank line and no extra output.",
+        "basis": "recall",
+        "evidence": "table.go AsBuffer writes to a bytes.Buffer via a tabwriter, and the description says nothing can currently be printed beneath the body. The exact layout is a guess based on my recollection of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "each referenced label is emitted once",
+        "unreferenced footnotes omitted"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches both rules, inferred reasonably from the purpose of footnotes, and the extra sorting does not contradict the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Only footnotes whose label was actually attached to at least one truncated cell are printed. Registered footnotes that no truncated cell referenced are omitted. A label referenced by several truncated cells is printed exactly once. If several distinct labels are used, print them in a deterministic order, sorted by label.",
+        "basis": "convention",
+        "evidence": "Inferred from the description's goal of telling a reader where the full text can be found. A footnote is only useful when a truncated cell refers to it. Sorting is my own choice to keep the output deterministic.",
+        "confidence": 0.65
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "headless tables render without a header row",
+        "excess row values ignored"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is grounded in the existing IsHeadless/AddRow code and TestHeadlessTable.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "A table with no header names (all column titles empty, so IsHeadless() is true) prints no title row and no dashes separator row. It prints only the body rows and any footnotes. A row with more values than configured columns is chopped to the column count (row[:len(columns)]), so the extra values are dropped and never rendered or counted in any width. This is the existing behaviour: TestHeadlessTable expects \"one  two  \\n1    2    \\n\" for MakeHeadlessTable(2) with 3-value rows. A headless table built via MakeHeadlessTable has columns with MaxCellLength 0 and no truncation. If it is built with AddColumn using empty titles, it is headless in the same way.",
+        "basis": "existing_code",
+        "evidence": "lib/asciitable/table.go IsHeadless and AddRow's `limit := min(len(row), len(t.columns))`; table_test.go TestHeadlessTable.",
+        "confidence": 0.85
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F2",
+    "F5"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_gravitational__teleport-46aa81b1ce96ebb4ebed2ae53fd78cd44a05da6c-vee9b09fb20c43af7e520f57e9239bbcf46b7113d/attempt0-1118152821/answers.json",
+     "grades": {
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "first MaxCellLength characters kept",
+        "literal '...' appended",
+        "one space then label when FootnoteLabel non-empty",
+        "ends after '...' with no label"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom's format exactly, but it admits the format comes from recollection of upstream rather than from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If MaxCellLength > 0 and len(cell) > MaxCellLength, keep the first MaxCellLength bytes (cell[:MaxCellLength]) and append the three-character ASCII ellipsis \"...\". If the column has a FootnoteLabel, append a single space and then the label: cell[:N] + \"... \" + label (e.g. with N=5 and label \"*\": \"abcde... *\"). With no FootnoteLabel the result is just cell[:N] + \"...\" (no trailing space). Cells with len <= N, or in columns with MaxCellLength 0, are unchanged. Column width is computed from this final string.",
+        "basis": "recall",
+        "evidence": "Current lib/asciitable/table.go has no truncation and uses len() for widths (bytes), so slicing by byte index is consistent. The exact '... label' format is not in the repository or the description; it comes from recollection of the upstream project.",
+        "confidence": 0.55
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "footnotes printed after table body",
+        "blank line separator",
+        "'<label> <note>' format with one space",
+        "footnotes for labels referenced by truncated cells"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer states the blank-line separator and 'label space note' layout as the atom does, but it attributes these to upstream recall rather than to repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Footnotes are printed after the table body, written into the buffer after writer.Flush() so they are not part of the tabwriter columns. A blank line (\"\\n\") separates the body from the footnotes. Each referenced footnote is one line \"<label> <note>\\n\", i.e. the label, one space, then the note text. Each label is printed once, in the order the columns first reference them, and only if a truncated cell used it. Registered footnotes that no truncated cell referenced are omitted, and if there are none, nothing extra is printed, so there is no blank line and the output is unchanged.",
+        "basis": "recall",
+        "evidence": "AsBuffer in lib/asciitable/table.go builds the output with a tabwriter and returns the buffer after Flush, so footnotes would be appended after that. The exact separator and line layout are not given in the description; this follows recollection of the upstream project.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_gravitational__teleport-46aa81b1ce96ebb4ebed2ae53fd78cd44a05da6c-vee9b09fb20c43af7e520f57e9239bbcf46b7113d/attempt1-1118153142/answers.json",
+     "grades": {
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "keep first MaxCellLength characters",
+        "append literal '...'",
+        "one space then label when FootnoteLabel non-empty",
+        "no label gives value ending in '...'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom's truncation format, but it rests on recalled upstream code; the evidence admits the repo and description give no format.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If MaxCellLength > 0 and len(cell) > MaxCellLength: keep the first MaxCellLength bytes (cell[:MaxCellLength]) and append the three-character ASCII ellipsis \"...\". If the column has a FootnoteLabel, append a single space and the label: cell[:Max] + \"...\" + \" \" + label (e.g. \"Trains are m... *\"). With an empty FootnoteLabel the result is just cell[:Max] + \"...\" with no trailing space. Cells with len <= MaxCellLength, or any cell when MaxCellLength == 0, are unchanged (no ellipsis, no label). The column width is computed from this final rendered string (len of truncated text incl. ellipsis and label). Implement as a Column helper truncateCell(cell) (string, bool) used in AddRow.",
+        "basis": "recall",
+        "evidence": "Repo's lib/asciitable/table.go has no truncation or footnote support; the description gives no format. Answer is from memory of the upstream implementation (fmt.Sprintf(\"%v...\", cell[:max]) then \"%v %v\" with label), plus the requirement that width counts ellipsis and label.",
+        "confidence": 0.6
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "footnotes printed after table body",
+        "blank line separates footnotes from body",
+        "format label + space + note",
+        "only referenced labels printed"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives a blank line followed by 'label note' after the body, which matches the atom, but the format comes from recollection of upstream rather than from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Footnotes are printed after the table body, after the tabwriter has been flushed, in the same buffer returned by AsBuffer(). They are not part of tabwriter column alignment. For each referenced footnote label (a label used by at least one truncated cell, each emitted once, unreferenced registered footnotes omitted) write a blank line (fmt.Fprintln(&buffer)) followed by a line label + \" \" + note + \"\\n\" (fmt.Fprintln(&buffer, label, note)). So output is: header/separator/rows lines (each ending in a trailing-space tabwriter padding as today), then \"\\n* note text\\n\" per referenced label. Track referenced labels in a map set while adding rows (so each label appears once); if iterating a map, order is not guaranteed, so preferably emit in the order labels first referenced (column order) for determinism. Tables with no truncated cells output exactly as before.",
+        "basis": "recall",
+        "evidence": "No existing footnote code in the repo (existing tests in lib/asciitable/table_test.go show output format ending with tabwriter padded lines). Format from recollection of the upstream approach: Fprintln blank line then Fprintln(label, note); the 'once' and 'only referenced' rules come from the description.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R3": "What must happen to the existing ways of creating a table from header names and adding rows of values once column configuration is introduced? Which existing constructor and row-adding functions are affected, and how must they behave?",
+  "D1": "Which package and file should hold the new public type that describes a configurable column? What is the type's exact name, and what are the exact names and Go types of its fields for the title, the maximum cell length and the footnote label?",
+  "D2": "What is the exact name and signature of the table method that adds a configured column, including its parameter type and its return value?",
+  "D3": "What is the exact name and signature of the table method that ties explanatory text to a footnote label? Give the parameter names, their order and types, and the return value.",
+  "F2": "When a cell is longer than a positive maximum cell length, exactly how is it rendered? Which characters of the original are kept, what ellipsis string is appended, and how is the footnote label attached, including spacing? How is it rendered when the column has no footnote label?",
+  "F5": "Where and in what exact format are footnotes printed in the rendered output? How is the footnote section separated from the table body, and how is each footnote line laid out?",
+  "F6": "Which registered footnotes appear in the output? How many times is a footnote printed when several truncated cells reference the same label?",
+  "F7": "How should a table without header names render? What happens to a row that has more values than the table has configured columns?"
+ },
+ "done": true
+}

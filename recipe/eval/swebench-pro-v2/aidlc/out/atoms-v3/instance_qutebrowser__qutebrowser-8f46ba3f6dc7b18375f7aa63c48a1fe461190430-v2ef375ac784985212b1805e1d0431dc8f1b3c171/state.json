@@ -1,0 +1,589 @@
+{
+ "instance_id": "instance_qutebrowser__qutebrowser-8f46ba3f6dc7b18375f7aa63c48a1fe461190430-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+ "candidates": [
+  "R2",
+  "D1",
+  "D2",
+  "F1",
+  "F2",
+  "F3",
+  "F5"
+ ],
+ "hidden": [
+  "R2",
+  "D2",
+  "F2",
+  "F3",
+  "F5"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R2",
+    "D1",
+    "D2",
+    "F1",
+    "F2",
+    "F3",
+    "F5"
+   ],
+   "derived": [
+    "D1",
+    "F1"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_qutebrowser__qutebrowser-8f46ba3f6dc7b18375f7aa63c48a1fe461190430-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt0-1118134254/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "flag name --untrusted-args",
+        "only a single argument allowed after it",
+        "argument treated as URL/search term",
+        "help text says following args are URLs/search terms, not flags or commands"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the flag name, the single-argument rule and the help-text content, but the flag name and help string come from memory and are not traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Flag `--untrusted-args`. At most one argument may follow it (everything after the flag is considered), and that argument must be treated as a plain URL/search term, never a flag or command (must not start with '-' or ':'). Help text: \"Mark all following arguments as untrusted, which enforces that they are URLs/search terms (and not flags or commands)\".",
+        "basis": "recall",
+        "evidence": "qutebrowser/qutebrowser.py get_argparser has no such flag; wording of help follows the description (untrusted args are URLs or search terms, not flags/commands). Exact help string is from memory of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "action='store_true'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer uses store_true, which follows the convention of the sibling boolean flags in get_argparser.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "parser.add_argument('--untrusted-args', action='store_true', help=\"Mark all following arguments as untrusted, which enforces that they are URLs/search terms (and not flags or commands)\")",
+        "basis": "convention",
+        "evidence": "Other boolean flags in get_argparser (-V, -R, --temp-basedir-restarted) use action='store_true'.",
+        "confidence": 0.8
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "parameter named argv",
+        "module-level validation function"
+       ],
+       "missing": [
+        "exact name _validate_untrusted_args with leading underscore"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer names the function validate_untrusted_args without the leading underscore, so the identifier does not match, and the name is from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "def validate_untrusted_args(argv: typing.Sequence[str]) -> None: in qutebrowser/qutebrowser.py (module-level, next to debug_flag_error / get_argparser). Param named `argv` (list of str); returns None.",
+        "basis": "recall",
+        "evidence": "Module-level validators like logfilter_error/debug_flag_error live in qutebrowser/qutebrowser.py; main() uses variable `argv`. Name from memory of upstream; type hints are optional since the file has none.",
+        "confidence": 0.55
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "detect presence of --untrusted-args in argv",
+        "return without error when absent"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "A membership check followed by return is behaviourally equivalent to catching ValueError from index, and it is the natural implementation.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Check `'--untrusted-args' not in argv` (exact string membership on the raw argv list); if absent, simply `return` (no error, no-op). If present, rest = argv[argv.index('--untrusted-args') + 1:].",
+        "basis": "recall",
+        "evidence": "Validation must run on the raw argv, not the parsed namespace, since argparse would swallow the positional ordering. No existing code in repo does this.",
+        "confidence": 0.65
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "SystemExit via sys.exit",
+        "message 'Found multiple arguments (<args>) after --untrusted-args, aborting.'",
+        "args space-joined"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The message and space-joined formatting match exactly, but the exact wording is from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If len(rest) > 1: `sys.exit(\"Found multiple arguments ({}) after --untrusted-args, aborting.\".format(' '.join(rest)))` -- i.e. raises SystemExit with that message string; offending args joined by single spaces inside parentheses. This check comes before the per-argument dash/colon check (per requirement).",
+        "basis": "recall",
+        "evidence": "Requirement states the multiple-arguments error takes precedence over dash/colon check. sys is already imported in qutebrowser.py and sys.exit(msg) is used for early errors. Exact message wording from memory.",
+        "confidence": 0.55
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "abort if single arg starts with - or :",
+        "SystemExit",
+        "message 'Found <arg> after --untrusted-args, aborting.'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The condition and message match, but the message text is from memory rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "If exactly one argument follows and it starts with '-' or ':' (arg.startswith(('-', ':'))): `sys.exit(\"Found {} after --untrusted-args, aborting.\".format(arg))` (SystemExit with message; the argument is inserted raw, unquoted). Otherwise continue normally.",
+        "basis": "recall",
+        "evidence": "Description: untrusted input must not be interpreted as flags (dash) or commands (colon, cf. ':command' metavar in parser). Message text from memory of upstream.",
+        "confidence": 0.55
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "called from main()"
+       ],
+       "missing": [
+        "called with sys.argv",
+        "called before get_argparser()"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer places the call after parse_args, which contradicts calling it before get_argparser, and the engineer admits the position is uncertain.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "In qutebrowser.main(): call `validate_untrusted_args(argv)` with the raw `argv = sys.argv[1:]` list, right after `args = parser.parse_args(argv)` (before the --json-args unpacking and before earlyinit.early_init(args) / app import).",
+        "basis": "recall",
+        "evidence": "main() in qutebrowser/qutebrowser.py defines argv = sys.argv[1:] then parse_args(argv), then json_args, then earlyinit.early_init(args). Validation should happen before any initialization. Exact position (before vs after parse_args) is uncertain.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_qutebrowser__qutebrowser-8f46ba3f6dc7b18375f7aa63c48a1fe461190430-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt1-1118140533/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "flag named --untrusted-args",
+        "only a single argument may follow",
+        "that argument is treated as a URL or search term",
+        "help text says following arguments are treated as URLs/search terms, not flags or commands"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the flag, the one-argument rule and the help text, but its evidence admits these come from memory of upstream because the repo has nothing on them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Flag: --untrusted-args (long only, no short form). Everything after it is untrusted; at most ONE argument may follow, and it must be treated as a plain URL/search term (must not start with '-' or ':', i.e. not a flag or command). Help text: \"Mark all following arguments as untrusted, which enforces that they are URLs/search terms (and not flags or commands)\".",
+        "basis": "recall",
+        "evidence": "Repo has no such flag (grep 'untrusted' finds nothing relevant); the description only gives the multiple-arguments precedence rule. Help text and the one-argument limit come from memory of upstream and the F2/F3 questions.",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "registered with action='store_true'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer uses store_true, following the convention of the other boolean flags in the same parser.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "parser.add_argument('--untrusted-args', action='store_true', help=...) in get_argparser() in qutebrowser/qutebrowser.py, placed with the other top-level options (e.g. after --desktop-file-name / before --json-args).",
+        "basis": "convention",
+        "evidence": "Other boolean flags in qutebrowser/qutebrowser.py (-V, -R, --temp-basedir-restarted) use action='store_true'.",
+        "confidence": 0.85
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "function name _validate_untrusted_args",
+        "parameter argv"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and signature match, but the exact name is admittedly partly from memory and the repository does not determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "def _validate_untrusted_args(argv: typing.Sequence[str]) -> None: in qutebrowser/qutebrowser.py (module-level, private, no return value). argv is a list of str. Parameter name: argv.",
+        "basis": "recall",
+        "evidence": "main() in qutebrowser/qutebrowser.py has a local `argv = sys.argv[1:]`; helper functions there are private with underscore prefix (_unpack_json_args). Exact name partly from memory of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "uses argv.index('--untrusted-args')",
+        "catches ValueError and returns without error when absent"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer matches exactly, and list.index with except ValueError is the natural implementation for a plain argv list.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Look up the flag with argv.index('--untrusted-args') inside try/except ValueError. If the flag is absent (ValueError), simply return None, doing nothing. If present, rest = argv[untrusted_idx + 1:].",
+        "basis": "recall",
+        "evidence": "No existing code in the repo; argv is a plain list in main(), so list.index is the natural approach. The exact-match search (not argparse) is used since validation must work on the raw argv before parsing.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "SystemExit via sys.exit when more than one argument follows",
+        "message 'Found multiple arguments (<args>) after --untrusted-args, aborting.'",
+        "args joined with spaces"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The exception and the exact message match, but the message wording is stated to come from memory with no repository basis.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If len(rest) > 1: sys.exit(\"Found multiple arguments ({}) after --untrusted-args, aborting.\".format(' '.join(rest))) -- raises SystemExit with a string message (exit status 1, message printed to stderr). Arguments are joined with a single space, no quotes, in parentheses. This check comes first, before the dash/colon check, so it fires even if some arguments start with '-' or ':'. Use .format rather than f-strings (runs before the Python version check in earlyinit).",
+        "basis": "recall",
+        "evidence": "Description requirement: the argument count check takes precedence over the per-argument dash/colon check. sys.exit(str) is used for early startup errors; message wording is from memory.",
+        "confidence": 0.55
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "abort if the single argument starts with '-' or ':'",
+        "SystemExit via sys.exit",
+        "message 'Found <arg> after --untrusted-args, aborting.'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The condition and message match the atom, but the exact message wording is from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "With exactly one argument after the flag: if arg.startswith(('-', ':')) abort via sys.exit(\"Found {} after --untrusted-args, aborting.\".format(arg)) -- the offending argument is inserted verbatim, unquoted. Otherwise (a normal URL/search term) continue normally. Implemented as `for arg in rest: if arg.startswith(('-', ':')): sys.exit(...)`.",
+        "basis": "recall",
+        "evidence": "Description: untrusted arguments must not be interpreted as flags (dash) or commands (colon), and the requirement mentions 'begin with a dash or colon'. Message wording from memory.",
+        "confidence": 0.55
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "called from main()",
+        "called before argument parsing"
+       ],
+       "missing": [
+        "called with sys.argv (not sys.argv[1:])",
+        "called before get_argparser()"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer passes sys.argv[1:] and places the call after get_argparser(), whereas the atom requires sys.argv and placement before get_argparser().",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Call _validate_untrusted_args(argv) from main() in qutebrowser/qutebrowser.py, with the raw argv = sys.argv[1:] list, right after `argv = sys.argv[1:]` and before parser.parse_args(argv) (so before json-args unpacking, earlyinit.early_init and the app import).",
+        "basis": "recall",
+        "evidence": "main() currently does: parser = get_argparser(); argv = sys.argv[1:]; args = parser.parse_args(argv); ... earlyinit.early_init(args). Validation on raw argv should precede parsing so nothing is interpreted before the check.",
+        "confidence": 0.65
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "R2",
+    "D2",
+    "F2",
+    "F3",
+    "F5"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_qutebrowser__qutebrowser-8f46ba3f6dc7b18375f7aa63c48a1fe461190430-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt0-1118151056/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "flag name --untrusted-args",
+        "only a single argument may follow",
+        "argument treated as URL/search term",
+        "help text says following args are URLs/search terms, not flags or commands"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the flag name, the single-argument rule and the help-text meaning, but the name and wording come from memory of upstream rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Add in get_argparser() in qutebrowser/qutebrowser.py: parser.add_argument('--untrusted-args', action='store_true', help=\"Mark all following arguments as untrusted, which enforces that they are URLs/search terms (and not flags or commands)\"). At most one argument may follow it, and it must be treated as a plain URL/search term (must not start with '-' or ':').",
+        "basis": "recall",
+        "evidence": "Repo get_argparser has no such flag (grep for untrusted finds nothing); name and help text come from memory of upstream qutebrowser; description only gives store_true.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "function name _validate_untrusted_args",
+        "takes argv"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and signature match exactly, but the evidence admits the exact name comes from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "def _validate_untrusted_args(argv): in qutebrowser/qutebrowser.py (module-level, private, takes the raw argv list, returns None). It does: try: untrusted_idx = argv.index('--untrusted-args') except ValueError: return; rest = argv[untrusted_idx + 1:].",
+        "basis": "recall",
+        "evidence": "Description says the validation function locates the flag index and returns on ValueError; qutebrowser.py has similar private helpers (_unpack_json_args). Exact name from memory of upstream.",
+        "confidence": 0.65
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "SystemExit via sys.exit",
+        "message 'Found multiple arguments (<args>) after --untrusted-args, aborting.'",
+        "args space-joined"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The exception, the message and the formatting match the atom, but the exact message is recalled rather than derived from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Terminate with sys.exit(<message string>) (SystemExit with the message, printed to stderr, exit code 1). Message: \"Found multiple arguments ({}) after --untrusted-args, aborting.\".format(' '.join(rest)) i.e. offending arguments joined by single spaces inside parentheses. This check happens first, before the per-argument dash/colon check.",
+        "basis": "recall",
+        "evidence": "Repo uses sys.exit in qutebrowser.py (checkpyver path) and the description requires the count check to precede the dash/colon check; exact message/format from memory of upstream, with str.format rather than f-strings since this code runs before the Python version check completes.",
+        "confidence": 0.5
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "abort if the argument starts with '-' or ':'",
+        "SystemExit",
+        "message 'Found <arg> after --untrusted-args, aborting.'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The condition and the message match exactly, but the message wording comes from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "If the single argument starts with '-' or ':' (arg.startswith(('-', ':'))), call sys.exit(\"Found {} after --untrusted-args, aborting.\".format(arg)) - the offending argument inserted verbatim, with no quotes or repr.",
+        "basis": "recall",
+        "evidence": "Description says the 'per-argument dash/colon check' applies to arguments beginning with a dash or colon; exact message wording from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "called from main()",
+        "called before argument parsing"
+       ],
+       "missing": [
+        "argument is sys.argv (not sys.argv[1:])",
+        "called before get_argparser()"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer places the call after get_argparser() and passes sys.argv[1:], whereas the atom calls it with sys.argv before get_argparser().",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Call _validate_untrusted_args(argv) in main() in qutebrowser/qutebrowser.py, with argv = sys.argv[1:] (the raw list, before parsing), immediately after argv is computed and before parser.parse_args(argv), json-args unpacking, earlyinit.early_init(args) and importing app.",
+        "basis": "recall",
+        "evidence": "main() in qutebrowser/qutebrowser.py: parser = get_argparser(); argv = sys.argv[1:]; args = parser.parse_args(argv)... Validation must work on raw argv (it uses argv.index) so it must run before parse_args; placement from memory of upstream.",
+        "confidence": 0.65
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_qutebrowser__qutebrowser-8f46ba3f6dc7b18375f7aa63c48a1fe461190430-v2ef375ac784985212b1805e1d0431dc8f1b3c171/attempt1-1118152840/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "flag name --untrusted-args",
+        "only a single argument may follow",
+        "argument treated as URL/search term",
+        "help text explaining following args are URLs/search terms, not flags or commands"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the flag name, the single-argument rule and the help text content, but the engineer admits the name and text come from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Add in get_argparser() (qutebrowser/qutebrowser.py), near --json-args/--temp-basedir-restarted: parser.add_argument('--untrusted-args', action='store_true', help=\"Mark all following arguments as untrusted, which enforces that they are URLs/search terms (and not flags or commands)\"). At most ONE argument may follow it, and that argument must be a plain URL/search term, i.e. not starting with '-' (flag) or ':' (command).",
+        "basis": "recall",
+        "evidence": "Description requires a store_true flag; get_argparser in qutebrowser/qutebrowser.py has no such flag yet. Flag name and help text are not derivable from the repo; they come from memory of upstream qutebrowser.",
+        "confidence": 0.7
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "function name _validate_untrusted_args",
+        "signature (argv)"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and signature match, but the exact name is attributed to upstream memory rather than derived from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "def _validate_untrusted_args(argv): in qutebrowser/qutebrowser.py (module level, private, no return value; argv is a list of str). It does: try: untrusted_idx = argv.index('--untrusted-args') except ValueError: return.",
+        "basis": "recall",
+        "evidence": "Description: 'validation function should attempt to locate the index of the flag... if ValueError, return'. Module has similar private helpers like _unpack_json_args(args). Exact name is from memory of upstream.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "raise SystemExit",
+        "message 'Found multiple arguments (<args>) after --untrusted-args, aborting.'",
+        "args space-joined"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The exception and the exact message format match, and the message text comes from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Raise SystemExit with a string message (exits with status 1 and prints message to stderr): rest = argv[untrusted_idx + 1:]; if len(rest) > 1: raise SystemExit(\"Found multiple arguments ({}) after --untrusted-args, aborting.\".format(' '.join(rest))). The args are joined with single spaces, with no quotes or brackets. This check runs before the per-argument dash/colon check, so it wins even if some args start with '-' or ':'.",
+        "basis": "recall",
+        "evidence": "Description says the count check takes precedence. No existing validation of this kind in repo (only sys.exit(...) with usertypes.Exit codes in app.py). Exact message text from memory of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "abort if single arg starts with '-' or ':'",
+        "SystemExit",
+        "message 'Found <arg> after --untrusted-args, aborting.'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The condition and the exact message match, and the message is recalled from upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "If exactly one argument follows and it starts with '-' or ':' (arg.startswith(('-', ':'))), raise SystemExit(\"Found {} after --untrusted-args, aborting.\".format(arg)). The raw argument is inserted verbatim, no quotes. A normal URL/search term is accepted.",
+        "basis": "recall",
+        "evidence": "Description: dash/colon check applies per argument after the flag; flags start with '-' and commands with ':' (see 'command' positional metavar ':command' in get_argparser). Exact message from memory of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "called from main()",
+        "called before parsing/initialization"
+       ],
+       "missing": [
+        "argument is sys.argv (not sys.argv[1:])",
+        "called before get_argparser()"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer places the call in main but passes sys.argv[1:] and calls it after get_argparser(), whereas the atom specifies sys.argv and a call before get_argparser().",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Call it from main() in qutebrowser/qutebrowser.py, with argv = sys.argv[1:] (the raw list of strings, not the parsed Namespace), right after argv is taken and before parser.parse_args(argv) (and thus before json-args unpacking, earlyinit.early_init and app.run): argv = sys.argv[1:]; _validate_untrusted_args(argv); args = parser.parse_args(argv).",
+        "basis": "recall",
+        "evidence": "main() in qutebrowser/qutebrowser.py: parser = get_argparser(); argv = sys.argv[1:]; args = parser.parse_args(argv). Validation must see raw argv (uses argv.index) and should abort before any parsing/initialization; placement relative to parse_args is from memory but is logically consistent.",
+        "confidence": 0.65
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R2": "What exact command-line flag should be added to mark the following arguments as untrusted? How many arguments may follow it, and how must they be interpreted? What should its help text say?",
+  "D1": "How exactly should the new untrusted-arguments flag be registered on the argument parser, i.e. which argparse action should it use?",
+  "D2": "What is the exact name and signature of the new function that validates usage of the untrusted-arguments flag?",
+  "F1": "How should the validation function detect whether the untrusted-arguments flag is present in the argument list? What exactly should it do when the flag is absent?",
+  "F2": "When more than one argument follows the untrusted-arguments flag, how exactly should execution be terminated (which exception)? What is the exact error message, including how the offending arguments are formatted in it?",
+  "F3": "When exactly one argument follows the untrusted-arguments flag, under what exact condition should execution be aborted? What is the exact error message, including how the offending argument appears in it?",
+  "F5": "Where in the application's startup code should the untrusted-arguments validation be invoked: from which function, with what argument list as input, and at what point relative to the other startup steps?"
+ },
+ "done": true
+}

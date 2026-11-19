@@ -1,0 +1,865 @@
+{
+ "instance_id": "instance_protonmail__webclients-5f0745dd6993bb1430a951c62a49807c6635cd77",
+ "candidates": [
+  "D1",
+  "F1",
+  "D2",
+  "F2",
+  "R3",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F7",
+  "D3",
+  "F8"
+ ],
+ "hidden": [
+  "F4"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F1",
+    "D2",
+    "R3",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "D3",
+    "F8"
+   ],
+   "derived": [
+    "F1",
+    "D2",
+    "R3",
+    "F5",
+    "F6",
+    "F8"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_protonmail__webclients-5f0745dd6993bb1430a951c62a49807c6635cd77/attempt0-1118132610/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "call createToken on mount",
+        "pass amount and currency",
+        "import from @proton/shared/lib/api/payments"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names createToken from the correct module with amount and currency, backed by the existing createToken and CreateBitcoinTokenData types in the repo.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "On mount (and when amount/currency change, if amount >= MIN_BITCOIN_AMOUNT) call api(createToken({ Amount: amount, Currency: currency, Payment: { Type: 'cryptocurrency', Details: { Coin: 'bitcoin' } } })), with createToken imported from '@proton/shared/lib/api/payments' (POST payments/v4/tokens), replacing the current createBitcoinPayment/createBitcoinDonation call.",
+        "basis": "existing_code",
+        "evidence": "shared/lib/api/payments.ts defines createToken(data: CreateTokenData) with CreateBitcoinTokenData = AmountAndCurrency & WrappedCryptoPayment; payments/core/crypto-types.ts defines CryptoPayment {Type:'cryptocurrency', Details:{Coin:'bitcoin'}}. These types exist but are unused by Bitcoin.tsx, which currently uses createBitcoinPayment. Description says 'payment token request'.",
+        "confidence": 0.8
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "data-testid=\"circle-loader\" on the loader"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the exact test id, traced to the hardcoded attribute in CircleLoader.tsx and the existing Loader usage.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "data-testid=\"circle-loader\" (the one the existing Loader/CircleLoader renders). While loading, Bitcoin returns <Loader /> instead of details, so tests use getByTestId('circle-loader').",
+        "basis": "existing_code",
+        "evidence": "packages/atoms/CircleLoader/CircleLoader.tsx line 27 hardcodes data-testid=\"circle-loader\"; Bitcoin.tsx already returns <Loader /> when loading.",
+        "confidence": 0.75
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "address rendered as visible raw text",
+        "amount rendered as visible raw string text"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer says both CoinAddress and CoinAmount appear verbatim as text, which follows from the existing BitcoinDetails component.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "The BTC amount (CoinAmount, as a plain number string, e.g. '0.00123') and the BTC address (CoinAddress, raw string) must be visible as text within the container, rendered unformatted via the existing BitcoinDetails: amount in <strong title=amount>{amount}</strong>, address in <strong data-testid=\"btc-address\">{address}</strong>. The token itself is not rendered. (The QR code encodes bitcoin:ADDRESS?amount=AMOUNT but is not text.)",
+        "basis": "existing_code",
+        "evidence": "BitcoinDetails.tsx renders {amount} and {address} verbatim inside <strong> elements with labels 'BTC amount:' and 'BTC address:'; BitcoinQRCode builds url `bitcoin:${address}?amount=${amount}`.",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "partial",
+       "recovered": [
+        "polling requires a persisted token"
+       ],
+       "missing": [
+        "polling gated on enableValidation being true"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer captures the token-exists condition but omits the enableValidation flag and adds guessed conditions instead.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Polling is active only when all hold: a payment token has been stored (non-empty), the deposit details (address and amount) are loaded, the token request is not in flight/errored (not loading), and the payment hasn't already been detected as cleared (no prior onTokenValidated notification). Implement as a useEffect keyed on [token, address/amount, validated flag] that returns early otherwise.",
+        "basis": "guess",
+        "evidence": "Description: 'Once the details are on screen, nothing watches for an incoming payment'. No existing polling code in Bitcoin.tsx.",
+        "confidence": 0.4
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "first check after 10000 ms",
+        "repeat every 10000 ms",
+        "stop when chargeable or on unmount"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The timings match the atom, but the engineer explicitly recalled them from upstream, while the repo points to 5000 ms instead.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "First check is made 10 seconds (10000 ms) after activation (setTimeout/ initial delay), then re-check every 10 seconds (setInterval 10000 ms). Polling stops (clear timers) on cleanup/unmount, when the token/details change, and once status is chargeable (cleared) and the checkout was notified.",
+        "basis": "recall",
+        "evidence": "No timing in repo. Existing payments/core/createPaymentToken.tsx uses DELAY_PULLING = 5000 for token polling (alternative candidate 5000 ms) but I recall 10 s upstream for Bitcoin.",
+        "confidence": 0.35
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "getTokenStatus with current token",
+        "import from @proton/shared/lib/api/payments"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches exactly and is grounded in the existing getTokenStatus helper and its use in createPaymentToken.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "On each poll: api(getTokenStatus(token)) where getTokenStatus is imported from '@proton/shared/lib/api/payments' and token is the stored Token string (GET payments/v4/tokens/${token}).",
+        "basis": "existing_code",
+        "evidence": "shared/lib/api/payments.ts: getTokenStatus = (paymentToken: string) => ({ url: `payments/v4/tokens/${paymentToken}`, method: 'get' }); used the same way in createPaymentToken.tsx pull().",
+        "confidence": 0.85
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "Status field decides",
+        "STATUS_PENDING keeps polling",
+        "STATUS_CHARGEABLE stops polling",
+        "import from @proton/components/payments/core"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is grounded in the constants file, createPaymentToken's pull() logic and an existing test import.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "The response's Status field. PAYMENT_TOKEN_STATUS.STATUS_PENDING (0) = keep polling; PAYMENT_TOKEN_STATUS.STATUS_CHARGEABLE (1) = stop polling and treat as cleared. Imported from '@proton/components/payments/core' (payments/core/constants.ts, re-exported by index). Other statuses (FAILED, CONSUMED, NOT_SUPPORTED) are not 'keep polling'.",
+        "basis": "existing_code",
+        "evidence": "payments/core/constants.ts PAYMENT_TOKEN_STATUS enum; createPaymentToken.tsx pull() treats PENDING as continue and CHARGEABLE as done; CreditsModal.test.tsx imports PAYMENT_TOKEN_STATUS from '@proton/components/payments/core'.",
+        "confidence": 0.8
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "onTokenValidated invoked once when chargeable",
+        "no further polls or invocations afterwards"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The behaviour and callback name match, but the evidence admits the callback name is not in the repo, so the specific name is untraced.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "When Status === STATUS_CHARGEABLE, call a new callback prop of Bitcoin (e.g. onTokenValidated(token)) exactly once (with the token string; wired from Payment.tsx up to the checkout so it can proceed, e.g. submit with the token). After that, polling is stopped (interval/timeout cleared) and no further polls or further onTokenValidated calls occur, even if the component re-renders or timers advance.",
+        "basis": "guess",
+        "evidence": "Description: 'the surrounding checkout never learns that the payment clears'. Callback name and payload not in repo; Payment.tsx renders <Bitcoin amount currency type /> with no callback today.",
+        "confidence": 0.45
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "packages/testing/lib/flush-promises.ts",
+        "flushPromises with no args returning Promise",
+        "flushes pending promises",
+        "exported from @proton/testing"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All details match, but the name and file name are stated as recalled from upstream rather than derived from repo conventions.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Yes. New file packages/testing/lib/flush-promises.ts exporting `flushPromises(): Promise<unknown>` (returns Promise<void>-like) that returns a promise resolved via the REAL (unfaked) setImmediate, i.e. `export const flushPromises = () => new Promise(jest.requireActual('timers').setImmediate)`, so pending promise callbacks/microtasks get flushed. Exported from the @proton/testing package via `export * from './lib/flush-promises';` in packages/testing/index.ts.",
+        "basis": "recall",
+        "evidence": "Repo's packages/testing/index.ts re-exports each lib file with export *; no flush utility exists yet. Name and file name recalled from upstream; purpose inferred from the need to test polling with fake timers.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "resolves under fake timers",
+        "uses a real/unmocked scheduling primitive not replaced by fake timers"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "Using the real setImmediate via requireActual satisfies the atom, and the reasoning about polling tests with fake timers naturally leads to this constraint, though the specific primitive was recalled.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "The returned promise must still resolve when Jest fake timers are enabled (jest.useFakeTimers(), including modern fake timers that mock setTimeout/setImmediate). Therefore it must not use the global (faked) setTimeout/setImmediate; it must use the real setImmediate obtained from jest.requireActual('timers').setImmediate (the actual Node timers module), not a mocked/faked one.",
+        "basis": "recall",
+        "evidence": "Reasoning: tests of 10s polling need fake timers; a utility using faked setTimeout would hang. Specific use of requireActual('timers').setImmediate from memory.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_protonmail__webclients-5f0745dd6993bb1430a951c62a49807c6635cd77/attempt1-1118134644/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "call createToken on mount",
+        "with amount and currency",
+        "imported from @proton/shared/lib/api/payments"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names createToken from the correct module with Amount and Currency, and this follows from the existing typed but unused CreateBitcoinTokenData.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "On mount (when amount >= MIN_BITCOIN_AMOUNT) call api(createToken({ Amount: amount, Currency: currency, Payment: { Type: 'cryptocurrency', Details: { Coin: 'bitcoin' } } })), with createToken imported from '@proton/shared/lib/api/payments' (POST payments/v4/tokens). Replaces the current createBitcoinPayment/createBitcoinDonation calls.",
+        "basis": "existing_code",
+        "evidence": "packages/shared/lib/api/payments.ts defines createToken(data: CreateTokenData) with CreateBitcoinTokenData = AmountAndCurrency & WrappedCryptoPayment; packages/components/payments/core/crypto-types.ts defines CryptoPayment {Type:'cryptocurrency', Details:{Coin:'bitcoin'}}. These types exist but are unused by Bitcoin.tsx, so they are clearly meant for this.",
+        "confidence": 0.8
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "data-testid=\"circle-loader\" on loading element"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The existing Loader/CircleLoader already carries data-testid=\"circle-loader\", so the answer matches and is grounded in the repo.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "data-testid=\"circle-loader\" (rendered by <Loader/> -> CircleLoader, which already hardcodes data-testid=\"circle-loader\"). Tests would use getByTestId('circle-loader') while the token request is pending.",
+        "basis": "existing_code",
+        "evidence": "packages/atoms/CircleLoader/CircleLoader.tsx has data-testid=\"circle-loader\"; Bitcoin.tsx already renders <Loader /> when loading.",
+        "confidence": 0.8
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "address rendered as visible text",
+        "BTC amount rendered as visible raw string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer renders the raw address and amount strings via BitcoinDetails, which the existing code shows.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "Render the BTC amount and the BTC address as plain text in the container: the amount as the number's string (`${amount}`, no currency symbol/reformatting) and the address as the raw address string, both via BitcoinDetails (<strong> with the address having data-testid=\"btc-address\"). The token is not rendered.",
+        "basis": "existing_code",
+        "evidence": "BitcoinDetails.tsx renders {amount} in <strong title=`${amount}`> and {address} in <strong data-testid=\"btc-address\">.",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "partial",
+       "recovered": [
+        "polling requires a token to exist"
+       ],
+       "missing": [
+        "polling gated on enableValidation being true"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer captures the token condition but omits the enableValidation flag and substitutes guessed loading/error/amount conditions.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Polling is enabled only when the token request has finished (not loading), there was no error, and the model holds a token plus the address and amount (model.token && model.address && model.amountBitcoin truthy), and the amount is >= MIN_BITCOIN_AMOUNT (details are shown). Before that, and on error, no polling. Cleanup on unmount/deps change.",
+        "basis": "guess",
+        "evidence": "Description: 'Once the details are on screen, nothing watches for an incoming payment'. Bitcoin.tsx shows the details only when !loading && !error && amountBitcoin && address; the token is needed to poll.",
+        "confidence": 0.45
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "first check after 10000 ms",
+        "repeat every 10000 ms",
+        "stop when chargeable or on unmount"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The timing matches, but the engineer admits it comes from memory and the repo only shows a 5000 ms delay.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "First check 10 seconds (10000 ms) after polling becomes active, then every 10000 ms (setTimeout/setInterval at 10s). Polling stops as soon as the status response is STATUS_CHARGEABLE (and on unmount or when conditions become false/token changes).",
+        "basis": "recall",
+        "evidence": "No timing in repo; existing createPaymentToken uses DELAY_PULLING=5000 for pulling, but I believe the Bitcoin component used 10s. Not verifiable from repo.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "getTokenStatus",
+        "called with the persisted token",
+        "from @proton/shared/lib/api/payments"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches exactly and is grounded in the existing helper and its use in createPaymentToken.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "On each poll call api(getTokenStatus(model.token)), with getTokenStatus imported from '@proton/shared/lib/api/payments' (GET payments/v4/tokens/${paymentToken}); the single argument is the payment token string stored from the createToken response.",
+        "basis": "existing_code",
+        "evidence": "packages/shared/lib/api/payments.ts: getTokenStatus = (paymentToken: string) => ({url: `payments/v4/tokens/${paymentToken}`, method:'get'}); used in createPaymentToken.tsx pull().",
+        "confidence": 0.85
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "partial",
+       "recovered": [
+        "Status field decides",
+        "STATUS_PENDING keeps polling",
+        "STATUS_CHARGEABLE stops polling"
+       ],
+       "missing": [
+        "firm commitment to import from @proton/components/payments/core"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The status semantics are correct, but the import module is hedged between /constants and the core index rather than committed to @proton/components/payments/core.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "The `Status` field of the response ({ Status }). PAYMENT_TOKEN_STATUS.STATUS_PENDING (0) = keep polling; PAYMENT_TOKEN_STATUS.STATUS_CHARGEABLE (1) = stop polling and notify. Imported from the payments core constants module: '@proton/components/payments/core/constants' (or via '@proton/components/payments/core'), as in createPaymentToken.tsx ('./constants').",
+        "basis": "existing_code",
+        "evidence": "packages/components/payments/core/constants.ts enum PAYMENT_TOKEN_STATUS; createPaymentToken.tsx pull() destructures Status and treats PENDING as continue and CHARGEABLE as done.",
+        "confidence": 0.8
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "onTokenValidated invoked once on chargeable",
+        "no further polling",
+        "no further notifications"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The callback name and behaviour match, but the engineer says the exact name is an unsupported guess with no repo convention behind it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "Add a new callback prop to Bitcoin (and pass it through Payment.tsx), onTokenValidated(token: string) (name is my best guess), invoked exactly once with the cleared payment token when Status === STATUS_CHARGEABLE. After that polling stops (interval/timeout cleared, no further getTokenStatus requests) and no further notifications are made, guarded e.g. by a 'validated' flag/state.",
+        "basis": "guess",
+        "evidence": "Description: 'the surrounding checkout never learns that the payment clears and cannot move on by itself'. No existing callback prop in Bitcoin.tsx/Payment.tsx (only onMethod, onCard); name is unsupported by repo.",
+        "confidence": 0.4
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "packages/testing/lib/flush-promises.ts",
+        "flushPromises function",
+        "no input, returns Promise resolving after flush",
+        "exported from @proton/testing"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All details match, but the file and function names come from memory; only the index re-export pattern is in the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Yes. Add packages/testing/lib/flush-promises.ts exporting `flushPromises = (): Promise<void>` (no input, returns a Promise that resolves after pending promise callbacks have flushed, by awaiting one macrotask turn). Re-exported from the package index: add `export * from './lib/flush-promises';` to packages/testing/index.ts so it is imported from '@proton/testing'.",
+        "basis": "recall",
+        "evidence": "packages/testing/index.ts re-exports each lib/* file with export *; the questions imply a new shared test utility used for testing polling with fake timers. The exact file name/function name are from memory, not repo evidence.",
+        "confidence": 0.45
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "resolves under fake timers",
+        "uses an un-mocked scheduling primitive"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer requires resolution under jest fake timers using the real setImmediate, matching the atom, but this rests on recalled idiom rather than repo evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "The returned promise must still resolve when jest fake timers are active (jest.useFakeTimers()), so it must not use the (faked) global setTimeout/setInterval. It uses the real, un-mocked setImmediate obtained via jest.requireActual('timers').setImmediate: `new Promise<void>((resolve) => jest.requireActual('timers').setImmediate(resolve))`. Because fake timers would otherwise never fire it, the scheduling primitive must be the actual (non-faked) one.",
+        "basis": "recall",
+        "evidence": "createPaymentToken.test.ts uses jest.useFakeTimers(), and polling component tests need to flush promises under fake timers; the requireActual approach is a common idiom, but not shown in repo.",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F3",
+    "F4",
+    "F7",
+    "D3"
+   ],
+   "derived": [
+    "F3",
+    "F7"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_protonmail__webclients-5f0745dd6993bb1430a951c62a49807c6635cd77/attempt0-1118144836/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "partial",
+       "recovered": [
+        "enableValidation must be true",
+        "a persisted token must exist"
+       ],
+       "missing": [
+        "answer adds awaitingPayment as a required gating condition that the atom does not include, so polling could stay off when the atom expects it active"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer names both atom conditions but makes polling also depend on awaitingPayment, which the atom does not require, and it admits the exact boolean combination is only inferred.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Polling is active only while all of these hold: enableValidation is true, a token has been persisted (successful createToken response stored in state, so Token is non-empty), awaitingPayment is true, and the token has not already been detected as chargeable. If enableValidation is false/undefined, no token yet, or awaitingPayment is false, no timer is created (and any existing one is cleared in the effect cleanup / on unmount).",
+        "basis": "visible_spec",
+        "evidence": "Spec lists props `awaitingPayment` and optional `enableValidation`, and says each poll uses the persisted token. Current Bitcoin.tsx has neither prop; no polling code exists in the repo for this component. The exact gating (enableValidation && awaitingPayment && token) is inferred from prop names; the precise boolean combination is not stated in the description.",
+        "confidence": 0.5
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "first check after 10000 ms",
+        "repeat every 10000 ms",
+        "stop when chargeable or on unmount"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The timing matches the atom, but the 10 s value comes from memory of upstream, while the repo precedent points to 5000 ms.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Use setInterval with a 10000 ms (10 s) period: first getTokenStatus(token) call happens 10 s after polling activates (not immediately), then one check every 10 s. Polling stops (clearInterval in effect cleanup) when Status === PAYMENT_TOKEN_STATUS.STATUS_CHARGEABLE, when the component unmounts, or when the gating conditions (token / awaitingPayment / enableValidation) change; STATUS_PENDING leaves it running. No maximum retry count / overall timeout.",
+        "basis": "recall",
+        "evidence": "Spec only says pending => continue, chargeable => stop. Repo has a precedent in packages/components/payments/core/createPaymentToken.tsx: DELAY_PULLING = 5000 (pending poll interval, giving up after 30 polls) and DELAY_LISTENING = 1000. The 10 s value comes from memory of upstream rather than repo evidence; 5 s from the repo is the alternative. Tests probably use jest fake timers and advance by the interval.",
+        "confidence": 0.3
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "onTokenValidated invoked exactly once on chargeable",
+        "no further polls afterwards",
+        "no further onTokenValidated calls"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and the once-only, stop-polling behaviour follows naturally from the spec's statement that chargeable is the signal to stop polling.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "When getTokenStatus returns Status === STATUS_CHARGEABLE, Bitcoin calls the optional prop onTokenValidated?.(token) exactly once, passing the persisted token string, and stops polling (clear the interval, no further getTokenStatus calls). After that there must be no further notifications even if timers advance or rerenders occur (guard so the callback fires only once). Pending status does not call it.",
+        "basis": "visible_spec",
+        "evidence": "Spec: optional `onTokenValidated` prop; CHARGEABLE 'is the signal to stop polling'; Token is persisted in the component. Argument being the token is inferred (existing createPaymentToken flow works with Token strings); once-only semantic is inferred from 'stop polling'.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "function flushPromises",
+        "no input, returns Promise",
+        "flushes pending promises",
+        "exported from @proton/testing via packages/testing"
+       ],
+       "missing": [
+        "exact file path packages/testing/lib/flush-promises.ts (answer gave flushPromises.ts)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The function name, signature, behaviour and export location match, but the file name is wrong and the implementation details rest on memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Yes. New file packages/testing/lib/flushPromises.ts exporting `flushPromises = (): Promise<void>` (no args) that returns a promise resolving on the next macrotask turn, letting all pending promise callbacks run. It must use a scheduler not replaced by legacy fake timers, e.g. `new Promise<void>((resolve) => jest.requireActual('timers').setImmediate(resolve))` (the real Node timers module, not the global setTimeout/setImmediate/nextTick that jest legacy fake timers mock). It must be re-exported from packages/testing/index.ts (`export * from './lib/flushPromises';`) so it is importable from '@proton/testing'.",
+        "basis": "recall",
+        "evidence": "Description's New Interfaces: a 'promise-flushing helper' that must work when global timers are replaced by legacy fake timers. Repo: no flushPromises exists anywhere (git grep); packages/testing/index.ts re-exports each lib/* file via export * and the package is '@proton/testing' (packages/testing/package.json). File name/function name follow that convention; exact implementation (jest.requireActual('timers').setImmediate) is from memory/reasoning, not repo evidence.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_protonmail__webclients-5f0745dd6993bb1430a951c62a49807c6635cd77/attempt1-1118152250/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "polling active only when enableValidation is true",
+        "polling requires a persisted token"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gates polling on both enableValidation and a persisted token; the extra 'not already chargeable' guard does not contradict the atom, and both conditions follow naturally from the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Polling is active only when a token has been persisted (successful createToken response stored Token/CoinAddress/CoinAmount; no token while the createToken request is in flight or after it failed) AND enableValidation is true (the optional prop defaults to false/undefined = no polling) AND the payment has not already been detected as chargeable. Implementation: useEffect keyed on [token, enableValidation] that returns early when `!enableValidation || !token || validated`; clears the timer on cleanup/unmount. awaitingPayment is only a display flag and does not gate polling.",
+        "basis": "guess",
+        "evidence": "Description lists enableValidation as optional and says polling queries 'the persisted token'; no polling exists yet in packages/components/containers/payments/Bitcoin.tsx. Which props gate it is not specified; awaitingPayment being required suggests a display prop (e.g. 'awaiting transaction' message in BitcoinInfoMessage).",
+        "confidence": 0.4
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "first check after 10000 ms",
+        "repeat every 10000 ms",
+        "stop when chargeable or on unmount"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The timing matches the atom, but the 10 s value does not appear in the repository (the only precedent is 5000 ms) and the answer's basis is recall.",
+       "derivable": false,
+       "answer": {
+        "answer": "Once active, the first getTokenStatus(token) check is made 10 seconds after activation (not immediately), then repeated every 10 seconds (setInterval / re-armed setTimeout of 10000 ms, using real global timers so jest fake timers advance it). Each response: STATUS_PENDING -> keep polling; STATUS_CHARGEABLE -> stop polling (clear the timer). Polling also stops on unmount, when enableValidation turns false or the token changes. Other statuses (failed/consumed/not supported) are not specified and should not trigger onTokenValidated.",
+        "question_id": "F4",
+        "basis": "recall",
+        "evidence": "Repo has only the existing token pull in packages/components/payments/core/createPaymentToken.tsx using DELAY_PULLING = 5000 (recursive wait, max 30 iterations) and useInterval in hooks/useHandler.ts (which calls the handler immediately, hence not suitable). The 10s value is not shown in the repo; 5000 ms is the closest repo precedent, so there is real uncertainty.",
+        "confidence": 0.3
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "onTokenValidated invoked exactly once when chargeable",
+        "no further polls afterwards",
+        "no further onTokenValidated calls"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states the one-time callback and the end of polling, which the description's stop signal and onTokenValidated prop make the natural implementation.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "When a poll returns Status === PAYMENT_TOKEN_STATUS.STATUS_CHARGEABLE, Bitcoin calls the optional prop `onTokenValidated?.(token)` with the persisted token string exactly once. After that, polling is stopped (timer cleared, no further getTokenStatus calls) and no further onTokenValidated notifications happen, even if the timer would have fired again or the component re-renders (guard with a ref/flag or by clearing the interval before calling the callback). Nothing is called on PENDING.",
+        "basis": "visible_spec",
+        "evidence": "Description: 'a response with Status equal to STATUS_CHARGEABLE is the signal to stop polling', onTokenValidated optional prop, and 'the surrounding checkout never learns that the payment clears'. Argument shape (token) is inferred from Payment.tsx/createPaymentToken which pass the Token string around.",
+        "confidence": 0.6
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "function name flushPromises",
+        "no input, returns a Promise that resolves after pending microtasks are flushed",
+        "exported from @proton/testing"
+       ],
+       "missing": [
+        "file path packages/testing/lib/flush-promises.ts (answer gives flushPromises.ts)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The function, its behaviour and the export match, but the file name is camelCase rather than the kebab-case flush-promises.ts, which the answer itself admits is a guess given mixed naming in lib.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Yes. A new shared testing helper `flushPromises` in the @proton/testing package: file packages/testing/lib/flushPromises.ts, exported from packages/testing/index.ts via `export * from './lib/flushPromises';`. Signature: `export const flushPromises = (): Promise<void>`. It returns a promise that resolves after all pending promise callbacks/microtasks have run (a macrotask-style yield), so tests can `await flushPromises()` between jest.advanceTimersByTime calls. It must not rely on global setTimeout/setImmediate/process.nextTick that legacy fake timers replace; use a primitive such as MessageChannel (port.onmessage resolve + postMessage) or the real timers module's setImmediate captured at import time. Imported in tests as `import { flushPromises } from '@proton/testing';`.",
+        "basis": "convention",
+        "evidence": "No flush helper currently exists anywhere in the repo (searched packages and applications). packages/testing/index.ts re-exports every lib/* module with `export * from './lib/...'` (mockModals, mockNotifications, etc.), package name is @proton/testing. Description's New Interfaces section describes a 'promise-flushing helper' robust to legacy fake timers. The exact file name/function name are inferred (flushPromises is the standard name); file naming in lib is mixed camelCase/kebab-case.",
+        "confidence": 0.4
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "F4",
+    "D3"
+   ],
+   "derived": [
+    "D3"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_protonmail__webclients-5f0745dd6993bb1430a951c62a49807c6635cd77/attempt0-1118162237/answers.json",
+     "grades": {
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "first check after 10000 ms",
+        "repeat every 10000 ms",
+        "stop when chargeable",
+        "stop on unmount"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom's timing and stop conditions, but the engineer admits the 10 s value appears nowhere in the repository or description, so it is an untraced guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Polling is a setInterval-style loop (cleared on cleanup) that is active only when enableValidation is true and a token has been persisted. No check is made immediately on activation: the first getTokenStatus(token) call happens 10 seconds (10000 ms) after activation, and subsequent checks run every 10 seconds (fixed 10000 ms interval, one request per tick). Status PENDING (0) keeps the interval running; on Status CHARGEABLE (1) the interval is cleared and onTokenValidated is called exactly once, with no further getTokenStatus calls or callbacks afterwards. Polling also stops on unmount / when enableValidation becomes false / token changes (effect cleanup). Other statuses (failed, consumed...) are not specified and are simply ignored (keep polling).",
+        "basis": "guess",
+        "evidence": "The repo has no existing token-status polling (getTokenStatus in packages/shared/lib/api/payments.ts is unused; PAYMENT_TOKEN_STATUS in packages/components/payments/core/constants.ts has PENDING=0, CHARGEABLE=1). The description only fixes the stop condition (chargeable) and the tests use fake timers with explicit time advancement, which suggests an interval-based poll with a delay before first check. The concrete 10 s value is not stated anywhere visible; other timers in repo (INTERVAL_EVENT_TIMER=30s) give no direct guidance.",
+        "confidence": 0.3
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "file packages/testing/lib/flush-promises.ts",
+        "function flushPromises",
+        "no input, returns Promise",
+        "resolves after pending microtasks/promises flushed",
+        "exported from @proton/testing"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches every fact in the atom, and the path and export follow the repo's index re-export pattern and its kebab-case lib file naming (event-manager.ts), with the helper described in the task description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Yes. A new shared test helper `flushPromises` in packages/testing/lib/flush-promises.ts, signature `export const flushPromises = (): Promise<void>`. It returns a promise that resolves after the pending microtask/promise queue has been drained, so tests can `await flushPromises()` between jest.advanceTimersByTime() calls. It must not use globals replaced by legacy fake timers (setTimeout/setImmediate/process.nextTick as mocked); implement by grabbing the real scheduler, e.g. `new Promise<void>((resolve) => jest.requireActual('timers').setImmediate(resolve))` (or equivalently a non-faked primitive such as MessageChannel). Export it from the @proton/testing package by adding `export * from './lib/flush-promises';` to packages/testing/index.ts so tests import `{ flushPromises } from '@proton/testing'`.",
+        "basis": "convention",
+        "evidence": "packages/testing/index.ts re-exports every file in packages/testing/lib via `export * from './lib/...'`; no flushPromises helper exists anywhere in the repo (grep). The description's 'New Interfaces' section describes a promise-flushing test helper that must not stall under legacy fake timers; jest ^29.5 in packages/components. Exact file name and implementation are inferred from conventions (existing lib files: event-manager.ts, mockRandomValues.ts), not stated.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_protonmail__webclients-5f0745dd6993bb1430a951c62a49807c6635cd77/attempt1-1118162442/answers.json",
+     "grades": {
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "first check 10000 ms after activation (no immediate check)",
+        "repeat every 10000 ms",
+        "stop when token becomes chargeable",
+        "stop on unmount"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the 10 s delay and interval and both stop conditions, but the engineer admits the 10 s value appears nowhere in the repo or description.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Polling is driven by the existing useInterval hook (setInterval-based) with a fixed 10 000 ms (10 s) delay, active only while enableValidation is true and a token is persisted (delay = null otherwise). There is no immediate check on activation: the first getTokenStatus(token) call happens 10 s after activation, then one every 10 s. STATUS_PENDING -> keep polling. STATUS_CHARGEABLE -> stop polling (set state so the delay becomes null / interval is cleared) and call onTokenValidated exactly once; after that no further getTokenStatus calls and no further onTokenValidated calls. Polling also stops on unmount or when enableValidation turns false / token is cleared.",
+        "basis": "guess",
+        "evidence": "Repo has packages/hooks/useInterval.ts (setInterval, delay=null disables), the existing convention for periodic work; spec says polling activates only when enableValidation and token exist and stops on CHARGEABLE, matching useInterval(cb, delay | null). packages/shared/lib/api/payments.ts has getTokenStatus; PAYMENT_TOKEN_STATUS in components/payments/core/constants. The numeric 10 s value is not stated anywhere in the repo or description.",
+        "confidence": 0.3
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "new file in packages/testing/lib",
+        "function flushPromises",
+        "no input, returns Promise",
+        "resolves after pending microtasks/promises flushed",
+        "exported from @proton/testing"
+       ],
+       "missing": [
+        "exact file name flush-promises.ts (answer used flushPromises.ts)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The function, signature, behaviour and export package are right, but the file name differs (flushPromises.ts vs flush-promises.ts), and the engineer says the casing was a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Yes. Add packages/testing/lib/flushPromises.ts exporting `flushPromises = (): Promise<void>` (no input) which returns a promise that resolves after pending microtasks/promises are drained (one macrotask turn): `new Promise<void>((resolve) => realSetImmediate(resolve))`, with the scheduling primitive taken from Node's 'timers' module (`import { setImmediate as realSetImmediate } from 'timers'`) rather than global setTimeout/process.nextTick, so it is not replaced by jest legacy fake timers and awaiting it between jest.advanceTimersByTime calls does not hang. Export it from the @proton/testing package by adding `export * from './lib/flushPromises';` to packages/testing/index.ts (used as `import { flushPromises } from '@proton/testing'`).",
+        "basis": "convention",
+        "evidence": "The description's 'New Interfaces' requires a promise-flushing test helper robust to legacy fake timers; no such helper exists in the repo (grep for flushPromises found nothing). packages/testing (name @proton/testing, main index.ts) is the shared test-utility package, with index.ts re-exporting every file in lib/ via `export * from './lib/...'`. Exact file name casing (lib has mockModals.ts and event-manager.ts) and implementation are my best guess.",
+        "confidence": 0.4
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 4,
+   "probed": [
+    "F4"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r4/instance_protonmail__webclients-5f0745dd6993bb1430a951c62a49807c6635cd77/attempt0-1119010814/answers.json",
+     "grades": {
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "first check after 10000 ms",
+        "repeat every 10000 ms",
+        "stop when chargeable",
+        "stop on unmount"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom's timing and stop conditions, but the 10000 ms value comes from memory of upstream code. The repository convention it cites (5000 ms with an immediate check) points the other way.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Polling is a fixed-interval timer (setTimeout chain / setInterval) that is armed only when enableValidation && token are set. No immediate check on activation: the first getTokenStatus(token) call happens 10000 ms (const BITCOIN_CHECK_INTERVAL = 10000) after activation, and subsequent checks follow every 10000 ms while Status === PAYMENT_TOKEN_STATUS.STATUS_PENDING. When Status === STATUS_CHARGEABLE, stop polling (clear timer, no further getTokenStatus calls), and call onTokenValidated exactly once. The timer is also cleared on unmount or when enableValidation/token become falsy. Other statuses are not treated as a stop signal beyond that (no client-side max duration).",
+        "basis": "recall",
+        "evidence": "Repo has no Bitcoin polling yet. Bitcoin.tsx currently uses createBitcoinPayment with no polling. Nearby convention in packages/components/payments/core/createPaymentToken.tsx: DELAY_PULLING = 5000 (pull checks immediately, then waits 5000 between PENDING results, stops on CHARGEABLE, gives up after 30 attempts), and hooks/useHandler.ts useInterval fires the handler immediately. The spec only says PENDING keeps polling and CHARGEABLE stops. The 10 s interval with first check after one interval comes from vague memory of the upstream implementation, not from the repo. The 5000 ms existing constant is the alternative.",
+        "confidence": 0.35
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r4/instance_protonmail__webclients-5f0745dd6993bb1430a951c62a49807c6635cd77/attempt1-1119010814/answers.json",
+     "grades": {
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "first check after 10000 ms",
+        "repeat every 10000 ms",
+        "stop when chargeable",
+        "stop on unmount"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom's timing and stop conditions, but the 10000 ms value comes from recall, and the repository's own alternative (5000 ms) points elsewhere.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Use the existing useInterval hook (packages/components/hooks/useInterval.ts, setInterval-based) with a 10000 ms delay, active only when enableValidation && token are set (delay = null otherwise). There is no immediate check on activation: the first getTokenStatus(token) call happens 10 s after activation, then one every 10 s. Each tick calls api(getTokenStatus(token)); STATUS_PENDING keeps polling. On STATUS_CHARGEABLE: stop polling (set delay to null / a 'validated' flag), call onTokenValidated exactly once, and make no further polls or callbacks. Polling also stops on unmount (the useInterval cleanup runs clearInterval) or when enableValidation becomes false. There is no overall timeout cap.",
+        "basis": "recall",
+        "evidence": "The description gives no numbers. The repo has a useInterval hook (setInterval with cleanup, null delay = paused). The only existing token polling, createPaymentToken.tsx pull(), uses DELAY_PULLING = 5000 with a 30-iteration cap and waits before re-polling. The 10000 ms value is a vague recollection, not repo evidence, and 5000 ms is the in-repo alternative. A 10 s first delay, no immediate check, and stopping only on chargeable or unmount are the most natural reading of 'poll via interval'.",
+        "confidence": 0.35
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F1": "When the Bitcoin payment component mounts, which API request must it make to obtain the payment token and deposit details? Give the exact helper function, the parameters passed to it, and the module it must be imported from.",
+  "D2": "What exact test identifier attribute and value must the loading indicator carry while the payment token request is in flight?",
+  "F2": "When the payment token request succeeds, which values from the response must the Bitcoin component store? Give the exact response field names and where each one sits in the response structure.",
+  "R3": "Which of the stored payment details must the Bitcoin component render as visible text inside its container, and in what exact form must those values appear?",
+  "F3": "Under what exact conditions must the payment-status polling in the Bitcoin component become active?",
+  "F4": "What is the exact timing of the payment-status polling: how long after it activates is the first check made, what is the interval between later checks, and when must it stop?",
+  "F5": "On each poll, which API request must the Bitcoin component make? Give the exact helper function, the argument passed to it, and the module it comes from.",
+  "F6": "Which field of the status response decides whether polling continues or stops? Which exact status constants represent the 'keep polling' and 'stop polling' cases, and from which module must they be imported?",
+  "F7": "Once the payment is detected as cleared, how must the Bitcoin component notify the surrounding checkout? How many times must that notification happen, and what must happen to polling and further notifications afterwards?",
+  "D3": "Is a new shared testing utility part of this change? If so, what is its exact file path and file name, its function name, its input and return type, what does it do, and from which package must it be exported?",
+  "F8": "Under which test-environment conditions must the new shared testing utility's returned value still resolve, and what constraints apply to the scheduling primitive it uses internally?"
+ },
+ "leaked_in_spec": [
+  "D1",
+  "F2"
+ ],
+ "done": true
+}

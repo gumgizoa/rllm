@@ -1,0 +1,948 @@
+{
+ "instance_id": "instance_NodeBB__NodeBB-f1a80d48cc45877fcbadf34c2345dd9709722c7f-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed",
+ "candidates": [
+  "D1",
+  "F1",
+  "D2",
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "D3",
+  "F6",
+  "D4",
+  "F7",
+  "D5",
+  "F8",
+  "D6",
+  "F9",
+  "R4",
+  "F10"
+ ],
+ "hidden": [
+  "D3",
+  "F6",
+  "D4",
+  "D5"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "F1",
+    "D2",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "D3",
+    "F6",
+    "D4",
+    "F7",
+    "D5",
+    "F8",
+    "F9",
+    "R4",
+    "F10"
+   ],
+   "derived": [
+    "D1",
+    "F1",
+    "D2",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F7",
+    "F8",
+    "F9",
+    "R4",
+    "F10"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_NodeBB__NodeBB-f1a80d48cc45877fcbadf34c2345dd9709722c7f-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed/attempt0-1118131346/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "third argument added",
+        "map from privilege name to type category",
+        "still takes member identifier and privilege state map in that order"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer gives spawnPrivilegeStates(member, privileges, types) with types mapping each privilege key to its category, which matches the atom; the evidence admits partial upstream recall, though a third argument follows naturally from the existing signature.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "spawnPrivilegeStates in public/src/modules/helpers.common.js becomes spawnPrivilegeStates(member, privileges, types): (1) member name/username, (2) privileges = map of privilege name -> boolean state, (3) NEW types = plain object mapping the same privilege key (e.g. 'find' for users, 'groups:find' for groups) -> category string. Templates (src/views/admin/partials/privileges/category.tpl and global.tpl) call it as {function.spawnPrivilegeStates, privileges.groups.name, ../privileges, privileges.groups.types} and {function.spawnPrivilegeStates, privileges.users.username, ../privileges, privileges.users.types}.",
+        "basis": "convention",
+        "evidence": "Current signature spawnPrivilegeStates(member, privileges) in helpers.common.js:176 and calls in the .tpl files pass ../privileges; each user/group entry from helpers.getUserPrivileges/getGroupPrivileges is the natural carrier of a sibling 'types' map next to 'privileges' (see D6). Partly recall of upstream NodeBB.",
+        "confidence": 0.65
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "value looked up from types map by privilege name",
+        "placed after data-privilege and data-value"
+       ],
+       "missing": [
+        "attribute name must be data-type (answer says data-privilege-type)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The value source and placement are right, but the attribute name is wrong and was taken from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Each <td> gets a data-privilege-type=\"${types[priv.name]}\" attribute, value looked up from the new types argument by the privilege key. Placed after the existing attributes: <td data-privilege=\"${priv.name}\" data-value=\"${priv.state}\" data-privilege-type=\"${types[priv.name]}\">.",
+        "basis": "recall",
+        "evidence": "Existing cell is <td data-privilege=\"${priv.name}\" data-value=\"${priv.state}\"> in helpers.common.js; appending a new attribute last is the minimal change. Attribute name data-privilege-type is from memory of upstream, not shown in the repo.",
+        "confidence": 0.55
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "field named type",
+        "values viewing, posting, moderation, other"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer names a type field with the four values, which follow from the UI filter sections; the evidence admits partial recall for the field name.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Each entry in the category _privilegeMap (src/privileges/categories.js) and global _privilegeMap (src/privileges/global.js) gets a 'type' field next to 'label', e.g. { label: '[[admin/manage/privileges:find-category]]', type: 'viewing' }. Allowed values: 'viewing', 'posting', 'moderation' (plus 'other' as the default applied to plugin-added entries in init; core entries only use viewing/posting/moderation).",
+        "basis": "convention",
+        "evidence": "The admin UI filter buttons in category.tpl are section-viewing, section-posting, section-moderation, section-other (data-filter ranges). These sections map 1:1 to the type values. Exact field name 'type' is partly recall.",
+        "confidence": 0.6
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "find/read/topics:read viewing",
+        "view_deleted/purge/moderate moderation",
+        "remaining creation/reply/schedule/tag/edit/history/delete/vote posting"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The full assignment matches the atom and is derived from the filter ranges in category.tpl.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Category map: viewing = find, read, topics:read. posting = topics:create, topics:reply, topics:schedule, topics:tag, posts:edit, posts:history, posts:delete, posts:upvote, posts:downvote, topics:delete. moderation = posts:view_deleted, purge, moderate.",
+        "basis": "existing_code",
+        "evidence": "category.tpl filter buttons: viewing data-filter 3,5 (privileges idx 0-2), posting 6,15 (idx 3-12), moderation 16,18 (idx 13-15), with 3 leading non-privilege columns; this matches the order of the _privilegeMap in src/privileges/categories.js.",
+        "confidence": 0.85
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "search/view privileges and local:login viewing",
+        "chat/upload/signature/invite/group:create posting",
+        "ban/mute/view:users:info moderation"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The assignments match the atom and are based on the global.tpl ranges, with upstream recall cited for local:login.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Global map: posting = chat, upload:post:image, upload:post:file, signature, invite, group:create. viewing = search:content, search:users, search:tags, view:users, view:tags, view:groups, local:login. moderation = ban, mute, view:users:info.",
+        "basis": "existing_code",
+        "evidence": "global.tpl filter buttons' data-filter ranges (checked order in src/privileges/global.js); local:login grouped with viewing per global.tpl ranges/upstream recall. Medium confidence on the boundaries.",
+        "confidence": 0.6
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "admin privileges carry type admin",
+        "not part of the viewing/posting/moderation/other set"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer says all admin privileges get type 'admin' as a separate value, which matches the atom and follows naturally from the admin module.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "All admin privileges (admin:dashboard, admin:categories, admin:privileges, admin:admins-mods, admin:users, admin:groups, admin:tags, admin:settings) in src/privileges/admin.js carry type: 'admin'. This is a separate value; it is not one of viewing/posting/moderation (the category/global set).",
+        "basis": "convention",
+        "evidence": "Admin map in src/privileges/admin.js has a single homogeneous section; its payload (privsAdmin.list) should also expose label+type.",
+        "confidence": 0.7
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "entries without a type get 'other' after init",
+        "covers entries added by plugins via the init hook"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Defaulting to 'other' after the hook fires matches the atom and follows from the init structure and the UI's 'other' section.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "In privsCategories.init / privsGlobal.init (and the admin init), after firing static:privileges.*.init, iterate the _privilegeMap and set type = 'other' for every entry whose type is falsy/undefined. This runs after the hook, so it covers plugin-added entries (plugins can call .set(name, {label}) without a type) as well as core ones lacking one.",
+        "basis": "convention",
+        "evidence": "init functions fire the hook with {privileges: _privilegeMap}; the 'other' section button in the UI (columnCountUserOther) is for plugin privileges. Default applied post-hook.",
+        "confidence": 0.7
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "getType in categories.js and global.js",
+        "privilege: string parameter",
+        "returns string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and signature are correct, but the name comes explicitly from upstream memory and nothing in the repository points to it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "privsCategories.getType(privilege: string) in src/privileges/categories.js and privsGlobal.getType(privilege: string) in src/privileges/global.js; returns string. Defined as: const priv = _privilegeMap.get(privilege); return priv ? priv.type : '';",
+        "basis": "recall",
+        "evidence": "No such function exists in repo yet (src/privileges/categories.js, global.js). Name getType follows upstream memory; the repo only dictates the module-level function style (privsX.name = ...).",
+        "confidence": 0.5
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "returns type for known privilege",
+        "returns empty string for unknown"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The behaviour matches the atom, but the empty-string choice rests on recall rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "For a known privilege name returns its type string (e.g. getType('find') === 'viewing', getType('chat') === 'posting'); for an unknown name returns the empty string ''.",
+        "basis": "recall",
+        "evidence": "_privilegeMap is a Map so .get returns undefined for unknown; spec asks for a string return type, '' is the sensible non-throwing value.",
+        "confidence": 0.6
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "getPrivilegesByFilter in src/privileges/categories.js",
+        "filter: string parameter",
+        "returns string[]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and signature are correct but come from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "privsCategories.getPrivilegesByFilter(filter: string) in src/privileges/categories.js; returns string[] (array of privilege names, user-form i.e. without 'groups:' prefix).",
+        "basis": "recall",
+        "evidence": "Currently Categories.copyPrivilegesFrom in src/categories/create.js uses getGroupPrivilegeList/getPrivilegeList plus slice(...filter); a new lookup by type is needed to replace that. Name is from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "falsy filter returns all names in insertion order",
+        "type filter returns matching names in insertion order"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The behaviour matches the atom and follows naturally from the ordered Map.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "With a falsy filter it returns all privilege names in the map (Array.from(_privilegeMap.keys())), i.e. unfiltered. With a category string it returns only the names whose map entry type === filter, in the map's insertion order (core order, then plugin-added). e.g. getPrivilegesByFilter('moderation') -> ['posts:view_deleted','purge','moderate'].",
+        "basis": "convention",
+        "evidence": "_privilegeMap is a Map with defined order; getUserPrivilegeList uses Array.from(_privilegeMap.keys()).",
+        "confidence": 0.7
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "labelData array",
+        "entries with label and type fields"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The field name and entry shape match, but the name 'labelData' is explicitly from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "A new field 'labelData' (alongside the existing labels {users, groups}, keys, columnCountUserOther... which stay, since test/categories.js asserts data.labels.users/groups) on the privilege payloads from privsCategories.list, privsGlobal.list and privsAdmin.list. It is an array of objects with exactly two fields: { label: <display string, e.g. '[[admin/manage/privileges:find-category]]'>, type: <category> }.",
+        "basis": "recall",
+        "evidence": "Existing payload built in list() functions with labels from data.label; test/categories.js:482-484 asserts data.labels.*, so labels must remain; label/type naming follows map entry fields. 'labelData' name is from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "one entry per privilege",
+        "in map insertion order"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "One entry per privilege in map order matches the atom and follows from how the existing list() functions build labels.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "One entry per privilege in the corresponding _privilegeMap (after init), in map insertion order: 16 for core category privileges (+ plugin additions), 16 for global (+ plugins), 8 for admin (the admin payload drops the admin:privileges entry for non-administrators, consistent with labels). Same order as keys.users/labels.users, i.e. Array.from(_privilegeMap.values()).map(({label,type}) => ({label,type})). It is not duplicated per users/groups.",
+        "basis": "existing_code",
+        "evidence": "list() functions build labels from Array.from(_privilegeMap.values()); admin list splices index of admin:privileges for non-admins.",
+        "confidence": 0.6
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "one key per privilege in the entry's privileges map",
+        "user keys bare names, group keys groups:-prefixed",
+        "maps to type category"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The key set and spelling match the atom and follow from the existing privileges keys in helpers.js.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "types is a plain object mapping each privilege key to its category string (result of getType). For user entries the keys are the plain privilege names (e.g. 'find', 'topics:read', 'posts:edit'); for group entries the keys are 'groups:'-prefixed (e.g. 'groups:find', 'groups:topics:read'). Same key set as the entry's privileges map. In the global payload getType from privsGlobal is used, in category payload from privsCategories (helpers take the type lookup / list name so each module's own map is used).",
+        "basis": "convention",
+        "evidence": "member.privileges keys are userPrivileges[x] (plain) and groupPrivileges[x] ('groups:' + name) in helpers.js; types must align with those keys because spawnPrivilegeStates indexes types[priv.name].",
+        "confidence": 0.65
+       }
+      },
+      "R4": {
+       "id": "R4",
+       "verdict": "exact",
+       "recovered": [
+        "selection by privilege type string",
+        "replaces numeric slice ranges"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer replaces the slice ranges with a type-string filter, matching the atom and grounded in create.js.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R4",
+        "answer": "The selection is by a privilege category string (a type: 'viewing' | 'posting' | 'moderation' | 'other'/falsy for all) instead of the numeric slice-range array [start, end) used now (filter = [] passed to slice(...filter)). Signature: Categories.copyPrivilegesFrom(fromCid, toCid, group, filter) with filter a string; privsToCopy comes from privileges.categories.getPrivilegesByFilter(filter) (and the groups: prefixed variants for the group-list part). The socket calls admin.categories.copyPrivilegesFrom / copyPrivilegesToChildren / copyPrivilegesToAllCategories pass data.filter through, and the admin UI (public/src/admin/manage/privileges.js getPrivilegeFilter) should send the active button's type string instead of column indices.",
+        "basis": "existing_code",
+        "evidence": "src/categories/create.js:216-231 uses privs.slice(...filter); socket/admin/categories.js passes data.filter; public/src/admin/manage/privileges.js getPrivilegeFilter returns index pair.",
+        "confidence": 0.7
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "only privileges matching the filter are copied",
+        "non-matching privileges are not granted on the destination"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer copies only privileges of the matching type and never grants the others, which is consistent with the atom and the existing copy logic.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Only privileges whose type equals the filter string are copied from source to destination (for the group case, the 'groups:'-prefixed versions of those; for the non-group case both user and group variants of those). Privileges of other types are not touched on the destination (neither given nor rescinded); within the matched set, existing logic still applies: privileges present on source and missing on destination are given, and ones missing on source but present on destination are rescinded. With no filter, all privileges are handled as before.",
+        "basis": "existing_code",
+        "evidence": "copyPrivilegesByGroup only gives/rescinds among privilegeList=privsToCopy; non-selected privileges are never in the list so remain unchanged.",
+        "confidence": 0.75
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_NodeBB__NodeBB-f1a80d48cc45877fcbadf34c2345dd9709722c7f-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed/attempt1-1118131813/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "third argument mapping privilege name to type category",
+        "still takes member identifier and per-privilege state map"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer states the same three-argument signature with a types map, derived from the existing helper and its template calls, though the evidence also cites upstream memory.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "spawnPrivilegeStates(member, privileges, types) in public/src/modules/helpers.common.js: a third argument `types`, a plain object mapping each privilege key (same keys as `privileges`, e.g. 'find' / 'groups:find') to its category string. Templates call {function.spawnPrivilegeStates, privileges.groups.name, ../privileges, ../types} (the per-member `types` object sits next to the per-member `privileges` object). Each state entry becomes {name, state, type: types[priv]}.",
+        "basis": "convention",
+        "evidence": "spawnPrivilegeStates(member, privileges) at helpers.common.js:176 is called from src/views/admin/partials/privileges/{global,category}.tpl with (name, ../privileges); the per-member privileges map is the natural sibling for a per-member types map. Same pattern recalled from upstream NodeBB.",
+        "confidence": 0.65
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "data-type attribute",
+        "value looked up from types map",
+        "placed after data-privilege and data-value"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The attribute, its value source and its placement all match the atom and follow the existing cell markup and data-* convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Each <td> gets a data-type attribute whose value is types[priv.name] (the category from the per-member `types` object). It is placed after the existing data-privilege and data-value attributes: <td data-privilege=\"${priv.name}\" data-value=\"${priv.state}\" data-type=\"${priv.type}\">.",
+        "basis": "convention",
+        "evidence": "Current cell markup `<td data-privilege=\"${priv.name}\" data-value=\"${priv.state}\">` in helpers.common.js; test/template-helpers.js asserts exact HTML, so the new attribute is appended last. Existing data-* naming convention.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "type field on every privilege",
+        "values viewing, posting, moderation, other"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the type field and the full four-value set, supported by the existing section-viewing/posting/moderation/other UI sections.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Every entry in the _privilegeMap of src/privileges/categories.js and src/privileges/global.js declares a `type` field alongside `label`, e.g. ['find', { label: '[[admin/manage/privileges:find-category]]', type: 'viewing' }]. Allowed values: 'viewing', 'posting', 'moderation' (explicitly assigned for all core privileges), with 'other' as the default value applied to anything without a type (plugin-added entries).",
+        "basis": "convention",
+        "evidence": "Maps currently hold only { label }. The category UI (category.tpl) already has sections section-viewing, section-posting, section-moderation and section-other with hardcoded index filters (3,5 / 6,15 / 16,18 / 19,99) which the types replace.",
+        "confidence": 0.65
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "find/read/topics:read viewing",
+        "view_deleted/purge/moderate moderation",
+        "remaining privileges posting"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The assignment matches exactly and is derived from the existing index-based filter ranges over the map order.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "viewing: find, read, topics:read. posting: topics:create, topics:reply, topics:schedule, topics:tag, posts:edit, posts:history, posts:delete, posts:upvote, posts:downvote, topics:delete. moderation: posts:view_deleted, purge, moderate.",
+        "basis": "existing_code",
+        "evidence": "category.tpl filter buttons data-filter=\"3,5\" (viewing), \"6,15\" (posting), \"16,18\" (moderation), minus SKIP_PRIV_COLS=3 in getPrivilegeFilter -> slice(0,3), slice(3,13), slice(13,16) over the map order in categories.js: find, read, topics:read | topics:create ... topics:delete (10) | posts:view_deleted, purge, moderate.",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "search/view privileges and local:login viewing",
+        "chat/upload/signature/invite/group:create posting",
+        "ban/mute/view:users:info moderation"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The assignment matches the atom, but the engineer admits uncertainty for local:login and chat, so the evidence does not fully determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "viewing: search:content, search:users, search:tags, view:users, view:tags, view:groups, local:login. posting: chat, upload:post:image, upload:post:file, signature, invite, group:create. moderation: ban, mute, view:users:info.",
+        "basis": "existing_code",
+        "evidence": "global.js map order and global.tpl section grouping; the global map is ordered chat..group:create (posting-ish), search/view/login (viewing), ban, mute, view:users:info (moderation). Some uncertainty for local:login and chat.",
+        "confidence": 0.55
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "admin privileges carry type 'admin'",
+        "viewing/posting/moderation/other categories do not apply to admin"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states type 'admin' as a distinct value, which naturally follows from the separate admin privilege module.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "All privileges in the control panel (src/privileges/admin.js) _privilegeMap carry type: 'admin'. This is a distinct value, not part of the viewing/posting/moderation set used for category and global mappings (and not 'other').",
+        "basis": "convention",
+        "evidence": "admin.js map has only labels (admin:dashboard ... admin:settings); admin privileges are a separate domain from category/global ones, so they get their own category.",
+        "confidence": 0.6
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "entries without type become 'other' after init",
+        "includes entries added via init hook"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Defaulting to 'other' after the hook fires matches the atom and follows from the description and the existing 'other' UI section.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "After the static:privileges.categories.init / global.init hook fires inside privsCategories.init / privsGlobal.init, iterate over _privilegeMap and set type = 'other' on every entry lacking a type. This is done after the hook so it also covers entries a plugin added via .set() in the init hook without a type.",
+        "basis": "visible_spec",
+        "evidence": "Description: plugin registering an extra privilege through the init hook must be able to declare a category; init in categories.js/global.js fires the hook with the _privilegeMap. Default 'other' matches the existing 'section-other' UI section for plugin columns (columnCountUserOther).",
+        "confidence": 0.7
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "getType in categories.js and global.js",
+        "privilege string param",
+        "string return"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and signature are correct, but the engineer took them from upstream memory rather than from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "`getType(privilege)` exported as privsCategories.getType in src/privileges/categories.js and privsGlobal.getType in src/privileges/global.js. Parameter `privilege` (string, the key without the groups: prefix); returns a string (synchronous).",
+        "basis": "recall",
+        "evidence": "No existing lookup helper in repo; name chosen from the `type` field convention and upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "returns recorded type for known privilege",
+        "returns empty string for unknown privilege"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The behaviour matches, but the empty-string return is recalled and is not derivable from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "For a known privilege name returns its type string (e.g. getType('find') === 'viewing' for categories; getType('chat') === 'posting' for global). For a name absent from the mapping returns an empty string ''.",
+        "basis": "recall",
+        "evidence": "_privilegeMap.get(privilege) is undefined for unknown names; returning '' (string type) rather than throwing. Not derivable from the repo.",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "getPrivilegesByFilter in categories.js",
+        "filter string param",
+        "string[] return"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The function name and signature are correct but come from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "`getPrivilegesByFilter(filter)` exported as privsCategories.getPrivilegesByFilter in src/privileges/categories.js. Parameter `filter` (string category, may be falsy/undefined); returns string[] of privilege names (synchronous, no groups: prefix).",
+        "basis": "recall",
+        "evidence": "Copy code in src/categories/create.js copyPrivilegesFrom needs a list of privilege names by category to replace the index-based slice filter; name from upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "falsy filter returns all names in insertion order",
+        "type filter returns matching names in insertion order"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The behaviour matches and follows naturally from the Map ordering used in the existing code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "With a falsy filter it returns all privilege names in the map (Map insertion order, i.e. core order then plugin additions). With a category string it returns only names whose type === filter, also in map insertion order.",
+        "basis": "convention",
+        "evidence": "_privilegeMap is a Map and Array.from(_privilegeMap.keys()) is the existing ordering used by getUserPrivilegeList; copyPrivilegesFrom currently defaults to all privileges when no filter.",
+        "confidence": 0.65
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "labelData array",
+        "entries with label and type fields"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The field name and entry shape are correct but were taken from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "Field name `labelData` on the payloads returned by privileges.categories.list, privileges.global.list and privileges.admin.list: an array of objects { label, type } (label = the display string, type = the category), alongside the existing labels/keys.",
+        "basis": "recall",
+        "evidence": "Existing payload has `labels` ({users, groups} of strings, modified by list_human filters) and `keys`; new field must carry label+type per privilege. Exact name from upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "one entry per privilege",
+        "in map insertion order"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives one entry per privilege in map order, matching how the existing list() builds labels.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "One entry per privilege in the corresponding _privilegeMap, in map (insertion) order: 16 entries for the category payload (core), 16 for global, 8 for admin (7 for non-superadmin since admin:privileges is removed), plus any plugin-added entries after the core ones. Not duplicated per user/group.",
+        "basis": "existing_code",
+        "evidence": "categories.js has 16 map entries, global.js 16, admin.js 8; list() builds labels from Array.from(_privilegeMap.values()) in order; admin.list splices out admin:privileges for non-admins.",
+        "confidence": 0.7
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "keys match entry's privileges map",
+        "bare names for users, groups: prefixed for groups",
+        "values are type categories"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The keying matches the atom and follows from the existing user and group privilege list naming.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "`types` is a plain object keyed by the same keys as that entry's `privileges` map: for user entries the plain privilege names ('find', 'topics:create', ...), for group entries the group-prefixed names ('groups:find', 'groups:topics:create', ...). Each value is that privilege's category string (from getType, e.g. 'viewing'; '' if unknown).",
+        "basis": "convention",
+        "evidence": "getUserPrivileges receives user privilege names, getGroupPrivileges receives 'groups:'-prefixed names (getGroupPrivilegeList); the spawnPrivilegeStates lookup types[priv.name] uses those same keys.",
+        "confidence": 0.65
+       }
+      },
+      "R4": {
+       "id": "R4",
+       "verdict": "exact",
+       "recovered": [
+        "select privileges to copy by type",
+        "filter argument is a type string",
+        "replaces numeric index range slicing"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, grounded in the existing slice-based filter in create.js.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R4",
+        "answer": "Categories.copyPrivilegesFrom(fromCid, toCid, group, filter) in src/categories/create.js: `filter` becomes a category string (e.g. 'viewing', 'posting', 'moderation', 'other'; default '' meaning all) instead of the [start,end] index array passed to .slice(...filter). Privilege selection uses privileges.categories.getPrivilegesByFilter(filter) (with 'groups:' prefix for group lists). The admin UI (public/src/admin/manage/privileges.js getPrivilegeFilter) sends the string (from the filter button) and socket copy methods pass data.filter through.",
+        "basis": "existing_code",
+        "evidence": "create.js:216-226 uses filter = [] and privs.slice(...filter); getPrivilegeFilter() returns numeric indices; the question states the argument replaces an existing selection mechanism.",
+        "confidence": 0.75
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "only matching-type privileges copied",
+        "non-matching privileges not granted on destination"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Non-matching privileges are excluded from the copy list and so stay ungranted on the destination, which is equivalent to the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Only privileges whose type equals the given filter are copied from the source to the destination category (user and group variants, or only the groups: variants when a group is given). Privileges of other types are not in the list, so they are left untouched on the destination (neither given nor rescinded); within the filtered set, destination privileges the source lacks are still rescinded as before.",
+        "basis": "existing_code",
+        "evidence": "copyPrivilegesByGroup only gives/rescinds privileges within privilegeList, so excluding non-matching privileges from privsToCopy leaves them unchanged on the destination.",
+        "confidence": 0.75
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D3",
+    "F6",
+    "D4",
+    "D5"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_NodeBB__NodeBB-f1a80d48cc45877fcbadf34c2345dd9709722c7f-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed/attempt0-1118152914/answers.json",
+     "grades": {
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "getType function name",
+        "exposed in src/privileges/categories.js and src/privileges/global.js",
+        "parameter privilege: string",
+        "returns string type category"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the evidence says the name getType comes from memory of upstream, not from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "`getType(privilege)` on both privilege modules: `privsCategories.getType` in src/privileges/categories.js and `privsGlobal.getType` in src/privileges/global.js. Parameter: `privilege` (string, a bare privilege name such as 'topics:create', no 'groups:' prefix). Synchronous; returns a string (the type category: viewing/posting/moderation/other).",
+        "basis": "recall",
+        "evidence": "The repo has no such function. Each module keeps a private _privilegeMap (name -> {label}) and the change adds a `type` to each entry, so the lookup must read _privilegeMap.get(name).type. The name getType is from memory of the upstream project, not from the repo.",
+        "confidence": 0.55
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "returns recorded type for known privilege",
+        "returns empty string for unknown privilege"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The behaviour matches, but the evidence admits the description is silent on unknown names, so the empty-string choice rests on memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "For a known name it returns that entry's `type` string from the module's _privilegeMap, e.g. getType('find') === 'viewing' and getType('moderate') === 'moderation'. For a name not in the map it returns an empty string '' (it does not throw and does not return undefined). Implementation: `const priv = _privilegeMap.get(privilege); return priv && priv.type ? priv.type : '';`",
+        "basis": "recall",
+        "evidence": "The description does not say what an unknown name returns. An empty string keeps the return type a string and is safe in templates, such as the data-type attribute in public/src/modules/helpers.common.js. Based on memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "getPrivilegesByFilter name",
+        "in src/privileges/categories.js",
+        "parameter filter: string",
+        "returns string[]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature and location match exactly, but the evidence says the name was taken from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "`privsCategories.getPrivilegesByFilter(filter)` in src/privileges/categories.js. Parameter: `filter` (string type such as 'viewing'/'posting'/'moderation'/'other'; falsy means no filter). It is synchronous and returns string[]: the bare privilege names from _privilegeMap in insertion order, all of them when filter is falsy, otherwise only those whose type === filter. Implementation: `Array.from(_privilegeMap.entries()).filter(([, v]) => !filter || v.type === filter).map(([k]) => k)`. Categories.copyPrivilegesFrom in src/categories/create.js would use it in place of the numeric slice(...filter) ranges, and for the group variant would prefix names with 'groups:'.",
+        "basis": "recall",
+        "evidence": "The description requires a method that takes a filter and returns names in insertion order. copyPrivilegesFrom in src/categories/create.js (lines ~216-226) currently uses positional slices over getPrivilegeList. The name getPrivilegesByFilter is from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "field name labelData",
+        "entry field label",
+        "entry field type"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives `privilegeLabels` with {name, type} entries, which contradicts the atom's `labelData` with {label, type}.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "The field is `privilegeLabels`, on the payloads returned by privileges.categories.list(cid), privileges.global.list() and privileges.admin.list(uid). It is an array with one entry per privilege in _privilegeMap insertion order. Each entry is an object `{ name, type }`: `name` is the display string (the map entry's `label`, e.g. '[[admin/manage/privileges:find-category]]') and `type` is the privilege's type category (for admin privileges, 'admin'). Built as `Array.from(_privilegeMap.values()).map(d => ({ name: d.label, type: d.type }))`. The existing `labels` {users, groups} payload stays as is.",
+        "basis": "recall",
+        "evidence": "The description says only 'an array ... each entry carrying the display string and its type category'. It gives no field name. Today the payload has `labels` (src/privileges/categories.js list(), global.js list()) with strings built from data.label. privilegeLabels with {name, type} is from memory of upstream.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_NodeBB__NodeBB-f1a80d48cc45877fcbadf34c2345dd9709722c7f-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed/attempt1-1118153251/answers.json",
+     "grades": {
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "function named getType",
+        "exposed on src/privileges/categories.js and src/privileges/global.js",
+        "parameter privilege: string",
+        "returns string type category"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the engineer says the name getType comes from recollection of upstream NodeBB rather than from any repository pattern.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "A synchronous function named `getType` on both modules: `privsCategories.getType(privilege)` in src/privileges/categories.js and `privsGlobal.getType(privilege)` in src/privileges/global.js. Parameter: `privilege` (string, the bare privilege name such as 'topics:read' or 'chat'). Returns a string (the privilege's type category).",
+        "basis": "recall",
+        "evidence": "No such function exists in the repo yet. src/privileges/categories.js and global.js keep _privilegeMap (Map name -> {label}) and the description requires a per-privilege lookup of its type for the helper's third argument and for the per-entry `types` objects. The name getType is my recollection of upstream NodeBB; the spec only fixes the behaviour.",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "returns recorded type for known privilege",
+        "returns empty string when not in the mapping"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both behaviours match the atom, but the empty-string result for unknown names rests on memory of upstream; returning undefined would have been an equally sensible choice.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "For a known name it returns that entry's `type` string ('viewing', 'posting', 'moderation' or 'other'; the admin map uses 'admin'). For a name not in the mapping it returns an empty string '' (no throw, not undefined). Implementation: `const priv = _privilegeMap.get(privilege); return priv && priv.type ? priv.type : '';`. The lookup is by exact map key, so 'groups:'-prefixed names are not found unless the prefix is stripped first.",
+        "basis": "recall",
+        "evidence": "The spec does not state the unknown-name result. The repo has no existing getter to copy. Returning '' keeps the value a string for the data-type attribute and the types objects. Upstream NodeBB behaves this way as far as I remember.",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "getPrivilegesByFilter in src/privileges/categories.js",
+        "parameter filter: string",
+        "returns string[]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, location and signature match, but the answer admits the name is recalled from upstream and the spec does not give it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "`privsCategories.getPrivilegesByFilter(filter)` in src/privileges/categories.js. It is synchronous. Parameter: `filter` (string; a falsy value means no filtering). Returns string[]: the privilege names from _privilegeMap in insertion order. With a falsy filter it returns all names. With a type string it returns only names whose `type === filter`. Implementation: `return Array.from(_privilegeMap.entries()).filter(([, d]) => !filter || d.type === filter).map(([name]) => name);`. Categories.copyPrivilegesFrom in src/categories/create.js should use it, replacing the numeric slice(...filter) ranges.",
+        "basis": "recall",
+        "evidence": "src/categories/create.js:216-225 copyPrivilegesFrom(fromCid, toCid, group, filter = []) uses numeric slices over getPrivilegeList. The spec requires a method with falsy-or-type filtering in insertion order, and the name getPrivilegesByFilter is what I recall from upstream NodeBB. The spec does not give the name.",
+        "confidence": 0.55
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "array with one entry per privilege",
+        "entry field label holding the display string",
+        "entry field type holding the type category"
+       ],
+       "missing": [
+        "field name labelData (answer says privilegeLabels)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The entry shape { label, type } is right, but the top-level field name privilegeLabels contradicts the required labelData.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "The field is `privilegeLabels`, a top-level property of the privilege payloads returned by privileges.categories.list(cid), privileges.global.list() and privileges.admin.list(uid). It is an array with one entry per privilege in _privilegeMap insertion order. Each entry is an object `{ label, type }`: `label` is the display string (e.g. '[[admin/manage/privileges:find-category]]') and `type` is the category string. For admin privileges, type is 'admin'. It sits alongside the existing `labels`, `keys`, `users` and `groups` fields. The existing `labels` object ({users, groups}) is built from the same label values and goes through the list_human hooks.",
+        "basis": "recall",
+        "evidence": "The spec says 'an array holding one entry per privilege ... each entry carrying the display string and its type category' but gives no field names. In the repo, the payloads (categories.js list(), global.js list(), admin.js list()) currently expose `labels` as {users, groups} built from data.label, so `labels` is taken and cannot be reused. privilegeLabels is already a local variable name in admin.js list(). { label, type } matches the map entry shape `{ label, type }`.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "How must the signature of the template helper that renders privilege state cells change so it can output each privilege's category: which arguments does it take, in what order, and what is the shape of any new argument?",
+  "F1": "What attribute must each privilege cell rendered by the template helper carry to expose the privilege's category? Where does its value come from, and where exactly is it placed relative to the cell's existing attributes (name those existing attributes)?",
+  "D2": "In the internal category and global privilege mappings, what field must every privilege declare to state its category? What is the exact, complete set of values that field may take?",
+  "F2": "For each privilege in the category privilege mapping, which category value is it assigned? Give the full assignment of every privilege to its category.",
+  "F3": "For each privilege in the global privilege mapping, which category value is it assigned? Give the full assignment of every privilege to its category.",
+  "F4": "What category value must the privileges in the internal control panel privilege mapping carry, and does the same set of category values used for the category and global mappings apply to them?",
+  "F5": "After a privilege module finishes initializing, what category must a privilege map entry have if it was defined without an explicit one? Does that also cover entries a plugin adds through the module's initialization hook?",
+  "D3": "What function must the category and global privilege modules each expose to look up a single privilege's category? Give its exact name, the files it lives in, its parameter (name and type) and its return type.",
+  "F6": "What does the privilege-category lookup function on the category and global privilege modules return for a known privilege name? What does it return for a name not present in the corresponding mapping?",
+  "D4": "What function must the category privilege module expose for listing category privilege names restricted by category? Give its exact name, file location, parameter (name and type) and return type.",
+  "F7": "What does the category privilege module's function for listing privilege names by category return when no filter (a falsy value) is given? What does it return when a category string is given, and in what order are the names returned?",
+  "D5": "Under what exact field name must the privilege payloads expose each privilege's display string and category? What is the shape of that field and the exact names of the fields in each of its entries?",
+  "F8": "How many entries must the payload array holding each privilege's display string and category contain, and in what order must they appear?",
+  "D6": "In the privilege payloads, where exactly must per-privilege category information be attached for individual user member entries and individual group member entries? Give the exact field name, and say where it sits relative to the existing map of privilege states each entry already carries.",
+  "F9": "In the per-member category object attached to each user and group entry of the privilege payloads, which keys must it contain? How are the keys spelled for user entries versus group entries, and what does each key map to?",
+  "R4": "When copying category privileges from one category to another, how must the set of privileges to copy be selected? What kind of argument controls that selection, and what existing selection mechanism does it replace?",
+  "F10": "When a category filter is supplied to a category privilege copy, which privileges are copied to the destination category? What happens on the destination to the privileges that do not match?"
+ },
+ "done": true,
+ "leaked_in_spec": [
+  "D6"
+ ]
+}

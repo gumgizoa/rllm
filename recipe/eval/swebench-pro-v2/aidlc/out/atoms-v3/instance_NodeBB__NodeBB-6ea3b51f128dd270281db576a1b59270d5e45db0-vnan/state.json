@@ -1,0 +1,257 @@
+{
+ "instance_id": "instance_NodeBB__NodeBB-6ea3b51f128dd270281db576a1b59270d5e45db0-vnan",
+ "candidates": [
+  "R2",
+  "D1",
+  "F1",
+  "F3",
+  "F5"
+ ],
+ "hidden": [],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R2",
+    "D1",
+    "F1",
+    "F3",
+    "F5"
+   ],
+   "derived": [
+    "R2",
+    "D1",
+    "F1",
+    "F3",
+    "F5"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_NodeBB__NodeBB-6ea3b51f128dd270281db576a1b59270d5e45db0-vnan/attempt0-1118132650/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "single array of operations",
+        "tuple of key, increment, member in that order"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and the existing bulk methods and the order of sortedSetIncrBy's arguments support it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "A single argument `data`: an array of operation tuples (arrays), each [key, increment, value], i.e. [sortedSetKey, incrementAmount, member], mirroring the argument order of sortedSetIncrBy(key, increment, value). Example: [['zset1', 5, 'a'], ['zset1', 2, 'b'], ['zset2', -1, 'a']].",
+        "basis": "convention",
+        "evidence": "Existing bulk methods (sortedSetAddBulk in src/database/*/sorted/add.js, sortedSetRemoveBulk) take an array of tuples in the same positional order as their single variants, e.g. mongo add.js uses item[0]=key, item[1]=score, item[2]=value; sortedSetIncrBy is (key, increment, value).",
+        "confidence": 0.8
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name sortedSetIncrByBulk",
+        "defined in src/database/redis/sorted.js",
+        "signature (data: Array<[string, number, string]>) => Promise<number[]>"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name, file and signature match the atom; the name follows the repository's Bulk naming convention, and the return type follows from sortedSetIncrBy returning a score.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Name: sortedSetIncrByBulk. Defined as `module.sortedSetIncrByBulk = async function (data)` in each adapter's sorted.js next to sortedSetIncrBy: src/database/redis/sorted.js, src/database/mongo/sorted.js, src/database/postgres/sorted.js. Parameter: data (Array<[string key, number increment, string|number value]>); returns Promise<number[]> (array of new scores). For empty/non-array data it returns early as a no-op.",
+        "basis": "convention",
+        "evidence": "sortedSetIncrBy is defined in src/database/{redis,mongo,postgres}/sorted.js (redis line ~238, mongo ~394, postgres ~477); the Bulk suffix follows sortedSetAddBulk/sortedSetRemoveBulk naming with a `data` array param and Array.isArray guard.",
+        "confidence": 0.7
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "array of resulting scores",
+        "one per entry",
+        "same order as input"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states the same content as the atom, and it follows naturally from a bulk version of sortedSetIncrBy's return value.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Resolves to an array of numbers (parseFloat'd resulting scores), one per input operation, in the same order as the input array; each element is the member's new score after that operation was applied (like sortedSetIncrBy's return value). Redis: batch of zincrby with execBatch, mapped through parseFloat; Postgres: run the incr query per item in a single transaction; Mongo: bulk update then read back scores.",
+        "basis": "convention",
+        "evidence": "sortedSetIncrBy returns the new numeric score (parseFloat) in all three adapters; a bulk variant naturally returns one such value per tuple in order. helpers.execBatch in redis returns the results array.",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "new entry created",
+        "score initialized to increment"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The upsert behaviour is backed by the existing sortedSetIncrBy implementations.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "A missing key/member is created (upsert) with the increment as its score, i.e. starts from 0 so final score = increment (negative increments give a negative score). The sorted set is created if it did not exist. No error.",
+        "basis": "existing_code",
+        "evidence": "sortedSetIncrBy: redis ZINCRBY creates member at 0+increment; mongo uses findOneAndUpdate $inc with upsert: true; postgres INSERT ... ON CONFLICT DO UPDATE. Test 'should create a sorted set with a field set to 1' in test/database/sorted.js.",
+        "confidence": 0.9
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "accumulation within one call",
+        "accumulation across calls",
+        "final score is sum of increments"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that increments are summed both within a call and across calls, which matches the atom and is supported by the description and the existing incr semantics.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Increments accumulate (are summed), never overwritten or deduplicated: every operation is applied, so repeated tuples for the same key+member in one call, or across successive calls, add to the existing score. E.g. starting from none, [['z',1,'a'],['z',2,'a']] gives final score 3, and a later call with +5 gives 8. Each returned entry reflects the running score after that operation (1 then 3) where the backend reports it. Operations on distinct members of the same set each get their own increment.",
+        "basis": "visible_spec",
+        "evidence": "Requirements: 'When a member already exists in a sorted set, the increment amount must be added to its existing score' and 'Multiple operations targeting the same sorted set within a single bulk call must each be applied'; semantics match repeated sortedSetIncrBy calls ($inc / ZINCRBY / score + increment).",
+        "confidence": 0.75
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_NodeBB__NodeBB-6ea3b51f128dd270281db576a1b59270d5e45db0-vnan/attempt1-1118133110/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "single array argument",
+        "each operation is a tuple",
+        "order key, increment, member"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the array of [key, increment, value] tuples, following sibling bulk APIs and the sortedSetIncrBy argument order.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "A single argument `data`: an array of operation tuples (arrays), each `[key, increment, value]` i.e. [sortedSetKey, incrementAmount, member] - the same order as the existing sortedSetIncrBy(key, increment, value). E.g. db.sortedSetIncrByBulk([['set1', 1, 'a'], ['set1', 5, 'b'], ['set2', 2, 'a']]).",
+        "basis": "convention",
+        "evidence": "Sibling bulk APIs (sortedSetAddBulk(data) in src/database/*/sorted/add.js, setObjectBulk(data)) take an array of tuples in the same arg order as their single versions ([key, score, value]); existing sortedSetIncrBy(key, increment, value) in src/database/*/sorted.js fixes the field order key, increment, value.",
+        "confidence": 0.8
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name sortedSetIncrByBulk",
+        "defined in src/database/redis/sorted.js",
+        "signature (data: Array<[string, number, string]>) => Promise<number[]>"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Name, file and signature match the atom and follow from the sortedSetIncrBy/sortedSetAddBulk naming convention and the existing file layout.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Name: `sortedSetIncrByBulk`. Defined as `module.sortedSetIncrByBulk = async function (data)` in each adapter's sorted file: src/database/redis/sorted.js, src/database/mongo/sorted.js, src/database/postgres/sorted.js (next to sortedSetIncrBy). Signature: async (data: Array<[string, number, string]>) => Promise<number[]> (array of new scores). Redis: batch of zincrby executed via helpers.execBatch; Mongo: unordered bulk/sequence of findOneAndUpdate $inc upserts; Postgres: transaction with per-item INSERT ... ON CONFLICT DO UPDATE SET score = score + inc RETURNING score.",
+        "basis": "convention",
+        "evidence": "Existing naming sortedSetIncrBy and sortedSetAddBulk/setObjectBulk, and the sortedSetIncrBy definitions at src/database/{mongo,postgres,redis}/sorted.js (lines ~394, ~477, ~238). Name inferred from 'bulk variant of sortedSetIncrBy'.",
+        "confidence": 0.6
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "returns array of updated scores",
+        "one per entry",
+        "same order as input"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states an ordered array of new scores, one per operation, which follows naturally from sortedSetIncrBy's return value.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Resolves with an array of the resulting (new) scores as numbers (parseFloat'd), one per input operation, same length and same order as the input `data`. For an empty/non-array input, return early without touching the DB.",
+        "basis": "convention",
+        "evidence": "sortedSetIncrBy returns the new score as a float (redis parseFloat(zincrby), postgres parseFloat(RETURNING score), mongo result.value.score); a bulk version naturally returns an array of those in input order (redis helpers.execBatch returns results in order).",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "missing key-member is created",
+        "score initialized to the increment amount"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The upsert behaviour with score equal to the increment matches the atom and traces to the existing sortedSetIncrBy implementations.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "A missing key/member is created (upsert) in the sorted set (as with ZINCRBY / upsert / INSERT ... ON CONFLICT) and its score starts at 0, so it ends up with score equal to the increment amount (e.g. increment 5 -> score 5). The returned value for that op is the increment.",
+        "basis": "existing_code",
+        "evidence": "Existing sortedSetIncrBy: redis zincrby creates member with the increment, mongo findOneAndUpdate with upsert:true and $inc, postgres INSERT ... VALUES (..., increment) ON CONFLICT DO UPDATE score = score + increment. Description requirement: 'increment amount must be added to its existing score'.",
+        "confidence": 0.9
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "increments accumulate within one call",
+        "increments accumulate across calls",
+        "final score is the sum of increments"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that increments accumulate both within a call and across calls, which is grounded in the description's requirements.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Increments accumulate (no de-duplication / last-wins as in sortedSetAddBulk): every operation is applied, so a member targeted multiple times in one call, or across successive calls, ends with initial score (0 if absent) + the sum of all increments. E.g. [['s',1,'a'],['s',2,'a']] -> 'a' = 3; a later call with +4 -> 7. Postgres must therefore not batch duplicates into a single INSERT ... ON CONFLICT statement (it would error with 'cannot affect row a second time'); apply sequentially in one transaction; Mongo likewise applies each $inc.",
+        "basis": "visible_spec",
+        "evidence": "Requirement: 'Multiple operations targeting the same sorted set within a single bulk call must each be applied' and 'increment amount must be added to its existing score'; semantics of repeated sortedSetIncrBy calls in a loop that the bulk method replaces.",
+        "confidence": 0.8
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R2": "What input does the new bulk sorted-set increment method accept: what is the overall structure of the argument, and which fields does each individual operation contain, in what order?",
+  "D1": "What is the exact name of the new bulk sorted-set increment method, in which source file is it defined (for the adapter it lives on), and what is its exact signature including parameter type and return type?",
+  "F1": "What does the bulk sorted-set increment method return when it completes: what values does the result contain, how many of them, and in what order?",
+  "F3": "In a bulk increment call, what happens when an operation's key/member combination does not yet exist in the sorted set, and what score does that member end up with?",
+  "F5": "How should the bulk increment behave when several operations target the same member of the same sorted set, whether within a single call or across successive calls? What should that member's final score be?"
+ },
+ "done": true
+}

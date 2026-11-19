@@ -1,0 +1,1885 @@
+{
+ "instance_id": "instance_internetarchive__openlibrary-630221ab686c64e75a2ce253c893c033e4814b2e-v93c53c13d5f9b383ebb411ee7750b49dcd1a34c6",
+ "candidates": [
+  "D4",
+  "D5",
+  "D6",
+  "D7",
+  "D8",
+  "D11",
+  "D13",
+  "D14",
+  "D15",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F7",
+  "F8",
+  "F9",
+  "F12",
+  "F13",
+  "F14",
+  "F15",
+  "F16",
+  "F17",
+  "F18"
+ ],
+ "hidden": [
+  "D4",
+  "D6",
+  "D7",
+  "D11",
+  "D13",
+  "D14",
+  "F3",
+  "F8",
+  "F9",
+  "F14"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D11",
+    "D13",
+    "D14",
+    "D15",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F8",
+    "F9",
+    "F12",
+    "F13",
+    "F14",
+    "F15",
+    "F18"
+   ],
+   "derived": [
+    "D15",
+    "F4",
+    "F5",
+    "F6",
+    "F12",
+    "F13",
+    "F15",
+    "F18"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-630221ab686c64e75a2ce253c893c033e4814b2e-v93c53c13d5f9b383ebb411ee7750b49dcd1a34c6/attempt0-1118140926/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "none",
+       "recovered": [
+        "defined in openlibrary/core/bestbook.py"
+       ],
+       "missing": [
+        "name AwardConditionsError",
+        "nested inside the Bestbook class"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer names a different, module-level class (BestBookAwardError) rather than the nested Bestbook.AwardConditionsError.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "BestBookAwardError(Exception), defined in openlibrary/core/bestbook.py next to the Bestbook class; raised by Bestbook.add when award conditions fail.",
+        "basis": "convention",
+        "evidence": "Custom exceptions live beside their module (e.g. lending.PatronAccessException); description puts Bestbook in core/bestbook.py. Name is a best guess.",
+        "confidence": 0.55
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "method name add",
+        "classmethod signature with username, work_id, topic, comment=\"\", edition_id=None",
+        "return type int | None",
+        "raises when conditions are not met"
+       ],
+       "missing": [
+        "raises Bestbook.AwardConditionsError specifically"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature matches, but the exception raised is a differently named class.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "Bestbook.add: @classmethod def add(cls, username: str, work_id: str, topic: str, comment: str = \"\", edition_id: int | None = None) -> int | None. Validates conditions first (Already Read, duplicate work, duplicate topic) and raises BestBookAwardError if any fails; otherwise inserts a row into the bestbook table via db.get_db().insert and returns the new row id.",
+        "basis": "convention",
+        "evidence": "Mirrors Booknotes.add / Ratings.add style (username, work_id, ..., edition_id=None); types inferred.",
+        "confidence": 0.5
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "partial",
+       "recovered": [
+        "method name remove",
+        "signature (username: str, work_id: str|None, topic: str|None) -> int"
+       ],
+       "missing": [
+        "removes awards where work_id OR topic matches"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature matches, but the answer describes narrowing filters (AND-like) rather than matching either work_id or topic.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "Bestbook.remove: @classmethod def remove(cls, username: str, work_id: str | None = None, topic: str | None = None) -> int. Deletes the patron's award rows for that username, narrowed by work_id and/or topic when given (username + work_id removes that patron's award for that work); returns number of rows deleted.",
+        "basis": "convention",
+        "evidence": "Booknotes.remove / Ratings.remove take (username, work_id, ...) and delete via oldb.delete; filters mirror the filters of prepare_query.",
+        "confidence": 0.45
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "exact",
+       "recovered": [
+        "get_count name",
+        "params work_id, username, topic optional",
+        "returns int count"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "Matches the atom, but the method name is admittedly guessed without a cited sibling pattern.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "Bestbook.get_count: @classmethod def get_count(cls, work_id: str | None = None, username: str | None = None, topic: str | None = None) -> int. Uses prepare_query(select='count(*)', work_id=..., username=..., topic=...) and returns the count.",
+        "basis": "convention",
+        "evidence": "prepare_query takes work id, username, topic filters; count endpoint accepts same filters. Method name get_count is a guess.",
+        "confidence": 0.5
+       }
+      },
+      "D11": {
+       "id": "D11",
+       "verdict": "exact",
+       "recovered": [
+        "user_has_read_work name",
+        "(cls, username: str, work_id: str) -> bool",
+        "in bookshelves.py",
+        "checks Already Read"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "Fully matches, but the method name is admitted to be a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D11",
+        "answer": "Bookshelves.user_has_read_work(cls, username: str, work_id: str) -> bool, a @classmethod in openlibrary/core/bookshelves.py. Returns Bookshelves.get_users_read_status_of_work(username, work_id) == cls.PRESET_BOOKSHELVES['Already Read'].",
+        "basis": "visible_spec",
+        "evidence": "Spec: derive from get_users_read_status_of_work with the same username and work id, True only for Already Read (3). Method name not in the description; guessed.",
+        "confidence": 0.45
+       }
+      },
+      "D13": {
+       "id": "D13",
+       "verdict": "exact",
+       "recovered": [
+        "class bestbook_award",
+        "in plugins/openlibrary/api.py",
+        "POST(self, work_id)",
+        "returns JSON via RawText"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "Matches the atom, but the class name is a guess not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D13",
+        "answer": "Class bestbook_award(delegate.page) in openlibrary/plugins/openlibrary/api.py, path = r\"/works/OL(\\d+)W/awards\", encoding = \"json\"; handler def POST(self, work_id) -> delegate.RawText (web.storage with rawtext JSON string, content_type application/json).",
+        "basis": "convention",
+        "evidence": "Sibling endpoints ratings, booknotes, work_bookshelves in api.py use this path regex, encoding json, POST(self, work_id) returning delegate.RawText. Class name is a guess.",
+        "confidence": 0.45
+       }
+      },
+      "D14": {
+       "id": "D14",
+       "verdict": "exact",
+       "recovered": [
+        "class bestbook_count",
+        "in api.py",
+        "GET(self)",
+        "returns JSON count of matching awards"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "Matches the atom, but the class name is guessed.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D14",
+        "answer": "Class bestbook_count(delegate.page) in openlibrary/plugins/openlibrary/api.py, path = \"/awards/count\", encoding = \"json\"; def GET(self) reads web.input(work_id=\"\", username=\"\", topic=\"\") (empty -> None) and returns delegate.RawText(json.dumps({\"count\": Bestbook.get_count(work_id=..., username=..., topic=...)}), content_type=\"application/json\").",
+        "basis": "convention",
+        "evidence": "Pattern from other api.py endpoints; class name and 'count' key inferred.",
+        "confidence": 0.4
+       }
+      },
+      "D15": {
+       "id": "D15",
+       "verdict": "exact",
+       "recovered": [
+        "accounts.get_current_user()",
+        "referenced via module attribute so patching works"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Existing api.py code uses accounts.get_current_user() through the module.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D15",
+        "answer": "Call accounts.get_current_user() with `from openlibrary import accounts` in openlibrary/plugins/openlibrary/api.py. Reference it through the module attribute (accounts.get_current_user(), not `from openlibrary.accounts import get_current_user`) so patching openlibrary.accounts.get_current_user (or api.accounts.get_current_user) takes effect at call time.",
+        "basis": "existing_code",
+        "evidence": "api.py already imports accounts and calls accounts.get_current_user() in ratings, booknotes, work_bookshelves.",
+        "confidence": 0.85
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "partial",
+       "recovered": [
+        "JSON object with errors key"
+       ],
+       "missing": [
+        "exact message \"Authentication failed\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The structure is right, but the message differs (\"Authentication required\").",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Unauthenticated (get_current_user() returns None): return delegate.RawText(json.dumps({\"errors\": \"Authentication required\"}), content_type=\"application/json\") - a JSON error body rather than a login redirect, with no DB access. Exact message text is a guess.",
+        "basis": "guess",
+        "evidence": "Spec only says the endpoint requires authentication; existing endpoints redirect to login but a JSON API would return JSON. Message not given.",
+        "confidence": 0.3
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "uses user.key",
+        "takes final path segment as username"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "split('/')[2] yields the username for a /users/{key} key, and this follows existing endpoint code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "username = user.key.split('/')[2] - user.key has the form '/people/<username>', and the third segment (the username) is taken.",
+        "basis": "existing_code",
+        "evidence": "Same expression in ratings.POST, booknotes.POST, work_bookshelves.POST.",
+        "confidence": 0.9
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "web.input with keyword defaults",
+        "op defaults to add",
+        "defaults for edition_key, topic, comment"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Defaults are supplied for all fields via web.input, and a None edition_key is handled.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "web.input(op=\"add\", topic=\"\", comment=\"\", edition_key=None): keyword defaults via web.input, read as i.op, i.topic, i.comment, i.edition_key. Missing values fall back to these defaults (op 'add', topic and comment empty string, edition_key None); no extra null handling beyond that.",
+        "basis": "existing_code",
+        "evidence": "Existing endpoints use web.input(edition_id=None, ...) with defaults; the specific defaults for awards are inferred.",
+        "confidence": 0.5
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "OLID-style key",
+        "numeric id as int",
+        "None when absent"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Follows the ratings.POST pattern using extract_numeric_id_from_olid.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "edition_key is an Open Library edition key such as '/books/OL123M' (or 'OL123M'); edition_id = int(extract_numeric_id_from_olid(i.edition_key)) -> int 123. If edition_key is absent/empty, edition_id = None.",
+        "basis": "existing_code",
+        "evidence": "ratings.POST: int(extract_numeric_id_from_olid(i.edition_id)) if i.edition_id else None; extract_numeric_id_from_olid('/books/OL123M') returns '123'.",
+        "confidence": 0.75
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "calls Bestbook.remove(username, work_id=work_id)"
+       ],
+       "missing": [
+        "response {\"success\": true, \"rows\": <int>}"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The call is correct, but the response structure differs from the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "For op == 'remove': call Bestbook.remove(username, work_id=work_id) (username from user.key, work_id from URL) and return delegate.RawText(json.dumps({\"success\": \"Removed award\"}), content_type=\"application/json\") - a JSON object with a single 'success' key. Exact message is a guess.",
+        "basis": "guess",
+        "evidence": "ratings/booknotes response() helper uses {status: msg}, e.g. {'success': 'removed note'}.",
+        "confidence": 0.3
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "partial",
+       "recovered": [
+        "uses Bookshelves.user_has_read_work(username, work_id)",
+        "raises when not read"
+       ],
+       "missing": [
+        "exception Bestbook.AwardConditionsError",
+        "message \"Only books which have been marked as read may be given awards\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The read-check mechanism is right, but the exception name and message are wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "In Bestbook.add, first call Bookshelves.user_has_read_work(username, work_id) (compares get_users_read_status_of_work to the 'Already Read' preset). If False, raise BestBookAwardError(\"Only readers can nominate\") and insert nothing. Exact message text is a guess.",
+        "basis": "guess",
+        "evidence": "Spec requires the read prerequisite and an exception; message is not in the repo.",
+        "confidence": 0.3
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "uses Bestbook.get_awards",
+        "keyword-only args",
+        "work_id keyword for duplicate-work check",
+        "topic keyword for duplicate-topic check"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom; the name is inferred from an existing get_awards sibling, and keyword calls are natural.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F12",
+        "answer": "Use Bestbook.get_awards(...) called with keyword arguments: duplicate-work check get_awards(username=username, work_id=work_id); duplicate-topic check get_awards(username=username, topic=topic). Non-empty result in the first -> raise BestBookAwardError (already nominated this work); non-empty topic result for a different work -> raise BestBookAwardError (topic already used).",
+        "basis": "guess",
+        "evidence": "Spec: reject same work twice or topic reuse for a different work; prepare_query filters (work id, username, topic) suggest a get_awards(**filters) method; name inferred from Work.get_awards.",
+        "confidence": 0.4
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "partial",
+       "recovered": [
+        "read check first, then duplicate checks, before DB write",
+        "failure surfaces as the award exception, not a DB error"
+       ],
+       "missing": [
+        "exception named Bestbook.AwardConditionsError"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The ordering is right, but it names the wrong exception class.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "All validation precedes any write: read check first (Bookshelves.user_has_read_work), then the duplicate-work and duplicate-topic lookups, and the insert is last. When no database is reachable, a failing condition must still surface as BestBookAwardError (the read-check failure is raised before any other DB access), not as a DB connection error.",
+        "basis": "guess",
+        "evidence": "Question implies ordering so tests without a DB see BestBookAwardError; ordering inferred from the description's validation list.",
+        "confidence": 0.4
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "partial",
+       "recovered": [
+        "endpoint catches the award exception",
+        "responds with JSON errors containing the exception message"
+       ],
+       "missing": [
+        "catches Bestbook.AwardConditionsError specifically"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The behaviour matches, but the exception name differs, and the errors key is a guess against existing 'error' usage.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F14",
+        "answer": "The endpoint catches BestBookAwardError and returns delegate.RawText(json.dumps({\"errors\": str(e)}), content_type=\"application/json\") - JSON body containing the exception message, not propagating a 500. Key name 'errors' is a guess (vs 'error').",
+        "basis": "guess",
+        "evidence": "Spec says nomination is 'rejected with an error'; existing code uses {'error': msg} in work_bookshelves.",
+        "confidence": 0.35
+       }
+      },
+      "F15": {
+       "id": "F15",
+       "verdict": "exact",
+       "recovered": [
+        "username, work_id, topic required",
+        "comment defaults to \"\"",
+        "edition_id defaults to None"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom and follows sibling add-method conventions.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F15",
+        "answer": "Required: username, work_id, topic. Optional: comment defaults to \"\" (empty string); edition_id defaults to None.",
+        "basis": "convention",
+        "evidence": "Matches endpoint param defaults and Booknotes/Ratings.add edition_id=None style.",
+        "confidence": 0.55
+       }
+      },
+      "F18": {
+       "id": "F18",
+       "verdict": "exact",
+       "recovered": [
+        "returns delegate.RawText storage",
+        "rawtext entry holds JSON string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "RawText is web.storage with rawtext, as in existing handlers.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F18",
+        "answer": "Both handlers return delegate.RawText(json.dumps({...}), content_type=\"application/json\"): a web.storage object whose 'rawtext' attribute holds the JSON string body and which carries content_type (tests do json.loads(response.rawtext)).",
+        "basis": "existing_code",
+        "evidence": "infogami delegate.RawText is web.storage(rawtext=text, **kw); all api.py handlers return it.",
+        "confidence": 0.75
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-630221ab686c64e75a2ce253c893c033e4814b2e-v93c53c13d5f9b383ebb411ee7750b49dcd1a34c6/attempt1-1118125449/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "AwardConditionsError nested in Bestbook",
+        "in openlibrary/core/bestbook.py",
+        "raised when award conditions not met"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and nesting match, but the answer cites memory of upstream and no repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "`AwardConditionsError(Exception)`, nested inside the `Bestbook` class in openlibrary/core/bestbook.py (`class Bestbook(db.CommonExtras): class AwardConditionsError(Exception): pass`), referenced as `Bestbook.AwardConditionsError`.",
+        "basis": "recall",
+        "evidence": "No bestbook code exists in the repo; the name and nesting come from memory of upstream. Repo only has module-level exceptions such as lending.PatronAccessException.",
+        "confidence": 0.5
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "add classmethod",
+        "username, work_id, topic, comment=\"\", edition_id=None params",
+        "returns int | None",
+        "raises AwardConditionsError when conditions are not met"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature and behaviour match, but specifics such as the return type and exception come from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "`@classmethod def add(cls, username: str, work_id: str, topic: str, comment: str = \"\", edition_id: int | None = None) -> int | None` on Bestbook. It inserts a row into the bestbooks table and returns the new nomination id. If the award conditions are not met (not read, duplicate work, duplicate topic) it raises `Bestbook.AwardConditionsError` with a message, before any insert.",
+        "basis": "recall",
+        "evidence": "Modelled on Ratings.add / Booknotes.add classmethods in openlibrary/core (username, work_id, ..., edition_id=None). Required vs optional split from the description; the rest from memory.",
+        "confidence": 0.5
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "remove classmethod",
+        "username, work_id: str|None, topic: str|None",
+        "returns int",
+        "removes the user's awards matching work_id/topic"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature and semantics match, but the answer admits the specifics are partly guessed or remembered.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "`@classmethod def remove(cls, username: str, work_id: str | None = None, topic: str | None = None) -> int` on Bestbook. It deletes the awards of this username, restricted to the given work_id and/or topic when provided (the endpoint calls it with username and work_id). It returns the number of rows deleted.",
+        "basis": "recall",
+        "evidence": "Pattern of Booknotes.remove and Ratings.remove (username, work_id) in openlibrary/core; the specifics are partly guessed.",
+        "confidence": 0.35
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "exact",
+       "recovered": [
+        "get_count classmethod",
+        "work_id, username, topic optional filters",
+        "returns int count"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "It matches, but the method name comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "`@classmethod def get_count(cls, work_id: str | None = None, username: str | None = None, topic: str | None = None) -> int` on Bestbook. It builds the query with `prepare_query(select=\"count(*)\", work_id=work_id, username=username, topic=topic)` and returns the integer count.",
+        "basis": "recall",
+        "evidence": "The description gives optional work id, username and topic filters, and prepare_query takes the same filters plus select. The name get_count is from memory.",
+        "confidence": 0.55
+       }
+      },
+      "D11": {
+       "id": "D11",
+       "verdict": "exact",
+       "recovered": [
+        "user_has_read_work name",
+        "(cls, username: str, work_id: str) -> bool",
+        "in openlibrary/core/bookshelves.py",
+        "checks Already Read"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "It matches, but the name is explicitly from memory and not derivable from the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D11",
+        "answer": "`Bookshelves.user_has_read_work` in openlibrary/core/bookshelves.py: `@classmethod def user_has_read_work(cls, username: str, work_id: str) -> bool`. It returns `cls.get_users_read_status_of_work(username, work_id) == cls.PRESET_BOOKSHELVES['Already Read']`.",
+        "basis": "recall",
+        "evidence": "bookshelves.py has get_users_read_status_of_work (~line 631) and PRESET_BOOKSHELVES['Already Read'] == 3. The method name is not derivable from the repo, so it comes from memory.",
+        "confidence": 0.45
+       }
+      },
+      "D13": {
+       "id": "D13",
+       "verdict": "partial",
+       "recovered": [
+        "file openlibrary/plugins/openlibrary/api.py",
+        "POST(self, work_id) returning JSON RawText"
+       ],
+       "missing": [
+        "class name bestbook_award (answer gave best_book_award)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The class name differs from the atom's bestbook_award.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D13",
+        "answer": "Class `best_book_award` in openlibrary/plugins/openlibrary/api.py: `class best_book_award(delegate.page): path = r\"/works/OL(\\d+)W/awards\"; encoding = \"json\"`. Handler is `def POST(self, work_id) -> delegate.RawText`, where work_id is the numeric string captured from the URL.",
+        "basis": "recall",
+        "evidence": "Sibling classes in api.py (ratings, booknotes, work_bookshelves) use delegate.page with a path regex, encoding json and POST(self, work_id). The class name is from memory.",
+        "confidence": 0.5
+       }
+      },
+      "D14": {
+       "id": "D14",
+       "verdict": "partial",
+       "recovered": [
+        "file api.py",
+        "GET(self) returning JSON with count"
+       ],
+       "missing": [
+        "class name bestbook_count (answer gave awards_count)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The class name is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D14",
+        "answer": "Class `awards_count` in openlibrary/plugins/openlibrary/api.py: `path = \"/awards/count\"; encoding = \"json\"`. Handler is `def GET(self) -> delegate.RawText`. It reads `web.input(work_id=None, username=None, topic=None)` and returns a RawText whose JSON body is `{\"count\": Bestbook.get_count(work_id=..., username=..., topic=...)}`.",
+        "basis": "recall",
+        "evidence": "Pattern of api.py delegate pages. The class name and the 'count' JSON key are from memory or guessed.",
+        "confidence": 0.4
+       }
+      },
+      "D15": {
+       "id": "D15",
+       "verdict": "exact",
+       "recovered": [
+        "accounts.get_current_user() called via module attribute at call time"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "It matches the existing api.py pattern and the patching requirement.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D15",
+        "answer": "Call `accounts.get_current_user()`, with `from openlibrary import accounts` in openlibrary/plugins/openlibrary/api.py. Reference it as a module attribute at call time, not via `from openlibrary.accounts import get_current_user`, so that `monkeypatch.setattr(accounts, 'get_current_user', ...)` or patching `openlibrary.accounts.get_current_user` takes effect.",
+        "basis": "existing_code",
+        "evidence": "api.py already imports `from openlibrary import accounts` and calls `accounts.get_current_user()` in ratings, booknotes and work_bookshelves. test_ratingsapi.py imports accounts for monkeypatching.",
+        "confidence": 0.9
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "partial",
+       "recovered": [
+        "JSON object with errors key"
+       ],
+       "missing": [
+        "exact message \"Authentication failed\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer uses a different message, 'Authentication failed for user', hedges with alternatives, and the message is a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "If `accounts.get_current_user()` returns falsy, return (do not redirect) `delegate.RawText(json.dumps({\"errors\": \"Authentication failed for user\"}), content_type=\"application/json\")`. The exact message and key are uncertain. A repo-convention alternative is {'error': 'Authentication failed for private API'}.",
+        "basis": "guess",
+        "evidence": "The repo has {'error': 'Authentication failed for private API'} in upstream/account.py:173,199 and {'error': ...} dicts in api.py. The description gives no message.",
+        "confidence": 0.2
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "uses user.key",
+        "takes final path segment as username"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "user.key.split('/')[2] yields the final segment, following the existing api.py code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "`username = user.key.split('/')[2]`. The user key has the form `/people/<username>` (the tests' FakeUser uses `/users/<name>`), so the third element after splitting on '/' is the bare username.",
+        "basis": "existing_code",
+        "evidence": "api.py ratings, booknotes and work_bookshelves all use `user.key.split('/')[2]`. test_ratingsapi FakeUser uses key '/users/%s'.",
+        "confidence": 0.9
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "web.input with keyword defaults",
+        "defaults for topic, comment, edition_key",
+        "None/empty handled"
+       ],
+       "missing": [
+        "op defaults to \"add\" (answer gives \"\")"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The op default is wrong and the specific defaults were guessed.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Use web.py's `web.input(...)` with keyword defaults: `i = web.input(op=\"\", topic=\"\", comment=\"\", edition_key=\"\")`. Absent parameters take the defaults. Empty or null topic and edition_key are treated as no value (None), and comment as \"\". An unrecognized op returns an error response.",
+        "basis": "convention",
+        "evidence": "All api.py handlers read params via web.input with keyword defaults (e.g. ratings.POST edition_id=None). The specific defaults are not stated in the description.",
+        "confidence": 0.35
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "OLID edition key",
+        "int numeric id",
+        "None when absent"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "It mirrors the existing ratings.POST conversion.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "edition_key is an OL edition key/OLID such as `/books/OL123M` (or `OL123M`). Convert it with `int(extract_numeric_id_from_olid(i.edition_key))`, giving the int 123, stored as edition_id. If edition_key is absent or empty, edition_id is None.",
+        "basis": "existing_code",
+        "evidence": "ratings.POST does `int(extract_numeric_id_from_olid(i.edition_id)) if i.edition_id else None`. extract_numeric_id_from_olid is already imported in api.py.",
+        "confidence": 0.8
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "calls Bestbook.remove(username, work_id=work_id)"
+       ],
+       "missing": [
+        "response {\"success\": true, \"rows\": <int>}"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The response structure differs from the atom's.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "For op == 'remove', call `Bestbook.remove(username, work_id=work_id)`. Then return `delegate.RawText(json.dumps({\"success\": \"Removed award\"}), content_type=\"application/json\")`, following the local response(msg, status='success') -> {status: msg} helper convention. The exact message text is a guess.",
+        "basis": "guess",
+        "evidence": "booknotes and ratings in api.py define response(msg, status='success') returning {status: msg}; the remove branches return 'removed note' / 'removed rating'.",
+        "confidence": 0.25
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "partial",
+       "recovered": [
+        "uses Bookshelves.user_has_read_work(username, work_id)",
+        "raises AwardConditionsError when not read"
+       ],
+       "missing": [
+        "message \"Only books which have been marked as read may be given awards\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The exception message is a different guessed text.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "At the start of Bestbook.add, call `Bookshelves.user_has_read_work(username=username, work_id=work_id)`. If it returns False, raise `Bestbook.AwardConditionsError(\"Only readers can nominate a work\")`. The exact text is a guess; the candidate wording is 'Only users who have marked this work as Already Read can nominate it.'",
+        "basis": "guess",
+        "evidence": "The description requires the Already Read check but gives no message; the repo has no precedent.",
+        "confidence": 0.15
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "uses get_awards",
+        "keyword-only args",
+        "work_id keyword for the duplicate-work check",
+        "topic keyword for the duplicate-topic check"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "It matches, but the get_awards name is not traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "Use `cls.get_awards(...)` (the Bestbook classmethod `get_awards(work_id=None, username=None, topic=None) -> list`, which runs prepare_query). For the duplicate-work check call `cls.get_awards(username=username, work_id=work_id)`. For the duplicate-topic check call `cls.get_awards(username=username, topic=topic)`. All arguments are passed as keyword arguments, never positionally. A non-empty result raises AwardConditionsError.",
+        "basis": "recall",
+        "evidence": "The description describes both checks as filters on the patron's existing nominations. The keyword-only passing is inferred, since tests probably patch get_awards and assert call kwargs.",
+        "confidence": 0.4
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "validation before DB access",
+        "order: read check, dup work, dup topic",
+        "surfaces as AwardConditionsError"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the same ordering and failure behaviour, which is the natural implementation.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Validations run before any database write and, where possible, before any DB access of Bestbook itself. Order: (1) the read check via Bookshelves.user_has_read_work, (2) the duplicate-work check, (3) the duplicate-topic check, (4) only then the insert via db.get_db(). A failing condition surfaces as `Bestbook.AwardConditionsError`, not as a database connection error, when no DB is reachable.",
+        "basis": "guess",
+        "evidence": "The question implies the exception must surface before db.get_db() is reached. In unit tests with no DB, only the checks and mocked helpers run.",
+        "confidence": 0.35
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "catch AwardConditionsError",
+        "JSON with errors key containing the exception message"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "It matches, but the 'errors' key is uncertain and the repo convention uses 'error'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F14",
+        "answer": "Wrap the add/update call in the POST handler in `try/except Bestbook.AwardConditionsError as e` and return `delegate.RawText(json.dumps({\"errors\": str(e)}), content_type=\"application/json\")`. That is a JSON error body containing the exception message, not a 500.",
+        "basis": "guess",
+        "evidence": "The repo returns RawText JSON {'error': msg} for failures (api.py ~line 324; response(msg, status='error') in ratings). The key name is uncertain.",
+        "confidence": 0.3
+       }
+      },
+      "F15": {
+       "id": "F15",
+       "verdict": "exact",
+       "recovered": [
+        "username, work_id, topic required",
+        "comment defaults to \"\"",
+        "edition_id defaults to None"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "It matches; the required/optional split comes from the description and the defaults are natural.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F15",
+        "answer": "Required: username, work_id and topic. Optional: comment defaults to \"\" (empty string) and edition_id defaults to None.",
+        "basis": "recall",
+        "evidence": "Analogous to Ratings.add(username, work_id, rating, edition_id=None) and Booknotes.add. The defaults for comment are from memory or convention.",
+        "confidence": 0.5
+       }
+      },
+      "F18": {
+       "id": "F18",
+       "verdict": "exact",
+       "recovered": [
+        "delegate.RawText indexable by rawtext",
+        "JSON body string in rawtext"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "RawText is a web.storage subclass, so the answer satisfies the atom, and it follows the existing handlers.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F18",
+        "answer": "Both handlers return `delegate.RawText(json.dumps(payload), content_type=\"application/json\")`. RawText is a web.storage subclass, and the JSON string body is exposed as its `.rawtext` attribute, with `content_type` as another attribute. They do not return a plain str or a web.Response.",
+        "basis": "existing_code",
+        "evidence": "infogami/utils/delegate.py:117 defines RawText(web.storage) with rawtext=text. api.py handlers (booknotes, ratings, work_bookshelves) return RawText with content_type='application/json'.",
+        "confidence": 0.85
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D11",
+    "D13",
+    "D14",
+    "F3",
+    "F8",
+    "F9",
+    "F14"
+   ],
+   "derived": [
+    "D5"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_internetarchive__openlibrary-630221ab686c64e75a2ce253c893c033e4814b2e-v93c53c13d5f9b383ebb411ee7750b49dcd1a34c6/attempt0-1118153941/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "exception name AwardConditionsError",
+        "defined in openlibrary/core/bestbook.py",
+        "raised when award conditions are not met"
+       ],
+       "missing": [
+        "nested inside the Bestbook class (answer puts it at module level)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and file match, but the answer defines the class at module level, which contradicts the atom's nesting in Bestbook.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "A new exception class `AwardConditionsError(Exception)` defined at module level in openlibrary/core/bestbook.py (next to class Bestbook). Callers import it with `from openlibrary.core.bestbook import Bestbook, AwardConditionsError`.",
+        "basis": "recall",
+        "evidence": "Description only says 'the exception for unmet award conditions' without naming it. Repo has no bestbook.py; existing exceptions (core/lending.py PatronAccessException, models.py AuthorRemoteIdConflictError) are plain module-level Exception subclasses in the module that raises them. Name comes from recall of upstream.",
+        "confidence": 0.45
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "method name add",
+        "classmethod with username, work_id, topic, comment='' and edition_id: int|None",
+        "return type int | None",
+        "raises AwardConditionsError when conditions are not met"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature, defaults, return type and raising behaviour all match, and they follow the description and the Ratings.add convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D5",
+        "answer": "@classmethod\ndef add(cls, username: str, work_id: str, topic: str, comment: str = \"\", edition_id: int | None = None) -> int | None  (returns the inserted row id from oldb.insert). Order of operations: (1) if not Bookshelves.user_has_read_work(username=username, work_id=work_id) raise AwardConditionsError(...); (2) if cls.get_awards(username=username, work_id=work_id) is non-empty raise AwardConditionsError (already nominated this work); (3) if cls.get_awards(username=username, topic=topic) is non-empty raise AwardConditionsError (topic already used for another work); only after all checks call db.get_db() and oldb.insert(cls.TABLENAME, username=username, work_id=work_id, topic=topic, comment=comment, edition_id=edition_id). When conditions are not met it raises AwardConditionsError and never touches the DB. TABLENAME = 'bestbooks'; class extends db.CommonExtras.",
+        "basis": "visible_spec",
+        "evidence": "Description: method callable with only username, work_id, topic kwargs; comment defaults to '' and edition id to None; validation (read check, then get_awards by work_id= and topic= keywords) before DB access. Param type for edition (int | None) follows Ratings.add(edition_id) pattern in core/ratings.py. Method name 'add' follows Ratings.add/Booknotes.add and the endpoint op 'add'; edition param name edition_id is a guess/recall.",
+        "confidence": 0.6
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "method name remove",
+        "username: str, work_id: str|None, topic: str|None",
+        "returns int",
+        "removes the patron's awards matching work_id/topic"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The signature and behaviour match the atom, but the engineer admits the optional params are a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "@classmethod\ndef remove(cls, username: str, work_id: str | None = None, topic: str | None = None) -> int  (number of rows deleted). It deletes the patron's awards: always filtered by username; if topic (and/or work_id) is supplied it only deletes that patron's award(s) matching the topic/work, otherwise all of the patron's awards. Implemented with oldb.delete(cls.TABLENAME, where=..., vars=...).",
+        "basis": "convention",
+        "evidence": "Mirrors Ratings.remove(username, work_id) / Booknotes.remove in core; description says only 'remove' op exists and 'removes a patron's award(s)'. Exact optional params are a guess; endpoint calls Bestbook.remove(username, topic=i.topic).",
+        "confidence": 0.4
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "exact",
+       "recovered": [
+        "method name get_count",
+        "work_id, username, topic optional params",
+        "returns int count"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the method name comes from recall rather than from a determining convention.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "@classmethod\ndef get_count(cls, work_id: str | None = None, username: str | None = None, topic: str | None = None) -> int  -- builds the query with cls.prepare_query(select='count(*)', work_id=work_id, username=username, topic=topic) and returns the integer count (0 if none).",
+        "basis": "recall",
+        "evidence": "Description: count endpoint calls 'the Bestbook count method' with work_id=, username=, topic= keywords, and prepare_query has a `select` param (default '*') which exists to allow count(*). The method name get_count is from recall; other names (get_awards, get_leaderboard) use the get_ prefix.",
+        "confidence": 0.5
+       }
+      },
+      "D11": {
+       "id": "D11",
+       "verdict": "exact",
+       "recovered": [
+        "user_has_read_work(cls, username: str, work_id: str) -> bool",
+        "in openlibrary/core/bookshelves.py",
+        "checks Already Read status"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the method name is from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D11",
+        "answer": "In openlibrary/core/bookshelves.py, class Bookshelves: @classmethod def user_has_read_work(cls, username: str, work_id: str) -> bool: return cls.get_users_read_status_of_work(username=username, work_id=work_id) == cls.PRESET_BOOKSHELVES['Already Read']  (True only when status == 3, False for 2/None).",
+        "basis": "visible_spec",
+        "evidence": "Description: read-status check on Bookshelves taking username and work_id derived from get_users_read_status_of_work(username, work_id), True only for 'Already Read' preset (3). bookshelves.py line ~631 has get_users_read_status_of_work and PRESET_BOOKSHELVES. The method name user_has_read_work is from recall.",
+        "confidence": 0.5
+       }
+      },
+      "D13": {
+       "id": "D13",
+       "verdict": "exact",
+       "recovered": [
+        "class bestbook_award",
+        "in openlibrary/plugins/openlibrary/api.py",
+        "POST(self, work_id: str) returning RawText JSON"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The class name, file and handler match, but the name is from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D13",
+        "answer": "Class `bestbook_award(delegate.page)` in openlibrary/plugins/openlibrary/api.py, with path = r\"/works/OL(\\d+)W/awards\" and encoding = \"json\". Handler: def POST(self, work_id: str) -> delegate.RawText (an object with ['rawtext'] being the JSON string, content_type application/json).",
+        "basis": "convention",
+        "evidence": "Sibling classes in api.py (ratings path r\"/works/OL(\\d+)W/ratings\", booknotes, work_bookshelves) use delegate.page with path regex + encoding='json', POST(self, work_id) returning delegate.RawText(json.dumps(...), content_type='application/json'). Class name is from recall.",
+        "confidence": 0.5
+       }
+      },
+      "D14": {
+       "id": "D14",
+       "verdict": "exact",
+       "recovered": [
+        "class bestbook_count",
+        "in api.py",
+        "GET(self) returning JSON with count of matching awards"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches, but the class name is from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D14",
+        "answer": "Class `bestbook_count(delegate.page)` in openlibrary/plugins/openlibrary/api.py, path = \"/awards/count\", encoding = \"json\". Handler: def GET(self) -> delegate.RawText; reads i = web.input(work_id=None, username=None, topic=None), computes count = Bestbook.get_count(work_id=i.work_id, username=i.username, topic=i.topic) and returns delegate.RawText(json.dumps({\"count\": count}), content_type=\"application/json\").",
+        "basis": "convention",
+        "evidence": "Description: GET /awards/count.json with optional work_id/username/topic filters, response {\"count\": <int>}, return indexable by 'rawtext'. Follows public_observations.GET pattern in api.py. Class name is from recall.",
+        "confidence": 0.5
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "JSON object with errors key",
+        "message 'Authentication failed'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The response structure and exact message match, but the wording is an untraced guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "If accounts.get_current_user() returns None, respond with HTTP 401 and a JSON body {\"errors\": \"Authentication failed\"} (content_type application/json) via delegate.RawText/web.HTTPError; do not redirect and do not touch Bestbook.",
+        "basis": "guess",
+        "evidence": "Description only says an authenticated patron is required. Existing endpoints (ratings, booknotes) redirect to /account/login, but this is a JSON API where redirect is unsuitable; message wording is a guess.",
+        "confidence": 0.25
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "calls Bestbook.remove(username, ...)",
+        "response {success: true, rows: <int>}"
+       ],
+       "missing": [
+        "remove called with work_id=... (answer uses topic=i.topic)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The response structure matches, but the remove call uses topic instead of work_id.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "For op == 'remove', call Bestbook.remove(username, topic=i.topic) (username = last path segment of user.key) and respond with delegate.RawText(json.dumps({\"success\": True, \"rows\": rows_changed}), content_type=\"application/json\") where rows_changed is the number of rows returned by remove.",
+        "basis": "recall",
+        "evidence": "Description defines only the add/update response ({\"success\": true, \"award\": value}); remove structure not specified. Shape mirrors the add response; 'rows' key and arguments are from recall/guess.",
+        "confidence": 0.3
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "partial",
+       "recovered": [
+        "Bestbook.add calls Bookshelves.user_has_read_work(username, work_id)",
+        "raises AwardConditionsError when not read"
+       ],
+       "missing": [
+        "message text 'Only books which have been marked as read may be given awards'"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The mechanism is correct, but the guessed message text differs from the required one.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Bestbook.add first calls Bookshelves.user_has_read_work(username=username, work_id=work_id) (which compares Bookshelves.get_users_read_status_of_work(username, work_id) to PRESET_BOOKSHELVES['Already Read'] == 3). If False it raises AwardConditionsError(\"Only readers can nominate books\") before any DB access (the duplicate-work and duplicate-topic checks via get_awards come after, each also raising AwardConditionsError with their own message). Message text: \"Only readers can nominate books\" (the patron must have marked the work 'Already Read').",
+        "basis": "guess",
+        "evidence": "Description specifies the mechanism (user read-status check via get_users_read_status_of_work, Already Read preset, exception for unmet conditions) but not the message text; the exact text is a guess.",
+        "confidence": 0.2
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "catch AwardConditionsError in endpoint",
+        "respond with JSON {errors: <exception message>}"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The handling matches, but the 'errors' key comes from recall, not from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F14",
+        "answer": "In bestbook_award.POST wrap the Bestbook.add call in try/except AwardConditionsError as e and return (not re-raise) delegate.RawText(json.dumps({\"errors\": str(e)}), content_type=\"application/json\") -- i.e. a JSON object with a single 'errors' key holding the exception message, instead of {\"success\": true, ...}; the response's rawtext is json.loads-able.",
+        "basis": "recall",
+        "evidence": "Description requires responses to be RawText-style objects with ['rawtext'] JSON but doesn't state the error structure; existing api.py handlers use {status: msg} (e.g. {'error': ...}). 'errors' key from recall.",
+        "confidence": 0.35
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_internetarchive__openlibrary-630221ab686c64e75a2ce253c893c033e4814b2e-v93c53c13d5f9b383ebb411ee7750b49dcd1a34c6/attempt1-1118154210/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "name AwardConditionsError",
+        "nested inside the Bestbook class"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer names a module-level class BestBookAward rather than the nested Bestbook.AwardConditionsError.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "class BestBookAward(Exception) defined in openlibrary/core/bestbook.py (same module as Bestbook). Plain Exception subclass; message is the user-facing reason.",
+        "basis": "recall",
+        "evidence": "Description only refers to 'the exception for unmet award conditions' without naming it; no existing bestbook module in repo. Placement beside Bestbook follows the repo convention (e.g. PatronAccessException in lending.py). Name is from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "method name add",
+        "parameters username, work_id, topic, comment=\"\", edition_id=None",
+        "return type int | None",
+        "raises an exception when conditions are unmet"
+       ],
+       "missing": [
+        "raised exception is Bestbook.AwardConditionsError"
+       ],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The signature matches, but the raised exception is named BestBookAward instead of Bestbook.AwardConditionsError.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "@classmethod def add(cls, username: str, work_id: str, topic: str, comment: str = \"\", edition_id: int | None = None) -> int | None  (returns the new row id from oldb.insert). It first checks Bookshelves.user_has_read_work(username, work_id) (else raises BestBookAward), then cls.get_awards(username=username, work_id=work_id) non-empty -> raise BestBookAward (already nominated this work), then cls.get_awards(username=username, topic=topic) with any award for a different work -> raise BestBookAward; all before db.get_db(); only then oldb.insert(cls.TABLENAME, username=..., work_id=work_id, topic, comment, edition_id). When conditions unmet it raises BestBookAward and never touches the DB. Called with keyword args from the endpoint (edition_id=...). The 'update' op reuses add.",
+        "basis": "recall",
+        "evidence": "Description: 'nomination-recording method' callable with only username, work_id, topic kwargs; comment defaults to '' and edition identifier to None; validation before DB access. Method name 'add' and param name 'edition_id' follow Ratings.add/Bookshelves.add(username, work_id, edition_id=None) in repo and upstream memory.",
+        "confidence": 0.6
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "partial",
+       "recovered": [
+        "method name remove",
+        "parameters username, work_id, topic with optional types",
+        "return type int (rows deleted)"
+       ],
+       "missing": [
+        "removes awards where work_id OR topic matches (the answer uses AND-style filtering)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the answer's filtering semantics differ from the atom's OR-match rule, and the topic parameter is not evidenced in the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "@classmethod def remove(cls, username: str, work_id: str | None = None, topic: str | None = None) -> int  - deletes the given patron's awards (rows in bestbook where username matches; additionally filtered by work_id and/or topic when supplied) and returns the number of rows deleted (oldb.delete(cls.TABLENAME, where=..., vars=...)). Endpoint calls Bestbook.remove(username, work_id) which removes the patron's award for that work.",
+        "basis": "recall",
+        "evidence": "Description doesn't give it; modelled on Ratings.remove / Bookshelves.remove(username, work_id, bookshelf_id=None) in repo (oldb.delete returns row count).",
+        "confidence": 0.4
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "exact",
+       "recovered": [
+        "get_count(cls, work_id, username, topic) -> int"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and signature match, but the name get_count comes from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "@classmethod def get_count(cls, work_id: str | None = None, username: str | None = None, topic: str | None = None) -> int  - builds query via cls.prepare_query(select=\"count(*)\", work_id=..., username=..., topic=...) and returns the count (0 if no result).",
+        "basis": "recall",
+        "evidence": "Description: count endpoint calls the Bestbook count method with work_id=, username=, topic= keywords; prepare_query takes a `select` param (default '*') which suggests count(*). Name get_count from upstream memory.",
+        "confidence": 0.55
+       }
+      },
+      "D11": {
+       "id": "D11",
+       "verdict": "exact",
+       "recovered": [
+        "user_has_read_work(cls, username, work_id) -> bool",
+        "in openlibrary/core/bookshelves.py",
+        "checks for the Already Read status"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches fully, but the method name is from memory and not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D11",
+        "answer": "@classmethod def user_has_read_work(cls, username: str, work_id: str) -> bool, in class Bookshelves in openlibrary/core/bookshelves.py. Body: user_read_status = cls.get_users_read_status_of_work(username=username, work_id=work_id); return user_read_status == cls.PRESET_BOOKSHELVES['Already Read'] (i.e. 3).",
+        "basis": "recall",
+        "evidence": "Description: derived from Bookshelves.get_users_read_status_of_work(username, work_id) (exists at bookshelves.py:631) and True only for 'Already Read' preset (3). Method name user_has_read_work is from memory; the description does not name it.",
+        "confidence": 0.5
+       }
+      },
+      "D13": {
+       "id": "D13",
+       "verdict": "exact",
+       "recovered": [
+        "class bestbook_award in openlibrary/plugins/openlibrary/api.py",
+        "POST(self, work_id) returning JSON"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The class name, file and handler match, but the class name comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D13",
+        "answer": "class bestbook_award(delegate.page) in openlibrary/plugins/openlibrary/api.py with path = r\"/works/OL(\\d+)W/awards\", encoding = \"json\". Handler: @jsonapi def POST(self, work_id: str) -> delegate.RawText (an object whose ['rawtext'] is the JSON string, content_type application/json).",
+        "basis": "recall",
+        "evidence": "Sibling endpoints in api.py (class ratings path r\"/works/OL(\\d+)W/ratings\", encoding json; work_bookshelves) define the pattern; description requires a RawText-like result indexable by 'rawtext'. Class name from memory.",
+        "confidence": 0.55
+       }
+      },
+      "D14": {
+       "id": "D14",
+       "verdict": "exact",
+       "recovered": [
+        "class bestbook_count in api.py",
+        "GET(self) returning JSON count"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches, but the class name comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D14",
+        "answer": "class bestbook_count(delegate.page) in openlibrary/plugins/openlibrary/api.py with path = \"/awards/count\", encoding = \"json\". Handler: @jsonapi def GET(self) -> delegate.RawText; reads i = web.input(work_id=None, username=None, topic=None), calls Bestbook.get_count(work_id=i.work_id, username=i.username, topic=i.topic) and returns delegate.RawText(json.dumps({\"count\": count}), content_type=\"application/json\").",
+        "basis": "recall",
+        "evidence": "Description: GET /awards/count.json, optional work_id/username/topic, response {\"count\": <int>}, rawtext-indexable return. Class name from memory; pattern from api.py.",
+        "confidence": 0.5
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "errors key",
+        "\"Authentication failed\" message"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The response matches, but the key and message come from memory, while the repo convention uses 'error'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "If accounts.get_current_user() returns None, respond with a JSON object (RawText, application/json) {\"errors\": \"Authentication failed\"} (no database access). Exact key/message from recall; ratings-style alternative would be {\"error\": \"...\"}.",
+        "basis": "recall",
+        "evidence": "Description requires authentication via openlibrary.accounts.get_current_user() but gives no message. Existing api.py uses {'error': ...} for errors (lines 324, 452, 635) but ratings redirects to login; chosen value from memory of upstream.",
+        "confidence": 0.3
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "calls Bestbook.remove with username and work_id",
+        "success true in response"
+       ],
+       "missing": [
+        "response key is 'rows', not 'rows_deleted'",
+        "work_id passed as keyword"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer uses the key rows_deleted instead of rows.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "For op == \"remove\": call Bestbook.remove(username, work_id) (username = last segment of user.key, work_id as received from path unchanged) which returns the number of deleted rows, and respond {\"success\": true, \"rows_deleted\": <int>} as JSON (RawText, application/json).",
+        "basis": "recall",
+        "evidence": "Description lists 'remove' as recognized op but gives no details; response shape mirrors the add response {success: true, award: value}. Key name rows_deleted from memory.",
+        "confidence": 0.4
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "partial",
+       "recovered": [
+        "uses Bookshelves.user_has_read_work(username, work_id)",
+        "message \"Only books which have been marked as read may be given awards\""
+       ],
+       "missing": [
+        "exception is Bestbook.AwardConditionsError"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The check and message match, but the exception class is named wrongly, and the message text comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Bestbook.add first calls Bookshelves.user_has_read_work(username=username, work_id=work_id), which uses Bookshelves.get_users_read_status_of_work and compares it to the 'Already Read' preset bookshelf id (3). If False, add raises BestBookAward(\"Only books which have been marked as read may be given awards\") before any duplicate checks or DB access.",
+        "basis": "recall",
+        "evidence": "Description: check True only when read status equals 'Already Read' preset; check done first before duplicates/DB. Exact message text is not in the repo/description; it is from memory.",
+        "confidence": 0.35
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "partial",
+       "recovered": [
+        "catch the exception in the endpoint",
+        "respond with {\"errors\": message}"
+       ],
+       "missing": [
+        "catches Bestbook.AwardConditionsError (the answer uses BestBookAward)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The handling behaviour matches, but it catches a differently named exception class, and the 'errors' key comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F14",
+        "answer": "In the add/update branch, wrap Bestbook.add in try/except BestBookAward as e and return a normal JSON response (not an HTTP error / not re-raised) with the exception message: {\"errors\": str(e)} (RawText, application/json); no success key. Other exceptions are not caught.",
+        "basis": "recall",
+        "evidence": "Description says conditions failure must surface as the award exception from Bestbook.add; the endpoint must turn it into a response. Key name 'errors' from memory (consistent with F3).",
+        "confidence": 0.4
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "D4",
+    "D6",
+    "D7",
+    "D11",
+    "D13",
+    "D14",
+    "F3",
+    "F8",
+    "F9",
+    "F14"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_internetarchive__openlibrary-630221ab686c64e75a2ce253c893c033e4814b2e-v93c53c13d5f9b383ebb411ee7750b49dcd1a34c6/attempt0-1118161831/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "class name AwardConditionsError",
+        "nested on Bestbook in openlibrary/core/bestbook.py",
+        "raised when award conditions are not met"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the evidence admits the nested placement comes from memory of upstream code.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "A custom exception class named `AwardConditionsError(Exception)`, defined in openlibrary/core/bestbook.py as a nested class on Bestbook (`class Bestbook(db.CommonExtras): class AwardConditionsError(Exception): pass`), referenced as `Bestbook.AwardConditionsError` and raised in Bestbook.add via `raise cls.AwardConditionsError(...)`.",
+        "basis": "recall",
+        "evidence": "Spec only says 'the award-conditions exception' and the repo has no bestbook module. Repo convention: exceptions are plain Exception/ValueError subclasses defined in the owning core module (lending.PatronAccessException, models.AuthorRemoteIdConflictError). Nested vs module-level placement is from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "partial",
+       "recovered": [
+        "method name remove",
+        "signature (cls, username: str, work_id: str|None, topic: str|None) -> int",
+        "removes awards for the username"
+       ],
+       "missing": [
+        "removal when work_id OR topic matches (answer ANDs the filters)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the answer ANDs the filters instead of removing awards where the work_id or the topic matches.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "`Bestbook.remove` is a classmethod in openlibrary/core/bestbook.py: `@classmethod def remove(cls, username: str, work_id: str | None = None, topic: str | None = None) -> int`. It deletes the awards in the bestbook table belonging to that patron (username required); if work_id is given only that patron's award for that work is removed, if topic is given only that patron's award for that topic is removed (filters ANDed), and if neither is given all of the patron's awards are removed. Returns the number of rows deleted (oldb.delete result). work_id is passed through unchanged as a string, not int()-converted.",
+        "basis": "recall",
+        "evidence": "Pattern follows Ratings.remove(cls, username, work_id) in openlibrary/core/ratings.py (db.delete with where on username/work_id) and Booknotes.remove; the optional work_id/topic filters mirror get_awards/prepare_query in the spec. Exact signature is not given in the spec.",
+        "confidence": 0.45
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "exact",
+       "recovered": [
+        "get_count name",
+        "signature with work_id, username, topic optional str",
+        "returns int count of matching awards"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the evidence admits the name get_count is from memory and the repository gives no single convention for it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "`@classmethod def get_count(cls, work_id: str | None = None, username: str | None = None, topic: str | None = None) -> int` on Bestbook in openlibrary/core/bestbook.py. It uses prepare_query(select='count(*)', work_id=..., username=..., topic=...) and returns the integer count (results[0]['count'] if results else 0).",
+        "basis": "recall",
+        "evidence": "Spec calls it 'the Bestbook count method' called with work_id=, username=, topic= keywords and the endpoint returns {\"count\": <int>}; prepare_query has a `select` param (default '*') which suggests count(*) reuse. Name get_count is from memory (repo analogues: Ratings.total_num_books_rated, Booknotes.total_booknotes; no single convention).",
+        "confidence": 0.5
+       }
+      },
+      "D11": {
+       "id": "D11",
+       "verdict": "exact",
+       "recovered": [
+        "user_has_read_work name",
+        "(cls, username: str, work_id: str) -> bool",
+        "openlibrary/core/bookshelves.py",
+        "checks Already Read"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the evidence states the method name comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D11",
+        "answer": "`Bookshelves.user_has_read_work` in openlibrary/core/bookshelves.py: `@classmethod def user_has_read_work(cls, username: str, work_id: str) -> bool:` It calls `cls.get_users_read_status_of_work(username, work_id)` and returns `status == cls.PRESET_BOOKSHELVES['Already Read']` (True only for status 3; False for 2, 1 or None).",
+        "basis": "recall",
+        "evidence": "Spec: read-check must derive its result from Bookshelves.get_users_read_status_of_work called with the username and work_id it received and be True only for the 'Already Read' preset. Existing get_users_read_status_of_work(cls, username: str, work_id: str) -> int | None at bookshelves.py:631 and PRESET_BOOKSHELVES['Already Read']=3. Method name is from memory, not in spec.",
+        "confidence": 0.5
+       }
+      },
+      "D13": {
+       "id": "D13",
+       "verdict": "exact",
+       "recovered": [
+        "class bestbook_award",
+        "openlibrary/plugins/openlibrary/api.py",
+        "POST(self, work_id)",
+        "returns JSON"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The class name, file and handler all match the atom, but the evidence says the class name is from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D13",
+        "answer": "Class `bestbook_award(delegate.page)` in openlibrary/plugins/openlibrary/api.py with `path = r\"/works/OL(\\d+)W/awards\"` and `encoding = \"json\"`. Handler: `def POST(self, work_id)` (work_id is the numeric id captured from the URL, passed through unchanged) returning a `delegate.RawText` (JSON body in `.rawtext`, content_type=\"application/json\"), i.e. `-> delegate.RawText`.",
+        "basis": "recall",
+        "evidence": "Sibling endpoints in openlibrary/plugins/openlibrary/api.py (class ratings path r\"/works/OL(\\d+)W/ratings\", booknotes path r\"/works/OL(\\d+)W/notes\") use delegate.page with encoding='json' and return delegate.RawText(json.dumps(...), content_type='application/json'); spec says result is indexable by 'rawtext'. Class name bestbook_award is from memory.",
+        "confidence": 0.5
+       }
+      },
+      "D14": {
+       "id": "D14",
+       "verdict": "exact",
+       "recovered": [
+        "class bestbook_count",
+        "api.py location",
+        "GET(self)",
+        "returns JSON with count"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the evidence says the class name is from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D14",
+        "answer": "Class `bestbook_count(delegate.page)` in openlibrary/plugins/openlibrary/api.py with `path = \"/awards/count\"` and `encoding = \"json\"`. Handler: `def GET(self)` (no extra args); reads `i = web.input(work_id=None, username=None, topic=None)`, calls `Bestbook.get_count(work_id=i.work_id, username=i.username, topic=i.topic)` and returns `delegate.RawText(json.dumps({\"count\": count}), content_type=\"application/json\")`, i.e. an object whose ['rawtext'] is the JSON string {\"count\": <int>}.",
+        "basis": "recall",
+        "evidence": "Spec: GET /awards/count.json with optional work_id/username/topic and response {\"count\": <int>}, indexable by 'rawtext'. Existing delegate.page pattern in api.py. Class name from memory.",
+        "confidence": 0.5
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "partial",
+       "recovered": [
+        "JSON object with errors key"
+       ],
+       "missing": [
+        "exact message 'Authentication failed'"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The errors key is right, but the message 'Authentication Required' differs from the atom's 'Authentication failed'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "When accounts.get_current_user() returns None, return (no redirect, no exception) `delegate.RawText(json.dumps({\"errors\": \"Authentication Required\"}), content_type=\"application/json\")`. Exact message: \"Authentication Required\".",
+        "basis": "guess",
+        "evidence": "Spec requires authentication via openlibrary.accounts.get_current_user() but gives no message. Sibling endpoints redirect via web.seeother('/account/login?redirect=...') for anonymous users, but this is a JSON API so a JSON error body is more apt; sibling error bodies use {'error': msg} (ratings, work_bookshelves 'Invalid bookshelf'). The 'errors' key and message are guessed.",
+        "confidence": 0.25
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "calls Bestbook.remove(username, work_id=...)",
+        "success true in response"
+       ],
+       "missing": [
+        "response key 'rows' (answer uses 'rows_removed')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The method call is right, but the answer uses the response key 'rows_removed' instead of 'rows'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "For op == \"remove\": call `Bestbook.remove(username, work_id=work_id, topic=i.topic)` (username = user.key.split('/')[2]; work_id as received from the path, unchanged; topic from request), then respond with `delegate.RawText(json.dumps({\"success\": True, \"rows_removed\": <value returned by Bestbook.remove>}), content_type=\"application/json\")`.",
+        "basis": "recall",
+        "evidence": "Spec lists 'remove' as a recognized op and gives the add/update response {\"success\": true, \"award\": <value>}, but not the remove call or response. Mirrors ratings/booknotes endpoints calling Model.remove(username, work_id, ...) in api.py. Response key 'rows_removed' is from memory/guess.",
+        "confidence": 0.35
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "partial",
+       "recovered": [
+        "uses Bookshelves.user_has_read_work(username, work_id)",
+        "raises AwardConditionsError when not read"
+       ],
+       "missing": [
+        "message text 'Only books which have been marked as read may be given awards'"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The mechanism is correct, but the exact user-facing message differs from the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "At the start of Bestbook.add (before any DB access and before the duplicate checks) call `Bookshelves.user_has_read_work(username=username, work_id=work_id)` (compares Bookshelves.get_users_read_status_of_work(username, work_id) to PRESET_BOOKSHELVES['Already Read'] == 3). If False, raise `cls.AwardConditionsError(\"Cannot give best book award, Work not read by user\")`. Then duplicate checks: `cls.get_awards(work_id=work_id)` filtered to this username -> AwardConditionsError(\"Cannot give best book award, user already gave award to this work\"); `cls.get_awards(username=username, topic=topic)` for a different work -> AwardConditionsError(\"Cannot give best book award, user already used this topic for another work\"). Only after all pass is the row written to the DB.",
+        "basis": "guess",
+        "evidence": "Spec orders checks: read check, then duplicate-work and duplicate-topic via get_awards (keyword args only), all before DB. Exact message text is not in spec or repo; wording is a guess (vaguely recalled as 'Cannot give best book award, Work not read').",
+        "confidence": 0.3
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "catch AwardConditionsError in endpoint",
+        "respond with JSON errors containing exception message"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer matches the atom, but the 'errors' key is a guess that goes against the repository's 'error' convention.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F14",
+        "answer": "Catch `Bestbook.AwardConditionsError` in the POST handler around the Bestbook.add call and return a JSON response (HTTP 200 RawText, content_type application/json) with the error: `delegate.RawText(json.dumps({\"errors\": str(e)}), content_type=\"application/json\")`, where str(e) is the exception message; no \"success\" key, no re-raise / 500.",
+        "basis": "guess",
+        "evidence": "Spec says only that failed conditions surface as the award-conditions exception from Bestbook.add; handler behaviour not stated. Repo convention for API error bodies is a JSON object with an error key (ratings: {'error': 'invalid rating'}). Key name 'errors' vs 'error' is a guess.",
+        "confidence": 0.3
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_internetarchive__openlibrary-630221ab686c64e75a2ce253c893c033e4814b2e-v93c53c13d5f9b383ebb411ee7750b49dcd1a34c6/attempt1-1118162335/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "class name AwardConditionsError",
+        "nested in Bestbook in openlibrary/core/bestbook.py",
+        "raised when award conditions not met"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the evidence admits the nested form comes from memory of upstream and no repository pattern determines it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "`AwardConditionsError(Exception)`, defined as a nested class inside `Bestbook` in openlibrary/core/bestbook.py (referenced as `Bestbook.AwardConditionsError`, raised via `cls.AwardConditionsError(...)`). Plain `class AwardConditionsError(Exception): pass`.",
+        "basis": "recall",
+        "evidence": "No bestbook module exists in the repo yet. Spec only says 'the award-conditions exception'. Repo has plain exceptions in lending.py (PatronAccessException(Exception)); the nested-class form is from memory of upstream.",
+        "confidence": 0.55
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "partial",
+       "recovered": [
+        "method name remove",
+        "signature username, work_id, topic -> int"
+       ],
+       "missing": [
+        "removes awards where work_id OR topic matches (answer ANDs the filters and removes all awards when neither is given)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the removal semantics differ (AND/all instead of work_id-or-topic match), and the exact signature is from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "`Bestbook.remove(cls, username: str, work_id: str | None = None, topic: str | None = None) -> int` (classmethod). Deletes from the bestbooks table the awards of that patron (username required); if work_id is given only that work's award is removed, if topic is given only awards with that topic are removed (filters ANDed); with neither, all of the patron's awards are removed. Returns the number of deleted rows.",
+        "basis": "recall",
+        "evidence": "Pattern of Ratings.remove(cls, username, work_id) in openlibrary/core/ratings.py and Booknotes.remove, which use db.get_db().delete(TABLENAME, where=...). Optional filters mirror get_awards/prepare_query filters. Exact signature from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "partial",
+       "recovered": [
+        "parameters work_id, username, topic optional",
+        "returns int count"
+       ],
+       "missing": [
+        "exact method name get_count (answer says count)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The method name is wrong (count vs get_count), though the parameters and return type match.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "`Bestbook.count(cls, work_id: str | None = None, username: str | None = None, topic: str | None = None) -> int` (classmethod). Uses prepare_query(select=\"count(*)\", work_id=..., username=..., topic=...) and returns the count integer (0 if no rows).",
+        "basis": "visible_spec",
+        "evidence": "Spec: 'the Bestbook count method called with work_id=..., username=..., topic=...' and optional filters work_id, username, topic; prepare_query has a `select` argument (default \"*\") designed to allow count(*). Name `count` is inferred, not stated.",
+        "confidence": 0.7
+       }
+      },
+      "D11": {
+       "id": "D11",
+       "verdict": "exact",
+       "recovered": [
+        "user_has_read_work(cls, username: str, work_id: str) -> bool",
+        "in openlibrary/core/bookshelves.py",
+        "checks Already Read"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Matches exactly, but the method name comes from memory of upstream rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D11",
+        "answer": "`Bookshelves.user_has_read_work(cls, username: str, work_id: str) -> bool` (classmethod) in openlibrary/core/bookshelves.py. Implementation: `user_read_status = cls.get_users_read_status_of_work(username, work_id); return user_read_status == cls.PRESET_BOOKSHELVES['Already Read']` (True only when status == 3).",
+        "basis": "recall",
+        "evidence": "bookshelves.py has get_users_read_status_of_work(cls, username: str, work_id: str) -> int | None at line ~631 and PRESET_BOOKSHELVES['Already Read']=3 (line 34); spec describes the derived check. The name user_has_read_work is from memory of upstream; the spec doesn't name it.",
+        "confidence": 0.55
+       }
+      },
+      "D13": {
+       "id": "D13",
+       "verdict": "exact",
+       "recovered": [
+        "class bestbook_award",
+        "in openlibrary/plugins/openlibrary/api.py",
+        "POST(self, work_id) returning JSON"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Class name, file and handler match; the class name is admitted as recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D13",
+        "answer": "Class `bestbook_award(delegate.page)` in openlibrary/plugins/openlibrary/api.py with `path = r\"/works/OL(\\d+)W/awards\"` and `encoding = \"json\"`. Handler: `def POST(self, work_id)` (work_id is the numeric string from the path, passed unchanged), returning `delegate.RawText(json.dumps(...), content_type=\"application/json\")` (a RawText object whose ['rawtext'] is the JSON string).",
+        "basis": "recall",
+        "evidence": "Existing similar endpoints (ratings, booknotes, work_bookshelves) live in openlibrary/plugins/openlibrary/api.py with path regex r\"/works/OL(\\d+)W/ratings\", encoding json, POST(self, work_id) returning delegate.RawText. Class name from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D14": {
+       "id": "D14",
+       "verdict": "exact",
+       "recovered": [
+        "class bestbook_count",
+        "in api.py",
+        "GET(self) returning JSON count"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Matches the atom; the class name is from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D14",
+        "answer": "Class `bestbook_count(delegate.page)` in openlibrary/plugins/openlibrary/api.py with `path = \"/awards/count\"`, `encoding = \"json\"`. Handler `def GET(self)`: `i = web.input(work_id=None, username=None, topic=None)`; `count = Bestbook.count(work_id=i.work_id, username=i.username, topic=i.topic)`; returns `delegate.RawText(json.dumps({\"count\": count}), content_type=\"application/json\")` (RawText object, ['rawtext'] is the JSON string).",
+        "basis": "recall",
+        "evidence": "Spec: GET /awards/count.json with optional work_id, username, topic; response {\"count\": <int>} accessible via ['rawtext']. Repo convention in api.py of delegate.page + encoding='json' + RawText. Class name from memory.",
+        "confidence": 0.5
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "partial",
+       "recovered": [
+        "JSON object with errors key"
+       ],
+       "missing": [
+        "exact message \"Authentication failed\" (answer says \"Authentication required\")"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The errors key is right, but the message text differs and was guessed or recalled.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Respond (no redirect) with JSON via delegate.RawText(content_type=\"application/json\"): {\"errors\": \"Authentication required\"}, returned before any other processing when accounts.get_current_user() is None.",
+        "basis": "guess",
+        "evidence": "Spec says only that the endpoint requires authentication via openlibrary.accounts.get_current_user(); the ratings endpoint redirects anonymous users to /account/login, but a JSON API would not. Repo's JSON error convention is {'error': msg} (api.py lines 324, 452) with a local response(msg, status) helper; I chose key 'errors' from vague recall ('error' is the repo-consistent alternative). Message text is a guess.",
+        "confidence": 0.3
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "calls Bestbook.remove(username, work_id=...)",
+        "success: true"
+       ],
+       "missing": [
+        "response key rows (answer uses rows_removed)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The response key name is wrong, and it comes from claimed memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "For op == \"remove\": call `Bestbook.remove(username=username, work_id=work_id)` (work_id unchanged from the path; no topic) and respond with `{\"success\": true, \"rows_removed\": <int returned by Bestbook.remove>}`, as delegate.RawText with content_type application/json.",
+        "basis": "recall",
+        "evidence": "Spec gives {\"success\": true, \"award\": <value>} for add/update and lists \"remove\" as a recognised op without detail. Ratings/booknotes remove handlers call Model.remove(username, work_id). The 'rows_removed' key is from memory of upstream, not the repo.",
+        "confidence": 0.4
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "partial",
+       "recovered": [
+        "uses Bookshelves.user_has_read_work(username, work_id)",
+        "raises AwardConditionsError when not read"
+       ],
+       "missing": [
+        "message text \"Only books which have been marked as read may be given awards\""
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The mechanism matches, but the exact user-facing message differs.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "At the start of Bestbook.add (before duplicate checks and before any DB access) call `Bookshelves.user_has_read_work(username=username, work_id=work_id)`, which is True only if Bookshelves.get_users_read_status_of_work(username, work_id) == PRESET_BOOKSHELVES['Already Read'] (3). If False, raise `cls.AwardConditionsError(\"Cannot award a book not marked as read.\")`; nothing is written. Then check duplicates (get_awards(work_id=work_id, username=username) non-empty -> raise AwardConditionsError; get_awards(topic=topic, username=username) non-empty -> raise AwardConditionsError), then insert.",
+        "basis": "recall",
+        "evidence": "Spec: read check first, then duplicate-work and duplicate-topic checks via get_awards, all before DB access; Bookshelves read-check returns True only for 'Already Read'. The exact message text is not in the spec or repo; it is from memory of upstream.",
+        "confidence": 0.4
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "catch AwardConditionsError",
+        "respond JSON with errors containing the error message"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Matches the atom; the choice of the 'errors' key is from memory, against the repo's 'error' convention.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F14",
+        "answer": "In the POST handler, wrap the Bestbook.add call in `try/except Bestbook.AwardConditionsError as e` and return (HTTP 200, not raising) a JSON RawText response containing the error message: {\"errors\": str(e)} (e.g. {\"errors\": \"Cannot award a book not marked as read.\"}), with no 'success' and no 'award' key.",
+        "basis": "recall",
+        "evidence": "Spec lists only the success response form; repo convention for JSON handler errors is returning JSON with the message (api.py response(msg, status='error') -> {'error': msg}). Choice of key 'errors' from memory of upstream; 'error' is the repo-consistent alternative.",
+        "confidence": 0.35
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D4": "What exception class should be raised when the conditions for giving a Best Book award are not met? Give its exact name and where exactly it is defined.",
+  "D5": "What is the exact name and full signature of the `Bestbook` method that adds a new award? Include parameter names, types, defaults and return type, and say what it does when the award conditions are not met.",
+  "D6": "What is the exact name and full signature of the `Bestbook` method that removes a patron's award(s)? Include parameter names, types and return type, and describe which awards it removes.",
+  "D7": "What is the exact name and full signature of the `Bestbook` method that returns how many awards match given filters? Include parameter names, types and return type.",
+  "D11": "What is the exact name, signature (parameters and return type) and file location of the new read-check method on `Bookshelves`?",
+  "D13": "What is the exact name of the class that implements the `POST /works/OL{work_id}W/awards.json` endpoint, and in which file does it live? What is its handler method's signature and return type?",
+  "D14": "What is the exact name of the class that implements the `GET /awards/count.json` endpoint, and in which file does it live? What is its handler method's signature, and what does it return?",
+  "D15": "How exactly should the awards endpoint obtain the current user? Name the function and module it calls, and say how that function must be referenced so that test patching takes effect.",
+  "F3": "What exactly should the awards endpoint respond with when the request does not come from an authenticated patron? Give the response structure and the exact message.",
+  "F4": "How should the awards endpoint derive the username it passes on from the current user object? Which attribute is used, what format does it have, and which part is taken?",
+  "F5": "How should the awards endpoint read its request parameters? Which mechanism is used, which default values apply to each of `op`, `topic`, `comment` and `edition_key`, and how should missing or null values be handled?",
+  "F6": "How should the `edition_key` request parameter be turned into the edition identifier stored with a nomination? Give its expected format, the resulting value and type, and what happens when it is absent.",
+  "F8": "What exactly should the awards endpoint do for the remove operation? Which method is called and with which arguments, and what is the exact JSON response structure?",
+  "F9": "How should the add-award logic determine whether the patron has marked the work as \"Already Read\"? What exactly happens when they have not, including the exception and its exact user-facing message text?",
+  "F12": "How should the add-award logic obtain the patron's existing nominations for the duplicate-work and duplicate-topic checks? Which method is called, and how exactly must its arguments be passed in each check?",
+  "F13": "In what order must the add-award logic perform its validation checks relative to any database access? What should a failing condition surface as when no database is reachable?",
+  "F14": "How should the awards endpoint handle the award-conditions exception when it is raised during a request? What exactly should the response contain?",
+  "F15": "Which arguments of the add-award method are required? What are the default values of the remaining optional arguments?",
+  "F18": "In exactly what form must the awards endpoint and the count endpoint handlers return their response? Describe the object structure and how the JSON body is exposed within it."
+ },
+ "leaked_in_spec": [
+  "D8",
+  "F7",
+  "F16",
+  "F17"
+ ],
+ "done": true
+}

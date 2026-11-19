@@ -1,0 +1,609 @@
+{
+ "instance_id": "instance_element-hq__element-web-a692fe21811f88d92e8f7047fc615e4f1f986b0f-vnan",
+ "candidates": [
+  "D3",
+  "D4",
+  "D5",
+  "F3",
+  "F6",
+  "F8",
+  "F9",
+  "F11",
+  "F14",
+  "F15"
+ ],
+ "hidden": [
+  "D3",
+  "D4"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D3",
+    "D4",
+    "D5",
+    "F3",
+    "F6",
+    "F8",
+    "F9",
+    "F11",
+    "F14",
+    "F15"
+   ],
+   "derived": [
+    "D5",
+    "F3",
+    "F6",
+    "F8",
+    "F9",
+    "F11",
+    "F14",
+    "F15"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_element-hq__element-web-a692fe21811f88d92e8f7047fc615e4f1f986b0f-vnan/attempt0-1118140328/answers.json",
+     "grades": {
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "function name checkUserIsAllowedToChangeEncryption",
+        "named export",
+        "parameters client: MatrixClient, chatPreset: Preset",
+        "async Promise return"
+       ],
+       "missing": [
+        "location src/createRoom.ts (answer says src/utils/rooms.ts)",
+        "return type Promise<AllowedEncryptionSetting> (answer says UserEncryptionPermission)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and parameters match, but the file location and the return type name are wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "In src/utils/rooms.ts (next to privateShouldBeEncrypted), a named export: `export async function checkUserIsAllowedToChangeEncryption(client: MatrixClient, chatPreset: Preset): Promise<UserEncryptionPermission>`. Preset is imported from matrix-js-sdk/src/matrix. CreateRoomDialog calls it with (cli, Preset.PrivateChat).",
+        "basis": "recall",
+        "evidence": "Spec only says 'shared helper'. privateShouldBeEncrypted lives in src/utils/rooms.ts and is the natural neighbour; the dialog already calls cli.doesServerForceEncryptionForPreset(Preset.PrivateChat) async, so the helper must be async (Promise).",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "allowChange: boolean",
+        "optional forcedValue: boolean"
+       ],
+       "missing": [
+        "type name AllowedEncryptionSetting",
+        "defined in src/createRoom.ts"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The shape is correct, but the type name and location differ from the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "Exported interface in src/utils/rooms.ts: `export interface UserEncryptionPermission { allowChange: boolean; forcedValue?: boolean; }` (allowChange required; forcedValue optional, only present when a policy forces a value).",
+        "basis": "recall",
+        "evidence": "Spec: helper reports 'changes aren't allowed' and 'encryption effectively enabled/disabled'; two fields: changeable boolean + optional enforced value. Names are from memory of upstream; located beside the helper in rooms.ts.",
+        "confidence": 0.5
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "file src/utils/room/shouldForceDisableEncryption.ts",
+        "named export shouldForceDisableEncryption(client: MatrixClient): boolean",
+        "synchronous"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "All facts match, and the file and name follow the visible src/utils/room/should* helper convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D5",
+        "answer": "File src/utils/room/shouldForceDisableEncryption.ts, named export `export function shouldForceDisableEncryption(client: MatrixClient): boolean` — synchronous. Body: `const wellKnown = getE2EEWellKnown(client); return wellKnown?.force_disable === true;` with a doc comment that server-level force-enable is handled elsewhere (checkUserIsAllowedToChangeEncryption).",
+        "basis": "recall",
+        "evidence": "src/utils/room/ already holds small helpers (shouldEncryptRoomWithSingle3rdPartyInvite.ts, named exports). getE2EEWellKnown in src/utils/WellKnownUtils.ts is sync. Spec: returns true only if force_disable is present and true.",
+        "confidence": 0.55
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "submit effective displayed encryption state",
+        "no local fallback substitution"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer sends state.isEncrypted directly and removes the true fallback, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "For private rooms send `opts.encryption = this.state.isEncrypted` — the effective state, which already includes any forced value from the helper. Remove the `canChangeEncryption ? isEncrypted : true` fallback; no fallback value (e.g. forced `true`) may be substituted.",
+        "basis": "visible_spec",
+        "evidence": "Spec: 'any enforced value becomes the effective encryption state'. Existing code in CreateRoomDialog.roomCreateOptions line ~111 forces true when !canChangeEncryption, which would break force-disable.",
+        "confidence": 0.8
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "prefer server policy on conflict",
+        "emit concise console warning"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer says neither policy is applied and the user keeps control, which contradicts preferring the server policy.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "If server forces encryption on AND .well-known force_disable is true, log an error via logger.error (matrix-js-sdk/src/logger), e.g. \"Server and well-known cannot both force encryption on and off\", and return `{ allowChange: true }` (no forcedValue) — i.e. neither policy is applied and the user keeps control. Not thrown.",
+        "basis": "recall",
+        "evidence": "Spec says helper is 'pure aside from logging', which implies a log path; the only plausible log case is the conflict. Behaviour of resolving to changeable/no forced value is from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "allowChange true",
+        "forcedValue absent/undefined, not false or null"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer resolves to { allowChange: true } with forcedValue unset, exactly as the atom requires.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Resolves to `{ allowChange: true }` — allowChange is true and forcedValue is absent (undefined, key not set), not false. Server-force gives `{ allowChange: false, forcedValue: true }`; well-known force_disable gives `{ allowChange: false, forcedValue: false }`.",
+        "basis": "recall",
+        "evidence": "Spec: 'any enforced value becomes the effective encryption state' and defaults/props only apply when no forced config; optional forcedValue field implies undefined when not forced.",
+        "confidence": 0.6
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "calls client.doesServerForceEncryptionForPreset(chatPreset) with sole argument",
+        "no other client methods besides the well-known accessor"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is grounded in the existing dialog call.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Call `client.doesServerForceEncryptionForPreset(chatPreset)` (awaited) with the preset passed in (Preset.PrivateChat from the dialog). The helper may otherwise only use the .well-known helper (shouldForceDisableEncryption, which uses client.getClientWellKnown() via getE2EEWellKnown); no other client methods.",
+        "basis": "existing_code",
+        "evidence": "CreateRoomDialog.tsx line 92: cli.doesServerForceEncryptionForPreset(Preset.PrivateChat); spec: 'client's does server force encryption for this preset capability'.",
+        "confidence": 0.8
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "exact",
+       "recovered": [
+        "reads via getE2EEWellKnown from WellKnownUtils",
+        "uses getClientWellKnown",
+        "must not call waitForClientWellKnown",
+        "no side effects/sync"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer correctly identifies the accessor and the forbidden waiting method.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F11",
+        "answer": "Read from the client's cached .well-known via getE2EEWellKnown(client) (src/utils/WellKnownUtils.ts), which uses the synchronous matrixClient.getClientWellKnown() and checks io.element.e2ee then deprecated im.vector.riot.e2ee. Must not call waitForClientWellKnown() (or any async/awaiting method); use `=== true` on `force_disable`.",
+        "basis": "existing_code",
+        "evidence": "WellKnownUtils.getE2EEWellKnown uses matrixClient.getClientWellKnown(); spec says helper 'inspects the client's .well-known E2EE configuration' and the question hints at forbidding the waiting variant; sync return boolean.",
+        "confidence": 0.8
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "force-disable checked first and returns false",
+        "otherwise existing default logic retained"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The order and behaviour match the atom and follow from the spec's precedence statement.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F14",
+        "answer": "privateShouldBeEncrypted(client) in src/utils/rooms.ts keeps its signature, but first checks the force-disable policy: `if (shouldForceDisableEncryption(client)) return false;` and only then evaluates the existing e2eeWellKnown `default === false` logic (return !defaultDisabled, else true). Force-disable is evaluated before the default setting and overrides default: true.",
+        "basis": "visible_spec",
+        "evidence": "Spec: force_disable 'is distinct from the existing default setting and ... is intended to take precedence over defaults'. Current function in src/utils/rooms.ts only checks `default`.",
+        "confidence": 0.8
+       }
+      },
+      "F15": {
+       "id": "F15",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "show existing text 'Your server admin has disabled end-to-end encryption by default in private rooms & Direct Messages.' when force_disable",
+        "no new microcopy"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer adds a new string for the force_disable case instead of reusing the existing text, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F15",
+        "answer": "When force_disable is true, show the new microcopy `_t(\"Your server requires encryption to be disabled.\")` next to the (disabled, off) toggle. The existing strings (\"Your server requires encryption to be enabled in private rooms.\", \"Your server admin has disabled end-to-end encryption by default in private rooms & Direct Messages.\", \"You can't disable this later...\") remain unchanged; only this one new string is added (also to src/i18n/strings/en_EN.json).",
+        "basis": "recall",
+        "evidence": "CreateRoomDialog.tsx lines ~285-300 have microcopy branches; a not-changeable branch exists only for forced-on ('Your server requires encryption to be enabled...'), so a symmetric new string is needed for forced-off. Exact wording is from memory.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_element-hq__element-web-a692fe21811f88d92e8f7047fc615e4f1f986b0f-vnan/attempt1-1118140820/answers.json",
+     "grades": {
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "name checkUserIsAllowedToChangeEncryption",
+        "named export",
+        "params client: MatrixClient, chatPreset: Preset",
+        "returns a Promise"
+       ],
+       "missing": [
+        "located in src/createRoom.ts",
+        "return type Promise<AllowedEncryptionSetting>"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The function name and parameters match, but the answer puts the helper in the wrong file and uses a different return type name.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "File src/utils/room/shouldForceDisableEncryption.ts, named export: `export async function checkUserIsAllowedToChangeEncryption(client: MatrixClient, chatPreset: Preset): Promise<IEncryptionPermission>` (async because client.doesServerForceEncryptionForPreset returns a Promise). Imported in CreateRoomDialog from \"../../../utils/room/shouldForceDisableEncryption\" (Preset from matrix-js-sdk/src/matrix).",
+        "basis": "recall",
+        "evidence": "Description: shared helper called from CreateRoomDialog taking client + preset; doesServerForceEncryptionForPreset(Preset) is async (CreateRoomDialog line 92). Existing helpers live in src/utils/room/ as named exports. Exact name/file from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "allowChange: boolean",
+        "optional forcedValue: boolean"
+       ],
+       "missing": [
+        "type name AllowedEncryptionSetting",
+        "defined in src/createRoom.ts"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The shape matches, but the type name and location differ from the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "Exported interface in the same file as the helper (src/utils/room/shouldForceDisableEncryption.ts): `export interface IEncryptionPermission { allowChange: boolean; forcedValue?: boolean }` - allowChange required, forcedValue optional (undefined when nothing is forced).",
+        "basis": "recall",
+        "evidence": "Description: 'whether encryption is user-changeable ... and whether an enforced value applies' => two fields; names from upstream memory; no existing type in repo.",
+        "confidence": 0.5
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "file src/utils/room/shouldForceDisableEncryption.ts",
+        "named export shouldForceDisableEncryption(client: MatrixClient): boolean",
+        "synchronous"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All details match, but the file path and name come from upstream memory and the evidence does not determine them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "src/utils/room/shouldForceDisableEncryption.ts: `export function shouldForceDisableEncryption(client: MatrixClient): boolean` - synchronous, named export. Body: `const e2eeWellKnown = getE2EEWellKnown(client); if (e2eeWellKnown) { return e2eeWellKnown[\"force_disable\"] === true; } return false;` with a brief comment that server-level force-enabled is resolved elsewhere.",
+        "basis": "recall",
+        "evidence": "Description: small helper returning true only when force_disable === true; getE2EEWellKnown is sync. File location/name recalled from upstream; placed alongside other utils/room helpers.",
+        "confidence": 0.5
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "submit effective isEncrypted state",
+        "no fallback substitution"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer sends state.isEncrypted directly and removes the true fallback.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Send the state's effective value: `opts.encryption = this.state.isEncrypted` for non-public rooms, with no fallback to `true` (remove the existing `canChangeEncryption ? isEncrypted : true` substitution), since state.isEncrypted is already set to the helper's forcedValue when forced.",
+        "basis": "visible_spec",
+        "evidence": "CreateRoomDialog line 111 currently substitutes true when !canChangeEncryption; spec says 'any enforced value becomes the effective encryption state', so the substitution would override a forced-off value.",
+        "confidence": 0.75
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "server policy wins on conflict",
+        "warning logged to console"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer prefers the server policy and logs a warning on conflict, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Check server first: if await client.doesServerForceEncryptionForPreset(preset) is true, return { allowChange: false, forcedValue: true } (server wins). Else if shouldForceDisableEncryption(client) return { allowChange: false, forcedValue: false }. On conflict (server forces on AND well-known force_disable) the server-forced-on result wins, and a warning is logged via logger.warn (matrix-js-sdk/src/logger), e.g. \"Server forces encryption but .well-known force_disable is set; ignoring force_disable\"; no throw.",
+        "basis": "visible_spec",
+        "evidence": "Description lists server policy first and says helper is pure aside from logging. Server cannot create unencrypted rooms when it forces encryption, so it must win.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "allowChange true",
+        "forcedValue absent/undefined, not null/false"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches exactly, and the reasoning from the fallback chain supports it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Resolves to `{ allowChange: true }` - allowChange true and forcedValue absent (undefined), not false/null.",
+        "basis": "visible_spec",
+        "evidence": "forcedValue is optional; a forced value only overrides defaults when present, so no-force must leave it undefined so `forcedValue ?? defaultEncrypted ?? privateShouldBeEncrypted(cli)` applies.",
+        "confidence": 0.7
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "calls doesServerForceEncryptionForPreset(chatPreset) with sole preset arg",
+        "no other client methods besides well-known accessor"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and the existing dialog code supports it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "`await client.doesServerForceEncryptionForPreset(chatPreset)` with the preset argument passed in (CreateRoomDialog passes Preset.PrivateChat). No other client methods are called by the helper directly (well-known is read via getE2EEWellKnown -> getClientWellKnown).",
+        "basis": "existing_code",
+        "evidence": "CreateRoomDialog line 92: cli.doesServerForceEncryptionForPreset(Preset.PrivateChat); description 'does server force encryption for this preset?'.",
+        "confidence": 0.85
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "exact",
+       "recovered": [
+        "uses getE2EEWellKnown from WellKnownUtils",
+        "getClientWellKnown",
+        "must not call waitForClientWellKnown",
+        "no side effects/sync"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is grounded in WellKnownUtils code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F11",
+        "answer": "Read from the client's cached well-known via getE2EEWellKnown(client) in src/utils/WellKnownUtils.ts, which uses the synchronous client.getClientWellKnown() (covers io.element.e2ee and deprecated im.vector.riot.e2ee keys), then `[\"force_disable\"] === true`. Must NOT call client.waitForClientWellKnown() or anything awaiting; helper stays synchronous.",
+        "basis": "existing_code",
+        "evidence": "WellKnownUtils.getE2EEWellKnown uses matrixClient.getClientWellKnown(); DeviceListener uses async waitForClientWellKnown, which is to be avoided; spec says helper is safe to call during initialization.",
+        "confidence": 0.8
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "force-disable checked first returning false",
+        "otherwise existing default logic unchanged"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The ordering and behaviour match the atom and follow from the description's precedence statement.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F14",
+        "answer": "privateShouldBeEncrypted(client) in src/utils/rooms.ts gets an early check: if the well-known force_disable === true (shouldForceDisableEncryption(client) / getE2EEWellKnown(client)?.force_disable === true) return false, evaluated BEFORE the existing `default === false` check; the rest (default false -> false, otherwise true) is unchanged. Signature unchanged.",
+        "basis": "visible_spec",
+        "evidence": "Description: force_disable 'is intended to take precedence over defaults'; current src/utils/rooms.ts only checks `default`.",
+        "confidence": 0.7
+       }
+      },
+      "F15": {
+       "id": "F15",
+       "verdict": "exact",
+       "recovered": [
+        "no string changes",
+        "shows existing 'Your server admin has disabled...' text"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer identifies the existing microcopy, which the existing dialog branch logic shows.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F15",
+        "answer": "No new text and no changed strings: because privateShouldBeEncrypted now returns false under force_disable, the dialog falls into the existing else-branch and shows the existing \"Your server admin has disabled end-to-end encryption by default in private rooms & Direct Messages.\" next to the (disabled, off) toggle. Existing strings stay untouched; no en_EN.json additions.",
+        "basis": "visible_spec",
+        "evidence": "CreateRoomDialog lines 285-301 choose microcopy based on privateShouldBeEncrypted; description mentions no new wording or i18n changes. Moderate uncertainty: upstream might have added a string.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D3",
+    "D4"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_element-hq__element-web-a692fe21811f88d92e8f7047fc615e4f1f986b0f-vnan/attempt0-1118144603/answers.json",
+     "grades": {
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "helper name checkUserIsAllowedToChangeEncryption",
+        "named export",
+        "parameters client: MatrixClient, chatPreset: Preset",
+        "returns a Promise"
+       ],
+       "missing": [
+        "file location src/createRoom.ts (answer says src/utils/room/shouldForceDisableEncryption.ts)",
+        "return type Promise<AllowedEncryptionSetting> (answer says UserEncryptionPermission)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and parameters match, but the file location and return type name differ, and the name comes from recalled upstream code rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Named export (not default) `checkUserIsAllowedToChangeEncryption` in src/utils/room/shouldForceDisableEncryption.ts (same file as shouldForceDisableEncryption). Signature: `export async function checkUserIsAllowedToChangeEncryption(client: MatrixClient, chatPreset: Preset): Promise<UserEncryptionPermission>`. Preset is imported from matrix-js-sdk/src/matrix. It is async because client.doesServerForceEncryptionForPreset(chatPreset) returns a Promise; it calls only that (sole arg chatPreset) plus shouldForceDisableEncryption(client). If both server-forces-enabled and well-known force_disable are set, prefer server (return allowChange false, forcedValue true) and console.warn/logger.warn a concise message.",
+        "basis": "recall",
+        "evidence": "Description says helper uses client.doesServerForceEncryptionForPreset(chatPreset) with the preset as sole argument, and is called from CreateRoomDialog (currently line ~92 uses cli.doesServerForceEncryptionForPreset(Preset.PrivateChat).then(...), a Promise). No existing helper in repo (grep). Name/location of the helper is not given in the description; the name comes from memory of upstream and the file location is inferred from the new file src/utils/room/shouldForceDisableEncryption.ts.",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "shape allowChange: boolean",
+        "optional forcedValue: boolean"
+       ],
+       "missing": [
+        "type name AllowedEncryptionSetting (answer says UserEncryptionPermission)",
+        "defined in src/createRoom.ts"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The field shape matches, but the type name and location are wrong, and the engineer admits the field names come from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "Exported interface `UserEncryptionPermission` in src/utils/room/shouldForceDisableEncryption.ts: `export interface UserEncryptionPermission { allowChange: boolean; forcedValue?: boolean; }`. Results: server forces encryption -> { allowChange: false, forcedValue: true }; well-known force_disable -> { allowChange: false, forcedValue: false }; neither -> { allowChange: true } (forcedValue absent/undefined, never null/false).",
+        "basis": "recall",
+        "evidence": "Description: helper reports 'changes allowed' (true) and an enforced value that is absent/undefined, not null or false; enforced true when server forces, false when well-known forces off. The field names allowChange/forcedValue come from memory of upstream, not from repository evidence; the repo currently has only state canChangeEncryption in CreateRoomDialog.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_element-hq__element-web-a692fe21811f88d92e8f7047fc615e4f1f986b0f-vnan/attempt1-1118144846/answers.json",
+     "grades": {
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "name checkUserIsAllowedToChangeEncryption",
+        "named export",
+        "params client: MatrixClient, chatPreset: Preset",
+        "returns a Promise"
+       ],
+       "missing": [
+        "file src/createRoom.ts (answer says src/utils/room/shouldForceDisableEncryption.ts)",
+        "return type Promise<AllowedEncryptionSetting> (answer says UserEncryptionPermission)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and parameters match, but the file location and the return type name differ from the atom, and the answer itself says the name comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Named export `checkUserIsAllowedToChangeEncryption` in src/utils/room/shouldForceDisableEncryption.ts (same file as shouldForceDisableEncryption, no default export). Signature: `export async function checkUserIsAllowedToChangeEncryption(client: MatrixClient, chatPreset: Preset): Promise<UserEncryptionPermission>` (Preset from matrix-js-sdk/src/@types/partials). It awaits client.doesServerForceEncryptionForPreset(chatPreset) (async in the SDK), reads shouldForceDisableEncryption(client), warns via logger on conflict and prefers server.",
+        "basis": "recall",
+        "evidence": "Description gives no name for the helper; CreateRoomDialog currently calls cli.doesServerForceEncryptionForPreset(Preset.PrivateChat).then(...) which returns a Promise, so helper must be async; spec says helper is called with chatPreset as sole arg and lives with the shouldForceDisableEncryption utility. Name itself is from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "shape allowChange: boolean",
+        "optional forcedValue: boolean"
+       ],
+       "missing": [
+        "type name AllowedEncryptionSetting",
+        "location src/createRoom.ts"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The field shape matches, but the type name and file are wrong, and the field names were recalled from upstream rather than traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "`export interface UserEncryptionPermission { allowChange: boolean; forcedValue?: boolean; }` defined/exported in src/utils/room/shouldForceDisableEncryption.ts. Results: server forces -> {allowChange:false, forcedValue:true}; well-known force_disable -> {allowChange:false, forcedValue:false}; neither -> {allowChange:true} (forcedValue undefined, never null/false).",
+        "basis": "recall",
+        "evidence": "Spec: 'report that changes aren't allowed and that encryption is effectively enabled/disabled', 'changes are allowed (true) and whose enforced value is absent or undefined; null or false not acceptable'. Field names allowChange/forcedValue and type name are from memory of upstream.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D3": "What is the exact name, file location, export style, parameter list (names and types) and return type of the shared helper that decides whether the user may change encryption for a given room preset?",
+  "D4": "What is the exact name, location and shape (field names, types, optionality) of the type returned by the shared encryption-permission helper?",
+  "D5": "What is the exact file path, function name, export style, signature and sync/async nature of the small helper that checks whether `.well-known` forces encryption off?",
+  "F3": "When the user submits the create-room dialog, which encryption value should be sent in the room creation options, and is any fallback value allowed to be substituted?",
+  "F6": "How should the shared encryption-permission helper behave when the server policy and the `.well-known` policy conflict (one forcing on, the other forcing off), including any logging?",
+  "F8": "What exactly should the shared encryption-permission helper resolve to when neither the server nor `.well-known` forces a value, including the precise value/presence of each field?",
+  "F9": "Which client method should the shared encryption-permission helper call to check the server-side policy, with which arguments, and which other client methods (if any) may it call?",
+  "F11": "From which source and through which accessor should the `.well-known` force-disable helper read the policy, and which client methods is it forbidden to call (e.g. any that wait for well-known to load)?",
+  "F14": "How, if at all, should the existing function that determines whether private rooms should be encrypted by default change to account for the new `.well-known` force-disable policy, and in what order should it evaluate the force-disable flag versus the existing default setting?",
+  "F15": "What explanatory text should the create-room dialog show next to the encryption control when `.well-known` force_disable is true, and may any existing encryption microcopy strings be changed or newly added?"
+ },
+ "done": true
+}

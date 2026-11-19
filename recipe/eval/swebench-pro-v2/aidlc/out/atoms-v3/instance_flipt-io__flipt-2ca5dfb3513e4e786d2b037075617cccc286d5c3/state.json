@@ -1,0 +1,591 @@
+{
+ "instance_id": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+ "candidates": [
+  "R3",
+  "R4",
+  "R5",
+  "D1",
+  "D2",
+  "D3",
+  "D4",
+  "D5",
+  "F1",
+  "F3",
+  "F4",
+  "F5",
+  "F7"
+ ],
+ "hidden": [],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R3",
+    "R5",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "F1",
+    "F3",
+    "F4",
+    "F5",
+    "F7"
+   ],
+   "derived": [
+    "R3",
+    "R5",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "F1",
+    "F3",
+    "F4",
+    "F5",
+    "F7"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3/attempt0-1118132005/answers.json",
+     "grades": {
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "boolean `enabled` key under metrics",
+        "deserialized from YAML as bool"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names `metrics.enabled` as a bool, mirroring TracingConfig's `enabled` field.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "The key is `metrics.enabled`, a boolean (YAML bool; Go field `Enabled bool` with mapstructure/json/yaml tag `enabled`). Default true.",
+        "basis": "convention",
+        "evidence": "TracingConfig uses `enabled` bool (internal/config/tracing.go; cue `enabled?: bool`). Default true because /metrics was always exposed before (internal/cmd/http.go:127 mounts promhttp unconditionally), so backward compat needs enabled by default.",
+        "confidence": 0.8
+       }
+      },
+      "R5": {
+       "id": "R5",
+       "verdict": "exact",
+       "recovered": [
+        "`otlp` sub-section",
+        "`endpoint` string",
+        "`headers` map[string]string",
+        "paths metrics.otlp.endpoint / metrics.otlp.headers"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The keys, types and paths match and follow the OTLPTracingConfig convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R5",
+        "answer": "Sub-section `otlp` under `metrics`, with two keys: `endpoint` (string) and `headers` (map[string]string). Full YAML paths: `metrics.otlp.endpoint` and `metrics.otlp.headers` (headers is a map of header name to value, i.e. `metrics.otlp.headers.<name>`). Env vars FLIPT_METRICS_OTLP_ENDPOINT etc.",
+        "basis": "convention",
+        "evidence": "Mirrors OTLPTracingConfig (Endpoint string, Headers map[string]string) in internal/config/tracing.go and the cue schema `tracing.otlp`.",
+        "confidence": 0.85
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "GetExporter in internal/metrics/metrics.go",
+        "exact signature",
+        "returns reader, shutdown func, error"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature and file match, derived from the tracing.GetExporter analogue and the existing reader usage.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "File internal/metrics/metrics.go (package metrics). `func GetExporter(ctx context.Context, cfg *config.MetricsConfig) (sdkmetric.Reader, func(context.Context) error, error)`. Returns: (1) the sdkmetric.Reader (the prometheus exporter or the periodic reader wrapping the OTLP exporter) to hand to sdkmetric.NewMeterProvider via WithReader; (2) a shutdown function (no-op default for prometheus, exporter Shutdown for OTLP); (3) an error if construction failed / unsupported exporter. Results are stored in package-level vars (metricExp, metricExpFunc, metricExpErr) and returned after the sync.Once.",
+        "basis": "convention",
+        "evidence": "Mirrors tracing.GetExporter(ctx, cfg *config.TracingConfig) (tracesdk.SpanExporter, func(context.Context) error, error) in internal/tracing/tracing.go with traceExpOnce/traceExp/traceExpFunc/traceExpErr package vars. Metrics package currently has only init() building prometheus exporter at internal/metrics/metrics.go. Exact return type of first value is partly a guess (sdkmetric.Reader).",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "MetricsConfig in internal/config/metrics.go",
+        "Enabled bool",
+        "Exporter MetricsExporter",
+        "OTLP OTLPMetricsConfig"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The struct name, location and fields match, following the TracingConfig pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`MetricsConfig` in internal/config/metrics.go: `Enabled bool` (`mapstructure:\"enabled\"`, json `enabled`, yaml `enabled`), `Exporter MetricsExporter` (`exporter`), `OTLP OTLPMetricsConfig` (`otlp`). Top-level Config gets `Metrics MetricsConfig` with tags json/mapstructure/yaml `metrics`. Implements defaulter (setDefaults) with v.SetDefault(\"metrics\", map[string]any{\"enabled\": true, \"exporter\": MetricsPrometheus}).",
+        "basis": "convention",
+        "evidence": "Mirrors TracingConfig in internal/config/tracing.go and the Config struct in internal/config/config.go:64.",
+        "confidence": 0.8
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "OTLPMetricsConfig in internal/config/metrics.go",
+        "Endpoint string",
+        "Headers map[string]string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This mirrors OTLPTracingConfig exactly.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "`OTLPMetricsConfig` in internal/config/metrics.go: `Endpoint string` (`endpoint`), `Headers map[string]string` (`headers`), tags json/mapstructure/yaml with omitempty on json/yaml as for OTLPTracingConfig.",
+        "basis": "convention",
+        "evidence": "OTLPTracingConfig in internal/config/tracing.go.",
+        "confidence": 0.8
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "type MetricsExporter string in internal/config/metrics.go",
+        "MetricsPrometheus = \"prometheus\"",
+        "MetricsOTLP = \"otlp\""
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The type and constants match, following tracing naming and the string-typed propagator convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In internal/config/metrics.go: `type MetricsExporter string` (underlying kind string) with constants `MetricsPrometheus MetricsExporter = \"prometheus\"` and `MetricsOTLP MetricsExporter = \"otlp\"`. A string kind (not uint8 iota like TracingExporter) so an absent/empty value stays \"\" and no stringTo enum decode hook is needed (the existing stringToEnumHookFunc only supports integer types).",
+        "basis": "convention",
+        "evidence": "TracingPropagator is a string type with string consts in tracing.go; TracingExporter is uint8 with a hook. Description says 'empty exporter value' must be distinguishable (not treated as Prometheus) and error format uses the exporter value, which suits a string type. String-vs-uint8 choice is partly inference.",
+        "confidence": 0.65
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "metricExpOnce",
+        "sync.Once",
+        "package-level in metrics package"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name follows the traceExpOnce convention in tracing.go.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D5",
+        "answer": "`metricExpOnce`, of type `sync.Once`, declared as a package-level var in internal/metrics/metrics.go (alongside metricExp sdkmetric.Reader, metricExpFunc func(context.Context) error defaulting to a no-op, metricExpErr error). Tests reset it with `metricExpOnce = sync.Once{}`.",
+        "basis": "convention",
+        "evidence": "internal/tracing/tracing.go traceExpOnce sync.Once; tracing_test.go:138 resets `traceExpOnce = sync.Once{}`. Description: 'replacing that guard with a fresh value'. Exact name guessed by analogy.",
+        "confidence": 0.65
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "default enabled true",
+        "default exporter prometheus",
+        "default applied at config loading layer, not in GetExporter"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer places the defaults at the config layer with the correct values, supported by the description and the tracing defaults.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Default config (Default() in internal/config/config.go and setDefaults in MetricsConfig): Metrics{Enabled: true, Exporter: MetricsPrometheus} (OTLP left zero / no defaults needed; optionally Endpoint \"localhost:4317\" as with tracing). The default exporter is applied at the config layer (viper setDefaults in MetricsConfig.setDefaults and in Default()), NOT inside GetExporter: when the key is absent the config loader fills in \"prometheus\". Also add to cue/json schema (`#metrics: enabled?: bool | *true, exporter?: *\"prometheus\" | \"otlp\", otlp?: {endpoint?: string | *\"localhost:4317\", headers?: [string]: string}`).",
+        "basis": "convention",
+        "evidence": "Tracing defaults in tracing.go setDefaults and Default() config.go:558; description says the construction function must not treat empty as Prometheus, which implies defaulting happens in config. Previous behaviour: Prometheus always on. OTLP default endpoint value is a guess.",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "construct Prometheus exporter",
+        "return non-nil reader and shutdown func, nil error"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This matches the atom and is based on the existing init code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "For config.MetricsPrometheus: create `prometheus.New()` (go.opentelemetry.io/otel/exporters/prometheus; registers itself on the prom default registerer), and return it as the sdkmetric.Reader with the default no-op shutdown func and nil error (i.e. metricExp = exporter, err stored in metricExpErr).",
+        "basis": "existing_code",
+        "evidence": "Current init() in internal/metrics/metrics.go calls prometheus.New() and uses it as reader via sdkmetric.WithReader(exporter).",
+        "confidence": 0.8
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "parse endpoint",
+        "accept http, https, grpc, plain host:port",
+        "pass headers",
+        "return reader, shutdown, nil error"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This mirrors the tracing OTLP branch, covering all endpoint forms and the headers.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "For config.MetricsOTLP: url.Parse(cfg.OTLP.Endpoint) (on error return `fmt.Errorf(\"parsing otlp endpoint: %w\", err)`). Switch on u.Scheme: \"http\"/\"https\" -> otlpmetrichttp.New(ctx, otlpmetrichttp.WithEndpoint(u.Host+u.Path), otlpmetrichttp.WithHeaders(cfg.OTLP.Headers)) (plus WithInsecure for http scheme); \"grpc\" -> otlpmetricgrpc.New(ctx, WithEndpoint(u.Host+u.Path), WithHeaders(cfg.OTLP.Headers), WithInsecure()); default (no scheme, e.g. `localhost:4317`, due to url parsing ambiguity) -> treat as host:port gRPC: otlpmetricgrpc.New(ctx, WithEndpoint(cfg.OTLP.Endpoint), WithHeaders(cfg.OTLP.Headers), WithInsecure()). Headers are passed through as custom request headers/metadata. Wrap the exporter in sdkmetric.NewPeriodicReader(exp) and return that reader, plus a shutdown func calling the reader's/exporter's Shutdown(ctx), and the error.",
+        "basis": "convention",
+        "evidence": "Mirrors OTLP branch of tracing.GetExporter in internal/tracing/tracing.go (accepts http, https, grpc and bare host:port; headers via WithHeaders). Metrics otlp exporter modules (otlpmetricgrpc/otlpmetrichttp) are not yet in go.mod and would need adding. WithInsecure for http is my inference.",
+        "confidence": 0.7
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "error `unsupported metrics exporter: <value>`",
+        "empty value yields trailing space"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The message format follows the tracing default branch exactly.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Return a nil reader, the (no-op) shutdown func and an error `fmt.Errorf(\"unsupported metrics exporter: %s\", cfg.Exporter)` for an unrecognised or empty exporter (empty yields `unsupported metrics exporter: ` with an empty value).",
+        "basis": "convention",
+        "evidence": "tracing.GetExporter default branch: fmt.Errorf(\"unsupported tracing exporter: %s\", cfg.Exporter).",
+        "confidence": 0.8
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "no Prometheus exporter or collector registration in init",
+        "use noop/non-real provider at load time to avoid duplicate registration"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer captures the prohibition and the no-op initial provider, reasoned from the existing init and the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "The package-level init() in internal/metrics must not create exporters (no prometheus.New(), no OTLP), must not register collectors on the prom registry, and must not set an initial real MeterProvider. Instead it should only set `Meter` to a noop/delegating meter (e.g. otel.Meter(\"github.com/flipt-io/flipt\") from the global delegating provider or metric/noop) so that instruments created at package-load time by other packages (metrics.MustInt64()/MustFloat64() in internal/server/metrics, cache, etc.) don't panic; the real exporter and MeterProvider are built later from config (GetExporter called in internal/cmd/grpc.go, then otel.SetMeterProvider). This avoids duplicate prometheus registration and building an exporter before config is known / when metrics are disabled.",
+        "basis": "visible_spec",
+        "evidence": "Description: exporter built once guarded by sync.Once, decided purely from config; today's init() in internal/metrics/metrics.go eagerly builds prometheus exporter, which would conflict (double registration with default registerer) with config-driven GetExporter. Meter is used at package-load time by MustInt64 users. Exact mechanism (noop vs otel global) is a guess.",
+        "confidence": 0.65
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3/attempt1-1118132319/answers.json",
+     "grades": {
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "boolean `enabled` key under metrics",
+        "enables/disables metrics export",
+        "YAML bool"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names `metrics.enabled` as a bool, mirroring TracingConfig.Enabled in the repository.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "`metrics.enabled`, a boolean (Go `bool`, YAML true/false). Default true.",
+        "basis": "convention",
+        "evidence": "Mirrors TracingConfig.Enabled (`enabled` bool) in internal/config/tracing.go; default true because the /metrics Prometheus endpoint is currently always on (internal/cmd/http.go:127), so backward compat implies enabled by default.",
+        "confidence": 0.7
+       }
+      },
+      "R5": {
+       "id": "R5",
+       "verdict": "exact",
+       "recovered": [
+        "`otlp` sub-section",
+        "`metrics.otlp.endpoint` string",
+        "`metrics.otlp.headers` map[string]string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom by mirroring the existing OTLPTracingConfig keys.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R5",
+        "answer": "Sub-section `otlp` under `metrics`, with keys `endpoint` (string) and `headers` (map[string]string). Full YAML paths: `metrics.otlp.endpoint` and `metrics.otlp.headers` (a map, e.g. `metrics.otlp.headers.api-key`). Selected with `metrics.exporter: otlp`.",
+        "basis": "convention",
+        "evidence": "Mirrors OTLPTracingConfig (`endpoint` string, `headers` map[string]string) at the end of internal/config/tracing.go and tracing.otlp.* keys.",
+        "confidence": 0.85
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "GetExporter name",
+        "internal/metrics/metrics.go",
+        "full signature",
+        "reader/shutdown/error return meanings"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature matches exactly and follows directly from the analogous tracing.GetExporter.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "File internal/metrics/metrics.go, package metrics: `func GetExporter(ctx context.Context, cfg *config.MetricsConfig) (sdkmetric.Reader, func(context.Context) error, error)`. Returns: (1) the metric reader (sdkmetric.Reader: the prometheus exporter, or a periodic reader wrapping the OTLP exporter) to pass to sdkmetric.WithReader; (2) a shutdown func(context.Context) error (no-op for Prometheus, exporter/reader Shutdown for OTLP); (3) an error if construction fails or the exporter is unsupported. Results are cached package-level values, so repeat calls return the same.",
+        "basis": "convention",
+        "evidence": "Analogous to tracing.GetExporter(ctx, *config.TracingConfig) (tracesdk.SpanExporter, func(context.Context) error, error) in internal/tracing/tracing.go; metrics package already imports sdkmetric.",
+        "confidence": 0.65
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "MetricsConfig in internal/config/metrics.go",
+        "Enabled bool",
+        "Exporter MetricsExporter",
+        "OTLP OTLPMetricsConfig"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The struct name, file and fields match and follow the TracingConfig convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`type MetricsConfig struct` in new file internal/config/metrics.go with fields: `Enabled bool` (tags json/mapstructure/yaml `enabled`), `Exporter MetricsExporter` (`exporter`, omitempty), `OTLP OTLPMetricsConfig` (`otlp`, omitempty). Top-level Config gets `Metrics MetricsConfig` with tags `json:\"metrics,omitempty\" mapstructure:\"metrics\" yaml:\"metrics,omitempty\"`.",
+        "basis": "convention",
+        "evidence": "TracingConfig in internal/config/tracing.go and the Config struct fields in internal/config/config.go lines ~52-70.",
+        "confidence": 0.75
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "OTLPMetricsConfig in internal/config/metrics.go",
+        "Endpoint string",
+        "Headers map[string]string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The struct directly mirrors OTLPTracingConfig.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "`type OTLPMetricsConfig struct` in internal/config/metrics.go with `Endpoint string` (`endpoint`) and `Headers map[string]string` (`headers`), tags like `json:\"endpoint,omitempty\" mapstructure:\"endpoint\" yaml:\"endpoint,omitempty\"`.",
+        "basis": "convention",
+        "evidence": "OTLPTracingConfig in internal/config/tracing.go.",
+        "confidence": 0.8
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "type MetricsExporter string",
+        "internal/config/metrics.go",
+        "MetricsPrometheus = \"prometheus\"",
+        "MetricsOTLP = \"otlp\""
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The type and constants match; the string type and constant naming are justified by TracingPropagator and the Tracing* constants.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In internal/config/metrics.go: `type MetricsExporter string` (underlying kind string) with constants `MetricsPrometheus MetricsExporter = \"prometheus\"` and `MetricsOTLP MetricsExporter = \"otlp\"`. As a string type no String()/enum decode hook is needed (unlike TracingExporter uint8), and an empty value (\"\") is distinguishable as unrecognised.",
+        "basis": "convention",
+        "evidence": "TracingPropagator in tracing.go is a string-typed enum; TracingExporter is uint8 with maps and decode hooks (config.go DecodeHooks) with a TODO 'can we use a string here instead?'. Requirement that empty exporter is not Prometheus implies a string type with \"\" zero value.",
+        "confidence": 0.7
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "metricExpOnce",
+        "sync.Once",
+        "package-level in metrics package"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name is derived by analogy from traceExpOnce in tracing.go.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D5",
+        "answer": "A package-level `var metricExpOnce sync.Once` declared in internal/metrics/metrics.go (alongside cached `metricExp sdkmetric.Reader`, `metricExpFunc func(context.Context) error` defaulting to a no-op, and `metricExpErr error`). Tests reset it with `metricExpOnce = sync.Once{}`.",
+        "basis": "convention",
+        "evidence": "internal/tracing/tracing.go declares `traceExpOnce sync.Once` with traceExp/traceExpFunc/traceExpErr and tracing_test.go:138 does `traceExpOnce = sync.Once{}`. Exact name metricExpOnce inferred by analogy.",
+        "confidence": 0.7
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "enabled default true",
+        "exporter default prometheus",
+        "default applied in config loading layer (setDefaults/Default)",
+        "construction function does not default"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The defaults and the layer where they apply match the atom and follow the tracing defaults pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Defaults: metrics.enabled = true, metrics.exporter = prometheus (MetricsPrometheus). Applied in the config layer: MetricsConfig.setDefaults(v) does v.SetDefault(\"metrics\", map[string]any{\"enabled\": true, \"exporter\": MetricsPrometheus}) and Default() in config.go returns Metrics{Enabled: true, Exporter: MetricsPrometheus}. No otlp default required (optionally endpoint \"localhost:4317\" like tracing). The exporter-construction function does NOT default; the default exporter is applied only by viper defaults / Default() when the key is absent.",
+        "basis": "convention",
+        "evidence": "TracingConfig.setDefaults and Default() Tracing block in config.go (lines ~558-575); requirement says construction function must not treat empty as Prometheus.",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "construct Prometheus exporter",
+        "return non-nil reader",
+        "non-nil shutdown func",
+        "nil error"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is based on existing prometheus.New() usage.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "For cfg.Exporter == config.MetricsPrometheus: create `prometheus.New()` (go.opentelemetry.io/otel/exporters/prometheus; registers on the default prom registerer, served by the existing promhttp /metrics handler) and return it as the sdkmetric.Reader, with a no-op shutdown func returning nil, and nil error.",
+        "basis": "existing_code",
+        "evidence": "internal/metrics/metrics.go init() currently calls prometheus.New() and uses it as reader; Prometheus behaviour is preserved.",
+        "confidence": 0.8
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "parse endpoint",
+        "http/https/grpc/plain host:port handling",
+        "pass headers",
+        "return non-nil reader, shutdown, nil error"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer mirrors the OTLP branch of tracing.GetExporter and covers every endpoint form and the headers.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Parse cfg.OTLP.Endpoint with url.Parse (error -> fmt.Errorf(\"parsing otlp endpoint: %w\", err)). Switch on u.Scheme: \"http\"/\"https\" -> otlpmetrichttp.New(ctx, WithEndpoint(u.Host+u.Path), WithHeaders(cfg.OTLP.Headers)); \"grpc\" -> otlpmetricgrpc.New(ctx, WithEndpoint(u.Host+u.Path), WithHeaders(cfg.OTLP.Headers), WithInsecure()); default (plain host:port with no scheme, ambiguous URL parse) -> otlpmetricgrpc with WithEndpoint(cfg.OTLP.Endpoint), WithHeaders, WithInsecure. Wrap the exporter in sdkmetric.NewPeriodicReader(exp) and return that reader, a shutdown func calling the reader/exporter Shutdown(ctx), and the error from exporter creation.",
+        "basis": "convention",
+        "evidence": "Mirrors the OTLP branch of tracing.GetExporter in internal/tracing/tracing.go (http/https, grpc, default host:port, headers, WithInsecure). otlpmetric packages are not yet in go.mod.",
+        "confidence": 0.7
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "error for unknown/empty exporter",
+        "message `unsupported metrics exporter: <value>`",
+        "empty yields trailing space"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The error format follows the tracing sibling message exactly.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Return nil reader, a non-nil no-op shutdown func, and error `fmt.Errorf(\"unsupported metrics exporter: %s\", cfg.Exporter)`, i.e. \"unsupported metrics exporter: <value>\" (empty value gives \"unsupported metrics exporter: \").",
+        "basis": "convention",
+        "evidence": "tracing.GetExporter default branch: fmt.Errorf(\"unsupported tracing exporter: %s\", cfg.Exporter); empty exporter must not default to Prometheus per requirements.",
+        "confidence": 0.75
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "no Prometheus exporter in init",
+        "no collector registration in init",
+        "noop/global meter if needed"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states the same constraints, reasoning from the current init() and the re-callability requirement.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "The package-level init() in internal/metrics must not create any exporter (no prometheus.New()/OTLP), must not register any collector on the Prometheus registerer, and must not install a real meter provider (no sdkmetric provider with a reader, no otel.SetMeterProvider of a real one). Meter should just be the global delegating/noop meter, e.g. `Meter = otel.Meter(\"github.com/flipt-io/flipt\")`, so GetExporter can later be called (and called again after resetting metricExpOnce) without duplicate collector registration errors; the real provider is built at startup (internal/cmd/grpc.go) from GetExporter when cfg.Metrics.Enabled. No log.Fatal in init.",
+        "basis": "visible_spec",
+        "evidence": "Current init() in internal/metrics/metrics.go does prometheus.New() + SetMeterProvider; description requires GetExporter be re-callable with a different config, which would conflict with init() already registering a prometheus collector on the default registry.",
+        "confidence": 0.7
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R3": "Which key in the metrics configuration section turns metrics export on or off, and what type does it have when read from YAML?",
+  "R5": "Which configuration keys does the metrics section provide for an OpenTelemetry-protocol exporter, including the sub-section name, each key's name and type, and the full YAML paths?",
+  "D1": "What is the exact name, file location and full Go signature (parameters and return values) of the exporter-construction entry point, and what does each return value represent?",
+  "D2": "What is the name and file location of the Go struct that the metrics configuration section deserializes into, and what are its field names and their types?",
+  "D3": "What is the name and file location of the Go struct for the metrics OTLP sub-section, and what are its field names and types?",
+  "D4": "How should the set of supported metrics exporters be modelled in Go: what are the type's name, underlying kind and file location, and what are the names and string values of its constants?",
+  "D5": "What exactly is the guard used by the exporter-construction function for its one-time initialization: its name, type and where it is declared?",
+  "F1": "What default values does the default configuration give to the metrics section's keys, and at which layer is the default exporter applied when the exporter key is absent from the configuration?",
+  "F3": "What must the exporter-construction function do and return when the configured exporter selects Prometheus?",
+  "F4": "When the configured exporter selects OTLP, how must the exporter-construction function interpret the configured endpoint? Which endpoint forms must it accept? How must the configured custom headers be used, and what must it return?",
+  "F5": "What must the exporter-construction function return when the exporter value is unrecognised or empty, including the exact error message format?",
+  "F7": "What constraints apply to the metrics package's package-load-time initialization with respect to creating exporters, registering collectors and setting up an initial meter provider?"
+ },
+ "leaked_in_spec": [
+  "R4"
+ ],
+ "done": true
+}

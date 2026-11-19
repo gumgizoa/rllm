@@ -1,0 +1,930 @@
+{
+ "instance_id": "instance_ansible__ansible-d2f80991180337e2be23d6883064a67dcbaeb662-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5",
+ "candidates": [
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F7",
+  "F8",
+  "F9",
+  "F10",
+  "F11",
+  "F12",
+  "D4",
+  "F13",
+  "F14"
+ ],
+ "hidden": [
+  "F3",
+  "F5",
+  "F7",
+  "F8",
+  "D4",
+  "F13"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F12",
+    "D4",
+    "F13",
+    "F14"
+   ],
+   "derived": [
+    "F2",
+    "F4",
+    "F6",
+    "F9",
+    "F10",
+    "F12",
+    "F14"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_ansible__ansible-d2f80991180337e2be23d6883064a67dcbaeb662-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5/attempt0-1118135841/answers.json",
+     "grades": {
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "outside-target symlinks (to directories) skipped from the legacy walk",
+        "inside-target symlinks kept as a single entry without descending"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer describes the existing legacy walk, which excludes outside-pointing directory symlinks and keeps inside-pointing ones as a single entry, matching the atom's tested behaviour.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Keep the existing legacy walk behavior unchanged. A symlink to a directory whose os.path.realpath target is NOT inside the collection dir (checked with _is_child_path(b_link_target, b_top_level_dir)) is skipped with display.warning(\"Skipping '%s' as it is a symbolic link to a directory outside the collection\" % to_text(b_abs_path)) and no entry is added. A symlink to a directory whose target resolves inside the collection gets one manifest entry (ftype 'dir', name = relative path) but the walk does NOT descend into it (only non-link dirs are recursed). Symlinks to files are treated like normal files (ftype 'file', sha256 of the target via secure_hash); inside/outside handling for them happens later in _build_collection_tar (inside-target links become SYMTYPE tar members, otherwise the target file content is added). Ignore-pattern / ignore-dir checks are applied before the symlink check.",
+        "basis": "existing_code",
+        "evidence": "lib/ansible/galaxy/collection/__init__.py _walk in _build_files_manifest (~1048-1090) and _build_collection_tar (~1166-1190); tests test_build_ignore_symlink_target_outside_collection, test_build_copy_symlink_target_inside_collection in test/units/galaxy/test_collection.py.",
+        "confidence": 0.93
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "AnsibleError",
+        "exact message '\"build_ignore\" and \"manifest\" are mutually exclusive'",
+        "raised regardless of distlib availability"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The type, message and condition match, but the exact message comes from memory of upstream rather than from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Raise AnsibleError('\"build_ignore\" and \"manifest\" are mutually exclusive') whenever ignore_patterns is non-empty and the manifest dict is truthy (non-empty). This check happens first, regardless of HAS_DISTLIB (distlib availability does not affect it; it is raised even when distlib is missing).",
+        "basis": "recall",
+        "evidence": "Description says an empty manifest dict must not error with build_ignore, implying non-empty + build_ignore errors; exact message text from memory of upstream; AnsibleError is the convention in this module.",
+        "confidence": 0.6
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "conflict check first",
+        "then HAS_DISTLIB check",
+        "then omit_default_directives check"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The order matches, but the engineer admits there is no code evidence and relies on recalled upstream structure.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "1) build_ignore/manifest conflict check (ignore_patterns and manifest truthy -> AnsibleError); 2) HAS_DISTLIB check (module global read at call time); 3) omit_default_directives-with-empty-directives check. Only done on the manifest path (truthy manifest dict); an empty/absent manifest goes straight to the legacy walk with no validation.",
+        "basis": "recall",
+        "evidence": "Order implied by F3 (conflict raised regardless of distlib availability) and upstream structure; no direct code evidence.",
+        "confidence": 0.7
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "AnsibleError type"
+       ],
+       "missing": [
+        "exact message without the ' to be installed' suffix"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The recalled message appends 'to be installed', so it differs from the exact required string.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "raise AnsibleError('Use of \"manifest\" requires the python \"distlib\" library to be installed')",
+        "basis": "recall",
+        "evidence": "Message from memory of upstream; exception type AnsibleError matches the existing HAS_PACKAGING/HAS_RESOLVELIB pattern in this module (~line 1591 raises AnsibleError for missing libs).",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "module-level HAS_DISTLIB and Manifest looked up at call time",
+        "patching takes effect",
+        "no other distlib names needed"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Call-time global lookup with no other distlib dependencies matches the atom and follows the existing HAS_PACKAGING pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "In the manifest path reference the module globals HAS_DISTLIB and Manifest by plain name at call time (looked up in ansible.galaxy.collection module globals when the function runs; not bound as default args, not cached, not passed as params), so monkeypatch.setattr(collection, 'HAS_DISTLIB', True) and monkeypatch.setattr(collection, 'Manifest', Fake) take effect. Module top: try: from distlib.manifest import Manifest; except ImportError: HAS_DISTLIB = False (with a placeholder Manifest so the attribute exists and is patchable) else HAS_DISTLIB = True, mirroring the HAS_PACKAGING block. The path must depend on no other distlib names (no DistlibException, no distlib.* import inside the function), since only those two can be patched and distlib is absent.",
+        "basis": "existing_code",
+        "evidence": "HAS_PACKAGING/HAS_RESOLVELIB try/except blocks at top of lib/ansible/galaxy/collection/__init__.py; description states Manifest is a module-level attribute and distlib is not installed.",
+        "confidence": 0.8
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "partial",
+       "recovered": [
+        "AnsibleError type",
+        "condition omit_default_directives True with empty directives"
+       ],
+       "missing": [
+        "exact wording 'was set to True' and 'were defined'"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The message wording differs ('is set'/'are defined' instead of 'was set'/'were defined').",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "Raise AnsibleError('\"manifest.omit_default_directives\" is set to True, but no directives are defined in \"manifest.directives\". This would produce an empty collection artifact.') when omit_default_directives is True and directives is empty (after the conflict and HAS_DISTLIB checks).",
+        "basis": "recall",
+        "evidence": "Exact wording from memory of upstream; exception type from AnsibleError convention.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "'include meta/*.yml' placed before the user directives",
+        "only user directives processed, in order, when defaults are omitted"
+       ],
+       "missing": [
+        "default exclude 'global-exclude /.* /__pycache__' as the final directive after the user directives"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The default excludes the answer gives differ from the required 'global-exclude /.* /__pycache__', and the answer adds other directives.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "With defaults not omitted, build one ordered list: default include directives first, then the user directives, then default exclude directives last. Defaults before user: 'include meta/*.yml', 'include *.txt *.md *.rst COPYING LICENSE', 'recursive-include tests **', 'recursive-include docs **.rst **.yml **.yaml **.json **.j2 **.txt', 'recursive-include roles **.yml **.yaml **.json **.j2', 'recursive-include playbooks **.json **.yml **.yaml', 'recursive-include changelogs **.yml **.yaml', 'recursive-include plugins */**.py', then per documentable plugin type (excluding modules/module_utils) 'recursive-include plugins/<type> **.yml **.yaml', then 'recursive-include plugins/modules **.ps1 **.yml **.yaml', 'recursive-include plugins/module_utils **.ps1 **.psm1 **.cs'. Defaults after user: 'recursive-exclude tests/output **', 'global-exclude /.git', 'global-exclude *.pyc' (plus f'global-exclude /{namespace}-{name}-*.tar.gz' for previously built artifacts). When omit_default_directives is True, only the user directives are processed, in the given order, with no defaults before or after.",
+        "basis": "recall",
+        "evidence": "Default directive list recalled from upstream; the legacy ignore list in _build_files_manifest (MANIFEST.json, FILES.json, galaxy.yml, .git, *.pyc, *.retry, tests/output, namespace-name-*.tar.gz) suggests the exclusion set. Exact strings uncertain.",
+        "confidence": 0.3
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "process_directive method",
+        "one call per directive",
+        "directive as the sole positional argument",
+        "in order"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "It matches the atom and follows the distlib Manifest API.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Instantiate Manifest(b_collection_path) once, call manifest.findall() once to scan the tree, then call manifest.process_directive(directive) exactly once per directive, with a single positional string argument (the directive), in the final ordered list (defaults-before, user, defaults-after; or only user when defaults omitted). All process_directive calls happen after findall and before sorted().",
+        "basis": "recall",
+        "evidence": "distlib.manifest.Manifest API (process_directive(directive)); one-call-per-directive ordering is the natural reading of MANIFEST.in style directives.",
+        "confidence": 0.5
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "Manifest.sorted supplies the paths",
+        "absolute paths",
+        "name relative to the collection dir"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Building entries from sorted() absolute paths with relpath names matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "manifest.sorted(wantdirs=True) supplies the file list (called once, after all directives are processed). It returns absolute paths (rooted at the collection path) including directories; each entry's name = os.path.relpath(path, b_collection_path) as text (to_text with surrogate_or_strict); dirs get ftype 'dir' (no checksum), files get ftype 'file' with chksum_type 'sha256' and secure_hash of the file; the root '.' dir entry stays first as in the legacy manifest.",
+        "basis": "recall",
+        "evidence": "distlib Manifest.sorted API from memory; legacy entry_template and manifest structure in _build_files_manifest.",
+        "confidence": 0.5
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "build_collection",
+        "works without a manifest key via the legacy walk",
+        "fifth argument is the manifest config or {}"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer identifies build_collection and passes the manifest config or an empty dict, consistent with the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F12",
+        "answer": "build_collection(u_collection_path, u_output_path, force) in lib/ansible/galaxy/collection/__init__.py (meta from _get_meta_from_src_dir -> _normalize_galaxy_yml_manifest) calls it; the install-from-source function at ~line 1426 (_build_collection_dir-from-src path using artifacts_manager.get_direct_collection_meta) also calls it and must default 'manifest' to {} for installed collections like it does for build_ignore. If galaxy.yml has no 'manifest' key it must still work: add key 'manifest' (type: dict) to lib/ansible/galaxy/data/collections_galaxy_meta.yml so _normalize_galaxy_yml_manifest defaults it to {}. Pass collection_meta['manifest'] as 5th positional arg: when configured, a plain dict derived from ManifestControl (e.g. dataclasses.asdict(ManifestControl(**manifest)) with keys directives and omit_default_directives); when absent, an empty dict {}.",
+        "basis": "existing_code",
+        "evidence": "build_collection lines ~432-456; install-from-src call ~1426; _normalize_galaxy_yml_manifest dict_keys default {} (concrete_artifact_manager.py ~518-600); collections_galaxy_meta.yml has no manifest key yet.",
+        "confidence": 0.65
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "class name ManifestControl",
+        "directives and omit_default_directives attributes",
+        "constructible with no args and via dict-splat"
+       ],
+       "missing": [
+        "defined in lib/ansible/galaxy/collection/__init__.py"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer places the class in dependency_resolution/dataclasses.py instead of collection/__init__.py.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "A new class ManifestControl (a dataclass) defined in lib/ansible/galaxy/dependency_resolution/dataclasses.py. Attributes: directives (list of str) and omit_default_directives (bool). Constructible with no args, with keyword args (ManifestControl(directives=[...], omit_default_directives=True)) and via dict unpacking ManifestControl(**galaxy_yml['manifest']); convertible back to a dict (dataclasses.asdict / vars).",
+        "basis": "recall",
+        "evidence": "Name and location from memory of upstream; dataclasses.py is the existing home of galaxy data classes (Requirement, Candidate).",
+        "confidence": 0.45
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "directives defaults to []",
+        "omit_default_directives defaults to False",
+        "None applies the default"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The defaults and None handling match, but the None normalisation is recalled from upstream rather than evidenced.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Defaults: directives = [] (new empty list per instance) and omit_default_directives = False. An argument explicitly passed as None is treated as the default: directives=None -> [], omit_default_directives=None -> False (normalised in __post_init__).",
+        "basis": "recall",
+        "evidence": "Upstream-like __post_init__ normalising None; defaults implied by description (list of directives, boolean flag).",
+        "confidence": 0.6
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "unknown keyword raises TypeError"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Standard dataclass __init__ semantics give TypeError, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F14",
+        "answer": "Raise TypeError (standard Python error for an unexpected keyword argument, as a dataclass-generated __init__ does: \"__init__() got an unexpected keyword argument 'foo'\"); unknown fields are not silently ignored or stored.",
+        "basis": "language_default",
+        "evidence": "Dataclass / normal Python __init__ semantics.",
+        "confidence": 0.7
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_ansible__ansible-d2f80991180337e2be23d6883064a67dcbaeb662-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5/attempt1-1118140257/answers.json",
+     "grades": {
+      "F2": {
+       "id": "F2",
+       "verdict": "partial",
+       "recovered": [
+        "symlinked directories pointing outside the collection are excluded",
+        "in-collection symlinks are kept as a single entry, not recursed"
+       ],
+       "missing": [
+        "file symlinks whose target is outside the collection must also be excluded"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer keeps out-of-collection file symlinks in the manifest, which contradicts the atom's requirement to exclude any symlink resolving outside the collection.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Keep the existing walk unchanged. A symlink to a directory whose os.path.realpath target is NOT inside the collection dir (checked with _is_child_path(realpath, b_top_level_dir)) is skipped with display.warning(\"Skipping '%s' as it is a symbolic link to a directory outside the collection\") and not added to the manifest. A directory symlink whose target resolves inside the collection is added as an 'ftype': 'dir' entry but is NOT recursed into (only non-link dirs are walked). File symlinks (any target, inside or outside) are listed like normal files (ftype 'file', sha256 of the file via secure_hash on the path) - they are not filtered in the walk; _build_collection_tar later stores in-collection targets as SYMTYPE tar members and out-of-collection targets as the dereferenced file content. Ignore patterns / ignore dirs are checked before the link check for directories.",
+        "basis": "existing_code",
+        "evidence": "lib/ansible/galaxy/collection/__init__.py _build_files_manifest._walk (lines ~1054-1095) and _build_collection_tar (~1170-1195) with _is_child_path.",
+        "confidence": 0.9
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "AnsibleError",
+        "exact message",
+        "applies regardless of distlib availability"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The type, message and distlib independence all match, but the message text comes from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "raise AnsibleError('\"build_ignore\" and \"manifest\" are mutually exclusive') whenever ignore_patterns is non-empty (truthy) and the manifest dict is non-empty (truthy). distlib availability (HAS_DISTLIB) does not affect it: this check happens first, so the same error is raised whether or not distlib is installed.",
+        "basis": "recall",
+        "evidence": "Description: empty manifest dict must not error with build_ignore; conflict error only for non-empty manifest. Message wording from memory of upstream; AnsibleError is the repo convention (ansible.errors.AnsibleError used throughout collection/__init__.py).",
+        "confidence": 0.6
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "conflict check first",
+        "then HAS_DISTLIB check",
+        "then omit_default_directives check"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The ordering matches the atom and follows from the stated error requirements.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Only when the manifest dict is truthy: (1) first the build_ignore/manifest conflict check (ignore_patterns non-empty -> mutually exclusive error); (2) then the HAS_DISTLIB check (not HAS_DISTLIB -> distlib required error); (3) then build ManifestControl(**manifest) and the omit_default_directives-with-no-directives check. With an empty/absent manifest none of these run and the legacy walk is used.",
+        "basis": "visible_spec",
+        "evidence": "F3 requires the conflict error irrespective of distlib (so it precedes the HAS_DISTLIB check); F5 requires the distlib error when ignore_patterns is empty; the omit_default_directives check needs the parsed control, listed last in the question order.",
+        "confidence": 0.7
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "none",
+       "recovered": [
+        "AnsibleError type"
+       ],
+       "missing": [
+        "exact message 'Use of \"manifest\" requires the python \"distlib\" library'"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The recalled message differs from the required string.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "raise AnsibleError('\"manifest\" requires the Python \"distlib\" library to be installed')",
+        "basis": "recall",
+        "evidence": "AnsibleError is the project convention; analogous missing-lib checks in collection/__init__.py (HAS_PACKAGING / HAS_RESOLVELIB around line 1591). Exact text from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "module-level HAS_DISTLIB and Manifest looked up at call time",
+        "patching takes effect",
+        "no other distlib names required"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is grounded in the description and the existing import pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "At module level: try: from distlib.manifest import Manifest ; except ImportError: HAS_DISTLIB = False (Manifest left undefined/None) else: HAS_DISTLIB = True. Inside _build_files_manifest (or a helper it calls) reference the bare module globals `HAS_DISTLIB` and `Manifest` at call time (no default-arg binding, no import inside the function), so that patching ansible.galaxy.collection.HAS_DISTLIB and ansible.galaxy.collection.Manifest takes effect. The manifest path must depend on no other distlib names (no distlib.DistlibException etc.), since those would be undefined when distlib is not installed.",
+        "basis": "visible_spec",
+        "evidence": "Description: HAS_DISTLIB module-level boolean, Manifest class as module-level attribute ansible.galaxy.collection.Manifest, distlib not installed; mirrors existing try/except ImportError HAS_PACKAGING / HAS_RESOLVELIB pattern at top of collection/__init__.py.",
+        "confidence": 0.75
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "none",
+       "recovered": [
+        "AnsibleError type",
+        "condition"
+       ],
+       "missing": [
+        "exact full error message"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The recalled message differs substantially from the required text.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "raise AnsibleError('\"manifest.omit_default_directives\" is set to true, but no directives were defined') (type AnsibleError; raised when control.omit_default_directives is True and control.directives is empty), after the conflict and HAS_DISTLIB checks.",
+        "basis": "recall",
+        "evidence": "Description says a config dropping defaults without any directive must be reported; exact text from memory of upstream, not in repo.",
+        "confidence": 0.4
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "'include meta/*.yml' placed before user directives",
+        "default excludes placed after user directives",
+        "only user directives, in order, when omitted"
+       ],
+       "missing": [
+        "default exclude 'global-exclude /.* /__pycache__'"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The structure and the include are correct, but the required exclude string is not given; other recalled strings are substituted for it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Not omitted: ordered list = default inclusion directives FIRST, then the user's control.directives in given order, then default exclusion directives LAST (so excludes win). Defaults before user: 'include meta/*.yml', 'include *.txt *.md *.rst COPYING LICENSE', 'recursive-include tests **', 'recursive-include docs **.rst **.yml **.yaml **.json **.j2 **.txt', 'recursive-include roles **.yml **.yaml **.json **.j2', 'recursive-include playbooks **.json **.yml **.yaml', 'recursive-include changelogs **.yml **.yaml', 'recursive-include plugins */**.py', one 'recursive-include plugins/<plugin_type> **.yml **.yaml' per documentable plugin type (excluding modules/module_utils), 'recursive-include plugins/modules **.ps1 **.yml **.yaml', 'recursive-include plugins/module_utils **.ps1 **.psm1 **.cs'. Defaults after user: f'exclude galaxy.yml galaxy.yaml MANIFEST.json FILES.json {namespace}-{name}-*.tar.gz', 'recursive-exclude tests/output **', 'global-exclude /.git **' plus similar VCS excludes (.bzr, .hg, .svn, CVS), 'global-exclude *.pyc *.retry' style. When omit_default_directives is True: only the user's directives, in order, with no defaults added.",
+        "basis": "recall",
+        "evidence": "Repo gives only the legacy defaults (galaxy.yml, MANIFEST.json, FILES.json, .git, *.pyc, *.retry, tests/output, {ns}-{name}-*.tar.gz, ignore dirs CVS .bzr .hg .git .svn __pycache__ .tox) in _build_files_manifest; exact directive strings from memory of upstream; order (defaults, user, excludes) from the description's 'combined with the default inclusion and exclusion rules'. Exact strings low confidence; structure moderate.",
+        "confidence": 0.3
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "process_directive",
+        "one call per directive",
+        "single positional string argument",
+        "in order"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and follows from the distlib Manifest API.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Instantiate m = Manifest(b_collection_path) (module-level name Manifest) once, then call m.process_directive(directive) once per directive, each with a single positional string argument, in the final ordered list (defaults-before, user, defaults-after; or user only when omitted), sequentially, all before obtaining the file list. No other method (e.g. add/add_many) is used to feed directives. Total calls = len(final directives).",
+        "basis": "recall",
+        "evidence": "distlib.manifest.Manifest API (process_directive(directive)); description says directives are MANIFEST.in style strings. Not in repo.",
+        "confidence": 0.6
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "sorted method supplies the file list",
+        "absolute paths",
+        "name relative to the collection root"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer uses Manifest.sorted with absolute paths and relative names, as the atom requires.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "After all process_directive calls, call m.sorted(wantdirs=True), which returns the selected paths sorted, as absolute paths (rooted at b_collection_path). Each entry's name = os.path.relpath(abs_path, b_collection_path) converted with to_text(errors='surrogate_or_strict'); directories (os.path.isdir) become ftype 'dir' with null checksums, others ftype 'file' with chksum_type 'sha256' and secure_hash(abs_path, hash_func=sha256). The initial '.' dir entry stays first.",
+        "basis": "recall",
+        "evidence": "distlib Manifest.sorted(wantdirs=False) returns absolute paths built from base; existing entry_template/manifest structure in _build_files_manifest produces the entries; to_text/relative paths used for names in _walk.",
+        "confidence": 0.55
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "build_collection",
+        "no manifest key means legacy behaviour",
+        "manifest dict or {} passed as the fifth argument"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is grounded in the existing code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F12",
+        "answer": "build_collection(u_collection_path, u_output_path, force) in lib/ansible/galaxy/collection/__init__.py (it loads galaxy.yml via _get_meta_from_src_dir; install_src also calls _build_files_manifest and should be treated the same). A missing 'manifest' key in galaxy.yml must not be an error: it behaves as no manifest. Fifth argument: when a manifest is configured, the manifest dict from galaxy.yml (collection_meta['manifest'], a plain dict, not the ManifestControl object); when not configured, an empty dict {} (e.g. register a 'manifest' key, type dict, in collections_galaxy_meta.yml so _normalize_galaxy_yml_manifest defaults it to {}; in install_src, where installed collections lack the key, use collection_meta.get('manifest') or {} similar to the build_ignore default).",
+        "basis": "existing_code",
+        "evidence": "build_collection line ~450 and install_src line ~1426 call _build_files_manifest; _normalize_galaxy_yml_manifest in concrete_artifact_manager.py defaults dict-typed keys to {}; collections_galaxy_meta.yml lists keys incl. build_ignore; install_src defaults build_ignore to [] for installed collections.",
+        "confidence": 0.7
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "class name ManifestControl",
+        "directives and omit_default_directives attributes",
+        "constructible with no args and via dict-splat"
+       ],
+       "missing": [
+        "defined in lib/ansible/galaxy/collection/__init__.py"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer places the class in dataclasses.py instead of collection/__init__.py.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "A dataclass named ManifestControl defined in lib/ansible/galaxy/dependency_resolution/dataclasses.py, with attributes directives (list[str]) and omit_default_directives (bool). Constructible with keyword arguments, ManifestControl(directives=[...], omit_default_directives=True), with no args, or by splatting the galaxy.yml dict: ManifestControl(**manifest_dict).",
+        "basis": "recall",
+        "evidence": "Repo has no such class yet; dataclasses.py is where galaxy data classes live (Requirement, Candidate). Name/location from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "directives defaults to []",
+        "omit_default_directives defaults to False",
+        "None applies the default"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches, but the None handling comes from memory of upstream without repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Defaults: directives = [] (a fresh empty list per instance), omit_default_directives = False. Any argument explicitly passed as None is replaced in __post_init__ by that field's default/empty value (directives=None -> [], omit_default_directives=None -> False), so a dict with null values can be splatted.",
+        "basis": "recall",
+        "evidence": "Description: manifest dict supports directives list and omit_default_directives boolean; None handling from memory of upstream __post_init__.",
+        "confidence": 0.6
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "TypeError for unknown keyword"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "A dataclass __init__ raises TypeError for unknown kwargs, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F14",
+        "answer": "A TypeError is raised (standard dataclass __init__ behaviour: \"__init__() got an unexpected keyword argument '<name>'\"); unknown keys are not silently ignored and not wrapped into AnsibleError by the class itself.",
+        "basis": "language_default",
+        "evidence": "Dataclass-generated __init__ rejects unknown kwargs with TypeError.",
+        "confidence": 0.65
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F3",
+    "F5",
+    "F7",
+    "F8",
+    "D4",
+    "F13"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_ansible__ansible-d2f80991180337e2be23d6883064a67dcbaeb662-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5/attempt0-1118144835/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "partial",
+       "recovered": [
+        "raise AnsibleError",
+        "condition: non-empty manifest dict and non-empty ignore_patterns",
+        "applies regardless of distlib availability"
+       ],
+       "missing": [
+        "exact message uses double quotes: \"build_ignore\" and \"manifest\" are mutually exclusive"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The behaviour and exception type are right, but the message puts single quotes around build_ignore and manifest where the atom has double quotes, so the string does not match exactly.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Raise ansible.errors.AnsibleError with the exact message: \"'build_ignore' and 'manifest' are mutually exclusive\". Condition: non-empty manifest dict AND non-empty ignore_patterns (`if manifest_control and ignore_patterns`). This check runs first in _build_files_manifest, before the HAS_DISTLIB and omit_default_directives checks, so distlib availability does NOT affect it (raised whether HAS_DISTLIB is True or False). An empty manifest dict never triggers it.",
+        "basis": "recall",
+        "evidence": "Spec says the mutual-exclusion check runs first, before HAS_DISTLIB; AnsibleError is the repo's error type in galaxy/collection/__init__.py. Exact message wording is not in the repo; it comes from recall of upstream ansible.",
+        "confidence": 0.6
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "raise AnsibleError",
+        "condition: non-empty manifest, empty ignore_patterns, HAS_DISTLIB False"
+       ],
+       "missing": [
+        "exact message ends at 'library' (no 'to be installed')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer appends ' to be installed' to the message, so the exact string differs from the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Raise ansible.errors.AnsibleError with the exact message: 'Use of \"manifest\" requires the python \"distlib\" library to be installed'. Raised when the manifest dict is non-empty, ignore_patterns is empty, and the module-level HAS_DISTLIB (read at call time from the ansible.galaxy.collection namespace) is False. HAS_DISTLIB is defined via try: from distlib.manifest import Manifest / except ImportError: HAS_DISTLIB = False / else True.",
+        "basis": "recall",
+        "evidence": "Spec requires HAS_DISTLIB module attribute and an error when the library is missing; existing pattern in collection/__init__.py (HAS_PACKAGING / HAS_RESOLVELIB with AnsibleError at ~line 1591). Exact wording from recall of upstream.",
+        "confidence": 0.55
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "partial",
+       "recovered": [
+        "raise AnsibleError",
+        "condition: omit_default_directives True and empty directives",
+        "message tail: 'but no directives were defined in \"manifest.directives\". This would produce an empty collection artifact.'"
+       ],
+       "missing": [
+        "exact wording 'was set to True' (answer says 'is set to true')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The message wording differs ('is set to true' vs 'was set to True'), so it is not an exact match.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "Raise ansible.errors.AnsibleError with the exact full message: '\"manifest.omit_default_directives\" is set to true, but no directives were defined in \"manifest.directives\". This would produce an empty collection artifact.' Condition: manifest_control.omit_default_directives is True and not manifest_control.directives. Checked after the mutual-exclusion and HAS_DISTLIB checks.",
+        "basis": "recall",
+        "evidence": "Spec: ordering of the omit_default_directives check (after mutual-exclusion and HAS_DISTLIB) and 'a configuration that drops those defaults without listing any directive is not reported'. Message text is from recall of upstream, not in repo.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "'include meta/*.yml' default include before user directives",
+        "user directives in order"
+       ],
+       "missing": [
+        "default exclude 'global-exclude /.* /__pycache__' after user directives",
+        "when defaults are omitted, only the supplied directives are processed (the answer adds trailing excludes)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The default include comes first, but the answer leaves out the atom's 'global-exclude /.* /__pycache__' default exclude and wrongly appends excludes even when defaults are omitted.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "When defaults are not omitted, the processed list is: default directives first, then the user directives (in given order), then fixed trailing exclusion directives. Defaults (in order): 'include meta/*.yml', 'include *.txt *.md *.rst COPYING LICENSE', 'recursive-include tests **', 'recursive-include docs **.rst **.yml **.yaml **.json **.j2 **.txt', 'recursive-include roles **.yml **.yaml **.json **.j2', 'recursive-include playbooks **.json **.yml **.yaml', 'recursive-include changelogs **.yml **.yaml', 'recursive-include plugins */**.py', then per documentable plugin type (sorted, from get_all_plugin_loaders package basename, skipping 'modules' and 'module_utils', only those in C.DOCUMENTABLE_PLUGINS) 'recursive-include plugins/<type> **.yml **.yaml', then 'recursive-include plugins/modules **.ps1 **.yml **.yaml', 'recursive-include plugins/module_utils **.ps1 **.psm1 **.cs'. Trailing (always appended after the user directives, even when defaults are omitted): f'exclude galaxy.yml galaxy.yaml MANIFEST.json FILES.json {namespace}-{name}-*.tar.gz', 'recursive-exclude tests/output **', 'global-exclude /.git', 'global-exclude *.pyc'. When defaults are omitted: only the user directives in order, followed by those same trailing exclude directives. Each is passed one at a time via manifest.process_directive(directive); paths then come from manifest.sorted().",
+        "basis": "recall",
+        "evidence": "Repo's legacy walk hardcodes ignores for MANIFEST.json, FILES.json, galaxy.yml/yaml, .git, *.pyc, tests/output, '{ns}-{name}-*.tar.gz' (collection/__init__.py ~1010-1025), supporting the trailing excludes; C.DOCUMENTABLE_PLUGINS and plugins.loader.get_all_plugin_loaders exist in the repo. Exact default strings and ordering come from recall of upstream; the per-plugin-type loop is less certain.",
+        "confidence": 0.4
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "class ManifestControl",
+        "defined in lib/ansible/galaxy/collection/__init__.py",
+        "attributes directives and omit_default_directives",
+        "constructible with no args and via dict-splat"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Everything matches the atom, but the class name and location come from recall, and the answer itself admits an alternative location.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "A new class ManifestControl, a @dataclass defined in lib/ansible/galaxy/collection/__init__.py, with instance attributes `directives` (list[str]) and `omit_default_directives` (bool). Constructible with no arguments, with keyword arguments (ManifestControl(directives=[...], omit_default_directives=True)), and by splatting the galaxy.yml manifest dict (ManifestControl(**manifest_dict)); an unknown keyword raises TypeError (dataclass __init__ behaviour). _build_files_manifest builds it from the fifth argument: ManifestControl(**manifest_control).",
+        "basis": "recall",
+        "evidence": "Spec 'New Interfaces': unknown keyword args must raise TypeError, and the manifest dict supports `directives` and `omit_default_directives`, implying dataclass/splat construction. Class name and file location from recall (not in repo); it could alternatively live in dependency_resolution/dataclasses.py.",
+        "confidence": 0.5
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "directives defaults to []",
+        "omit_default_directives defaults to False",
+        "None argument applies the default"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The defaults and the None handling match the atom, but the None handling is recalled from upstream rather than determined by repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Defaults with no arguments: directives = [] (a fresh empty list per instance), omit_default_directives = False. Declared as `directives: list[str] = None` and `omit_default_directives: bool = False`; __post_init__ replaces any field whose value is None with its annotated type's default (field_type() -> [] for list, False for bool), so explicitly passing None (directives=None or omit_default_directives=None) yields [] / False, not None.",
+        "basis": "recall",
+        "evidence": "Spec only says the two attributes exist and unknown kwargs raise TypeError; None handling and defaults follow the usual dataclass __post_init__ pattern (avoids mutable default) and the 'splat a dict directly' use from galaxy.yml, recalled from upstream.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_ansible__ansible-d2f80991180337e2be23d6883064a67dcbaeb662-vba6da65a0f3baefda7a058ebbd0a8dcafb8512f5/attempt1-1118145239/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "raise AnsibleError",
+        "exact message '\"build_ignore\" and \"manifest\" are mutually exclusive'",
+        "only when ignore_patterns non-empty and manifest truthy",
+        "applies even when distlib unavailable"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom fully, but the engineer says the exact wording comes from recall and the repository has no source for the message.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Raise ansible.errors.AnsibleError with the exact message '\"build_ignore\" and \"manifest\" are mutually exclusive'. It is raised first in _build_files_manifest, before the HAS_DISTLIB and omit_default_directives checks, so distlib availability does not matter (it is raised even when HAS_DISTLIB is False). It is only raised when ignore_patterns is non-empty AND the manifest dict is non-empty; an empty manifest dict never triggers it.",
+        "basis": "recall",
+        "evidence": "The description says the mutual-exclusion check must run first, before HAS_DISTLIB, and that an empty dict raises nothing even with ignore_patterns. The repo has no existing message; every error in galaxy/collection/__init__.py is AnsibleError. The exact wording comes from recall of upstream.",
+        "confidence": 0.7
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "raise AnsibleError",
+        "condition: non-empty manifest, empty ignore_patterns, HAS_DISTLIB False"
+       ],
+       "missing": [
+        "exact message 'Use of \"manifest\" requires the python \"distlib\" library' (answer appends ' to be installed')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The exception type is right, but the recalled message adds extra text and so does not match the required string.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "AnsibleError('Use of \"manifest\" requires the python \"distlib\" library to be installed'). It is raised after the mutual-exclusion check and before the omit_default_directives check.",
+        "basis": "recall",
+        "evidence": "The description requires a HAS_DISTLIB module-level flag and an error when the library is missing, but gives no message. The existing HAS_RESOLVELIB/HAS_PACKAGING checks (lines ~1591-1594) raise AnsibleError('Failed to import resolvelib...'), which is the convention. The wording comes from recall.",
+        "confidence": 0.6
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "partial",
+       "recovered": [
+        "raise AnsibleError",
+        "condition: omit_default_directives True with empty directives",
+        "most of the message text"
+       ],
+       "missing": [
+        "exact message wording 'was set to True' (answer says 'is set to True')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The recalled message differs from the atom's exact string in one word, and the wording does not trace to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "Raise AnsibleError with the full message: '\"manifest.omit_default_directives\" is set to True, but no directives were defined in \"manifest.directives\". This would produce an empty collection artifact.' This check runs after the mutual-exclusion and HAS_DISTLIB checks.",
+        "basis": "recall",
+        "evidence": "The description only fixes the order (mutual exclusion, then HAS_DISTLIB, then omit_default_directives) and that the case is reported. The exact text comes from recall of upstream, not from the repo.",
+        "confidence": 0.55
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "'include meta/*.yml' placed before the user directives",
+        "when omitted, only the user directives are processed, in order"
+       ],
+       "missing": [
+        "default exclude 'global-exclude /.* /__pycache__' after the user directives"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer's trailing excludes do not include the required 'global-exclude /.* /__pycache__' directive, though the leading include and the omitted case are correct.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "When defaults are not omitted, the order is: (1) leading defaults: 'include meta/*.yml', 'include *.txt *.md *.rst COPYING LICENSE', 'recursive-include tests **', 'recursive-include docs **.rst **.yml **.yaml **.json **.j2 **.txt', 'recursive-include roles **.yml **.yaml **.json **.j2', 'recursive-include playbooks **.yml **.yaml **.json', 'recursive-include changelogs **.yml **.yaml', 'recursive-include plugins */**.py'; then per-plugin-type lines 'recursive-include plugins/<type> **.yml **.yaml' for each documentable plugin type except modules and module_utils, in sorted order; then 'recursive-include plugins/modules **.ps1 **.yml **.yaml' and 'recursive-include plugins/module_utils **.ps1 **.psm1 **.cs'; (2) then the user directives in the given order; (3) then trailing excludes: f'exclude galaxy.yml galaxy.yaml MANIFEST.json FILES.json {namespace}-{name}-*.tar.gz', 'recursive-exclude tests/output **', 'global-exclude /.git', 'global-exclude *.pyc'. When omit_default_directives is True, only the user directives are processed, in the given order, with no defaults before or after. Each string goes to Manifest.process_directive one at a time, and the files then come from Manifest.sorted().",
+        "basis": "recall",
+        "evidence": "The description says user directives are combined with default inclusion and exclusion rules and that each directive is fed in order. The repo's legacy ignore list (MANIFEST.json, FILES.json, galaxy.yml, galaxy.yaml, .git, *.pyc, *.retry, tests/output, ns-name-*.tar.gz) matches the trailing excludes. The exact strings and the plugin-type loop come from recall. The *.retry exclusion in the legacy list is not in my recalled list, so I am unsure of it.",
+        "confidence": 0.45
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "class ManifestControl",
+        "defined in lib/ansible/galaxy/collection/__init__.py",
+        "attributes directives and omit_default_directives",
+        "constructible with no args and via dict-splat"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Every fact matches the atom, but the class name and file location come from recall rather than from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "A class named ManifestControl, defined in lib/ansible/galaxy/collection/__init__.py next to _build_files_manifest, as a @dataclass. Instances expose two attributes: directives (list of str) and omit_default_directives (bool). It can be constructed with keyword arguments, e.g. ManifestControl(directives=[...], omit_default_directives=True), with no arguments, or by splatting a dict, ManifestControl(**manifest_dict). Any other keyword raises TypeError, as the dataclass __init__ does. _build_files_manifest builds it with ManifestControl(**manifest_control).",
+        "basis": "recall",
+        "evidence": "The description names the 'new manifest configuration class', requires it to raise TypeError on keywords other than directives or omit_default_directives, and says the dict supports exactly those two keys. The repo already uses dataclasses in galaxy/collection/gpg.py. The class name and file come from recall.",
+        "confidence": 0.5
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "directives defaults to []",
+        "omit_default_directives defaults to False",
+        "None argument applies the default"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The defaults and the None handling match the atom, but the answer relies on recall and the evidence does not determine the None-to-default rule.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "With no arguments, directives is [] (a fresh empty list for each instance) and omit_default_directives is False. The dataclass fields default to None for directives and False for omit_default_directives, and __post_init__ replaces any None with the default: directives=None becomes [], and omit_default_directives=None becomes False. So an explicit None means 'use the default' and is not an error.",
+        "basis": "recall",
+        "evidence": "The description says the dict supports a `directives` list and an `omit_default_directives` boolean, and that a manifest without directives is valid. The None-to-default handling is the usual way to let a galaxy.yml dict with null values be splatted. The specifics come from recall.",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F2": "How must the legacy fnmatch directory walk in _build_files_manifest treat symbolic links, depending on where each link's target resolves relative to the collection directory?",
+  "F3": "What must _build_files_manifest do when ignore_patterns is not empty and the manifest configuration is a non-empty dict? Give the exact exception type and exact error message, and state whether distlib availability affects this behaviour.",
+  "F4": "In what order must _build_files_manifest run its validation checks: the build_ignore/manifest conflict check, the HAS_DISTLIB availability check and the omit_default_directives check?",
+  "F5": "What exact exception type and error message must _build_files_manifest raise when the manifest configuration is a non-empty dict, ignore_patterns is empty and HAS_DISTLIB is False?",
+  "F6": "How must _build_files_manifest resolve HAS_DISTLIB and the Manifest class when it takes the manifest path, so that replacing them on the module at runtime takes effect even though distlib is not installed? Which other distlib names, if any, may that path depend on?",
+  "F7": "What must _build_files_manifest do when the manifest configuration sets omit_default_directives to True and its directives list is empty? Give the exact exception type and the exact full error message.",
+  "F8": "When a manifest is configured and default directives are not omitted, which exact default directive strings must be combined with the user-supplied directives, and where must each one go relative to the supplied directives? Which directives are processed, and in what order, when the defaults are omitted?",
+  "F9": "How exactly must _build_files_manifest pass the directives to the Manifest instance? Specify the method name, the number of calls, the arguments of each call and the ordering.",
+  "F10": "In the manifest path, which method of the Manifest instance supplies the file list used to build the result entries? What form do the paths it returns have, and how must each entry's name be derived from them?",
+  "F12": "Which existing function builds a collection from galaxy.yml and calls _build_files_manifest? How must it behave when galaxy.yml has no manifest key, and what exactly must it pass as the fifth argument to _build_files_manifest, both when a manifest is configured and when it is not?",
+  "D4": "What new class must represent the manifest configuration block, and in which file must it be defined? Which attributes must its instances expose, and in which ways must it be constructible?",
+  "F13": "What are the default values of the attributes of the new manifest configuration class when it is constructed without arguments? How must an argument that is explicitly passed as None be handled?",
+  "F14": "What must happen, including the exact exception type if any, when the new manifest configuration class receives a keyword argument that is not one of its supported fields?"
+ },
+ "leaked_in_spec": [
+  "F11"
+ ],
+ "done": true
+}

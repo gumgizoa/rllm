@@ -1,0 +1,1058 @@
+{
+ "instance_id": "instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan",
+ "candidates": [
+  "F1",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F8",
+  "F9",
+  "F10",
+  "F12",
+  "F13",
+  "D3",
+  "D4",
+  "D5",
+  "D6",
+  "D7",
+  "D8",
+  "D9",
+  "D10"
+ ],
+ "hidden": [
+  "F3",
+  "F5",
+  "D7",
+  "D8",
+  "D9",
+  "D10"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F1",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F8",
+    "F9",
+    "F10",
+    "F12",
+    "F13",
+    "D3",
+    "D5",
+    "D7",
+    "D8",
+    "D9",
+    "D10"
+   ],
+   "derived": [
+    "F1",
+    "F4",
+    "F6",
+    "F8",
+    "F9",
+    "F10",
+    "F12",
+    "F13",
+    "D3",
+    "D5"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan/attempt0-1118131021/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "display display_name",
+        "fall back to device_id when undefined"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and the existing DeviceDetails code already renders display_name with a device_id fallback.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Heading shows device.display_name; when unset (undefined/null/empty) show device.device_id, i.e. `device.display_name || device.device_id`.",
+        "basis": "existing_code",
+        "evidence": "DeviceDetails.tsx currently renders `device.display_name ?? device.device_id` in Heading h3; IMyDevice has display_name and device_id. `||` also covers an empty name after a blank save.",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "'Rename session' heading",
+        "exact helper text string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both strings match exactly, but the engineer admits they are not in the repo and came from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Form heading: _t('Rename session'). Helper text: _t('Please be aware that session names are also visible to people you communicate with'). Add both to en_EN.json.",
+        "basis": "recall",
+        "evidence": "Description only says the helper warns names may be visible to people communicated with; exact strings are not in the repo (en_EN.json only has 'Rename', 'Session name').",
+        "confidence": 0.5
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "empty string accepted and submitted"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Empty input is submitted unvalidated, consistent with the description and the legacy rename code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Any string is accepted as submitted (no trim/validation beyond maxLength 100). An empty string is submitted as-is: setDeviceDetails with display_name '' (heading then falls back to device id). Save is not disabled for blank input.",
+        "basis": "guess",
+        "evidence": "Description lists no validation rule besides the 100-char limit; legacy DevicesPanelEntry.onRenameSubmit sends state.displayName unvalidated.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "skip setDeviceDetails when name unchanged",
+        "skip refresh when unchanged"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The behaviour matches, but it is labelled recall and no repository evidence determines this optimisation.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "If deviceName === devices[deviceId]?.display_name (unchanged), saveDeviceName returns early: no setDeviceDetails call and no refreshDevices. The heading still resolves normally and leaves edit mode.",
+        "basis": "recall",
+        "evidence": "No existing code; reasoned as a no-op optimisation to avoid a needless API call.",
+        "confidence": 0.55
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "persist and refresh",
+        "return to read mode after save or cancel",
+        "data-testid device-detail-heading"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer is correct, but the exact test id is only loosely tied to a convention and is not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "After success: `await saveDeviceName(deviceName)` resolves, then setIsEditing(false) (list already refreshed in useOwnDevices). Heading renders read mode: <div className='mx_DeviceDetailHeading' data-testid='device-detail-heading'> with the name and the Rename button. Cancel: setIsEditing(false) without saving; same read-mode container/test id, form removed.",
+        "basis": "visible_spec",
+        "evidence": "Description: 'Canceling must close the editing form... restore the non-editing heading view'; test id follows the existing 'device-detail-...' convention.",
+        "confidence": 0.65
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "controls disabled",
+        "aria-disabled true on save and cancel",
+        "mx_Spinner indicator",
+        "spinner removed on resolve or failure"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches, and Spinner and AccessibleButton behaviour in the repo supports it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "While saving, isLoading=true: a <Spinner w={16} h={16}/> is rendered in the form (div with class 'mx_Spinner', inner mx_Spinner_icon, role progressbar); Save and Cancel get disabled={true}, which AccessibleButton renders as `disabled` and aria-disabled='true' attributes (class mx_AccessibleButton_disabled); input disabled too. isLoading is reset to false in the failure path (catch) so spinner is removed and controls re-enabled; on success the form unmounts. Loading indicator class: 'mx_Spinner'.",
+        "basis": "guess",
+        "evidence": "Spinner.tsx renders div.mx_Spinner; DeviceDetails uses <Spinner w={16} h={16}/> next to a disabled button; AccessibleButton disabled handling.",
+        "confidence": 0.4
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "'Failed to set display name' message",
+        "error cleared before retry"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The message is an existing string, and clearing the error on resubmit is the natural behaviour.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Error text: _t('Failed to set display name') (existing string), rendered in <span className='mx_DeviceDetailHeading_renameFormError' data-testid='device-rename-error'>. On each new submit the previous error is cleared (setError(null)) before attempting save, set again if it fails.",
+        "basis": "existing_code",
+        "evidence": "en_EN.json line 1309 'Failed to set display name'; DevicesPanelEntry.onRenameSubmit throws Error(_t('Failed to set display name')).",
+        "confidence": 0.65
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "setDeviceDetails(deviceId, { display_name: deviceName })"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The call matches the legacy code pattern exactly.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "await matrixClient.setDeviceDetails(deviceId, { display_name: deviceName }), then await refreshDevices().",
+        "basis": "existing_code",
+        "evidence": "DevicesPanelEntry.onRenameSubmit uses MatrixClientPeg.get().setDeviceDetails(device_id, { display_name }).",
+        "confidence": 0.9
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "logger.error message",
+        "throw Error with 'Failed to set display name'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Both the log call and the thrown error are copied from the existing DevicesPanelEntry code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F12",
+        "answer": "In catch: logger.error('Error setting session display name', error) (logger from matrix-js-sdk/src/logger), then throw new Error(_t('Failed to set display name')) - a fresh Error, not the original.",
+        "basis": "existing_code",
+        "evidence": "DevicesPanelEntry.tsx lines 73-78 use exactly this logging and thrown error.",
+        "confidence": 0.8
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "non-promise return treated as success",
+        "refresh still called",
+        "no methods invoked on return value"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Awaiting the call handles non-promise returns, which is justified by language semantics.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Use try { await matrixClient.setDeviceDetails(...) } without chaining .catch/.then on the return value. A non-promise return (e.g. undefined from a jest mock) counts as success: await resolves, refreshDevices is called, no methods are invoked on the returned value.",
+        "basis": "language_default",
+        "evidence": "Legacy code chains .catch, which would throw on a non-promise; await of a non-promise resolves immediately.",
+        "confidence": 0.6
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "file path",
+        "named export DeviceDetailHeading"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "It is correct, but sibling files mix default and named exports, so the named-export choice is not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "New file src/components/views/settings/devices/DeviceDetailHeading.tsx defining `export const DeviceDetailHeading: React.FC<Props>` (named export; props device: DeviceWithVerification, saveDeviceName: (deviceName: string) => Promise<void>), with an inner DeviceNameEditor in the same file.",
+        "basis": "recall",
+        "evidence": "Sibling files mix default (DeviceDetails) and named (DeviceVerificationStatusCard) exports; name derived from 'session details heading'.",
+        "confidence": 0.55
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "mx_DeviceDetailHeading class",
+        "device-detail-heading test id",
+        "h3 Heading",
+        "Rename button alongside"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The markup matches, but the exact classes and test ids are admitted to come from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "<div className='mx_DeviceDetailHeading' data-testid='device-detail-heading'><Heading size='h3'>{device.display_name || device.device_id}</Heading><AccessibleButton kind='link_inline' onClick={startEditing} className='mx_DeviceDetailHeading_renameCta' data-testid='device-heading-rename-cta'>{_t('Rename')}</AccessibleButton></div>. Name in h3 Heading; Rename button after it as a sibling inside the container.",
+        "basis": "recall",
+        "evidence": "Pattern from DeviceDetails (Heading h3, data-testid naming, AccessibleButton kinds); exact classes/test ids are not in the repo.",
+        "confidence": 0.45
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "partial",
+       "recovered": [
+        "form method post",
+        "mx_DeviceDetailHeading_renameForm class",
+        "p heading with mx_DeviceDetailHeading_renameFormHeading"
+       ],
+       "missing": [
+        "aria-disabled attribute on the form"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer omits the form's aria-disabled attribute that reflects the saving state.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "<form className='mx_DeviceDetailHeading_renameForm' method='post' onSubmit={onSubmit}> with form heading <p className='mx_DeviceDetailHeading_renameFormHeading' id='device-rename-heading'>Rename session</p>.",
+        "basis": "recall",
+        "evidence": "Legacy DevicesPanelEntry uses <form className='mx_DevicesPanel_renameForm' onSubmit>; class naming follows mx_<Component>_<element>.",
+        "confidence": 0.45
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "device-rename-input test id",
+        "wrapper classes",
+        "type text",
+        "maxlength 100",
+        "autocomplete off",
+        "prepopulated value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All attributes match, but the test id is not traceable to the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "<Field data-testid='device-rename-input' className='mx_DeviceDetailHeading_renameFormInput' (wrapper classes 'mx_Field mx_Field_input mx_DeviceDetailHeading_renameFormInput') label={_t('Session name')} type='text' value={name} autoComplete='off' maxLength={100} onChange=... autoFocus />; initial value = device.display_name || ''.",
+        "basis": "recall",
+        "evidence": "Field.tsx wrapper classes; legacy rename Field uses type text, autoComplete off; maxLength 100 from the description.",
+        "confidence": 0.45
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "partial",
+       "recovered": [
+        "error test id device-rename-error",
+        "helper in a span"
+       ],
+       "missing": [
+        "mx_Caption class on helper span"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the helper span a different class instead of mx_Caption.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Helper text: <span className='mx_DeviceDetailHeading_renameFormHelp'> (a span) containing the visibility warning text. Error element identified by data-testid='device-rename-error', present only after a failed save.",
+        "basis": "recall",
+        "evidence": "Not in repo; follows class naming convention and test id style.",
+        "confidence": 0.35
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "exact",
+       "recovered": [
+        "role button",
+        "tabindex 0",
+        "submit and cancel test ids",
+        "primary and secondary kind classes"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "It matches, but the exact test ids are not derived from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "<AccessibleButton onClick={onSubmit} kind='primary' data-testid='device-rename-submit-cta' role='button' tabIndex={0} disabled={isLoading}>{_t('Save')}</AccessibleButton> and <AccessibleButton onClick={onCancel} kind='secondary' data-testid='device-rename-cancel-cta' role='button' tabIndex={0} disabled={isLoading}>{_t('Cancel')}</AccessibleButton>; classes mx_AccessibleButton_kind_primary / mx_AccessibleButton_kind_secondary.",
+        "basis": "recall",
+        "evidence": "AccessibleButton.tsx defaults role='button', tabIndex 0; kind class generation at lines 161-162.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan/attempt1-1118131517/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "display display_name",
+        "fall back to device_id when undefined"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the existing DeviceDetails fallback, and `||` also covers the undefined case.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Show device.display_name; when it is unset/empty fall back to device.device_id (`device.display_name || device.device_id`).",
+        "basis": "existing_code",
+        "evidence": "DeviceDetails.tsx currently renders `device.display_name ?? device.device_id` in Heading h3; moved into the new heading. `||` so an empty saved name also falls back to the ID.",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "partial",
+       "recovered": [
+        "form heading 'Rename session'"
+       ],
+       "missing": [
+        "exact helper text without trailing period"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The heading string is exact, but the quoted helper text adds a trailing period, and the strings come from memory rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Form heading: 'Rename session'. Helper text: 'Please be aware that session names are also visible to people you communicate with.' (both via _t, added to en_EN.json).",
+        "basis": "recall",
+        "evidence": "No existing string for the form heading; en_EN.json only has legacy \"A device's name is visible to people you communicate with.\" and 'Rename'; description only paraphrases the helper text.",
+        "confidence": 0.5
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "empty string accepted as valid name"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer accepts any string including an empty one, which follows from the legacy code doing no validation.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Any string is accepted and submitted as-is (no trim/validation), including an empty string; the only constraint is maxLength=100 on the input. An empty name is saved as empty and the heading then falls back to the session id.",
+        "basis": "guess",
+        "evidence": "Description lists no validation rule; legacy DevicesPanelEntry.onRenameSubmit sends state.displayName without validation.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "skip API update when name unchanged",
+        "skip refresh when name unchanged"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The early return matches the atom, but the evidence admits no repository basis for it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "saveDeviceName(deviceId, name) looks up devices[deviceId]; if name === device?.display_name it returns early (resolves undefined): no setDeviceDetails call and no refreshDevices. The heading still treats this as success and leaves edit mode.",
+        "basis": "recall",
+        "evidence": "No equivalent in repo; reasoned from typical no-op optimisation. useOwnDevices has the `devices` state to compare against.",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "persist name",
+        "refresh devices",
+        "return to read mode on save/cancel",
+        "data-testid device-detail-heading"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "All behaviours and the test id match, and the id follows the device-detail-* pattern in DeviceDetails.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "On success saveDeviceName has called matrixClient.setDeviceDetails then awaited refreshDevices(); the heading then sets editing=false and renders read mode: <div class='mx_DeviceDetailHeading' data-testid='device-detail-heading'> with the name Heading and the Rename button. Cancel also sets editing=false with no save call and renders the same read-mode container (edit form gone).",
+        "basis": "recall",
+        "evidence": "Description: cancel restores the non-editing heading view; test id follows the existing 'device-detail-*' pattern in DeviceDetails.tsx.",
+        "confidence": 0.6
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "controls disabled",
+        "aria-disabled true on save/cancel",
+        "mx_Spinner indicator",
+        "spinner removed on settle"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and rests on the existing Spinner and the disabled AccessibleButton usage in DeviceDetails.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "While saving: isLoading=true; form gets aria-disabled=true; Save and Cancel AccessibleButtons both get disabled={isLoading} (rendered aria-disabled='true'); a Spinner (w=16,h=16; renders div.mx_Spinner with mx_Spinner_icon role=progressbar) is shown in the form. The spinner is removed when the save settles: on error isLoading is set false and the error shown; on success the form unmounts (edit mode exits).",
+        "basis": "recall",
+        "evidence": "Spinner (views/elements/Spinner.tsx) renders class mx_Spinner; DeviceDetails uses `isSigningOut && <Spinner w={16} h={16}/>` with a disabled button. Exact attribute set partly a guess.",
+        "confidence": 0.4
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "message 'Failed to set display name'",
+        "error cleared before retry"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The message comes from the legacy code, and clearing the error on resubmit matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Error message: 'Failed to set display name' (same as legacy DevicesPanelEntry). useOwnDevices throws new Error(_t('Failed to set display name')); the heading catches it and shows the message in the error element; on resubmit the error is cleared (setError(null)) before the new save attempt starts.",
+        "basis": "existing_code",
+        "evidence": "DevicesPanelEntry.tsx onRenameSubmit throws Error(_t('Failed to set display name')); en_EN.json has this string.",
+        "confidence": 0.7
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "setDeviceDetails(deviceId, { display_name: deviceName })"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The call matches the atom and is taken from the legacy DevicesPanelEntry.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "await matrixClient.setDeviceDetails(deviceId, { display_name: deviceName }).",
+        "basis": "existing_code",
+        "evidence": "DevicesPanelEntry.tsx ~line 73 uses setDeviceDetails(device_id, {display_name}).",
+        "confidence": 0.93
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "logger.error message",
+        "throw Failed to set display name"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Both the log call and the thrown error are copied from the legacy code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F12",
+        "answer": "In a try/catch around update+refresh: logger.error('Error setting session display name', error) (logger from matrix-js-sdk/src/logger), then throw new Error(_t('Failed to set display name')) (fresh Error, not the original).",
+        "basis": "existing_code",
+        "evidence": "DevicesPanelEntry.tsx: logger.error(\"Error setting session display name\", e); throw new Error(_t(\"Failed to set display name\")).",
+        "confidence": 0.85
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "non-promise treated as success",
+        "refresh still called",
+        "no methods called on return value"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Using await inside try/catch gives exactly the required behaviour, following the refreshDevices style.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Use `await` inside try/catch (not .catch() chaining) on the returned value. A non-promise (e.g. undefined from a mock) is treated as success: await resolves immediately and refreshDevices is still called; no methods (.then/.catch) are invoked on the returned value.",
+        "basis": "convention",
+        "evidence": "Legacy code calls .catch directly on the return value, which breaks on non-promises; await in try/catch is the style used in refreshDevices in useOwnDevices.",
+        "confidence": 0.65
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "file path",
+        "named export DeviceDetailHeading"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The path and named export match and follow the sibling-file conventions.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "src/components/views/settings/devices/DeviceDetailHeading.tsx, named export `export const DeviceDetailHeading: React.FC<Props>` (props: device: DeviceWithVerification; saveDeviceName: (deviceName: string) => Promise<void>).",
+        "basis": "convention",
+        "evidence": "Sibling files in devices/ (DeviceVerificationStatusCard etc.) use named exports for components in their own file.",
+        "confidence": 0.55
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "mx_DeviceDetailHeading class",
+        "device-detail-heading test id",
+        "h3 Heading (mx_Heading_h3)",
+        "Rename alongside"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The markup matches the atom, and the names follow the existing mx_DeviceDetails and device-detail-* conventions.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D5",
+        "answer": "<div className='mx_DeviceDetailHeading' data-testid='device-detail-heading'><Heading size='h3'>{device.display_name || device.device_id}</Heading><AccessibleButton kind='link_inline' onClick={startEditing} className='mx_DeviceDetailHeading_renameCta' data-testid='device-heading-rename-cta'>{_t('Rename')}</AccessibleButton></div>. Name is in the Heading h3 element; Rename CTA is a sibling after it inside the container.",
+        "basis": "recall",
+        "evidence": "DeviceDetails.tsx uses Heading size='h3'; AccessibleButton has link_inline kind; class/test ids follow mx_DeviceDetails / device-detail-* naming.",
+        "confidence": 0.45
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "exact",
+       "recovered": [
+        "form method post",
+        "mx_DeviceDetailHeading_renameForm",
+        "aria-disabled",
+        "p.mx_DeviceDetailHeading_renameFormHeading with Rename session"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All details match, but the specific element and class choices (such as the p element) are not determined by the cited evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "<form aria-disabled={isLoading} className='mx_DeviceDetailHeading_renameForm' method='post' onSubmit={onSubmit}> with form heading <p className='mx_DeviceDetailHeading_renameFormHeading' id='device-rename-123'>Rename session</p>.",
+        "basis": "recall",
+        "evidence": "Naming follows mx_DeviceDetailHeading_* convention; method post avoids GET navigation on submit.",
+        "confidence": 0.45
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "data-testid device-rename-input",
+        "mx_Field mx_Field_input mx_DeviceDetailHeading_renameFormInput",
+        "type text",
+        "maxlength 100",
+        "autocomplete off",
+        "prefilled with current name"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The input details match, but the test id and maxLength are not traced to repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "<Field type='text' autoComplete='off' autoFocus maxLength={100} value={deviceName} (initial device.display_name || '') onChange=... data-testid='device-rename-input' className='mx_DeviceDetailHeading_renameFormInput' />; Field wrapper div has classes 'mx_Field mx_Field_input mx_DeviceDetailHeading_renameFormInput'; input has type=text, maxlength=100, autocomplete=off, value = current display name.",
+        "basis": "recall",
+        "evidence": "Legacy DevicesPanelEntry uses Field type text autoComplete off; Field supplies the mx_Field/mx_Field_input wrapper classes.",
+        "confidence": 0.45
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "partial",
+       "recovered": [
+        "error test id device-rename-error"
+       ],
+       "missing": [
+        "helper text in span.mx_Caption"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives a different helper-text class instead of mx_Caption.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Helper text: <span className='mx_DeviceDetailHeading_renameFormHeadingMessage'>. Save error: <span data-testid='device-rename-error' className='mx_DeviceDetailHeading_renameFormError'> rendered only when an error is set.",
+        "basis": "recall",
+        "evidence": "Class names follow the form heading naming; test id follows the device-rename-* pattern.",
+        "confidence": 0.35
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "exact",
+       "recovered": [
+        "role button",
+        "tabindex 0",
+        "submit/cancel test ids",
+        "primary/secondary kind classes"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All details match, but the specific test ids are not traced to an existing pattern in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "Save: <AccessibleButton onClick={onSubmit} kind='primary' data-testid='device-rename-submit-cta' disabled={isLoading} tabIndex={0}>Save</AccessibleButton>; Cancel: <AccessibleButton onClick={onCancel} kind='secondary' data-testid='device-rename-cancel-cta' disabled={isLoading} tabIndex={0}>Cancel</AccessibleButton>. Rendered role='button', tabindex='0', classes mx_AccessibleButton_kind_primary / mx_AccessibleButton_kind_secondary; wrapped in div.mx_DeviceDetailHeading_renameFormButtons.",
+        "basis": "recall",
+        "evidence": "AccessibleButton defaults role=button and adds mx_AccessibleButton_kind_<kind>; test ids follow the device-rename-* pattern.",
+        "confidence": 0.45
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F3",
+    "F5",
+    "D7",
+    "D8",
+    "D9",
+    "D10"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan/attempt0-1118151923/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "form heading 'Rename session'",
+        "helper text 'Please be aware that session names are also visible to people you communicate with'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both strings match exactly, but the engineer says they come from memory of upstream and are not in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Form heading: _t('Rename session'). Helper text: _t('Please be aware that session names are also visible to people you communicate with'). Both added to en_EN.json.",
+        "basis": "recall",
+        "evidence": "Repo has only the related strings 'Rename' (en_EN.json:1312) and \"A device's name is visible to people you communicate with.\" (SecurityUserSettingsTab.tsx:351); the exact new strings are not in the repo, so these come from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "skip API update when name unchanged",
+        "skip device-list refresh when name unchanged"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer explicitly says there is no short-circuit, which contradicts the atom, though the existing code it cites does naturally lead to that answer.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "No special-casing for an unchanged name: submit always runs saveDeviceName(deviceName), which calls matrixClient.setDeviceDetails(deviceId, {display_name: deviceName}) and then refreshDevices(), and the form then closes (setIsEditing(false)). There is no short-circuit, so the API update and the list refresh both still run. Empty string is also valid and is sent as-is.",
+        "basis": "convention",
+        "evidence": "Existing DevicesPanelEntry.onRenameSubmit always calls setDeviceDetails and then onDeviceChange without comparing to the old name. The description requires an empty string to be accepted and mentions no equality check.",
+        "confidence": 0.6
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "partial",
+       "recovered": [
+        "form method=post",
+        "class mx_DeviceDetailHeading_renameForm",
+        "heading <p> with class mx_DeviceDetailHeading_renameFormHeading containing 'Rename session'"
+       ],
+       "missing": [
+        "aria-disabled attribute reflecting saving state"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The form and heading details match, but the aria-disabled attribute is missing and the specifics come from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "Edit mode renders <form onSubmit={onSubmit} method=\"post\" className=\"mx_DeviceDetailHeading_renameForm\">. Its heading is a <p id=\"device-rename-heading\" className=\"mx_DeviceDetailHeading_renameFormHeading\"> containing 'Rename session' (a <p>, not an h-element). The form's aria-labelledby, if any, points at that id. onSubmit calls preventDefault, clears the error, sets loading, awaits saveDeviceName(deviceName), then sets isEditing false. On failure it sets the error to the thrown message and clears loading.",
+        "basis": "recall",
+        "evidence": "The existing rename form uses <form className=\"mx_DevicesPanel_renameForm\" onSubmit=...> (DevicesPanelEntry.tsx:136), so the BEM class follows mx_DeviceDetailHeading_*. The method and heading element details are from memory of upstream.",
+        "confidence": 0.45
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "data-testid device-rename-input",
+        "wrapper classes mx_Field mx_Field_input mx_DeviceDetailHeading_renameFormInput",
+        "type text",
+        "maxlength 100",
+        "autocomplete off",
+        "pre-populated with current name"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All details match, but the test id and the custom class are admittedly from memory rather than the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "Use the Field component: <Field className=\"mx_DeviceDetailHeading_renameFormInput\" data-testid=\"device-rename-input\" type=\"text\" value={deviceName} maxLength={100} autoComplete=\"off\" autoFocus disabled={isLoading} onChange=.../>. The wrapper div gets the classes 'mx_Field mx_Field_input mx_DeviceDetailHeading_renameFormInput' (Field adds mx_Field and mx_Field_${element}, default element 'input', plus className). The input has type=\"text\", maxlength=\"100\", autocomplete=\"off\", and its initial value is device.display_name ?? '' (the current display name; the empty string if undefined).",
+        "basis": "recall",
+        "evidence": "Field.tsx:272-276 builds the wrapper classes as mx_Field, mx_Field_<element> and className. DevicesPanelEntry uses Field type=text autoComplete=off. The test id and the custom class name are from memory. The initial value follows 'heading displays display_name' and the 100-character limit in the description.",
+        "confidence": 0.5
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "partial",
+       "recovered": [
+        "helper text in a span",
+        "error data-testid device-rename-error"
+       ],
+       "missing": [
+        "helper span class mx_Caption"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The error test id matches, but the helper span class is given as mx_DeviceDetailHeading_renameFormHelp instead of mx_Caption.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Helper text is <span className=\"mx_DeviceDetailHeading_renameFormHelp\"> (a span, rendered after the Field). The save error is <span data-testid=\"device-rename-error\" className=\"mx_DeviceDetailHeading_renameFormError\"> with the text 'Failed to set display name'. It is rendered only while an error is set and is cleared before each submit.",
+        "basis": "recall",
+        "evidence": "No existing equivalent in the repo. The data-testid convention follows the other device components (e.g. device-detail-sign-out-cta). The element and class names are from memory of upstream.",
+        "confidence": 0.4
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "exact",
+       "recovered": [
+        "role button",
+        "tabindex 0",
+        "Save testid device-rename-submit-cta with kind primary classes",
+        "Cancel testid device-rename-cancel-cta with kind secondary classes"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Everything matches; role and tabindex are supported by AccessibleButton, but the exact test ids and the kinds are partly from memory, with no repository pattern to establish them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "Both are AccessibleButton, so they render as divs with role=\"button\" and tabindex=\"0\" (AccessibleButton defaults). Save: kind=\"primary\", data-testid=\"device-rename-submit-cta\", onClick=onSubmit, disabled={isLoading}, label 'Save'. Cancel: kind=\"secondary\", data-testid=\"device-rename-cancel-cta\", onClick=onCancel, disabled={isLoading}, label 'Cancel'. Classes are mx_AccessibleButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_primary (or _secondary), plus mx_AccessibleButton_disabled and aria-disabled=\"true\" while saving. The buttons sit in a <div className=\"mx_DeviceDetailHeading_renameFormButtons\">, with a <Spinner w={16} h={16}/> shown while loading.",
+        "basis": "existing_code",
+        "evidence": "AccessibleButton.tsx:173-174 defaults to role 'button' and tabIndex 0, and lines 161-162 build mx_AccessibleButton_hasKind and mx_AccessibleButton_kind_${kind}. The test ids follow the device-rename-*-cta pattern. The primary/secondary kinds and the exact ids are partly from memory.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan/attempt1-1118152337/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "partial",
+       "recovered": [
+        "form heading 'Rename session'",
+        "helper text wording"
+       ],
+       "missing": [
+        "helper text without a trailing period (answer adds a period)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The heading matches, but the helper string adds a trailing period, so it does not exactly match the atom; the evidence admits both strings come from memory, not the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Form heading text: _t('Rename session'). Helper text: _t('Please be aware that session names are also visible to people you communicate with.'). Add both strings to src/i18n/strings/en_EN.json.",
+        "basis": "recall",
+        "evidence": "The description gives only the gist of the warning. en_EN.json has the older panel string \"A device's name is visible to people you communicate with.\" but no 'Rename session' string. The exact wording comes from memory of upstream, not from the repo.",
+        "confidence": 0.5
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "skip API update when name unchanged",
+        "skip device-list refresh when name unchanged"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer says there is no short-circuit, which directly contradicts the required skip behaviour.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "There is no short-circuit. Submitting an unchanged name still calls saveDeviceName(deviceName). The hook then calls matrixClient.setDeviceDetails(deviceId, { display_name: deviceName }) and refreshDevices(). The heading then returns to read mode. Nothing compares the new name with the current one.",
+        "basis": "existing_code",
+        "evidence": "DevicesPanelEntry.onRenameSubmit in src/components/views/settings/DevicesPanelEntry.tsx always calls setDeviceDetails and then onDeviceChange with no equality check. The description lists no such check, and it says an empty string is a valid name.",
+        "confidence": 0.6
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "exact",
+       "recovered": [
+        "form method post",
+        "class mx_DeviceDetailHeading_renameForm",
+        "aria-disabled reflecting saving state",
+        "p with class mx_DeviceDetailHeading_renameFormHeading",
+        "contains 'Rename session'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Everything matches, but the exact class names and the p element come from upstream memory rather than repo evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "Edit mode renders <form aria-disabled={isLoading} className=\"mx_DeviceDetailHeading_renameForm\" method=\"post\" onSubmit={onSubmit}>. Inside it, the form heading is <p className=\"mx_DeviceDetailHeading_renameFormHeading\" id=\"device-rename-heading\"> with the text 'Rename session'.",
+        "basis": "recall",
+        "evidence": "The repo's DevicesPanelEntry uses <form className=\"mx_DevicesPanel_renameForm\" onSubmit=...>, which supports the form element and the mx_<Component>_<part> class naming. The exact class names and the p element come from memory of upstream.",
+        "confidence": 0.4
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "data-testid device-rename-input",
+        "wrapper classes mx_Field mx_Field_input mx_DeviceDetailHeading_renameFormInput",
+        "type text",
+        "maxlength 100",
+        "autocomplete off",
+        "pre-populated with current name"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All attributes match, but the testid and the custom class name are taken from upstream memory, not derived from the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "Use the Field component (src/components/views/elements/Field.tsx), which renders the wrapper div and input. Pass data-testid=\"device-rename-input\" and className=\"mx_DeviceDetailHeading_renameFormInput\", so the wrapper has the classes mx_Field mx_Field_input mx_DeviceDetailHeading_renameFormInput. The input is type=\"text\", maxLength={100} (rendered as maxlength=\"100\"), autoComplete=\"off\", and its initial value is device.display_name || '' (falling back to ''). It is disabled while saving and has autoFocus.",
+        "basis": "recall",
+        "evidence": "Field.tsx builds the wrapper classes as mx_Field plus mx_Field_${element} plus any className. DevicesPanelEntry uses Field with type=\"text\" and autoComplete=\"off\". The testid, class name and exact initial value follow upstream memory. The 100 limit is in the spec.",
+        "confidence": 0.45
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "partial",
+       "recovered": [
+        "error data-testid device-rename-error"
+       ],
+       "missing": [
+        "helper text in span with class mx_Caption"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The error testid is right, but the helper text element and class (p with renameFormHelp) differ from a span with mx_Caption.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Helper text is <p className=\"mx_DeviceDetailHeading_renameFormHelp\"> (a p element). The save error is <p role=\"alert\" data-testid=\"device-rename-error\" className=\"mx_DeviceDetailHeading_renameFormError\"> containing 'Failed to set display name'. It is rendered only when there is an error, and it is cleared before a retry submit.",
+        "basis": "recall",
+        "evidence": "The spec requires the exact message 'Failed to set display name', which already exists in en_EN.json, and requires clearing it before a retry. The p element, class names and testid are inferred from the naming convention plus upstream memory.",
+        "confidence": 0.35
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "exact",
+       "recovered": [
+        "role button",
+        "tabindex 0",
+        "save testid device-rename-submit-cta with primary kind classes",
+        "cancel testid device-rename-cancel-cta with secondary kind classes"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Role, tabindex, testids and kind classes all match, but the testids and kind choices rest on upstream memory and are not determined by the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "Both controls are AccessibleButton, so they render role=\"button\" and tabIndex 0 (tabindex=\"0\"). Save: <AccessibleButton onClick={onSubmit} className=\"mx_DeviceDetailHeading_renameFormButton\" kind=\"primary\" data-testid=\"device-rename-submit-cta\" disabled={isLoading}>{ _t('Save') }</AccessibleButton>, with classes mx_AccessibleButton_hasKind mx_AccessibleButton_kind_primary. Cancel: <AccessibleButton onClick={onCancel} className=\"mx_DeviceDetailHeading_renameFormButton\" kind=\"secondary\" data-testid=\"device-rename-cancel-cta\" disabled={isLoading}>{ _t('Cancel') }</AccessibleButton>, with classes mx_AccessibleButton_hasKind mx_AccessibleButton_kind_secondary. While loading, both set aria-disabled=\"true\". Show <Spinner w={16} h={16} /> while loading (class mx_Spinner).",
+        "basis": "recall",
+        "evidence": "AccessibleButton.tsx adds mx_AccessibleButton_hasKind and mx_AccessibleButton_kind_${kind}, defaults to role=button and tabIndex 0, and sets aria-disabled when disabled. 'Save' and 'Cancel' strings exist in en_EN.json. The testids and the primary/secondary kinds follow upstream memory and the read-mode CTA testid pattern, 'device-heading-rename-cta'.",
+        "confidence": 0.45
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F1": "Which session field should the session details heading display as the session's name, and what should it show instead when that field is not set?",
+  "F3": "What exact user-facing text should the rename edit form use for its form heading and for the helper text warning about name visibility?",
+  "F4": "Which submitted name values count as valid when saving a session name? In particular, how should a blank or empty input be handled?",
+  "F5": "How should saving behave when the submitted name equals the session's current name? Which steps, if any, should still run (API update, session-list refresh)?",
+  "F6": "What exactly must happen after a successful save, and what must the heading render after a successful save or a cancel, including any test identifier on the read-mode container?",
+  "F8": "What must the rename form show and how must its controls behave while a save is in progress? Include the exact attributes on the save and cancel controls, how the loading indicator is rendered (class), and when that indicator is removed.",
+  "F9": "What exact error message should the UI show when saving a session name fails, and how should that error be handled when the user submits again?",
+  "F10": "Which matrix client method and argument shape should the name-saving operation in useOwnDevices use to persist the new session name?",
+  "F12": "When the name-saving operation in useOwnDevices fails, what exactly should it log (logger call and message), and what error should it propagate to the caller?",
+  "F13": "How should the name-saving operation treat the client's device-update call when that call returns something that is not a promise? Should it count as success, should it trigger a refresh, and may methods be called on the returned value?",
+  "D3": "In which module file should the new session details heading component be defined, under what component name, and how should it be exported?",
+  "D5": "What markup should the read-mode heading render? Specify the container's class and test id, which element and class the session name uses, and where the Rename action is placed.",
+  "D7": "What element, method, class and attributes should the edit-mode rename form use, and what element and class should its form heading use?",
+  "D8": "How should the edit-mode name input be rendered? Specify its test id, the classes on its field wrapper, and the input's type, maxlength, autocomplete attribute and initial value.",
+  "D9": "Which element and class should hold the edit-mode helper text, and how should the save error element be identified (test id) when it is present?",
+  "D10": "How should the edit-mode Save and Cancel controls be rendered? Specify their role, tabindex, test ids, and button kind classes."
+ },
+ "leaked_in_spec": [
+  "D4",
+  "D6"
+ ],
+ "done": true
+}

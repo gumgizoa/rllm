@@ -1,0 +1,530 @@
+{
+ "instance_id": "instance_navidrome__navidrome-6bd4c0f6bfa653e9b8b27cfdc2955762d371d6e9",
+ "candidates": [
+  "D1",
+  "F1",
+  "F2",
+  "F4",
+  "F5",
+  "F6",
+  "R5",
+  "R6",
+  "F8",
+  "F9"
+ ],
+ "hidden": [
+  "D1",
+  "F1",
+  "F5"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "F1",
+    "F2",
+    "F4",
+    "F5",
+    "R6",
+    "F8",
+    "F9"
+   ],
+   "derived": [
+    "F2",
+    "F4",
+    "R6",
+    "F8",
+    "F9"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_navidrome__navidrome-6bd4c0f6bfa653e9b8b27cfdc2955762d371d6e9/attempt0-1118140510/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "ReverseProxyWhitelist key",
+        "ReverseProxyUserHeader key"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both names match exactly, but the evidence partly cites recollection of upstream, and the exact name ReverseProxyUserHeader is not determined by any repository pattern.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Config struct fields ReverseProxyWhitelist (string) and ReverseProxyUserHeader (string) in conf/configuration.go; viper keys 'reverseproxywhitelist' (ND_REVERSEPROXYWHITELIST) and 'reverseproxyuserheader' (ND_REVERSEPROXYUSERHEADER).",
+        "basis": "convention",
+        "evidence": "conf/configuration.go: existing options are CamelCase struct fields with lowercase viper.SetDefault keys (e.g. AuthRequestLimit/authrequestlimit); the requirement mentions 'reverse proxy IP whitelist' and header with username. Names also match my recollection of upstream.",
+        "confidence": 0.8
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "comma-separated CIDR ranges",
+        "IPv4 and IPv6 supported, mixable",
+        "source IP must fall within one of the ranges"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the format and matching rule, but by its own account the details come from recall and inference rather than from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "A single string: comma-separated list of IPs and/or CIDR ranges, IPv4 and IPv6 both supported (e.g. '192.168.0.0/16,::1/128,127.0.0.1'). Entries are trimmed of whitespace; a plain IP is treated as a single host (/32 or /128 CIDR). A source IP is whitelisted iff it parses as a valid IP and is contained in at least one list entry's CIDR. Empty list => never whitelisted (reverse proxy auth disabled); invalid IP or invalid list entry => not whitelisted (false, error logged). Signature: validateIPAgainstList(ip string, comaSeparatedList string) bool.",
+        "basis": "recall",
+        "evidence": "Requirement: empty whitelist disables the feature, validation in validateIPAgainstList. Nothing in the repo existing for IP lists (grep for RemoteAddr only in sse.go and subsonic middlewares). Format details from design inference/recall of upstream (net.ParseCIDR / net.ParseIP).",
+        "confidence": 0.6
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "source address may be in IP:port form"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer explicitly accepts host:port, with the support grounded in the RemoteAddr usage and the SplitHostPort pattern in the repository.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Either a bare IP ('192.168.1.1', '::1') or a host:port string as in http.Request.RemoteAddr ('192.168.1.1:4533', '[::1]:4533'). The function tries net.SplitHostPort first and uses the host part if that succeeds, otherwise uses the raw string, then net.ParseIP on it.",
+        "basis": "existing_code",
+        "evidence": "server/subsonic/middlewares.go:149 uses net.SplitHostPort(r.RemoteAddr); RemoteAddr from net/http is always host:port, while tests likely pass bare IPs; server.go uses middleware.RealIP which may rewrite RemoteAddr to a bare IP without port.",
+        "confidence": 0.7
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "requires whitelisted source IP",
+        "requires that the header user exists",
+        "returns nil/no auth data otherwise"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The conditions and the nil return match the atom and follow naturally from the description and the existing auth.go patterns.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "handleLoginFromHeaders(ds model.DataStore, r *http.Request) map[string]interface{} returns the auth payload (same as login payload: message, token, id, name, username, isAdmin, avatar if gravatar enabled) only if ALL hold: (1) r.RemoteAddr passes validateIPAgainstList against conf.Server.ReverseProxyWhitelist (non-empty and matching); (2) the header named by conf.Server.ReverseProxyUserHeader is present and non-empty; (3) a user with that username exists (FindByUsername doesn't return ErrNotFound / error); (4) token creation succeeds. On success also UpdateLastLoginAt. Otherwise it returns nil (no payload, nothing leaked; the UI then shows normal login).",
+        "basis": "visible_spec",
+        "evidence": "Description: 'If the IP is not whitelisted, authentication should not be performed, and the authentication data should be omitted or set to null'; handleLogin/validateLogin in server/app/auth.go show payload shape and UpdateLastLoginAt pattern. Exact condition list partly recalled.",
+        "confidence": 0.65
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "default Remote-User"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The value is correct, but the answer admits it comes from upstream recall and general convention, with nothing in the repository supporting it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "\"Remote-User\" (viper.SetDefault(\"reverseproxyuserheader\", \"Remote-User\")).",
+        "basis": "recall",
+        "evidence": "No existing default in the repo; Remote-User is the conventional header used by Authelia/Vouch-style proxies and what upstream used.",
+        "confidence": 0.7
+       }
+      },
+      "R6": {
+       "id": "R6",
+       "verdict": "exact",
+       "recovered": [
+        "map values redacted for sensitive substrings",
+        "replacement text [REDACTED]"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer covers map-value redaction with [REDACTED] substitution, based on the requirement text and the existing redactrus code; the extension to other types does not contradict the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R6",
+        "answer": "Redaction in log/redactrus.go Hook.Fire must be extended beyond strings: values of every non-string, non-map type are also converted to their default string form (fmt.Sprintf(\"%v\", v)) and regex-substituted, and map values are redacted too (previously only reflect.String values were). Replacement text is unchanged: re.ReplaceAllString(..., \"$1[REDACTED]$2\"), i.e. matched part replaced by the literal '[REDACTED]' keeping capture groups 1 and 2. Key matching still sets the value to \"[REDACTED]\". Implemented via a redactValue(...) helper. Purpose: avoid leaking e.g. request headers (map http.Header) logged by 'Unsuccessful login'.",
+        "basis": "visible_spec",
+        "evidence": "Requirement text on redactValue; log/redactrus.go existing code only handles reflect.String with '$1[REDACTED]$2'; server/app/auth.go logs 'request', r.Header (a map) on failed login.",
+        "confidence": 0.65
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "regex applied directly to string values"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This matches the existing string-handling behaviour in log/redactrus.go.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Strings: apply re.ReplaceAllString(str, \"$1[REDACTED]$2\") and store the resulting string back in e.Data[k] (same as existing behaviour).",
+        "basis": "existing_code",
+        "evidence": "log/redactrus.go Fire, case reflect.String.",
+        "confidence": 0.9
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "map rendered to default string form",
+        "regex applied to rendered string",
+        "redacted string replaces map value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "Rendering with %+v gives the same map[k:v] form for typical maps, and the render-redact-store flow follows the requirement, though the %+v detail is recalled from upstream.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "For map values: convert with fmt.Sprintf(\"%+v\", v) to a string, apply re.ReplaceAllString(s, \"$1[REDACTED]$2\") to that string, and store the resulting string (not a map) in e.Data[k]. Other non-string types use default fmt.Sprintf(\"%v\") then same regex.",
+        "basis": "recall",
+        "evidence": "Requirement says non-string/map values are rendered to default string form then regex-substituted; map handling form (%+v) recalled from upstream redactrus; existing code in log/redactrus.go has regex $1[REDACTED]$2.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_navidrome__navidrome-6bd4c0f6bfa653e9b8b27cfdc2955762d371d6e9/attempt1-1118130847/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "ReverseProxyWhitelist",
+        "ReverseProxyUserHeader"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both key names match exactly, but the description does not fix them: the header key name in particular is not determined, and the engineer cites recall of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Config struct fields ReverseProxyWhitelist (string) and ReverseProxyUserHeader (string) in conf/configuration.go; viper keys (lowercase defaults) \"reverseproxywhitelist\" and \"reverseproxyuserheader\" (env ND_REVERSEPROXYWHITELIST / ND_REVERSEPROXYUSERHEADER).",
+        "basis": "convention",
+        "evidence": "conf/configuration.go: options are PascalCase fields with lowercase viper.SetDefault keys (e.g. AuthRequestLimit/authrequestlimit); the description speaks of 'reverse proxy IP whitelist' and a header with the username. Also consistent with my recall of upstream.",
+        "confidence": 0.8
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "comma-separated CIDR ranges",
+        "IPv4 and IPv6 supported, may be mixed",
+        "IP must fall within one of the ranges"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Matches the atom, but the engineer admits the comma-separation and CIDR details come from convention or recall rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "ReverseProxyWhitelist is a string holding a comma-separated list of CIDR ranges (e.g. \"192.168.0.0/16,::1/128\"), IPv4 and IPv6 both supported. Empty list => feature disabled, nobody whitelisted (validateIPAgainstList returns false). Rule: split on comma, trim each entry, net.ParseCIDR each; the request IP is whitelisted iff it parses as an IP and is contained in at least one CIDR (ipNet.Contains(ip)). Invalid CIDR entries are skipped (logged) and never match; an unparsable IP is not whitelisted. E.g. 0.0.0.0/0 matches every IPv4 address.",
+        "basis": "visible_spec",
+        "evidence": "Requirement: 'If the reverse proxy IP whitelist is empty, reverse proxy authentication is disabled'; description mentions whitelisting 0.0.0.0/0 (CIDR notation) and a 'list of proxy IP addresses'. No existing IP-list code in repo. Comma separation/CIDR details are from convention/recall.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "source address may be in IP:port form"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "States that host:port (r.RemoteAddr) is accepted, supported by the existing net.SplitHostPort usage on r.RemoteAddr.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "validateIPAgainstList(ip string, comaSeparatedList string) bool accepts the source address either as a bare IP (\"192.168.1.5\", \"::1\") or as host:port as in r.RemoteAddr (\"192.168.1.5:4533\", \"[::1]:4533\"). net.SplitHostPort is tried to strip the port; if it fails the whole string is treated as the IP; then net.ParseIP.",
+        "basis": "existing_code",
+        "evidence": "server/subsonic/middlewares.go:149 uses net.SplitHostPort(r.RemoteAddr); handleLoginFromHeaders passes r.RemoteAddr (host:port) while tests/other callers may pass a plain IP.",
+        "confidence": 0.7
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "IP must match whitelist CIDR",
+        "user from header must exist",
+        "otherwise nil/no auth data returned"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The conditions and the nil-return behaviour match the atom and follow from the requirements and the existing login code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "handleLoginFromHeaders(ds model.DataStore, r *http.Request) map[string]interface{}. Succeeds only if: (1) the IP of r.RemoteAddr passes validateIPAgainstList(r.RemoteAddr, conf.Server.ReverseProxyWhitelist) (non-empty whitelist containing the IP); (2) the header named conf.Server.ReverseProxyUserHeader is present and non-empty; (3) a user with that username exists (ds.User(ctx).FindByUsername returns no error and non-nil). On success returns the same auth payload as a normal login (message, token from auth.CreateToken, id, name, username, isAdmin, avatar if gravatar enabled), and updates last login. If any condition fails (not whitelisted, header missing/empty, user not found/error, token creation error) it returns nil, so no auth data is leaked (serve_index sets the auth data to nil/omits it).",
+        "basis": "visible_spec",
+        "evidence": "Requirements: 'If the IP is not whitelisted, authentication should not be performed, and the authentication data should be omitted or set to null'; server/app/auth.go handleLogin builds the payload which would be reused/refactored. Exact return type partly from recall.",
+        "confidence": 0.6
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "default Remote-User"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The value is correct but comes from recall; the repository does not determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "\"Remote-User\" (viper.SetDefault(\"reverseproxyuserheader\", \"Remote-User\")).",
+        "basis": "recall",
+        "evidence": "No existing header config in repo; Remote-User is the de facto header used by Authelia/Vouch-style proxies. Not determinable from repo.",
+        "confidence": 0.75
+       }
+      },
+      "R6": {
+       "id": "R6",
+       "verdict": "exact",
+       "recovered": [
+        "redaction extended to map-type values",
+        "replacement text [REDACTED]"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Extends redaction to maps with the [REDACTED] replacement, consistent with existing redactrus code and the requirements.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R6",
+        "answer": "Hook.Fire must now redact not only string values but also map values and all other value types (previously only reflect.String was handled; others left untouched). Strings are regex-replaced directly; maps are handled specially (JSON round trip, see F9); any other type is rendered to its default string form (fmt.Sprintf(\"%v\", v)) and then regex-replaced, stored as a string. Replacement text: template \"$1[REDACTED]$2\", i.e. the matched portion becomes the literal \"[REDACTED]\" while capture groups 1 and 2 are preserved. Key-name matches still set the whole value to \"[REDACTED]\".",
+        "basis": "existing_code",
+        "evidence": "log/redactrus.go: Fire only handles reflect.String and uses \"$1[REDACTED]$2\" / \"[REDACTED]\"; requirement says non-string/non-map types are rendered to default string form then regex-substituted. Motivation: handleLogin logs r.Header (a map) which can leak credentials.",
+        "confidence": 0.7
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "regex applied directly to string values"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the existing string handling in log/redactrus.go.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "String values are handled as before: e.Data[k] = re.ReplaceAllString(v, \"$1[REDACTED]$2\") applied to the string itself (in a redactValue helper), stored back as a string.",
+        "basis": "existing_code",
+        "evidence": "log/redactrus.go Fire(): case reflect.String: e.Data[k] = re.ReplaceAllString(v.(string), \"$1[REDACTED]$2\"); existing test 'string value' in log/redactrus_test.go expects \"His name is [REDACTED]\".",
+        "confidence": 0.85
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "map rendered via Go default formatting (map[k:v])",
+        "regex applied to the rendered string",
+        "redacted string replaces the map value"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer uses a JSON round trip and stores a map, which contradicts the atom's default-string rendering with a string stored.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "For map values: json.Marshal the map into a JSON string, apply re.ReplaceAllString(jsonString, \"$1[REDACTED]$2\") to that whole JSON text, then json.Unmarshal the redacted JSON back into a map[string]interface{} and store that map in e.Data[k] (so the entry keeps a map, with redacted contents). If marshal/unmarshal fails, return/log the error (or leave the value as the redacted string).",
+        "basis": "guess",
+        "evidence": "Requirement distinguishes maps from 'other types rendered to default string form'; the question asks how the map is converted, what the regex is applied to and what is stored, which implies a serialization round trip (JSON) rather than fmt rendering. http.Header (map[string][]string) is logged in server/app/auth.go handleLogin. Exact JSON approach is a best guess/partial recall.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D1",
+    "F1",
+    "F5"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_navidrome__navidrome-6bd4c0f6bfa653e9b8b27cfdc2955762d371d6e9/attempt0-1118152834/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "ReverseProxyWhitelist",
+        "ReverseProxyUserHeader"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both names match exactly, but the evidence states they come from memory of upstream and the description does not give the exact keys.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Config struct fields in conf/configuration.go: ReverseProxyWhitelist (string, viper key \"reverseproxywhitelist\", env ND_REVERSEPROXYWHITELIST) for the trusted proxy IPs, and ReverseProxyUserHeader (string, viper key \"reverseproxyuserheader\", env ND_REVERSEPROXYUSERHEADER) for the header carrying the username.",
+        "basis": "recall",
+        "evidence": "Repo config uses lowercase viper keys matching CamelCase struct fields (e.g. AuthRequestLimit/authrequestlimit); description names whitelist and user header but not the exact keys. Names come from memory of upstream Navidrome.",
+        "confidence": 0.8
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "comma-separated CIDR ranges",
+        "IPv4 and IPv6 supported",
+        "source IP must fall within one of the ranges"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the comma-separated format is admittedly from upstream memory, with no repository precedent that determines it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "The value is a string containing a comma-separated list of CIDR ranges (e.g. \"192.168.0.0/16,127.0.0.1/32,::1/128\"); IPv4 and IPv6 both accepted via net.ParseCIDR; single hosts are written as /32 or /128. Entries are trimmed of whitespace and invalid CIDRs are skipped/logged. validateIPAgainstList(ip string, comaSeparatedList string) bool: empty list -> false (feature disabled); if ip contains a port (IP:port, from r.RemoteAddr) strip it with net.SplitHostPort (fall back to the raw string if there is no port); parse with net.ParseIP (nil -> false); return true if any CIDR in the list Contains the IP, else false. Match is by CIDR containment, not string equality.",
+        "basis": "recall",
+        "evidence": "Description: source address may be IP:port, empty whitelist disables, mentions whitelisting 0.0.0.0/0 (a CIDR) as the dangerous config, so CIDR notation is used. Repo has similar net.SplitHostPort(r.RemoteAddr) in server/subsonic/middlewares.go:149. Comma-separated format from upstream memory (repo has no list-config precedent except Agents string \"lastfm,spotify\").",
+        "confidence": 0.75
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "default Remote-User"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The default matches, but the evidence says no default exists in the repo and the value comes from convention and upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "\"Remote-User\" (viper.SetDefault(\"reverseproxyuserheader\", \"Remote-User\")); the whitelist default is empty string \"\".",
+        "basis": "recall",
+        "evidence": "No existing default in repo; Remote-User is the conventional header set by Authelia/Vouch-style reverse proxies and what upstream Navidrome uses.",
+        "confidence": 0.8
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_navidrome__navidrome-6bd4c0f6bfa653e9b8b27cfdc2955762d371d6e9/attempt1-1118154606/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "ReverseProxyWhitelist",
+        "ReverseProxyUserHeader"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both key names match, but the engineer says they come from memory of upstream, and nothing in the repository determines them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Fields ReverseProxyWhitelist (string) and ReverseProxyUserHeader (string) on configOptions in conf/configuration.go; viper keys \"reverseproxywhitelist\" and \"reverseproxyuserheader\" (env ND_REVERSEPROXYWHITELIST / ND_REVERSEPROXYUSERHEADER).",
+        "basis": "recall",
+        "evidence": "Repo has no existing proxy config (grep found nothing). Naming follows configOptions CamelCase fields with lowercase viper.SetDefault keys; the specific names come from memory of upstream Navidrome, and the description only says 'proxy whitelist' and 'header'.",
+        "confidence": 0.8
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "comma-separated CIDR ranges",
+        "IPv4 and IPv6 supported",
+        "source IP must fall within one of the ranges"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the comma-separated format is admitted to come from recall and the evidence does not establish it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "ReverseProxyWhitelist is a string holding a comma-separated list of CIDR ranges (e.g. \"192.168.1.0/24,10.0.0.0/8\"), IPv4 and IPv6 both accepted (net.ParseCIDR, e.g. \"::1/128\"); whitespace around entries is trimmed. Empty string disables reverse proxy auth. validateIPAgainstList(ip, comaSeparatedList string) bool: if list is empty return false; strip any \":port\" from the source (net.SplitHostPort, falling back to the raw value if no port; handle bracketed IPv6); parse the IP with net.ParseIP (invalid -> false); split the list on ',', parse each entry with net.ParseCIDR (skip invalid entries), and return true if any CIDR .Contains(ip). The source IP is taken from r.RemoteAddr (not from forwarded headers). A single IP without a mask is not valid unless written as /32 or /128.",
+        "basis": "recall",
+        "evidence": "Description: source address may be 'IP:port' form, empty whitelist disables, validateIPAgainstList is the main logic, and warns about whitelisting 0.0.0.0/0 (implies CIDR notation). Repo uses net.SplitHostPort(r.RemoteAddr) in server/subsonic/middlewares.go:149. Comma-separated detail from recall of upstream.",
+        "confidence": 0.7
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "default Remote-User"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The default value matches, but no repository evidence backs it; it rests on convention and on upstream recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "\"Remote-User\" (viper.SetDefault(\"reverseproxyuserheader\", \"Remote-User\"))",
+        "basis": "recall",
+        "evidence": "No evidence in the repo (grep for remote-user found nothing); Remote-User is the conventional header used by Authelia/Vouch-style proxies and what upstream defaults to.",
+        "confidence": 0.8
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What are the exact names of the two new configuration keys: the one holding the list of trusted reverse proxy IP addresses, and the one naming the HTTP header that carries the authenticated username?",
+  "F1": "What format and address families does the reverse proxy whitelist configuration value accept, and what rule decides whether a request's source IP counts as whitelisted?",
+  "F2": "In what form(s) may the source address that is checked against the reverse proxy whitelist be supplied to the validation logic?",
+  "F4": "What exact set of conditions must hold for reverse proxy authentication to succeed, and what is returned when any of them is not met?",
+  "F5": "What is the default value of the configuration option that names the HTTP header containing the authenticated username?",
+  "R6": "What change to log redaction is required in this task with respect to which kinds of log field values get sensitive substrings redacted, and what exact replacement text is substituted for matching substrings?",
+  "F8": "How should the redaction logic treat log field values that are strings?",
+  "F9": "How exactly should the redaction logic process log field values that are maps: how is the value converted before matching, what is the regex applied to, and what ends up stored in the log entry's data afterward?"
+ },
+ "leaked_in_spec": [
+  "F6",
+  "R5"
+ ],
+ "done": true
+}

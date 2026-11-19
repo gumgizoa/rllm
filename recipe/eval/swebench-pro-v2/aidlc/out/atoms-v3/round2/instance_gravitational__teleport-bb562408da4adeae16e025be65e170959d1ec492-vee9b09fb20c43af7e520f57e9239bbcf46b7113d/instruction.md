@@ -1,0 +1,149 @@
+You are going to implement the change described below in the repository in your current working
+directory. The description does not settle every detail. Before anything is implemented, find out what
+the implementation should do for each question listed after it.
+
+<change_description>
+## Title Add a concurrent fanout buffer for ordered event distribution to multiple consumers
+
+
+## Description
+Teleport needs a reusable buffer utility that can distribute appended events to multiple independent consumers while preserving event order for each consumer. Each consumer should be able to read at its own pace without blocking other consumers, and the buffer should handle slow consumers by retaining backlog temporarily before reporting that the consumer has fallen too far behind. The buffer should also support safe concurrent use, explicit cursor cleanup, automatic cleanup for leaked cursors, and clear error behavior when a cursor is closed, the buffer is closed, or the backlog grace period is exceeded.
+
+## Requirements
+- The package must provide a generic `Buffer[T]` that allows appended events to be read by multiple independent cursors while preserving the order and completeness of events for each cursor.
+
+- `NewBuffer[T](cfg Config)` must initialize a buffer using `Config.SetDefaults()`. When unset, `Capacity` must default to `512`, `GracePeriod` must default to `30 seconds`, and `Clock` must default to a real-time clock.
+
+- `Buffer[T].Append(items ...T)` must append one or more items in order and make them available to all currently open cursors.
+
+- Each cursor returned by `Buffer[T].NewCursor()` must start reading from the end of the buffer at the time the cursor is created, so it receives only items appended after its creation.
+
+- `Cursor[T].Read(ctx context.Context, out []T)` must block until items are available, the context is canceled, the buffer is closed, or the cursor becomes invalid. It must copy available items into `out` in order and return the number of items copied.
+
+- `Cursor[T].TryRead(out []T)` must perform a non-blocking read. If no items are available, it must return `0, nil`.
+
+- The buffer must support high-concurrency fanout, allowing many cursors to read the same appended event stream without losing, duplicating, or reordering events for any cursor.
+
+- When a cursor falls behind beyond the configured capacity, the buffer must retain unread backlog temporarily. If that backlog remains past the configured grace period, the slow cursor must receive `ErrGracePeriodExceeded`.
+
+- `Cursor[T].Close()` must release the cursor and decrement the unread wait count for any items the cursor has not observed. Calling `Close()` more than once must be safe.
+
+- If a cursor is garbage collected without being explicitly closed, its finalizer must release the cursor in the same way as `Close()` and decrement unread wait counts for items the cursor has not observed.
+
+- For package-level validation, `Buffer[T]` must expose a package-accessible `ring` slice containing stored entries, and each ring entry must expose a `wait` field of type `atomic.Uint64` (from `sync/atomic`) whose `Load()` returns a `uint64`.
+
+- Do not eagerly remove or trim entries once all cursors have observed them: entries remain in place (and indexable, e.g. `ring[0]` and `ring[1]`) until overwritten by the ring's fixed-size wrap-around. An entry whose `wait` counter reads `0` only signals that cursors are caught up on it, not that its storage has been reclaimed.
+
+- The buffer must not keep a strong reference to the cursors it creates: an unreferenced, unclosed cursor must become garbage-collectable, and its finalizer must run within a few `runtime.GC()` cycles, releasing that cursor's unread entries so their `wait` counters drop to `0`. Blocked `Read` calls must be woken by a later `Append`, and after the buffer is closed cursor operations must not block or panic.
+
+- `ring` must be preallocated with `len(ring) == Capacity` and the write index must start at `0`, so the first two appended items occupy `ring[0]` and `ring[1]`.
+
+- `Config.Clock` must be of type `clockwork.Clock`. `Read` must return as soon as at least one item is available, with `n` equal to the number of items copied (a single appended item yields `n == 1`). `ErrGracePeriodExceeded` must be detectable with `errors.Is`.
+
+- Backlog that has not expired must remain readable: appending twice `Capacity` items and reading them all back without advancing the clock must return every item in order.
+
+## New Interfaces
+- Name: `Config`
+- Type: struct
+- Input: NA
+- Output: NA
+- Description: Public configuration type for the fanout buffer. It allows callers to configure buffer capacity, backlog grace period, and clock behavior.
+
+- Name: `Config.SetDefaults`
+- Type: method
+- Input: NA
+- Output: NA
+- Description: Public method that fills unset `Config` fields with default values before a buffer is created.
+
+- Name: `Buffer`
+- Type: struct
+- Input: NA
+- Output: NA
+- Description: Public generic fanout buffer type that stores appended items and lets multiple cursors consume the event stream independently.
+
+- Name: `NewBuffer`
+- Type: function
+- Input: `cfg Config`
+- Output: `*Buffer[T]`
+- Description: Public constructor that creates a new generic fanout buffer using the provided configuration.
+
+- Name: `Buffer.NewCursor`
+- Type: method
+- Input: NA
+- Output: `*Cursor[T]`
+- Description: Public method that creates a new cursor positioned at the current end of the buffer.
+
+- Name: `Buffer.Append`
+- Type: method
+- Input: `items ...T`
+- Output: NA
+- Description: Public method that appends one or more items to the buffer and makes them available to open cursors.
+
+- Name: `Cursor`
+- Type: struct
+- Input: NA
+- Output: NA
+- Description: Public generic cursor type used by consumers to read items from a fanout buffer.
+
+- Name: `Cursor.Read`
+- Type: method
+- Input: `ctx context.Context`, `out []T`
+- Output: `n int`, `err error`
+- Description: Public method that blocks until items are available, reads them into `out`, and returns the number of items read or an error.
+
+- Name: `Cursor.TryRead`
+- Type: method
+- Input: `out []T`
+- Output: `n int`, `err error`
+- Description: Public method that attempts a non-blocking read from the cursor into `out`.
+
+- Name: `Cursor.Close`
+- Type: method
+- Input: NA
+- Output: `error`
+- Description: Public method that closes the cursor and releases its unread items from the buffer's cursor tracking.
+</change_description>
+
+<questions>
+[D1] In which Go package and at what exact file path should the fanout buffer and all its related types, constructor and methods be declared?
+
+[D12] What is the exact name and signature of the method that closes the buffer itself?
+
+[F10] Exactly when does a lagging cursor's retained backlog expire (measured from which event and which time source), at what point is that expiry evaluated, and when does the slow cursor first observe the resulting error?
+
+[D14] What synchronization field, with which exact name and which locking methods, must the buffer expose within its package so that package-level code can safely inspect the buffer's internal state?
+
+[F12] What does each internal storage entry's unread counter represent, what is the exact accessor expression used to read it, and what exact value should newly appended entries hold when a given number of cursors are open?
+</questions>
+
+How to work:
+- Investigate the repository: read the code around the change, existing similar features, naming and
+  error conventions, configuration and registration patterns, documentation and existing tests. You may
+  run read-only commands (search, list, print, git log, language tooling that does not write files).
+- Do NOT implement the change and do NOT create, modify or delete any file in the repository. Scratch
+  files may go only under /tmp/atom_probe/.
+- There is no network access and the tests that will grade the change are not available.
+- Answer from what the repository and the description show, as an engineer new to this project would.
+  Do not rely on any memory you may have of this project's later versions or of this particular change
+  (for example how the upstream project eventually implemented it). If an answer comes from such memory
+  rather than from evidence in the repository, give it but set its basis to "recall".
+- For every question give your best concrete answer, the exact form you would implement (exact names,
+  signatures, file paths, messages, values, rules), even when you are not sure. Then say what it is based
+  on and how confident you are.
+
+When you are done, write /tmp/atom_probe/answers.json with the file editor tool, in exactly this
+structure. Check that the file exists and parses as JSON (in a separate step), and only then finish:
+
+{
+  "answers": [
+    {
+      "question_id": "<id of the question>",
+      "answer": "<your concrete answer>",
+      "basis": "existing_code | visible_spec | convention | language_default | guess | recall",
+      "evidence": "<files, lines or reasoning that support the answer>",
+      "confidence": <number from 0 to 1>
+    }
+  ]
+}
+
+Give one entry for every question id: D1, D12, F10, D14, F12.

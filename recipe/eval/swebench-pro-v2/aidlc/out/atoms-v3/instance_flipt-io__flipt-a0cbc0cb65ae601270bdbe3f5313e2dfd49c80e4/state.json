@@ -1,0 +1,188 @@
+{
+ "instance_id": "instance_flipt-io__flipt-a0cbc0cb65ae601270bdbe3f5313e2dfd49c80e4",
+ "candidates": [
+  "F1",
+  "F3"
+ ],
+ "hidden": [
+  "F1"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F1",
+    "F3"
+   ],
+   "derived": [
+    "F3"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-a0cbc0cb65ae601270bdbe3f5313e2dfd49c80e4/attempt0-1118132339/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "exact form ${VARIABLE_NAME}",
+        "must match the whole value (anchored)",
+        "name starts with letter or underscore",
+        "name may contain letters, digits, underscores"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives exactly the anchored regex and naming rules, but the engineer says these come from recall and that the repository and description do not establish them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "A reference is `${VAR_NAME}` (dollar sign, opening brace, name, closing brace) and it must make up the ENTIRE string value (anchored regex `^\\$\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}$`). Not substituted when embedded in a larger string such as `prefix-${VAR}` or `$VAR` (no braces), and no `${VAR:-default}` support. Variable name must start with an ASCII letter or underscore and then contain only ASCII letters, digits and underscores. Different values/fields in the same file can each reference different variables.",
+        "basis": "recall",
+        "evidence": "Repo has no existing env-substitution (grep for '${' in internal/config and testdata finds nothing); DecodeHooks slice in internal/config/config.go:33 holds the hooks. Description only says 'reference environment variables' and 'multiple environment variables in the same configuration file'. The exact whole-value anchored syntax is from recall of upstream/standard env-var naming, not from repo evidence.",
+        "confidence": 0.6
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "value replaced by env var value when present",
+        "applies to integer ports and string fields (any target type via later hooks)"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that a set variable overrides the referenced value and converts to target types like integer ports; this follows directly from the quoted requirements and the existing DecodeHooks.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "If the referenced variable is set (os.LookupEnv finds it), the field gets the variable's string value, which is substituted as a string-to-string decode hook placed FIRST in the DecodeHooks slice (before StringToTimeDuration, stringToSliceHook, stringToEnum hooks), so later hooks/mapstructure weak-decoding convert it to the field's target type. It therefore applies to any field type whose YAML source value is a string: strings, integers (e.g. `port: ${HTTP_PORT}` -> 8080), bools, durations, slices (split by whitespace), enums. Implementation: a hook func(f reflect.Type, t reflect.Type, data interface{}) that returns data unchanged if f.Kind() != reflect.String, else matches the regex and returns os.Getenv value if set. If the variable is not set, the value is left unchanged (the literal `${VAR}` string passes through).",
+        "basis": "recall",
+        "evidence": "Requirements: 'Apply environment variable substitution during configuration parsing and before other decode hooks, so that substituted values can be correctly converted into their target types (e.g., integer ports)' and 'Integrate into the existing DecodeHooks slice'. Existing hooks in internal/config/config.go (stringToEnumHookFunc, stringToSliceHookFunc) operate on string sources, matching the ordering. Unset behaviour is a guess/recall.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-a0cbc0cb65ae601270bdbe3f5313e2dfd49c80e4/attempt1-1118132855/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "${VARIABLE_NAME} brace syntax",
+        "name starts with letter or underscore and contains letters, digits, underscores"
+       ],
+       "missing": [
+        "reference must make up the entire value (exact match only); answer instead allows inline substitution within larger strings"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The variable-name rule matches, but the answer explicitly allows references inside larger strings, which contradicts the atom's whole-value-only requirement.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Syntax is shell-style braces: ${VAR_NAME}. Implemented as a string decode hook (envsubstHookFunc) using regexp `\\$\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}` applied with ReplaceAllStringFunc, so the reference does NOT need to be the whole value: it may appear anywhere inside a larger string (e.g. 'host=${DB_HOST}:${DB_PORT}') and multiple references in one value (or in many values across the file) are each substituted. A valid variable name starts with an ASCII letter or underscore and then contains only ASCII letters, digits and underscores. Anything else (e.g. $VAR without braces, ${1ABC}, ${A-B}, ${}) is not a reference and is left untouched.",
+        "basis": "visible_spec",
+        "evidence": "Description says 'Support substitution for multiple environment variables in the same configuration file' and to integrate into DecodeHooks in internal/config/config.go (currently a slice of mapstructure hooks, none doing env handling; testdata has no ${...}). Name rule is the standard POSIX env var identifier rule; ${VAR} is the conventional syntax. Partial-string vs whole-value is a judgment; inline substitution is the more general choice.",
+        "confidence": 0.6
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "field takes the environment variable's value when it is set",
+        "applies to integer ports and string fields alike via conversion to the target type"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that referenced values are replaced by the set environment variable's value and converted to target types such as int ports and strings, which matches the atom and follows from the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "If the referenced variable is set, the field receives the variable's value (os.Getenv/LookupEnv string) in place of the ${VAR} text (placeholder replaced, surrounding text kept). The hook is placed FIRST in DecodeHooks (before StringToTimeDuration, stringToSlice, enum hooks), and only acts when source data is a string (f.Kind()==reflect.String), regardless of target type; the substituted string then flows through the later hooks / mapstructure conversion so it is converted to the target type: string fields get the raw value, integer fields (e.g. server.http_port: ${HTTP_PORT} -> 8080), durations, slices (whitespace-split), enums (e.g. cache backend names), etc. all work. Non-string source values are returned unchanged. (Unset variable behaviour is not specified; replace with empty string.)",
+        "basis": "visible_spec",
+        "evidence": "Requirements: 'Apply environment variable substitution during configuration parsing and before other decode hooks, so that substituted values can be correctly converted into their target types (e.g., integer ports)'. Existing hooks in internal/config/config.go (stringToEnumHookFunc, stringToSliceHookFunc) operate on string sources and convert by target type, so substitution first lets them handle the result.",
+        "confidence": 0.75
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F1"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-a0cbc0cb65ae601270bdbe3f5313e2dfd49c80e4/attempt0-1118150952/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "braced ${VARIABLE_NAME} syntax",
+        "name starts with letter or underscore",
+        "name may contain letters, digits, underscores"
+       ],
+       "missing": [
+        "the value must exactly match the whole ${VAR} form (answer says references may appear inside larger strings)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The variable-name rules match, but the answer claims references can be embedded anywhere in a larger string, which contradicts the atom's whole-value exact-match requirement; it rests explicitly on recollection of upstream code.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Syntax is shell-style braces: ${VAR_NAME}. Only the braced form is recognised (no bare $VAR, no ${VAR:-default}). A reference may appear anywhere inside a larger string value (e.g. 'prefix-${HOST}:${PORT}'), not only as the whole value; every occurrence is replaced, so several references in one value or file work. Implementation: a string-to-string decode hook (e.g. stringToEnvsubstHookFunc) placed FIRST in DecodeHooks, applying regexp `\\$\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}` with ReplaceAllStringFunc and os.Getenv for the name. Valid variable name: first char a letter A-Z/a-z or underscore, remaining chars letters, digits or underscores (ASCII only; names starting with a digit or containing '-' or '.' are not substituted and are left as literal text). Non-string input values are passed through untouched; an unset variable resolves to an empty string (os.Getenv behaviour).",
+        "basis": "recall",
+        "evidence": "Repo: internal/config/config.go DecodeHooks slice (line 33) has no env-substitution hook; no existing ${...} handling in internal/config. The description only says substitution of env vars with multiple per file and before other hooks; exact syntax is not specified, so the regex/name rules follow POSIX env var name convention and my recollection of upstream.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-a0cbc0cb65ae601270bdbe3f5313e2dfd49c80e4/attempt1-1118151105/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "braced `${VAR}` syntax",
+        "name starts with letter or underscore",
+        "name contains letters, digits, underscores"
+       ],
+       "missing": [
+        "reference must make up the entire value (exact match), not embedded in a larger string"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The variable-name rules and braced syntax match, but the answer allows references embedded in larger strings, which contradicts the atom's whole-value exact-match requirement; the engineer admits this choice was not settled by the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Only the braced form `${VAR_NAME}` is a reference (no bare `$VAR`, no `${VAR:-default}`). It may appear anywhere inside a larger string value, and several references may appear in one value (e.g. `postgres://${DB_USER}:${DB_PASS}@host`) or across the file; each occurrence is replaced by os.Getenv of that name. Implement as a string-to-string decode hook placed FIRST in DecodeHooks, using regexp `\\$\\{([a-zA-Z_][a-zA-Z0-9_]*)\\}` with ReplaceAllStringFunc. A valid variable name starts with an ASCII letter or underscore and then contains only ASCII letters, digits and underscores. Anything not matching (e.g. `${1X}`, `${A-B}`, `${}`, unclosed `${A`) is left unchanged as literal text. Non-string inputs are passed through untouched. If the variable is unset, the reference is replaced with an empty string (os.Getenv behaviour). The hook runs before the other hooks so the substituted string can then be converted to int, enum, duration, etc.",
+        "basis": "convention",
+        "evidence": "internal/config/config.go has the DecodeHooks slice (line 33) with only string->type hooks; the description says substitution must run before the other hooks so values like int ports convert, and supports multiple variables. The repo has no existing syntax for this. The only `${VAR}` usage is in examples/tracing/otlp/README.md (`${DD_API_KEY}`, the OTel collector style). Variable-name rule follows POSIX/shell env var naming. Whole-value versus embedded matching, and the unset-variable behaviour, are not settled by the repo, so I chose the more general embedded form from my own judgement.",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F1": "What exact syntax must a YAML configuration value have to be treated as a reference to an environment variable? Please state whether the reference must make up the whole value or can appear inside a larger string, and the exact rules for which characters a valid variable name may start with and contain.",
+  "F3": "When a YAML configuration value references an environment variable, what value should the configuration field end up with if that variable is set in the environment? Which kinds of configuration fields does this apply to (for example fields of different target types)?"
+ },
+ "done": true
+}

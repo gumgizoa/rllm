@@ -1,0 +1,355 @@
+{
+ "instance_id": "instance_element-hq__element-web-6961c256035bed0b7640a6e5907652c806968478-vnan",
+ "candidates": [
+  "R2",
+  "R3",
+  "D2",
+  "D3",
+  "F1",
+  "F2",
+  "F3"
+ ],
+ "hidden": [
+  "D3"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R2",
+    "R3",
+    "D2",
+    "D3",
+    "F1",
+    "F3"
+   ],
+   "derived": [
+    "R2",
+    "R3",
+    "D2",
+    "F1",
+    "F3"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3-pilot2/probe-r1/instance_element-hq__element-web-6961c256035bed0b7640a6e5907652c806968478-vnan/attempt0-1118123327/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "stable identifier m.login.registration_token",
+        "maps to a dedicated RegistrationTokenAuthEntry view"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names the exact stable identifier and routes it to a dedicated token-entry component, as shown by the js-sdk AuthType enum and the getEntryComponentForLoginType switch.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "The stable identifier \"m.login.registration_token\" (AuthType.RegistrationToken in matrix-js-sdk). getEntryComponentForLoginType in InteractiveAuthEntryComponents.tsx must have a case AuthType.RegistrationToken that returns the new RegistrationTokenAuthEntry component (instead of falling through to FallbackAuthEntry), so InteractiveAuth renders the token entry step when the server announces that stage. The class gets `public static LOGIN_TYPE = AuthType.RegistrationToken`.",
+        "basis": "existing_code",
+        "evidence": "node_modules/matrix-js-sdk/src/interactive-auth.ts line 73 defines AuthType.RegistrationToken = \"m.login.registration_token\"; getEntryComponentForLoginType (InteractiveAuthEntryComponents.tsx ~l.907) is a switch on AuthType that defaults to FallbackAuthEntry; InteractiveAuth.tsx render() uses it with the stage announced by the SDK.",
+        "confidence": 0.85
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "unstable variant also supported",
+        "for compatibility with homeservers that only support the unstable name"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "It identifies the unstable variant and the compatibility reason, following the SDK enum and the SSO LOGIN_TYPE/UNSTABLE_LOGIN_TYPE pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "The unstable MSC3231 identifier \"org.matrix.msc3231.login.registration_token\" (AuthType.UnstableRegistrationToken). It must map to the same RegistrationTokenAuthEntry (case AuthType.RegistrationToken: case AuthType.UnstableRegistrationToken: return RegistrationTokenAuthEntry; plus a static UNSTABLE_LOGIN_TYPE = AuthType.UnstableRegistrationToken), because homeservers that implemented the feature before the spec was stable (e.g. Synapse via MSC3231) announce the unstable name.",
+        "basis": "existing_code",
+        "evidence": "js-sdk AuthType has UnstableRegistrationToken = \"org.matrix.msc3231.login.registration_token\" (line 77). Same pattern in repo: SSOAuthEntry has LOGIN_TYPE = AuthType.Sso and UNSTABLE_LOGIN_TYPE = AuthType.SsoUnstable and the switch maps both cases to SSOAuthEntry.",
+        "confidence": 0.85
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "name=\"registrationTokenField\""
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The exact name matches the atom and follows the passwordField naming convention cited from PasswordAuthEntry.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "name=\"registrationTokenField\" on the Field input (type=\"text\", label _t(\"Registration token\"), autoFocus, value state.registrationToken, onChange updating state).",
+        "basis": "convention",
+        "evidence": "PasswordAuthEntry uses <Field type=\"password\" name=\"passwordField\" .../>; the same <thing>Field naming convention extrapolated to the registration token. Exact string is an inference/partly recall.",
+        "confidence": 0.5
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "AccessibleButton component",
+        "kind=\"primary\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer explicitly says the action is a plain input type=submit and not an AccessibleButton, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Same as PasswordAuthEntry: when not busy, a plain <input type=\"submit\" className=\"mx_Dialog_primary\" disabled={!this.state.registrationToken} value={_t(\"Continue\")} /> inside the <form onSubmit={this.onSubmit}>, in <div className=\"mx_button_row\">; while this.props.busy a <Spinner /> is shown instead. (Not an AccessibleButton.)",
+        "basis": "convention",
+        "evidence": "PasswordAuthEntry render() lines ~143-157 renders <input type=\"submit\" className=\"mx_Dialog_primary\" disabled={...} value={_t(\"Continue\")} /> and Spinner when busy; closest existing form-based single-field auth entry. Exact props for the new one are inferred.",
+        "confidence": 0.5
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "disabled while token empty, enabled when non-empty"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The enable/disable rule matches the atom and mirrors the PasswordAuthEntry convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Enabled iff the entered registration token is non-empty (truthy string): disabled={!this.state.registrationToken}. No trimming or other validation.",
+        "basis": "convention",
+        "evidence": "PasswordAuthEntry: 'enable the submit button iff the password is non-empty', disabled={!this.state.password}.",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "onAuthFinished(true, serverResponse, extra)",
+        "extra has clientSecret and emailSid (possibly undefined)"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer traces the existing InteractiveAuth completion path, which calls onAuthFinished with true, the result and {emailSid, clientSecret}, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "InteractiveAuth's existing completion path: props.onAuthFinished(true, result, extra), where arg1 is the boolean `true`, arg2 `result` is the successful server response object resolved from authLogic.attemptAuth() (e.g. the register response with user_id, access_token, device_id...), and arg3 `extra` is the object { emailSid: this.authLogic.getEmailSid(), clientSecret: this.authLogic.getClientSecret() } (emailSid is undefined when no email stage was used; clientSecret is the one passed in props). No change needed beyond the stage component; failures call onAuthFinished(false, error).",
+        "basis": "existing_code",
+        "evidence": "src/components/structures/InteractiveAuth.tsx componentDidMount: attemptAuth().then(result => { const extra = {emailSid: this.authLogic.getEmailSid(), clientSecret: this.authLogic.getClientSecret()}; this.props.onAuthFinished(true, result, extra); }); type InteractiveAuthCallbackSuccess (success: true, response: IAuthData, extra?: {emailSid?, clientSecret?}).",
+        "confidence": 0.8
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3-pilot2/probe-r1/instance_element-hq__element-web-6961c256035bed0b7640a6e5907652c806968478-vnan/attempt1-1118123328/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "m.login.registration_token identifier",
+        "dedicated token entry view (RegistrationTokenAuthEntry)"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and the identifier and routing are traced to the js-sdk enum and the existing switch.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "The stable identifier 'm.login.registration_token' (AuthType.RegistrationToken in matrix-js-sdk). When the server announces it, getEntryComponentForLoginType(loginType) in InteractiveAuthEntryComponents.tsx must return the new RegistrationTokenAuthEntry component (static LOGIN_TYPE = AuthType.RegistrationToken) so InteractiveAuth renders a token entry step instead of the FallbackAuthEntry.",
+        "basis": "existing_code",
+        "evidence": "node_modules/matrix-js-sdk/src/interactive-auth.ts AuthType enum already has RegistrationToken = 'm.login.registration_token'; getEntryComponentForLoginType switch (end of InteractiveAuthEntryComponents.tsx) currently falls to FallbackAuthEntry for it; InteractiveAuth.tsx uses that function to pick StageComponent.",
+        "confidence": 0.9
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "unstable variant org.matrix.msc3231.login.registration_token supported",
+        "compatibility with servers supporting only the unstable variant"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The unstable variant and the backwards-compatibility reason both come from the js-sdk enum comment.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R3",
+        "answer": "AuthType.UnstableRegistrationToken = 'org.matrix.msc3231.login.registration_token': add a second case label in the switch (case AuthType.RegistrationToken: case AuthType.UnstableRegistrationToken: return RegistrationTokenAuthEntry). Reason: backwards compatibility with homeservers that have not yet moved to the stable identifier (MSC3231 unstable prefix); the auth flow is identical for both.",
+        "basis": "existing_code",
+        "evidence": "js-sdk AuthType enum comment: 'For backwards compatability with servers that have not yet updated to use the stable m.login.registration_token type. The authentication flow is the same in both cases.' Same pattern as Sso/SsoUnstable in the switch.",
+        "confidence": 0.93
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "name=\"registrationTokenField\""
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The name matches and follows the passwordField convention shown in the repository, though the engineer also admits vague recall.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "name=\"registrationTokenField\" (on the <Field type=\"text\" label={_t(\"Registration token\")} ...> input), following PasswordAuthEntry's name=\"passwordField\" convention.",
+        "basis": "convention",
+        "evidence": "PasswordAuthEntry uses <Field type=\"password\" name=\"passwordField\" .../>; naming pattern <thing>Field. Exact value is partly inferred (also matches my vague recall of upstream).",
+        "confidence": 0.6
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "AccessibleButton",
+        "kind=\"primary\""
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer is correct, but the closest sibling (PasswordAuthEntry) uses an input element, so the evidence doesn't determine AccessibleButton; the engineer inferred it partly from the question's wording.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Rendered with AccessibleButton (from ../elements/AccessibleButton), not a raw <input type=submit>: <AccessibleButton kind=\"primary\" onClick={this.onSubmit} disabled={!this.state.registrationToken}>{_t(\"Continue\")}</AccessibleButton> (replaced by <Spinner /> while this.props.busy). Props: kind=\"primary\", onClick = submit handler, disabled bound to empty token.",
+        "basis": "convention",
+        "evidence": "AccessibleButton is already imported and used in the file with kind=\"primary\"/onClick (SSOAuthEntry, Terms). PasswordAuthEntry uses <input type=submit className=mx_Dialog_primary value=Continue> with Spinner when busy; the question's phrasing 'which component, exact prop values' suggests AccessibleButton. Uncertain on extra props like className/type.",
+        "confidence": 0.5
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "disabled when empty, enabled when non-empty"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The rule matches the atom and follows PasswordAuthEntry's existing pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Enabled iff the entered registration token string is non-empty (disabled={!this.state.registrationToken}); disabled when the field is empty. No trimming/other validation.",
+        "basis": "existing_code",
+        "evidence": "PasswordAuthEntry: 'enable the submit button iff the password is non-empty', disabled={!this.state.password}.",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "onAuthFinished(true, response, {clientSecret, emailSid})",
+        "structure of third argument preserved"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer describes the existing callback behavior, citing InteractiveAuth.tsx.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "InteractiveAuth's props.onAuthFinished is called as onAuthFinished(true, result, extra): first arg boolean true, second the server's final response/result object (IAuthData returned by authLogic.attemptAuth(), e.g. the registration response with user_id/access_token etc.), third an object { emailSid: this.authLogic.getEmailSid(), clientSecret: this.authLogic.getClientSecret() }. This is the existing behavior in componentDidMount; no change needed to it for the new stage (on failure: onAuthFinished(false, error)).",
+        "basis": "existing_code",
+        "evidence": "src/components/structures/InteractiveAuth.tsx componentDidMount: attemptAuth().then(result => { const extra = {emailSid: ..., clientSecret: ...}; this.props.onAuthFinished(true, result, extra); }); InteractiveAuthCallbackSuccess type (success: true, response: IAuthData, extra?: {emailSid?, clientSecret?}).",
+        "confidence": 0.8
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D3"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_element-hq__element-web-6961c256035bed0b7640a6e5907652c806968478-vnan/attempt0-1118153351/answers.json",
+     "grades": {
+      "D3": {
+       "id": "D3",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "AccessibleButton component",
+        "kind=\"primary\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The atom requires an AccessibleButton with kind=\"primary\", but the answer explicitly commits to a native submit input rather than AccessibleButton, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Render it exactly like PasswordAuthEntry's submit: a native form submit input, not AccessibleButton: <input type=\"submit\" className=\"mx_Dialog_primary\" disabled={!this.state.registrationToken} value={_t(\"Continue\")} />, placed inside <div className=\"mx_button_row\"> in the <form onSubmit={this.onSubmit}>. When this.props.busy is true, show <Spinner /> instead of the input. onSubmit does e.preventDefault(), returns if busy, and calls submitAuthDict({ type: this.props.loginType, token: this.state.registrationToken }).",
+        "basis": "existing_code",
+        "evidence": "PasswordAuthEntry.render in src/components/views/auth/InteractiveAuthEntryComponents.tsx (~lines 133-160) uses <input type=\"submit\" className=\"mx_Dialog_primary\" disabled={!this.state.password} value={_t(\"Continue\")} /> with a Spinner when busy. The requirement 'primary action disabled while the field is empty' matches this pattern. The token field itself is a Field with name=\"registrationTokenField\", as passwordField is in the password entry. AccessibleButton is used in the SSO entries instead, so there is some uncertainty.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_element-hq__element-web-6961c256035bed0b7640a6e5907652c806968478-vnan/attempt1-1118153712/answers.json",
+     "grades": {
+      "D3": {
+       "id": "D3",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "AccessibleButton component",
+        "kind=\"primary\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer explicitly rejects AccessibleButton and proposes a native <input type=\"submit\">, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Mirror PasswordAuthEntry: render a native <input> (not AccessibleButton/FormButton) inside a <form onSubmit={this.onSubmit}>, as <input type=\"submit\" className=\"mx_Dialog_primary\" disabled={!this.state.registrationToken} value={_t(\"Continue\")} />, wrapped in <div className=\"mx_button_row\">. When this.props.busy is true, render <Spinner /> instead of the submit input. onSubmit does e.preventDefault(), returns if busy, and calls submitAuthDict({ type: this.props.loginType, token: this.state.registrationToken }). The token Field has name=\"registrationTokenField\".",
+        "basis": "existing_code",
+        "evidence": "PasswordAuthEntry in src/components/views/auth/InteractiveAuthEntryComponents.tsx (lines ~100-185) uses <input type=\"submit\" className=\"mx_Dialog_primary\" disabled={!this.state.password} value={_t(\"Continue\")}/> with Spinner when busy, and a Field with name=\"passwordField\"; the requirement 'primary action disabled while field empty' matches this pattern. AccessibleButton kind=primary is used only in SSO/EmailIdentity entries.",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R2": "What exact authentication stage identifier must the InteractiveAuth flow recognize for the Registration Token step, and what should the flow do when the server announces that stage?",
+  "R3": "Apart from the stable stage identifier defined by the Matrix specification, which other variant(s) of the Registration Token stage identifier must the flow also handle, and for what reason?",
+  "D2": "What exact `name` attribute must the input field that RegistrationTokenAuthEntry renders for the user's entry have?",
+  "D3": "How must the primary submit action of RegistrationTokenAuthEntry be rendered: which component, and with which exact prop values?",
+  "F1": "What rule determines when the primary submit button of the new auth entry component is enabled versus disabled, based on what the user has entered?",
+  "F2": "When the user submits in the new auth entry component listed under New Interfaces, what exact object (which keys, and where each key's value comes from) must the component pass back to the interactive auth flow? Which part of the auth payload, if any, is left for the surrounding flow to add rather than the component?",
+  "F3": "After the Registration Token stage completes successfully, how must the InteractiveAuth flow report the outcome: which callback is invoked, with which arguments in which order, and what exact structure must each argument have?"
+ },
+ "done": true,
+ "leaked_in_spec": [
+  "F2"
+ ]
+}

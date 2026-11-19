@@ -1,0 +1,265 @@
+{
+ "instance_id": "instance_internetarchive__openlibrary-d8162c226a9d576f094dc1830c4c1ffd0be2dd17-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c",
+ "candidates": [
+  "D1",
+  "D2",
+  "F1",
+  "F2",
+  "F4"
+ ],
+ "hidden": [],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "D2",
+    "F1",
+    "F2",
+    "F4"
+   ],
+   "derived": [
+    "D1",
+    "D2",
+    "F1",
+    "F2",
+    "F4"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-d8162c226a9d576f094dc1830c4c1ffd0be2dd17-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c/attempt0-1118125448/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name get_non_isbn_asin",
+        "file openlibrary/catalog/utils/__init__.py",
+        "param rec: dict",
+        "return str | None"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The signature and location match exactly; the location follows sibling helpers, but the exact name is only inferred from the description wording, not from a pattern in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "In openlibrary/catalog/utils/__init__.py (next to needs_isbn_and_lacks_one): `def get_non_isbn_asin(rec: dict) -> str | None:` returning the ASIN string or None.",
+        "basis": "convention",
+        "evidence": "ASIN/ISBN-requirement helpers (needs_isbn_and_lacks_one, is_promise_item) live in openlibrary/catalog/utils/__init__.py and take `rec: dict`; no existing get_non_isbn_asin. Name is inferred from the description ('non-ISBN ASIN'). Repo uses `X | None` annotations elsewhere.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "name is_asin_only",
+        "file openlibrary/catalog/utils/__init__.py",
+        "param rec: dict",
+        "return bool"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The signature matches, but the exact function name is a phrasing-based guess rather than something the repository evidence determines.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In openlibrary/catalog/utils/__init__.py: `def is_asin_only(rec: dict) -> bool:` (parameter `rec`, returns bool).",
+        "basis": "convention",
+        "evidence": "Same module as the other record predicates (needs_isbn_and_lacks_one(rec: dict) -> bool). Name inferred from the description ('possesses only an ASIN and no ISBN numbers').",
+        "confidence": 0.55
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "looks in identifiers.amazon",
+        "non-ISBN ASIN starts with 'B'"
+       ],
+       "missing": [
+        "returns the first matching 'B' entry in the list rather than only checking the first element"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "Only the first list element is checked, so a list with an ISBN-style code first followed by a B-ASIN would be mishandled; the engineer admits this part is a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "First look at rec['identifiers']['amazon'] (list), i.e. `rec.get('identifiers', {}).get('amazon', [])`. A non-ISBN ASIN is an entry that starts with 'B' (ISBN-10-style Amazon codes start with a digit). Only the first element is checked/returned: `asin = rec.get('identifiers', {}).get('amazon', [None])[0]; if asin and asin.startswith('B'): return asin`.",
+        "basis": "existing_code",
+        "evidence": "scripts/promise_batch_imports.py puts non-ISBN ASINs into identifiers['amazon'] (asin_is_isbn_10 = ASIN[0].isdigit()); openlibrary/core/models.py get_isbn_or_asin and vendors.py treat ASINs starting with 'B' as non-ISBN. 'First' entry is a guess for the multi-match rule.",
+        "confidence": 0.6
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "fallback to source_records",
+        "entries starting with 'amazon:B'",
+        "extract code after the prefix"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This matches the atom and follows from the existing source_records handling in needs_isbn_and_lacks_one.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Fall back to rec['source_records'] (list of strings). A matching entry is a string starting with 'amazon:B' (format 'amazon:<ASIN>' with the ASIN beginning with 'B'). The code is obtained by splitting on ':' and taking the part after the prefix, e.g. `source_record.split(':')[1]`. Return the first match; otherwise None.",
+        "basis": "existing_code",
+        "evidence": "needs_isbn_and_lacks_one in openlibrary/catalog/utils/__init__.py already checks source_records for name == 'amazon' and identifier.startswith('B'); tests and affiliate_server use 'amazon:B06XYHVXVJ' format.",
+        "confidence": 0.7
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "checks absence of isbn_10 and isbn_13",
+        "checks for a B-ASIN in amazon identifiers or source records",
+        "True only if an ASIN is present and no ISBN, else False"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The rule is equivalent to the atom and is grounded in the existing has_isbn logic and the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "is_asin_only(rec) returns True only when the record has no ISBNs and has an ASIN: `isbns = rec.get('isbn_10', []) + rec.get('isbn_13', [])` must be empty (keys isbn_10 and isbn_13 only; the generic 'isbn' key is not checked), and `get_non_isbn_asin(rec)` must return a truthy value (looks in identifiers['amazon'] then source_records 'amazon:B...'). Returns True in that case, otherwise False: `return bool(get_non_isbn_asin(rec) and not isbns)`.",
+        "basis": "existing_code",
+        "evidence": "has_isbn in needs_isbn_and_lacks_one uses only rec.get('isbn_10') or rec.get('isbn_13'); description says 'lacks ISBN fields and contains only an ASIN'. Exact key set is partly a guess.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-d8162c226a9d576f094dc1830c4c1ffd0be2dd17-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c/attempt1-1118130024/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name get_non_isbn_asin",
+        "file openlibrary/catalog/utils/__init__.py",
+        "param rec: dict",
+        "return str | None"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name, location and signature all match, and they follow the description and the sibling helpers in that module.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "In openlibrary/catalog/utils/__init__.py (next to needs_isbn_and_lacks_one / is_promise_item): `def get_non_isbn_asin(rec: dict) -> str | None:`",
+        "basis": "convention",
+        "evidence": "Existing record-dict helpers (needs_isbn_and_lacks_one(rec: dict) -> bool, is_promise_item(rec: dict)) live in openlibrary/catalog/utils/__init__.py, which already has ASIN 'B' handling in needs_isbn. The name is inferred from the description ('non-ISBN ASIN').",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "name is_asin_only",
+        "file openlibrary/catalog/utils/__init__.py",
+        "param rec: dict",
+        "return bool"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name, location and signature match, and they follow the module's conventions and the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In openlibrary/catalog/utils/__init__.py: `def is_asin_only(rec: dict) -> bool:` (parameter named `rec`, returns bool).",
+        "basis": "convention",
+        "evidence": "Same module and the same `rec: dict` parameter convention as needs_isbn_and_lacks_one and is_promise_item. The name comes from the description's 'only an ASIN'.",
+        "confidence": 0.55
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "looks in identifiers.amazon",
+        "non-ISBN ASIN starts with 'B'",
+        "returns first match"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and it is grounded in promise_batch_imports and the existing startswith('B') checks.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Look first in rec['identifiers']['amazon'], a list of strings. This is the same place scripts/promise_batch_imports.py map_book_to_olbook stores non-ISBN ASINs. A non-ISBN ASIN is one that starts with 'B' (ISBN-10 style Amazon codes start with a digit). Return the first matching entry (the first identifier in the list that starts with 'B'), or None if there is none.",
+        "basis": "existing_code",
+        "evidence": "promise_batch_imports.map_book_to_olbook puts the ASIN under identifiers['amazon'] when it is not ISBN-10 (first char not a digit). models.Edition.get_isbn_or_asin and needs_isbn use startswith('B') as the ASIN test. 'First match' is the natural choice when several match.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "fallback to source_records",
+        "entries starting with 'amazon:B'",
+        "extract code after ':'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and it is grounded in how needs_isbn and affiliate_server parse source_records.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If identifiers['amazon'] has no 'B' ASIN, search rec['source_records'] for a string that starts with 'amazon:B', such as 'amazon:B012345678'. Get the code by splitting on ':' (record.split(':', 1)[1]) to get 'B012345678'. Return the first match. If nothing matches, return None.",
+        "basis": "existing_code",
+        "evidence": "needs_isbn in catalog/utils/__init__.py parses source_records entries as 'amazon:<id>' and checks identifier.startswith('B'). scripts/affiliate_server.py (around line 189) does record.startswith('amazon:') and then split(':')[1]. clean_amazon_metadata_for_load writes 'amazon:%s' % asin.",
+        "confidence": 0.7
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "absence of isbn_10/isbn_13 keys",
+        "ASIN 'B' check in identifiers.amazon or source_records",
+        "True only if ASIN present and no ISBN, else False"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The rule is equivalent to the atom, but the engineer admits part of it comes from memory of upstream; the rule still follows naturally from the description and the existing ISBN keys.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "is_asin_only(rec): first, if 'isbn_10' or 'isbn_13' is a key in rec, return False. Otherwise return True when an ASIN is present: either some rec['source_records'] entry starts with 'amazon:B', or some rec.get('identifiers', {}).get('amazon', []) entry starts with 'B'. Return False in all other cases. This always returns a plain bool, never None.",
+        "basis": "recall",
+        "evidence": "The description says 'lacks ISBN fields and contains only an ASIN'. The ISBN keys in this repo are isbn_10 and isbn_13 (has_isbn in needs_isbn_and_lacks_one), and the ASIN locations are the same as in F1 and F2. The exact check order and the key-presence versus non-empty test are my best guess, partly from memory of upstream.",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact name, module/file location, parameter and return type annotation of the function that examines a record dictionary and returns the non-ISBN ASIN code?",
+  "D2": "What is the exact name, module/file location, parameter name/type and return type of the function that determines whether a record has only an ASIN and no ISBN numbers?",
+  "F1": "Where in the record dictionary should the function first look for the non-ISBN ASIN, how is a non-ISBN ASIN distinguished from an ISBN-style Amazon code, and which value is returned if several match?",
+  "F2": "If no non-ISBN ASIN is found in the record's primary Amazon identifier location, what other part of the record (if any) should be searched, what exact entry format identifies a matching entry there, and how is the code obtained from it?",
+  "F4": "What exact rule should the ASIN-only check apply: which record keys define 'no ISBN numbers', where and how does it check for the presence of an ASIN, and what value does it return in each case?"
+ },
+ "done": true
+}

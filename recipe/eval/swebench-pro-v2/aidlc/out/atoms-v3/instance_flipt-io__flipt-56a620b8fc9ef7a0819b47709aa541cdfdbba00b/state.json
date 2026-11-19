@@ -1,0 +1,1058 @@
+{
+ "instance_id": "instance_flipt-io__flipt-56a620b8fc9ef7a0819b47709aa541cdfdbba00b",
+ "candidates": [
+  "R2",
+  "F1",
+  "F2",
+  "D2",
+  "D3",
+  "D4",
+  "D5",
+  "F5",
+  "F6",
+  "F8",
+  "D6",
+  "F9",
+  "F10"
+ ],
+ "hidden": [
+  "F1",
+  "F2",
+  "D4",
+  "F6",
+  "F8"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R2",
+    "F1",
+    "F2",
+    "D2",
+    "D3",
+    "D4",
+    "F5",
+    "F6",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   "derived": [
+    "R2",
+    "D2",
+    "F5",
+    "F9",
+    "F10"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-56a620b8fc9ef7a0819b47709aa541cdfdbba00b/attempt0-1118140358/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "partial",
+       "recovered": [
+        "key path audit.sinks.webhook",
+        "keys enabled, url, max_backoff_duration, signing_secret",
+        "signing_secret optional",
+        "mapstructure decoding tags"
+       ],
+       "missing": [
+        "decodable from JSON (json tags on the webhook fields) like the log file sink"
+       ],
+       "from_recall": true,
+       "supported": true,
+       "reason": "Key path and keys match, but the answer names YAML/env as the decoding formats and gives only mapstructure tags on the inner fields, so JSON decoding is not recovered.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Key path: audit.sinks.webhook (sibling of audit.sinks.log, inside SinksConfig with field `Webhook WebhookSinkConfig` tagged mapstructure:\"webhook\" json:\"webhook,omitempty\"). Keys: `enabled` (bool), `url` (string), `max_backoff_duration` (duration, e.g. \"15s\", time.Duration), `signing_secret` (string). All keys are optional at the schema level (defaults supplied); url is only required when enabled is true; signing_secret is optional (empty = no signing). Go struct: WebhookSinkConfig{Enabled bool `mapstructure:\"enabled\"`; URL string `mapstructure:\"url\"`; MaxBackoffDuration time.Duration `mapstructure:\"max_backoff_duration\"`; SigningSecret string `mapstructure:\"signing_secret\"`}. Decoding formats: YAML config files (viper) and environment variables (FLIPT_AUDIT_SINKS_WEBHOOK_ENABLED / _URL / _MAX_BACKOFF_DURATION / _SIGNING_SECRET), as for every other config key; durations decoded via the existing string-to-duration hook. Also add to config/flipt.schema.cue and flipt.schema.json (webhook object with enabled, url, max_backoff_duration, signing_secret) and have AuditConfig.Enabled() return true if LogFile.Enabled || Webhook.Enabled.",
+        "basis": "convention",
+        "evidence": "internal/config/audit.go uses SinksConfig with `log` sub-struct, snake_case mapstructure keys (flush_period); config/flipt.schema.cue/json define #audit.sinks.log; config tests load YAML and ENV variants (config_test.go). Exact key names for the webhook partly from description field names (Enabled, URL, MaxBackoffDuration, signing secret) mapped to snake_case convention; `signing_secret` and `webhook` are partly recall of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "none",
+       "recovered": [
+        "enabled defaults to false"
+       ],
+       "missing": [
+        "max backoff duration has no default (zero)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer sets a 15s config default for max_backoff_duration, which contradicts the atom's zero default.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "enabled defaults to false; max_backoff_duration defaults to 15 seconds (\"15s\" / 15*time.Second). Set in AuditConfig.setDefaults under sinks: \"webhook\": {\"enabled\": false, \"max_backoff_duration\": \"15s\"} (url and signing_secret default to empty).",
+        "basis": "visible_spec",
+        "evidence": "Description says client has 'default 5s timeout and 15s max backoff'; existing setDefaults gives log.enabled false; so the config default for webhook is disabled with 15s backoff.",
+        "confidence": 0.75
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "validation when enabled without url",
+        "error message 'url not provided'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The message matches exactly, but the engineer admits it is a guess or recall and it cannot be derived from 'file not specified'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "In AuditConfig.validate(): if c.Sinks.Webhook.Enabled && c.Sinks.Webhook.URL == \"\" return errors.New(\"url not provided\"). Config loading returns exactly that error message \"url not provided\" (same style as the existing 'file not specified' for the log sink). Placed alongside the log-file check, before the buffer checks.",
+        "basis": "convention",
+        "evidence": "internal/config/audit.go validate(): `errors.New(\"file not specified\")` for log sink enabled without file; tests compare wantErr errors.New(...) e.g. testdata/audit/invalid_enable_without_file.yml. The exact text 'url not provided' is a guess by analogy / recall of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "audit.Sink interface",
+        "SendAudits(context.Context, []Event) error with ctx first",
+        "sink implementations updated"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature and the required updates match and follow from the repository and the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Interface `audit.Sink` in package `go.flipt.io/flipt/internal/server/audit` (internal/server/audit/audit.go). New signature: `SendAudits(context.Context, []Event) error` (ctx first, then events slice). Full interface: SendAudits(context.Context, []Event) error; Close() error; fmt.Stringer. Update: the logfile sink (internal/server/audit/logfile/logfile.go `func (l *Sink) SendAudits(ctx context.Context, events []audit.Event) error`), the new webhook sink, and SinkSpanExporter.SendAudits(ctx, es) in audit.go (EventExporter interface method `SendAudits(ctx context.Context, es []Event) error`, ExportSpans passes its ctx, and the exporter calls sink.SendAudits(ctx, es) for each sink). Also update internal/server/audit/README.md snippet. Do NOT touch test helpers (audit_test.go sampleSink, middleware support_test.go auditSinkSpy) which keep the old signature.",
+        "basis": "visible_spec",
+        "evidence": "audit.go lines ~181-185 define Sink; exporter calls sink.SendAudits(es) at ~252; logfile.go:38; requirement 'pass its own context through to the batch-send method on every registered sink' and 'helper implementations ... still carry previous signature ... must be left untouched'. EventExporter.SendAudits(ctx,...) change is inferred since exporter 'passes its own context'; ExportSpans has ctx.",
+        "confidence": 0.7
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "package webhook under internal/server/audit",
+        "client.go",
+        "webhook.go"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The package follows the logfile convention, but the file names are admitted partial recall and are not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Package `webhook`, directory internal/server/audit/webhook/ (import path go.flipt.io/flipt/internal/server/audit/webhook), following the logfile sub-package pattern. Files: internal/server/audit/webhook/client.go (HTTP client) and internal/server/audit/webhook/webhook.go (the audit.Sink implementation). Wire it in internal/cmd/grpc.go next to the logfile sink.",
+        "basis": "convention",
+        "evidence": "internal/server/audit/logfile/logfile.go is the existing sink layout; README.md says 'Create a folder for your new sink under the audit package'. File names client.go/webhook.go partly recall.",
+        "confidence": 0.6
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "HTTPClient",
+        "NewHTTPClient signature",
+        "ClientOption function type",
+        "WithMaxBackoffDuration signature"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All names and signatures match, but they come from upstream memory rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "Type `HTTPClient` (struct holding logger *zap.Logger, *http.Client, url string, signingSecret string, maxBackoff time.Duration). Constructor: `func NewHTTPClient(logger *zap.Logger, url, signingSecret string, opts ...ClientOption) *HTTPClient`, defaults: http.Client{Timeout: 5 * time.Second}, maxBackoff 15 * time.Second, then applies opts. Option type: `type ClientOption func(h *HTTPClient)` (functional option, function type). Option: `func WithMaxBackoffDuration(maxBackoffDuration time.Duration) ClientOption` setting h.maxBackoff.",
+        "basis": "recall",
+        "evidence": "Description: 'Constructor for the webhook HTTP client that returns a new client with default 5s timeout and 15s max backoff.' Repo has no existing webhook code; names follow Go functional-options convention. Exact names HTTPClient/NewHTTPClient/ClientOption/WithMaxBackoffDuration are from upstream memory.",
+        "confidence": 0.55
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "POST to configured url",
+        "JSON-encoded event body",
+        "Content-Type: application/json"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The request construction matches and is the natural implementation given the repository's JSON event encoding.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Marshal the event with encoding/json (json.Marshal(e)) as the request body; build the request with http.NewRequestWithContext(ctx, http.MethodPost, w.url, bytes.NewBuffer(body)); set header \"Content-Type\": \"application/json\". Target is the configured webhook URL (HTTPClient.url). Send with the client's http.Client (5s timeout default).",
+        "basis": "convention",
+        "evidence": "Event type has json tags (audit.go Event struct) and logfile sink encodes events as JSON; sdk/go/http uses http.NewRequestWithContext with http.Method* constants; webhook delivery conventionally uses POST with JSON.",
+        "confidence": 0.8
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "header x-flipt-webhook-signature",
+        "hex-encoded HMAC SHA256 of the body with the secret",
+        "omitted when secret empty"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The header name and algorithm match, but they rest on upstream memory with no repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Header name: \"X-Flipt-Webhook-Signature\" (canonicalised by Go's Header.Set; lower-case form x-flipt-webhook-signature). Value: hex-encoded (hex.EncodeToString) HMAC-SHA256 of the raw JSON request body bytes, keyed with the configured signing secret (hmac.New(sha256.New, []byte(signingSecret)); Write(body); Sum(nil)). The header is included only when signingSecret != \"\"; if no secret is configured the header is omitted entirely.",
+        "basis": "recall",
+        "evidence": "Nothing in repo about signing; description only says 'a signing secret field'. Header name and hex/HMAC-SHA256 follow common webhook convention and upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "exponential backoff retry on failure or non-200",
+        "stops at max backoff",
+        "error format 'failed to send event to webhook url: <url> after <duration>'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The retry behaviour and exact message match, but the message text is admitted upstream recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Retry with exponential backoff until success or until the max backoff duration is exceeded: use github.com/cenkalti/backoff/v4 (already in go.mod as indirect; would become direct) -- or equivalent loop -- with backoff.NewExponentialBackOff(), MaxElapsedTime = maxBackoff (default 15s), operation retried on any transport error or non-200 status (resp.Body always closed; success only when StatusCode == http.StatusOK). Stops on first 200 (returns nil) or when the elapsed time exceeds the max backoff duration, and also when ctx is cancelled. On giving up, returns fmt.Errorf(\"failed to send event to webhook url: %s after %s\", w.url, w.maxBackoff) -- URL rendered with %s as the raw string and the duration with %s (time.Duration String, e.g. \"15s\"). Also logs the failure via logger.",
+        "basis": "recall",
+        "evidence": "Description: 'default ... 15s max backoff', option overriding 'maximum retry backoff duration', and the question asks for message with URL and duration. go.mod lists cenkalti/backoff/v4 v4.2.1 indirect. Exact message text is from upstream memory; not derivable from the repo.",
+        "confidence": 0.45
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "each event sent via SendAudit",
+        "errors aggregated",
+        "nil when all succeed"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Per-event delivery with aggregated multierror and a nil result on success matches, following the logfile sink pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "`func (w *Sink) SendAudits(ctx context.Context, events []audit.Event) error`: deliver each event individually via client.SendAudit(ctx, e) (one HTTP request per event), concurrently in goroutines (one per event, sync.WaitGroup) so one slow/failing event does not block others. Errors are collected (e.g. multierror.Append under a mutex, github.com/hashicorp/go-multierror is already used by logfile sink) and each failure is logged via logger.Error(\"failed to send audit to webhook\", zap.Error(err)); a failure on one event does not stop delivery of the others. After wg.Wait() return the aggregated multierror (result); returns nil when all deliveries succeed.",
+        "basis": "convention",
+        "evidence": "logfile.Sink.SendAudits collects per-event errors with multierror.Append, logs each, and returns result (nil if none). Concurrency is an upstream-recall detail; sequential delivery with aggregated errors is equally consistent.",
+        "confidence": 0.6
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "String returns 'webhook'",
+        "Close returns nil"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Both return values match and follow the logfile sink's sinkType convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Close() error: returns nil (no resources held; http client needs no closing). String() string: returns the sink type name constant \"webhook\" (const sinkType = \"webhook\", mirroring logfile's \"logfile\"). The sink type is `Sink` with constructor `NewSink(logger *zap.Logger, webhookClient Client) audit.Sink` where Client is an interface { SendAudit(ctx context.Context, e audit.Event) error } satisfied by *HTTPClient.",
+        "basis": "convention",
+        "evidence": "audit.Sink interface requires Close() error and fmt.Stringer; logfile.go: `const sinkType = \"logfile\"` and String() returns it; Close in logfile closes the file, webhook has nothing to close.",
+        "confidence": 0.7
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-56a620b8fc9ef7a0819b47709aa541cdfdbba00b/attempt1-1118140854/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "key path audit.sinks.webhook",
+        "keys enabled, url, max_backoff_duration, signing_secret",
+        "signing_secret optional",
+        "struct carries both json and mapstructure tags like the log sink"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the correct path and keys, and its struct has both json and mapstructure tags matching the log sink pattern, so it satisfies the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Key path: audit.sinks.webhook (sibling of audit.sinks.log, inside SinksConfig as `Webhook WebhookSinkConfig` with mapstructure:\"webhook\"). Keys: `enabled` (bool), `url` (string), `max_backoff_duration` (duration string, e.g. 15s), `signing_secret` (string). Optional: signing_secret (empty = no signing), max_backoff_duration (defaults), enabled (defaults false); url is required only when enabled. Go struct WebhookSinkConfig{Enabled bool `json:\"enabled,omitempty\" mapstructure:\"enabled\"`; URL string `json:\"url,omitempty\" mapstructure:\"url\"`; MaxBackoffDuration time.Duration `json:\"maxBackoffDuration,omitempty\" mapstructure:\"max_backoff_duration\"`; SigningSecret string `json:\"signingSecret,omitempty\" mapstructure:\"signing_secret\"`}. Decoding formats: YAML config file (viper) and environment variables via the existing bindEnvVars mechanism (FLIPT_AUDIT_SINKS_WEBHOOK_ENABLED / _URL / _MAX_BACKOFF_DURATION / _SIGNING_SECRET); duration decoded with the existing string->time.Duration hook. Also add to config/flipt.schema.cue and flipt.schema.json (sinks.webhook).",
+        "basis": "convention",
+        "evidence": "internal/config/audit.go: SinksConfig has `log` sink with enabled/file keys and snake_case mapstructure tags (flush_period); config_test.go runs every YAML case also as ENV via readYAMLIntoEnv; config/flipt.schema.cue/json define #audit.sinks.log. Field names Enabled, URL, MaxBackoffDuration from description; signing_secret key name is inferred (client_secret precedent in authentication.go).",
+        "confidence": 0.7
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "none",
+       "recovered": [
+        "enabled defaults to false"
+       ],
+       "missing": [
+        "max_backoff_duration has no default (zero)",
+        "config without webhook loads exactly as before"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer sets a 15s default for max_backoff_duration, which contradicts the atom's zero default and would change the loaded configuration.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Enabled defaults to false; MaxBackoffDuration defaults to 15s (15*time.Second). Set in AuditConfig.setDefaults under sinks.webhook: {\"enabled\": false, \"max_backoff_duration\": \"15s\"} (url and signing_secret default empty), and mirrored in Default() config: Webhook: WebhookSinkConfig{Enabled:false, MaxBackoffDuration: 15*time.Second}.",
+        "basis": "visible_spec",
+        "evidence": "Description says constructor has 'default 5s timeout and 15s max backoff'; existing setDefaults in audit.go sets log.enabled false and Default() in config.go mirrors defaults.",
+        "confidence": 0.8
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "validation fails when enabled and url empty",
+        "error message 'url not provided'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The rule and the exact message match, but the wording was an admitted guess that the repository does not determine.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "In AuditConfig.validate(), add: if c.Sinks.Webhook.Enabled && c.Sinks.Webhook.URL == \"\" { return errors.New(\"url not provided\") }. Loading the config returns an error with exactly message \"url not provided\" (same unwrapped style as \"file not specified\"). Placed next to the log-file check, before buffer checks.",
+        "basis": "convention",
+        "evidence": "audit.go validate returns errors.New(\"file not specified\") for enabled log sink without file; config_test.go compares wantErr errors.New(...). Exact message wording 'url not provided' is a best guess.",
+        "confidence": 0.55
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "audit.Sink interface",
+        "SendAudits(context.Context, []Event) error with ctx first",
+        "production sinks (logfile, new webhook) updated"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The interface name, the new signature and the implementations to update all match the atom and trace to the repository and description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Interface `Sink` in package `audit` (go.flipt.io/flipt/internal/server/audit, internal/server/audit/audit.go). New signature: SendAudits(context.Context, []Event) error (ctx first, then events slice). Interface becomes: type Sink interface { SendAudits(context.Context, []Event) error; Close() error; fmt.Stringer }. Must update: logfile.Sink.SendAudits(ctx context.Context, events []audit.Event) error, the new webhook sink, and SinkSpanExporter.SendAudits internally (ExportSpans passes its ctx into the exporter's batch send, which calls sink.SendAudits(ctx, es) on every sink). EventExporter.SendAudits should also take ctx: SendAudits(ctx context.Context, es []Event) error. Also update the README snippet. Do NOT touch the _test.go helper sinks (sampleSink in audit_test.go, auditSinkSpy/auditExporterSpy in middleware support_test.go), which keep the old signature.",
+        "basis": "visible_spec",
+        "evidence": "audit.go lines ~180-230: Sink interface and SinkSpanExporter.SendAudits(es) called from ExportSpans(ctx,...); requirement 'exporter must pass its own context to batch-send on every registered sink'; logfile/logfile.go is the only existing sink; test helpers in audit_test.go and middleware/grpc/support_test.go implement the old signature. Whether EventExporter.SendAudits gets ctx is inferred.",
+        "confidence": 0.8
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "package webhook under internal/server/audit",
+        "client in client.go",
+        "sink in webhook.go"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The paths match, but the client.go filename is an admitted guess that the evidence does not determine.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "New package `webhook` at internal/server/audit/webhook/ (import go.flipt.io/flipt/internal/server/audit/webhook): HTTP client in internal/server/audit/webhook/client.go, webhook audit sink in internal/server/audit/webhook/webhook.go. Wire it in internal/cmd/grpc.go next to the logfile sink (if cfg.Audit.Sinks.Webhook.Enabled { client := webhook.NewHTTPClient(logger, URL, SigningSecret, webhook.WithMaxBackoffDuration(MaxBackoffDuration)); sinks = append(sinks, webhook.NewSink(logger, client)) }), and AuditConfig.Enabled() should also return true when the webhook is enabled.",
+        "basis": "convention",
+        "evidence": "Existing sink lives at internal/server/audit/logfile/logfile.go (package per sink, file named like package, per audit/README.md contributing steps: 'Create a folder for your new sink under the audit package'). Names client.go/webhook.go are a best guess.",
+        "confidence": 0.7
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "HTTPClient type",
+        "NewHTTPClient(logger *zap.Logger, url, signingSecret string, opts ...ClientOption) *HTTPClient",
+        "ClientOption function type",
+        "WithMaxBackoffDuration(time.Duration) ClientOption"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All identifiers and signatures match, but they come from upstream recall rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "type HTTPClient struct{ logger *zap.Logger; *http.Client; url string; signingSecret string; maxBackoffDuration time.Duration }. Constructor: func NewHTTPClient(logger *zap.Logger, url, signingSecret string, opts ...ClientOption) *HTTPClient — builds http.Client{Timeout: 5*time.Second}, maxBackoffDuration 15*time.Second, then applies opts. Option type: `type ClientOption func(h *HTTPClient)` (functional option, function type). Override: func WithMaxBackoffDuration(maxBackoffDuration time.Duration) ClientOption { return func(h *HTTPClient){ h.maxBackoffDuration = maxBackoffDuration } }.",
+        "basis": "recall",
+        "evidence": "Description: 'Constructor for the webhook HTTP client that returns a new client with default 5s timeout and 15s max backoff'. Repo has no webhook code yet; zap logger passed to sinks per logfile.NewSink(logger, ...). Exact identifiers follow upstream memory and Go functional-options idiom.",
+        "confidence": 0.5
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "POST to configured url",
+        "JSON-encoded event body",
+        "Content-Type: application/json"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The method, the JSON body, the target and the content-type header match, and they follow naturally from the JSON-tagged events and webhook convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Marshal the event with json.Marshal(e) as the body (JSON encoding); build the request with http.NewRequestWithContext(ctx, http.MethodPost, w.url, bytes.NewBuffer(body)); set header `Content-Type: application/json` (req.Header.Add(\"Content-Type\", \"application/json\")). Target is the configured webhook URL. Send with the client's http.Client (5s timeout).",
+        "basis": "convention",
+        "evidence": "audit.Event has json tags and logfile sink encodes events as JSON; webhooks conventionally POST JSON. Context must be honoured by the request (description: 'request context that a network delivery could honour').",
+        "confidence": 0.8
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "header x-flipt-webhook-signature",
+        "hex-encoded HMAC SHA256 of body with secret",
+        "omitted when secret empty"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The header name (case-insensitive), algorithm and conditional inclusion match, but the header name is explicitly from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "If signingSecret != \"\": compute HMAC-SHA256 with key = []byte(signingSecret) over the exact JSON request body bytes, hex-encode (hex.EncodeToString(mac.Sum(nil))), and set header `X-Flipt-Webhook-Signature` to that hex string. If signingSecret is empty, the header is omitted entirely.",
+        "basis": "recall",
+        "evidence": "No existing signing code in repo (grep hmac found nothing). Header name X-Flipt-Webhook-Signature and hex HMAC-SHA256 over body is the common webhook convention; config carries 'a signing secret field' per description. Exact header name is from recall.",
+        "confidence": 0.55
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "exponential backoff retry on failure or non-200",
+        "stops when max backoff duration exhausted",
+        "error 'failed to send event to webhook url: <url> after <duration>' with Duration string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The retry behaviour and error format match the atom exactly, but the error text is recalled rather than traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Retry with exponential backoff (github.com/cenkalti/backoff/v4 - already an indirect dep in go.mod, promote to direct): b := backoff.NewExponentialBackOff(); b.MaxElapsedTime = w.maxBackoffDuration; loop: build and send request (fresh request each attempt); on transport error or resp.StatusCode != http.StatusOK, close the body, wait b.NextBackOff() and retry; return nil on 200. Stop when NextBackOff() returns backoff.Stop (max elapsed time = max backoff duration exceeded) or ctx is done. Then return fmt.Errorf(\"failed to send event to webhook url: %s after %s\", w.url, w.maxBackoffDuration) - URL rendered with %s as the plain configured string, duration with %s (time.Duration String, e.g. \"15s\"). Log failures via the zap logger.",
+        "basis": "recall",
+        "evidence": "Description mentions 'max backoff' (15s default) and 'expected success status' HTTP 200; backoff/v4 v4.2.1 exists in go.mod/go.sum. Error text is recalled/guessed, not in repo.",
+        "confidence": 0.5
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "forwards every event via SendAudit",
+        "aggregates errors",
+        "returns nil when all succeed"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer mirrors the logfile sink's multierror loop, which matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "func (w *Sink) SendAudits(ctx context.Context, events []audit.Event) error: iterate over all events in the batch, calling client.SendAudit(ctx, e) for each (sequentially, in order); do not abort on the first failure - on error log it with logger.Error(\"failed to send audit to webhook\", zap.Error(err)) and accumulate it with multierror.Append(result, err) (github.com/hashicorp/go-multierror, same as logfile sink). After the loop return result, which is nil when every delivery succeeded.",
+        "basis": "convention",
+        "evidence": "logfile.Sink.SendAudits loops over events, logs errors with zap, accumulates with multierror.Append and returns result (nil if none).",
+        "confidence": 0.75
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "String returns 'webhook'",
+        "Close returns nil"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Both methods match the atom and follow the logfile sink's sinkType convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Close() error - returns nil (nothing to release). String() string - returns the constant sink type name \"webhook\" (const sinkType = \"webhook\", analogous to logfile's \"logfile\"). Sink struct holds logger and the client (interface with SendAudit(ctx, audit.Event) error); constructor NewSink(logger *zap.Logger, webhookClient Client) audit.Sink.",
+        "basis": "convention",
+        "evidence": "audit.Sink requires SendAudits, Close, fmt.Stringer; logfile.Sink.String returns const sinkType = \"logfile\" and Close closes its file. For webhook no persistent resource, so nil.",
+        "confidence": 0.75
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F1",
+    "F2",
+    "D3",
+    "D4",
+    "F6",
+    "F8"
+   ],
+   "derived": [
+    "D3"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-56a620b8fc9ef7a0819b47709aa541cdfdbba00b/attempt0-1118155912/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "webhook sink disabled by default"
+       ],
+       "missing": [
+        "max backoff duration has no default (zero); answer says 15s"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The enabled default is correct, but the answer gives a 15s max backoff default where the atom specifies zero, which contradicts it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Defaults: audit.sinks.webhook.enabled = false and audit.sinks.webhook.max_backoff_duration = 15s (\"15s\" in viper defaults, time.Duration 15*time.Second). url and signing_secret default to empty strings. Set in AuditConfig.setDefaults under sinks -> webhook; also mirror in config/flipt.schema.json/cue.",
+        "basis": "recall",
+        "evidence": "internal/config/audit.go setDefaults pattern for log sink (enabled false). The 15s max backoff is stated in the description ('default 5s timeout and 15s max backoff') for the client constructor; the config default is assumed to match it.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "validation when enabled and url empty",
+        "error message 'url not provided'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but it admits the exact message comes from memory rather than the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "In AuditConfig.validate(), after the log file check: if c.Sinks.Webhook.Enabled && c.Sinks.Webhook.URL == \"\" return errors.New(\"url not provided\"). Loading the config returns exactly 'url not provided'. Also AuditConfig.Enabled() should return LogFile.Enabled || Webhook.Enabled.",
+        "basis": "recall",
+        "evidence": "Existing pattern in internal/config/audit.go: 'file not specified' for log sink with enabled && File == \"\"; test config_test.go uses errors.New(...) wantErr with testdata/audit/invalid_*.yml. The exact message text 'url not provided' is from memory, not from the repo.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "package webhook under internal/server/audit",
+        "client.go for client",
+        "webhook.go for sink"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The package and file names match, but the client.go/webhook.go split is partly recalled and not fixed by the repo convention.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Package `webhook` in directory internal/server/audit/webhook/. Client in internal/server/audit/webhook/client.go (HTTP client with SendAudit and constructor); sink in internal/server/audit/webhook/webhook.go (Client interface, Sink struct, NewSink, SendAudits, Close, String). Package name is `webhook`, import go.flipt.io/flipt/internal/server/audit/webhook.",
+        "basis": "convention",
+        "evidence": "Existing sink lives in internal/server/audit/logfile/logfile.go (package logfile, sub-package of audit). Description says 'A new package webhook'. The file names client.go and webhook.go are partly from recall.",
+        "confidence": 0.6
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "HTTPClient type",
+        "NewHTTPClient signature",
+        "ClientOption function type",
+        "WithMaxBackoffDuration signature"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All names and signatures match, but the engineer says they come from memory of upstream with no repo evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "type HTTPClient struct{ logger *zap.Logger; *http.Client (retryable); url string; signingSecret string; maxBackoff time.Duration }. Constructor: func NewHTTPClient(logger *zap.Logger, url, signingSecret string, opts ...ClientOption) *HTTPClient. Option type: `type ClientOption func(*HTTPClient)` (functional option, function type). Override: func WithMaxBackoffDuration(maxBackoffDuration time.Duration) ClientOption. Defaults applied in constructor: 5s request timeout, 15s max backoff.",
+        "basis": "recall",
+        "evidence": "Description: 'Constructor that returns a new webhook HTTP client with default 5s timeout and 15s max backoff' and 'webhook client'; the 'HTTPClient', 'NewHTTPClient', 'ClientOption' and 'WithMaxBackoffDuration' names are from memory of upstream Flipt, no repo evidence (no existing option pattern).",
+        "confidence": 0.5
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "x-flipt-webhook-signature header",
+        "hex-encoded HMAC SHA256 of JSON body with secret",
+        "header omitted when secret empty"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The header name (which is case-insensitive), the algorithm and the omission rule all match, but they come from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Header name: `X-Flipt-Webhook-Signature`. Value: hex encoding (hex.EncodeToString) of HMAC-SHA256 computed with the signing secret as key over the exact JSON request body bytes (the json.Marshal of the event that is posted). Header is set only when signingSecret != \"\"; when the secret is empty the header is omitted entirely. Content-Type: application/json is always set.",
+        "basis": "recall",
+        "evidence": "Description: signing_secret is 'optional' and 'signing secret field'. No signing code exists in the repo (grep for hmac/Signature finds nothing relevant); algorithm and header name are from memory of upstream.",
+        "confidence": 0.55
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "retry with exponential backoff on failure or non-200",
+        "stop when max backoff exhausted",
+        "error format 'failed to send event to webhook url: %s after %s' with Duration string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The retry behaviour and exact error format match, but the format is admitted to be from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "SendAudit json.Marshals the event, builds a POST request with context (http.NewRequestWithContext), sets Content-Type application/json (+ signature header if secret), and sends it with a retrying HTTP client using exponential backoff. Retry any transport error or non-200 response; keep retrying with exponential backoff (waits capped at maxBackoff per attempt) until a 200 response is received, or until the total elapsed time reaches maxBackoff duration / ctx is cancelled, at which point it stops. 200 -> return nil (close body). On giving up, return fmt.Errorf(\"failed to send event to webhook url: %s after %s\", url, maxBackoff) where url is the raw URL string (%s) and the duration is rendered with time.Duration's String() (e.g. '15s'); the logger also logs the failure.",
+        "basis": "recall",
+        "evidence": "Description: 'default 5s timeout and 15s max backoff', requirement 'When the endpoint answers with HTTP 200, SendAudit must return no error'. cenkalti/backoff/v4 is an indirect dep in go.mod (ExponentialBackOff with MaxElapsedTime could be used). Error format is from memory of upstream; the 'after %s' wording is uncertain.",
+        "confidence": 0.45
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-56a620b8fc9ef7a0819b47709aa541cdfdbba00b/attempt1-1118144351/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "webhook sink disabled by default (enabled=false)"
+       ],
+       "missing": [
+        "maximum backoff duration has no default (zero); answer says 15s"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The enabled default matches, but the answer sets a 15s max backoff default, which contradicts the atom's zero/no default.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Defaults set in AuditConfig.setDefaults under audit.sinks.webhook: enabled=false and max_backoff_duration=\"15s\" (15 * time.Second), url and signing_secret empty.",
+        "basis": "convention",
+        "evidence": "internal/config/audit.go setDefaults sets log.enabled=false the same way; description says the HTTP client has a 15s max backoff, so the config default should match.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "validation fails when enabled and url empty",
+        "error message `url not provided`"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The validation and exact message match, but the message comes from memory, and the sibling pattern ('file not specified') would not yield it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "In AuditConfig.validate(): if c.Sinks.Webhook.Enabled && c.Sinks.Webhook.URL == \"\" return errors.New(\"url not provided\"). Loading the config returns exactly \"url not provided\". Add a testdata file such as testdata/audit/invalid_webhook_url_not_provided.yml.",
+        "basis": "recall",
+        "evidence": "Log sink pattern in audit.go validate() returns errors.New(\"file not specified\") when enabled without file. The exact webhook message is not in the repo; \"url not provided\" comes from memory of upstream.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "package webhook under internal/server/audit",
+        "client in client.go",
+        "sink in webhook.go"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The paths match exactly and follow the logfile/logfile.go folder convention, though the engineer attributes the file names to recall.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Package `webhook` at internal/server/audit/webhook/. Client in internal/server/audit/webhook/client.go and sink in internal/server/audit/webhook/webhook.go (import path go.flipt.io/flipt/internal/server/audit/webhook). Sink wiring goes in internal/cmd/grpc.go next to the logfile sink.",
+        "basis": "convention",
+        "evidence": "Existing sink lives in internal/server/audit/logfile/logfile.go, and audit/README.md says to create a folder for a new sink under the audit package. File names client.go/webhook.go are from recall.",
+        "confidence": 0.7
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "type HTTPClient",
+        "NewHTTPClient(logger *zap.Logger, url, signingSecret string, opts ...ClientOption) *HTTPClient",
+        "ClientOption function type",
+        "WithMaxBackoffDuration(time.Duration) ClientOption"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All names and signatures match, but they come from upstream memory and have no repository basis.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "Type `HTTPClient` (struct). Constructor: func NewHTTPClient(logger *zap.Logger, url, signingSecret string, opts ...ClientOption) *HTTPClient, with defaults of a 5s http.Client timeout and 15s max backoff. Option type: `type ClientOption func(*HTTPClient)`, a functional option. Option func: func WithMaxBackoffDuration(maxBackoffDuration time.Duration) ClientOption, which sets the max retry backoff duration.",
+        "basis": "recall",
+        "evidence": "The description says there is a constructor for a webhook HTTP client with a 5s timeout and 15s max backoff, and that NewSink takes a Client interface. The exact names come from memory of upstream. The repo has no equivalent.",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "header x-flipt-webhook-signature",
+        "hex-encoded HMAC SHA256 of JSON body with secret",
+        "omitted when secret empty"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The header name (case-insensitive), algorithm, encoding and condition all match, but they come from recall and nothing in the repo supports them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Header `X-Flipt-Webhook-Signature`. Value is the hex encoding of HMAC-SHA256, keyed with the signing secret, computed over the JSON request body bytes (the marshalled event) that are sent. The header is set only when the signing secret is non-empty and is omitted otherwise. Content-Type: application/json is always set.",
+        "basis": "recall",
+        "evidence": "The description only says there is an optional signing secret. The repo has no hmac use. The header name and the sha256/hex choice come from memory of upstream. Hex is the common encoding.",
+        "confidence": 0.55
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "retry with exponential backoff on failure or non-200",
+        "stops when max backoff duration exhausted",
+        "error format 'failed to send event to webhook url: <url> after <duration>' with time.Duration string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The behaviour and exact error format match, but the error string comes from memory and is not traceable to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "SendAudit marshals the event to JSON and POSTs it with a request bound to ctx. It retries with exponential backoff (cenkalti/backoff/v4 ExponentialBackOff, with MaxElapsedTime = maxBackoffDuration, wrapped with context via backoff.WithContext) on any request error or any status other than 200. It stops on the first 200 (returns nil), or when the elapsed time reaches maxBackoffDuration, or when ctx is cancelled. After that it returns fmt.Errorf(\"failed to send event to webhook url: %s after %s\", url, maxBackoffDuration). The URL is rendered with %s as the plain string and the duration with %s using time.Duration String form, e.g. \"15s\". Response bodies are closed on each attempt.",
+        "basis": "recall",
+        "evidence": "cenkalti/backoff/v4 v4.2.1 is already an indirect dependency in go.mod, and no other retry library is present. The error format comes from memory of upstream and is not in the repo.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "F1",
+    "F2",
+    "D4",
+    "F6",
+    "F8"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_flipt-io__flipt-56a620b8fc9ef7a0819b47709aa541cdfdbba00b/attempt0-1118161714/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "none",
+       "recovered": [
+        "webhook sink disabled by default"
+       ],
+       "missing": [
+        "maximum backoff duration has no default (zero)",
+        "config without webhook loads exactly as before"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the config a 15s max_backoff_duration default, which contradicts the atom's statement that there is no default (zero).",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Defaults under audit.sinks.webhook: enabled=false and max_backoff_duration=\"15s\" (15 * time.Second). Set in AuditConfig.setDefaults alongside the log defaults: \"webhook\": {\"enabled\": \"false\", \"max_backoff_duration\": \"15s\"}. URL and signing_secret default to empty.",
+        "basis": "recall",
+        "evidence": "internal/config/audit.go setDefaults shows the log sink pattern (enabled \"false\"). The description says the client has a 15s max backoff by default, which supports 15s. No webhook default exists in the repo.",
+        "confidence": 0.8
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "validation fails when webhook enabled without url",
+        "error message 'url not provided'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The validation and exact message match, but the engineer admits the message comes from memory of upstream and the sibling 'file not specified' does not determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "In AuditConfig.validate(), add: if c.Sinks.Webhook.Enabled && c.Sinks.Webhook.URL == \"\" { return errors.New(\"url not provided\") }. The check goes next to the log file check. The error message is exactly \"url not provided\".",
+        "basis": "recall",
+        "evidence": "validate() in internal/config/audit.go returns errors.New(\"file not specified\") for the log sink enabled without a file. The webhook version follows the same pattern. The exact text \"url not provided\" is not in the repo, so it comes from memory of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "HTTPClient type",
+        "NewHTTPClient(logger *zap.Logger, url, signingSecret string, opts ...ClientOption) *HTTPClient",
+        "ClientOption func type",
+        "WithMaxBackoffDuration(maxBackoffDuration time.Duration) ClientOption"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All names and signatures match, but the evidence says they are not in the repo and come from memory of upstream Flipt.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In package webhook (internal/server/audit/webhook/client.go): type HTTPClient struct; constructor `func NewHTTPClient(logger *zap.Logger, url, signingSecret string, opts ...ClientOption) *HTTPClient`; option type `type ClientOption func(*HTTPClient)` (a functional option, func type); option function `func WithMaxBackoffDuration(maxBackoffDuration time.Duration) ClientOption`. The constructor defaults to an http.Client with a 5s Timeout and maxBackoffDuration of 15s.",
+        "basis": "recall",
+        "evidence": "The description says the constructor returns a new webhook client with a 5s timeout and 15s max backoff, and that it takes variadic options. The names are not in the repo. They come from memory of upstream Flipt.",
+        "confidence": 0.65
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "header x-flipt-webhook-signature",
+        "hex-encoded HMAC SHA256 of JSON body with secret",
+        "header omitted when secret empty"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The header name (differing only in case, which is insignificant for HTTP headers), algorithm, encoding and the omission rule all match, but they come from recall and not from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "If the signing secret is non-empty, add the header `X-Flipt-Webhook-Signature`. Its value is the lowercase hex encoding of HMAC-SHA256 (key = signing secret) computed over the raw JSON request body bytes, which are the same bytes that are posted. If the signing secret is empty, the header is omitted. Content-Type: application/json is always set.",
+        "basis": "recall",
+        "evidence": "The description only mentions an optional signing secret and the Content-Type header. The header name, algorithm and encoding are not in the repo. The answer comes from memory of upstream Flipt (crypto/hmac, sha256, hex.EncodeToString).",
+        "confidence": 0.65
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "exponential backoff retry on failure or non-200",
+        "stops when max backoff duration exhausted",
+        "error format 'failed to send event to webhook url: <url> after <duration>' with Duration string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The retry behaviour and exact error format match, but the engineer explicitly says the message format comes from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "SendAudit marshals the event to JSON and builds the POST request with ctx (http.NewRequestWithContext). It retries with exponential backoff (github.com/cenkalti/backoff/v4, ExponentialBackOff with MaxElapsedTime = maxBackoffDuration, wrapped with the context). The retried operation fails on a transport error or any status other than 200, and the response body is closed. Retrying stops on the first HTTP 200 (return nil), or when the elapsed time passes maxBackoffDuration or the context is cancelled. After that it logs and returns fmt.Errorf(\"failed to send event to webhook url: %s after %s\", url, maxBackoffDuration). The URL is rendered as a plain string with %s and the duration uses time.Duration String(), e.g. \"15s\".",
+        "basis": "recall",
+        "evidence": "go.mod already lists github.com/cenkalti/backoff/v4 v4.2.1 as an indirect dependency. The 15s max backoff in the description fits a MaxElapsedTime-style stop. The exact message format is from memory of upstream, not from the repo.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_flipt-io__flipt-56a620b8fc9ef7a0819b47709aa541cdfdbba00b/attempt1-1118162156/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "webhook sink disabled by default"
+       ],
+       "missing": [
+        "max backoff duration has no default (zero) in config; answer says 15s"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The enabled=false default is correct, but the answer gives a 15s config default for max backoff, which contradicts the atom's zero/no default.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Defaults set in AuditConfig.setDefaults under audit.sinks.webhook: enabled=false, max_backoff_duration=\"15s\" (time.Duration 15*time.Second). url and signing_secret default empty.",
+        "basis": "convention",
+        "evidence": "internal/config/audit.go setDefaults sets log.enabled=false and buffer defaults in same map style; description says client has 'default 5s timeout and 15s max backoff', so config default for max backoff is 15s. Exact default is not stated for config, but 15s matches the client.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "validation when enabled and url empty",
+        "error message 'url not provided'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the rule and exact message, but by its own account the wording comes from recall rather than repo evidence.",
+       "derivable": false,
+       "answer": {
+        "answer": "In AuditConfig.validate(), add: if c.Sinks.Webhook.Enabled && c.Sinks.Webhook.URL == \"\" { return errors.New(\"url not provided\") }. Loading config returns exactly the error message \"url not provided\" (plain errors.New, like the existing \"file not specified\" for the log sink).",
+        "question_id": "F2",
+        "basis": "recall",
+        "evidence": "internal/config/audit.go validate() uses plain errors.New(\"file not specified\") for the log sink (tested via testdata/audit/invalid_enable_without_file.yml with wantErr errors.New(\"file not specified\")); the webhook message wording 'url not provided' is by analogy / recall, not in the repo. errFieldRequired exists but audit does not use it.",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "HTTPClient type",
+        "NewHTTPClient signature",
+        "ClientOption func type",
+        "WithMaxBackoffDuration signature"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All names and signatures match, but the evidence states they come from recall of upstream Flipt.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In internal/server/audit/webhook/client.go: type HTTPClient struct{...}; type ClientOption func(*HTTPClient); func NewHTTPClient(logger *zap.Logger, url, signingSecret string, opts ...ClientOption) *HTTPClient; func WithMaxBackoffDuration(maxBackoffDuration time.Duration) ClientOption { return func(c *HTTPClient) { c.maxBackoffDuration = maxBackoffDuration } }. Defaults: http.Client Timeout 5s, maxBackoffDuration 15s. Method: func (w *HTTPClient) SendAudit(ctx context.Context, e audit.Event) error.",
+        "basis": "recall",
+        "evidence": "Repo has no webhook code. Repo option conventions: containers.Option[T] generic (internal/containers/option.go) and 'type Option func(*Server)' in internal/server/auth/server.go; the description names a 'ClientOption'-like option type only implicitly. Names come from recall of upstream Flipt (HTTPClient, NewHTTPClient, ClientOption, WithMaxBackoffDuration). The description's 'Client' interface is in webhook.go and is separate from the concrete type.",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "header x-flipt-webhook-signature (case-insensitive)",
+        "hex-encoded HMAC SHA256 of JSON body with secret",
+        "omitted when secret empty"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom (header names are case-insensitive), but the header name and algorithm come from recall, not the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Header name \"X-Flipt-Webhook-Signature\". Value = lowercase hex encoding of HMAC-SHA256 (key = signing secret, message = the raw JSON request body bytes exactly as posted). The header is set only when the signing secret is non-empty; if the secret is empty, the header is omitted entirely. Content-Type: application/json always set.",
+        "basis": "recall",
+        "evidence": "Description only mentions an optional signing secret (signing_secret field) and the Content-Type header; the header name, HMAC-SHA256 and hex encoding are not in the repo (no existing hmac usage found by grep). Choice follows common webhook signing practice and recall of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "exponential backoff retry on failure or non-200",
+        "stops when max backoff exhausted",
+        "error format 'failed to send event to webhook url: %s after %s' with Duration string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Retry behaviour and exact error format match, but the message format is admittedly from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "SendAudit marshals the event to JSON and POSTs it with a request bound to ctx. It retries with exponential backoff (github.com/cenkalti/backoff/v4, ExponentialBackOff with MaxElapsedTime = maxBackoffDuration, default 15s; each attempt uses the 5s-timeout http.Client) on any transport error or any response status other than 200 OK (response body closed each time). It stops on the first 200 (returns nil), when ctx is cancelled, or when the total elapsed time reaches the max backoff duration. On exhaustion it returns fmt.Errorf(\"failed to send event to webhook url: %s after %s\", url, maxBackoffDuration), i.e. URL rendered with %s as the raw string and duration with %s via time.Duration.String() (e.g. \"15s\"); the error is logged too.",
+        "basis": "recall",
+        "evidence": "go.mod has github.com/cenkalti/backoff/v4 v4.2.1 as an indirect dependency (would become direct). Description states 'max backoff' default 15s and only HTTP 200 as success. Exact message format is from recall of upstream, not visible in repo.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R2": "Under which exact configuration key path is the webhook audit sink configured, what are the exact configuration keys for each of its settings (and which of them are optional), and which decoding formats must this configuration support?",
+  "F1": "What are the default values of the webhook sink's enabled flag and its maximum backoff duration when the configuration does not mention the webhook at all?",
+  "F2": "What validation must happen when the webhook sink is enabled but no target URL is provided, and what exact error message must loading the configuration return in that case?",
+  "D2": "What is the exact name of the audit sink interface (including its package), and what is the exact new signature of its batch-send method, including argument order and types? Which sink implementations must be updated to match it?",
+  "D3": "In which package and in which exact files should the new webhook HTTP client and the webhook audit sink be placed?",
+  "D4": "What are the exact name of the webhook client type, the exact name and full signature of its constructor (parameters, variadic options and return type), the name and kind of the option type used to configure it, and the exact name and signature of the option function that overrides the maximum retry backoff duration?",
+  "D5": "What is the exact name and full signature (parameters and return type) of the webhook client's method that sends a single audit event?",
+  "F5": "How should the webhook client build the HTTP request for a single event: which HTTP method, what body encoding, which target, and which content-type header name and value must be set?",
+  "F6": "How should outgoing webhook requests be signed: what exact header name carries the signature, which algorithm and encoding are used to compute it and over what data, and when is the header included or omitted?",
+  "F8": "What must the webhook client's single-event send do when the request fails or the endpoint does not answer with the expected success status: what retry strategy applies, when does it stop, and what is the exact format of the returned error message (including how the URL and duration are rendered)?",
+  "F9": "How must the webhook sink's batch-send method deliver the events of a batch, how are delivery errors handled across the batch, and what does it return when all deliveries succeed?",
+  "F10": "Besides the batch-send method, which other methods must the webhook sink implement to satisfy the sink contract, and what exactly must each return?"
+ },
+ "leaked_in_spec": [
+  "D6",
+  "D5"
+ ],
+ "done": true
+}

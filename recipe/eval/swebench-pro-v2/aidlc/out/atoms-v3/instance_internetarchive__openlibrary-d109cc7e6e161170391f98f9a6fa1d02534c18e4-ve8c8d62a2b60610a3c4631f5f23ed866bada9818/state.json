@@ -1,0 +1,437 @@
+{
+ "instance_id": "instance_internetarchive__openlibrary-d109cc7e6e161170391f98f9a6fa1d02534c18e4-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+ "candidates": [
+  "D1",
+  "D2",
+  "F1",
+  "D3",
+  "F2"
+ ],
+ "hidden": [
+  "D2"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "D2",
+    "F1",
+    "D3",
+    "F2"
+   ],
+   "derived": [
+    "D1",
+    "D3",
+    "F2"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-d109cc7e6e161170391f98f9a6fa1d02534c18e4-ve8c8d62a2b60610a3c4631f5f23ed866bada9818/attempt0-1118130833/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "partial",
+       "recovered": [
+        "name ThingReferenceDict replacing SeedDict",
+        "importable from openlibrary.core.lists.model",
+        "single key field"
+       ],
+       "missing": [
+        "class defined in openlibrary/core/lists/model.py (answer defines it in core/models.py)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, fields and importability match, but the answer puts the definition in core/models.py rather than lists/model.py, and the new name comes from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Rename TypedDict `SeedDict` to `ThingReferenceDict`. Define it in openlibrary/core/models.py right next to `ThingKey = str` (so `from openlibrary.core.models import ThingReferenceDict` works), and also import it in openlibrary/core/lists/model.py (which already imports from core.models) so `from openlibrary.core.lists.model import ThingReferenceDict` works too. Fields: exactly one, `key: ThingKey`. Update all usages of SeedDict (core/lists/model.py add_seed/remove_seed/has_seed; plugins/openlibrary/lists.py imports and annotations) to the new name; remove the old name.",
+        "basis": "recall",
+        "evidence": "SeedDict is currently defined in openlibrary/core/lists/model.py line 25 as `class SeedDict(TypedDict): key: ThingKey`, used in plugins/openlibrary/lists.py. The description only says the name doesn't communicate it references a Thing. The exact new name and the models.py location are not in the repo; ThingKey lives in core/models.py. Importable from both modules is the safe approach.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "static method Seed.from_json",
+        "in openlibrary/core/lists/model.py",
+        "signature (list: List, seed_json: SeedSubjectString | ThingReferenceDict) -> Seed"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the evidence admits the name and the static kind come from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A static method `Seed.from_json` on class Seed in openlibrary/core/lists/model.py:\n\n    @staticmethod\n    def from_json(list: List, seed_json: SeedSubjectString | ThingReferenceDict) -> 'Seed':\n        if isinstance(seed_json, dict):\n            return Seed(list, web.ctx.site.get(seed_json['key']))\n        return Seed(list, seed_json)\n\nSeedSubjectString (= str) is the alias for string seeds.",
+        "basis": "recall",
+        "evidence": "Seed is in openlibrary/core/lists/model.py; SeedSubjectString alias defined there (line ~28). Changeset.get_seed (line ~532) already does `self._site.get(seed['key'])` for dict seeds then Seed(list, seed), showing the resolution pattern. Name from_json/static is from memory of upstream, not repo evidence.",
+        "confidence": 0.55
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "key equals the dict's key",
+        "_list is the supplied list"
+       ],
+       "missing": [
+        "rule that a Thing-reference seed does not expose a type attribute (answer says type exists when the document has a type)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Key and _list match, but the answer makes the type attribute depend on the resolved document rather than stating a Thing reference does not expose type.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "from_json(lst, {'key': '/works/OL1W'}) resolves the Thing via web.ctx.site.get(seed_json['key']) and returns Seed(lst, thing): seed.key == the dict's 'key' (thing.key), seed.value is the resolved Thing, seed._list is the very list object passed in (identity). The `type` attribute exists only when the document has a type: Seed.type is a cached_property reading self.document.type.key, so for a Thing with a type it is 'author'/'edition'/'redirect'/'work' (or 'unknown'), but for a document without a `type` attribute (e.g. a web.storage with only key) accessing/hasattr 'type' is False (AttributeError propagates). Only string seeds have a preset type 'subject'.",
+        "basis": "existing_code",
+        "evidence": "Seed.__init__ and type cached_property in core/lists/model.py lines ~389-445; existing test openlibrary/tests/core/test_lists_model.py test_seed_with_nonstring asserts hasattr(seed,'key') and hasattr(seed,'type') is False for web.storage({'key':...}).",
+        "confidence": 0.7
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "list first, value second",
+        "stored as _list"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the constructor order and the _list attribute shown in existing code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Constructor is unchanged: `Seed(list, value)` with positional order (list: List, value: Thing | SeedSubjectString). The owning list is stored as `self._list` (underscore-prefixed) and accessed afterwards as `seed._list`.",
+        "basis": "existing_code",
+        "evidence": "Seed.__init__(self, list: List, value) sets self._list = list; used in get_seeds as Seed(self, s), in get_solr_query_term via self._list.key; test asserts seed._list == [1,2,3].",
+        "confidence": 0.85
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "value equals the string",
+        "key equals the string",
+        "type is subject"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the existing string-seed behaviour.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "For Seed(lst, \"subject/Politics and government\"): seed.value == the same string, seed.key == the same string, seed.type == \"subject\" (preset via _type, no document lookup).",
+        "basis": "existing_code",
+        "evidence": "Seed.__init__: isinstance(value, str) -> self.key = value; self._type = 'subject'; type property returns _type. Existing test test_seed_with_string.",
+        "confidence": 0.95
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-d109cc7e6e161170391f98f9a6fa1d02534c18e4-ve8c8d62a2b60610a3c4631f5f23ed866bada9818/attempt1-1118141405/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name ThingReferenceDict replacing SeedDict",
+        "defined in openlibrary/core/lists/model.py",
+        "importable from list model module",
+        "single key field"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches every fact in the atom. The name follows from the description's 'reference to a Thing' wording combined with the existing SeedDict naming pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Rename SeedDict to ThingReferenceDict. Defined in openlibrary/core/lists/model.py (where SeedDict lives now), importable as `from openlibrary.core.lists.model import ThingReferenceDict`. It declares one field: `key: ThingKey` (ThingKey = str). Update the usages in openlibrary/plugins/openlibrary/lists.py and core/lists/model.py (add_seed, remove_seed, has_seed).",
+        "basis": "existing_code",
+        "evidence": "core/lists/model.py line 25: `class SeedDict(TypedDict): key: ThingKey`; imported in plugins/openlibrary/lists.py line 17. The description says the old name does not communicate 'reference to a Thing'.",
+        "confidence": 0.7
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "static method Seed.from_json",
+        "in openlibrary/core/lists/model.py",
+        "signature (list: List, seed_json: SeedSubjectString | ThingReferenceDict) -> Seed"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature is correct, but the engineer admits the method name and kind were recalled from upstream, and the repository evidence does not settle staticmethod over classmethod.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A staticmethod `Seed.from_json` in openlibrary/core/lists/model.py, on class Seed: `@staticmethod def from_json(list: List, seed_json: SeedSubjectString | ThingReferenceDict) -> Seed:`. SeedSubjectString is the existing type alias for string seeds. If seed_json is a dict, it resolves the Thing with web.ctx.site.get(seed_json['key']) and returns Seed(list, thing). Otherwise it returns Seed(list, seed_json). Written as a classmethod it would take cls instead, but I'd go with staticmethod.",
+        "basis": "convention",
+        "evidence": "Seed has no alternate constructors now. Seed(self, web.ctx.site.get(...)) is used in List.get_seeds, and ListChangeset.get_seed does `if isinstance(seed, dict): seed = self._site.get(seed['key'])`, which is the logic to move into from_json. The method name and kind are partly recalled from upstream, so they are uncertain.",
+        "confidence": 0.5
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "key equals the dict's key",
+        "_list is the supplied list"
+       ],
+       "missing": [
+        "unconditional rule that a Thing-reference seed exposes no type attribute"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Key and _list are recovered. However, the answer makes the absence of `type` conditional on the Thing lacking a type, whereas the atom states that a Thing-reference seed does not expose `type`.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "For a dict {'key': '/works/OL1W'}, the Thing is fetched with web.ctx.site.get(key). The returned Seed has key equal to the fetched Thing's key (the same as the dict's key) and value equal to the fetched Thing. Its owning list (`_list`) is the list that was passed in. The `type` attribute exists only when it can be computed: for string seeds it is 'subject'. For a Thing it is derived from document.type.key (author, edition, redirect, work, else 'unknown'). If the Thing has no type, accessing it raises AttributeError, so hasattr(seed, 'type') is False. For the Thing case, `type` is never set directly in the constructor.",
+        "basis": "existing_code",
+        "evidence": "Seed.__init__ and the cached_property `type` in core/lists/model.py. The existing test test_seed_with_nonstring asserts hasattr(seed, 'type') is False for a web.storage with only a key.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "list is the first argument",
+        "value is the second argument",
+        "stored as _list"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is grounded in the existing constructor and tests.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Seed.__init__(self, list: List, value: Thing | SeedSubjectString). The list comes first and the value second. The list is stored as `self._list`, and the existing tests read `seed._list`. The constructor signature does not change.",
+        "basis": "existing_code",
+        "evidence": "Seed.__init__ in core/lists/model.py and tests/core/test_lists_model.py (Seed([1,2,3], 'subject/...'), seed._list).",
+        "confidence": 0.8
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "value equals the string",
+        "key equals the string",
+        "type is 'subject'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the existing code and tests exactly.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "For Seed(list, 'subject:foo'): value is the string itself, key is the same string, and type is 'subject'. The owning list is stored in `_list`. No document lookup is needed to get the type.",
+        "basis": "existing_code",
+        "evidence": "Seed.__init__: `if isinstance(value, str): self.key = value; self._type = 'subject'`. test_seed_with_string asserts value == key == the string and type == 'subject'.",
+        "confidence": 0.9
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D2",
+    "F1"
+   ],
+   "derived": [
+    "F1"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_internetarchive__openlibrary-d109cc7e6e161170391f98f9a6fa1d02534c18e4-ve8c8d62a2b60610a3c4631f5f23ed866bada9818/attempt0-1118152824/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "static method Seed.from_json",
+        "in openlibrary/core/lists/model.py",
+        "parameters list: List, seed_json: SeedSubjectString | ThingReferenceDict",
+        "returns Seed"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the engineer admits the name, the method kind and the ThingReferenceDict type come from upstream memory rather than from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In openlibrary/core/lists/model.py, a staticmethod on class Seed named `from_json`: `@staticmethod def from_json(list: List, seed_json: SeedSubjectString | ThingReferenceDict) -> 'Seed':`. If seed_json is a dict, it builds `Seed(list, Thing(list._site, seed_json['key'], None))`; otherwise (a str subject) it returns `Seed(list, seed_json)`. SeedSubjectString is the existing `str` alias in the same module. The existing __init__(self, list: List, value: Thing | SeedSubjectString) stays unchanged, and SeedDict is renamed ThingReferenceDict everywhere (model.py, plugins/openlibrary/lists.py).",
+        "basis": "recall",
+        "evidence": "model.py: Seed.__init__(self, list: List, value: Thing | SeedSubjectString) already takes list first; List.add_seed/remove_seed already convert dicts via `Thing(self._site, seed['key'], None)`, and ListChangeset.get_seed resolves dicts separately. SeedSubjectString = str alias exists. Name/kind (from_json, staticmethod vs classmethod) is not derivable from the repo and comes from upstream memory.",
+        "confidence": 0.6
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "key equals dict's key value",
+        "_list is the supplied list",
+        "Thing-reference seed does not expose type (hasattr False)"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer derives the key, the _list and the lack of a type attribute from the existing __init__ code and from test_seed_with_nonstring, which together match the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "For a dict {'key': '/works/OL1W'} the returned Seed has key == the dict's 'key' value ('/works/OL1W'), because value is Thing(list._site, key, None) and __init__ sets self.key = value.key. Its `_list` is the very list object passed in. Its value is that lazy Thing. The type is not set at construction (_type stays None): only subject-string seeds get a preset type 'subject'; for Thing seeds `type` is a lazily computed cached_property derived from `self.document.type.key` ('/type/work' -> 'work', etc., else 'unknown'). So a Thing-reference seed has no eagerly available type; accessing it requires resolving the document (with a bare/unresolvable Thing, hasattr(seed, 'type') is False, as in the existing test_seed_with_nonstring), while a subject seed always has type 'subject'.",
+        "basis": "existing_code",
+        "evidence": "model.py Seed.__init__ (key = value.key for non-str; _type = 'subject' only for str), Seed.type cached_property using self.document.type.key; tests/core/test_lists_model.py test_seed_with_nonstring asserts hasattr(seed,'type') is False for non-string value; add_seed builds Thing(self._site, seed['key'], None).",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_internetarchive__openlibrary-d109cc7e6e161170391f98f9a6fa1d02534c18e4-ve8c8d62a2b60610a3c4631f5f23ed866bada9818/attempt1-1118153227/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "static method Seed.from_json",
+        "located in openlibrary/core/lists/model.py",
+        "params list: List, seed_json: SeedSubjectString | ThingReferenceDict",
+        "returns Seed"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the engineer admits the name and kind were a best guess from recall, and the ThingReferenceDict name is not traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A static method `from_json` on the `Seed` class in openlibrary/core/lists/model.py: `@staticmethod def from_json(list: List, seed_json: SeedSubjectString | ThingReferenceDict) -> Seed:` (SeedSubjectString is the existing alias `str`; return annotation `'Seed'`/Seed). Body: if isinstance(seed_json, dict): return Seed(list, Thing(list._site, seed_json['key'], None)); else: return Seed(list, seed_json). SeedDict is renamed to ThingReferenceDict everywhere (model.py, plugins/openlibrary/lists.py).",
+        "basis": "recall",
+        "evidence": "Seed.__init__(self, list, value) already exists in model.py; List.add_seed/remove_seed already convert a {'key':...} dict via Thing(self._site, seed['key'], None); ListChangeset.get_seed does the dict->Thing resolution by hand with self._site.get(...) before Seed(...), which the new constructor replaces. Name/kind of the constructor is not stated in the repo, so it is a best guess (from_json, staticmethod).",
+        "confidence": 0.55
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "key equals the dict's key value",
+        "_list is the supplied list"
+       ],
+       "missing": [
+        "clear rule that a Thing-reference seed does not expose a type attribute"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Key and _list are correct, but the answer makes type exposure depend on whether the document resolves a type, rather than stating that Thing-reference seeds do not expose type.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "For from_json(list, {'key': '/works/OL1W'}): the returned Seed's `key` equals the dict's 'key' value ('/works/OL1W'); `_list` is the very same List object passed in (retained, not copied); `value` is a Thing(list._site, key, None) (lazy). `type` is not a stored attribute for Thing seeds (self._type is None, so it is a cached_property computed from self.document.type.key -> 'author'/'edition'/'redirect'/'work' else 'unknown'). So it is exposed only when the underlying document has a `type` (e.g. a real Thing resolvable via the site); for a bare web.storage with only a key, hasattr(seed, 'type') is False. For subject strings the type is always 'subject'.",
+        "basis": "existing_code",
+        "evidence": "Seed.__init__ and Seed.type in model.py; tests/core/test_lists_model.py test_seed_with_nonstring asserts hasattr(seed,'key') True and hasattr(seed,'type') False when value is a storage with only a key; Thing(site, key, None) pattern in List.add_seed.",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "D2"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_internetarchive__openlibrary-d109cc7e6e161170391f98f9a6fa1d02534c18e4-ve8c8d62a2b60610a3c4631f5f23ed866bada9818/attempt0-1118160908/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "static method Seed.from_json",
+        "in openlibrary/core/lists/model.py",
+        "parameters list: List, seed_json: SeedSubjectString | ThingReferenceDict",
+        "returns Seed",
+        "constructs Seed from JSON seed representation"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the exact static method name, location and signature, but the method kind and the ThingReferenceDict type name are not traced to repository evidence; the engineer admits the name and kind are partly a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In openlibrary/core/lists/model.py, class Seed gets a static method: `@staticmethod def from_json(list: List, seed_json: SeedSubjectString | ThingReferenceDict) -> 'Seed':`. Body: if isinstance(seed_json, dict): return Seed(list, Thing(list._site, seed_json['key'], None)) (a lazy Thing reference, no site fetch, so no `type` is set eagerly and key == seed_json['key']); else (subject string) return Seed(list, seed_json). __init__ stays `__init__(self, list: List, value: Thing | SeedSubjectString)`. SeedDict is renamed to ThingReferenceDict (key: ThingKey) and all usages (model.py, plugins/openlibrary/lists.py) updated.",
+        "basis": "existing_code",
+        "evidence": "Seed.__init__(self, list: List, value) already takes list first; List.add_seed/remove_seed already convert dicts via Thing(self._site, seed['key'], None); SeedSubjectString = str alias in model.py; Seed has no existing classmethod/staticmethod, so the name from_json is inferred from the description ('JSON seed representation'). The exact name and method kind (static vs classmethod) are partly a guess.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_internetarchive__openlibrary-d109cc7e6e161170391f98f9a6fa1d02534c18e4-ve8c8d62a2b60610a3c4631f5f23ed866bada9818/attempt1-1118161318/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "static method Seed.from_json",
+        "located in openlibrary/core/lists/model.py",
+        "parameters list: List, seed_json: SeedSubjectString | ThingReferenceDict",
+        "returns Seed"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom's name, method kind, file and full signature, but the engineer says the name and static kind come from recall and are not determinable from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In openlibrary/core/lists/model.py, class Seed gets a static method named from_json: `@staticmethod def from_json(list: List, seed_json: SeedSubjectString | ThingReferenceDict) -> 'Seed':`. SeedSubjectString is the existing `str` alias in that module. If seed_json is a dict (ThingReferenceDict), it resolves the Thing by key (e.g. web.ctx.site.get(seed_json['key'])) and returns Seed(list, thing); if it is a str it returns Seed(list, seed_json). The __init__ stays `__init__(self, list: List, value: Thing | SeedSubjectString)`; SeedDict is renamed to ThingReferenceDict everywhere (model.py and plugins/openlibrary/lists.py imports/annotations).",
+        "basis": "recall",
+        "evidence": "model.py: Seed.__init__(self, list: List, value: Thing | SeedSubjectString) already takes list first; SeedSubjectString = str alias is defined at top; SeedDict(TypedDict) with key: ThingKey is used in List.add_seed/has_seed and plugins/openlibrary/lists.py. Repo has no existing from_json; staticmethod/classmethod are both used in core/models.py. The description's 'Given a list and a ThingReferenceDict' plus 'accepts string seeds' alias hint suggest the signature; method kind and exact name/return type are not determinable from the repo, so they come from recall/convention.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What exact new name should the TypedDict that describes a JSON reference to a Thing have, and what old name does it replace? In which module file is it defined, how must it be importable, and what fields does it declare?",
+  "D2": "What is the exact name, method kind (instance, static or class method) and file location of the new Seed constructor that builds a Seed from a JSON seed representation? What is its full signature, including parameter names, parameter types (including the type alias for string seeds) and return type?",
+  "F1": "When the new JSON-based constructor receives a list and a JSON reference dictionary pointing to a Thing, what must the returned Seed's key be? What must it hold as its owning list, and what is the rule for whether it exposes a type attribute?",
+  "D3": "What arguments does the Seed constructor take, and in what positional order? How is the owning list stored on the Seed and accessed afterwards (exact attribute name)?",
+  "F2": "When a Seed is constructed directly from a plain string seed (not a Thing reference), what exactly must its value, key and type be?"
+ },
+ "done": true
+}

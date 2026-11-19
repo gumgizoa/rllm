@@ -1,0 +1,1043 @@
+{
+ "instance_id": "instance_element-hq__element-web-776ffa47641c7ec6d142ab4a47691c30ebf83c2e",
+ "candidates": [
+  "F1",
+  "F2",
+  "D1",
+  "D2",
+  "D4",
+  "F3",
+  "F4",
+  "R2",
+  "R3",
+  "R4",
+  "F5",
+  "D5",
+  "D6",
+  "D7",
+  "D8",
+  "D9",
+  "F6"
+ ],
+ "hidden": [
+  "D2",
+  "R2",
+  "R3",
+  "D5",
+  "D6"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F1",
+    "F2",
+    "D1",
+    "D2",
+    "D4",
+    "F3",
+    "F4",
+    "R2",
+    "R3",
+    "R4",
+    "F5",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "F6"
+   ],
+   "derived": [
+    "F1",
+    "F2",
+    "D1",
+    "D4",
+    "F3",
+    "F4",
+    "R4",
+    "F5",
+    "D7",
+    "D8",
+    "D9",
+    "F6"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_element-hq__element-web-776ffa47641c7ec6d142ab4a47691c30ebf83c2e/attempt0-1118133541/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "disabled while loading",
+        "remains rendered"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states the trigger is rendered but disabled while loading, which matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "While isLoading is true the kebab trigger is still rendered but disabled (CurrentDeviceSection passes disabled={isLoading || !device}); it becomes enabled once loading finishes and a device exists.",
+        "basis": "convention",
+        "evidence": "CurrentDeviceSection already has isLoading; AccessibleButton supports `disabled`; requirement says role/tabindex must be present 'whether enabled or disabled', implying the trigger is rendered in the disabled state.",
+        "confidence": 0.75
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "disabled when no device",
+        "remains rendered"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states the trigger is rendered but disabled when there is no device, which matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "When `device` is undefined the kebab trigger is still rendered but disabled (same `disabled={isLoading || !device}` expression); it is not hidden.",
+        "basis": "convention",
+        "evidence": "Requirement: trigger wrapper exposes role=button/tabindex=0 regardless of disabled state; CurrentDeviceSection renders Spinner when !device.",
+        "confidence": 0.75
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "aria-disabled=\"true\"",
+        "disabled=\"\"",
+        "class mx_AccessibleButton mx_AccessibleButton_disabled",
+        "tabindex and role remain"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "All attributes and the exact class string match, and they are derived from AccessibleButton.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Disabled wrapper (AccessibleButton div): aria-disabled=\"true\", disabled=\"\", class=\"mx_AccessibleButton mx_AccessibleButton_disabled\". It must still carry role=\"button\", tabindex=\"0\", aria-haspopup=\"true\", aria-expanded=\"false\", data-testid=\"current-session-menu\" and the title/aria-label (\"Options\").",
+        "basis": "existing_code",
+        "evidence": "AccessibleButton.tsx sets aria-disabled/disabled and mx_AccessibleButton_disabled when disabled, with defaultProps role='button', tabIndex 0; ContextMenuButton adds aria-haspopup/aria-expanded/title/aria-label.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "class mx_AccessibleButton",
+        "no aria-disabled"
+       ],
+       "missing": [
+        "no aria-describedby on wrapper"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the class and the absence of aria-disabled but never mentions that aria-describedby must be absent.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Enabled wrapper class is exactly \"mx_AccessibleButton\" (no extra classes). The wrapper must NOT have aria-disabled or disabled attributes.",
+        "basis": "existing_code",
+        "evidence": "AccessibleButton only adds aria-disabled/disabled when disabled; class = 'mx_AccessibleButton' plus className/kind/disabled modifiers, none used.",
+        "confidence": 0.6
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "aria-haspopup=\"true\""
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The value matches and is traced to ContextMenuButton.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "aria-haspopup=\"true\".",
+        "basis": "existing_code",
+        "evidence": "ContextMenuButton in src/accessibility/context_menu/ContextMenuButton.tsx always sets aria-haspopup={true}.",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "aria-expanded false when closed",
+        "true when open"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The dynamic aria-expanded behaviour matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "aria-expanded: \"true\" while the context menu is open, \"false\" when closed (initial state is \"false\").",
+        "basis": "existing_code",
+        "evidence": "ContextMenuButton isExpanded -> aria-expanded; useContextMenu() provides menuDisplayed state.",
+        "confidence": 0.85
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "menu closes on any action",
+        "aria-expanded returns to false"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom's close-on-select behaviour.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "After any action is selected the context menu closes (onFinished/closeMenu is called, e.g. by wrapping options in a container with onClick={closeMenu} or ContextMenu onFinished={closeMenu}) and aria-expanded on the trigger goes back to \"false\".",
+        "basis": "convention",
+        "evidence": "ThreadListContextMenu calls closeThreadOptions() after actions; ContextMenu takes onFinished; useContextMenu returns close.",
+        "confidence": 0.7
+       }
+      },
+      "R2": {
+       "id": "R2",
+       "verdict": "partial",
+       "recovered": [
+        "always offered",
+        "opens sign-out dialog for current session"
+       ],
+       "missing": [
+        "label \"Sign out\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The behaviour is correct, but the label given is \"Sign out of this session\" rather than \"Sign out\".",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Always offers an option labelled exactly \"Sign out of this session\"; activating it calls onSignOutCurrentDevice (opens LogoutDialog).",
+        "basis": "existing_code",
+        "evidence": "'Sign out of this session' string exists in en_EN.json (DeviceDetails); onSignOutCurrentDevice prop already on CurrentDeviceSection and opens LogoutDialog in SessionManagerTab.",
+        "confidence": 0.8
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "partial",
+       "recovered": [
+        "shown only when other sessions exist"
+       ],
+       "missing": [
+        "label \"Sign out all other sessions\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The condition is correct, but the label \"Sign out of all other sessions\" differs from the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "Optionally offers \"Sign out of all other sessions\"; shown only when there are other sessions (CurrentDeviceSection receives optional onSignOutAllOtherSessions prop; SessionManagerTab passes it only when shouldShowOtherSessions is true, otherwise undefined and the option is omitted).",
+        "basis": "convention",
+        "evidence": "SessionManagerTab computes shouldShowOtherSessions = Object.keys(otherDevices).length > 0; the description says 'may' offer it.",
+        "confidence": 0.7
+       }
+      },
+      "R4": {
+       "id": "R4",
+       "verdict": "exact",
+       "recovered": [
+        "signs out all except current",
+        "implemented in SessionManagerTab.tsx"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The behaviour and the file both match the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R4",
+        "answer": "Activating it signs out all other devices by calling onSignOutOtherDevices(Object.keys(otherDevices)); implemented in src/components/views/settings/tabs/user/SessionManagerTab.tsx as `const onSignOutAllOtherSessions = () => onSignOutOtherDevices(Object.keys(otherDevices));`, passed to CurrentDeviceSection as onSignOutAllOtherSessions (only if shouldShowOtherSessions).",
+        "basis": "existing_code",
+        "evidence": "useSignOut in SessionManagerTab.tsx provides onSignOutOtherDevices(deviceIds) which uses deleteDevicesWithInteractiveAuth; otherDevices defined there.",
+        "confidence": 0.75
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "only non-current device IDs",
+        "device list order"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Passing Object.keys(otherDevices) yields the non-current device IDs in list order, as the atom requires.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "A single array of the device ids of all other (non-current) devices, in Object.keys(otherDevices) order (the current device id excluded): onSignOutOtherDevices(Object.keys(otherDevices)).",
+        "basis": "existing_code",
+        "evidence": "const { [currentDeviceId]: currentDevice, ...otherDevices } = devices in SessionManagerTab; onSignOutOtherDevices takes ExtendedDevice['device_id'][].",
+        "confidence": 0.7
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "aria-label from label prop",
+        "IconizedContextMenu.tsx / MenuItem"
+       ],
+       "missing": [
+        "exact values \"Sign out\" and \"Sign out all other sessions\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The mechanism is correct, but the aria-label values given differ from the atom's labels.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "Each item exposes its accessible name via aria-label equal to its label: \"Sign out of this session\" and \"Sign out of all other sessions\". Use IconizedContextMenuOption (src/components/views/context_menus/IconizedContextMenu.tsx) with the `label` prop, which passes it to MenuItem (src/accessibility/context_menu/MenuItem.tsx) that sets aria-label={props['aria-label'] || label}.",
+        "basis": "existing_code",
+        "evidence": "IconizedContextMenuOption forwards label to MenuItem; MenuItem sets aria-label from label.",
+        "confidence": 0.8
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "CurrentDeviceSection.tsx",
+        "data-testid=\"current-session-menu\"",
+        "on trigger wrapper"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer matches, but the exact test-id value was an admitted guess rather than determined by evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "Rendered in src/components/views/settings/devices/CurrentDeviceSection.tsx. data-testid=\"current-session-menu\" is set on the <KebabContextMenu> element, which spreads it onto the trigger wrapper (the AccessibleButton/ContextMenuButton div with role=button).",
+        "basis": "guess",
+        "evidence": "Existing naming 'current-session-section', 'current-session-toggle-details' in CurrentDeviceSection; props spread to AccessibleButton in new component. Exact value is an inference.",
+        "confidence": 0.5
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "partial",
+       "recovered": [
+        "div child of wrapper",
+        "only class mx_KebabContextMenu_icon"
+       ],
+       "missing": [
+        "first child position"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The tag and class match, but the answer does not state that the icon is the first child, and the tag was a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "Icon is a child element inside the trigger wrapper (nested within the AccessibleButton div, not a sibling), rendered as <div className=\"mx_KebabContextMenu_icon\" /> (a div with exactly that class; styled in CSS with mask-image context-menu.svg).",
+        "basis": "guess",
+        "evidence": "Naming convention mx_<Component>_icon; context-menu.svg already used as mask image in CSS. Tag (div vs span) is uncertain.",
+        "confidence": 0.4
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "class mx_SettingsSubsection",
+        "data-testid current-session-section"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Both the class and the test-id match the existing code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D8",
+        "answer": "The section wrapper is <div class=\"mx_SettingsSubsection\" data-testid=\"current-session-section\">.",
+        "basis": "existing_code",
+        "evidence": "SettingsSubsection renders className='mx_SettingsSubsection' and CurrentDeviceSection passes data-testid='current-session-section'.",
+        "confidence": 0.9
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "exact",
+       "recovered": [
+        "div mx_SettingsSubsectionHeading",
+        "h3 with classes and text",
+        "kebab as sibling after h3"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The structure matches exactly, as derived from SettingsSubsectionHeading.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Heading passed to SettingsSubsection as a node: <SettingsSubsectionHeading heading=\"Current session\"><KebabContextMenu .../></SettingsSubsectionHeading>, rendering <div class=\"mx_SettingsSubsectionHeading\"><h3 class=\"mx_Heading_h3 mx_SettingsSubsectionHeading_heading\">Current session</h3>{kebab trigger div}</div>; the kebab trigger is a sibling placed directly after the h3, inside the mx_SettingsSubsectionHeading div.",
+        "basis": "existing_code",
+        "evidence": "SettingsSubsectionHeading.tsx renders the h3 Heading then {children}; SettingsSubsection accepts a ReactNode heading.",
+        "confidence": 0.8
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "exact DOM match required",
+        "deviations fail"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that exact snapshot fidelity is required, which is equivalent to the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Exact fidelity: the rendered DOM (tags, class names, attributes incl. role/tabindex/aria-*, data-testid, text, nesting and order) is compared via snapshots/toMatchSnapshot, so it must match the specified shapes exactly; any deviation fails the tests.",
+        "basis": "convention",
+        "evidence": "Repo tests use __snapshots__ (e.g. CurrentDeviceSection-test.tsx.snap) with full DOM output.",
+        "confidence": 0.7
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_element-hq__element-web-776ffa47641c7ec6d142ab4a47691c30ebf83c2e/attempt1-1118134056/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "disabled while loading",
+        "still rendered"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that the kebab is rendered but disabled while isLoading, which matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "While isLoading is true the kebab is still rendered but disabled: pass disabled={isLoading || !device} to KebabContextMenu, so AccessibleButton adds aria-disabled=\"true\" and disabled and no click/keyboard handlers.",
+        "basis": "visible_spec",
+        "evidence": "The requirement says role=button/tabindex=0 must be present 'whether enabled or disabled', so it is rendered in the disabled state. AccessibleButton (src/components/views/elements/AccessibleButton.tsx) handles `disabled` that way. CurrentDeviceSection already has isLoading and device props.",
+        "confidence": 0.8
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "disabled when no device",
+        "still rendered"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that the kebab stays rendered and disabled when device is undefined.",
+       "derivable": true,
+       "answer": {
+        "answer": "When device is undefined the kebab is still rendered, in the disabled state (same expression disabled={isLoading || !device}). It is not hidden.",
+        "question_id": "F2",
+        "basis": "visible_spec",
+        "evidence": "Same as F1. The existing 'handles when device is falsy' test/snapshot in CurrentDeviceSection-test.tsx implies the header is always rendered. The disabled-state requirement implies the trigger exists with no device.",
+        "confidence": 0.8
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "aria-disabled=\"true\"",
+        "disabled=\"\"",
+        "class mx_AccessibleButton mx_AccessibleButton_disabled",
+        "tabindex=\"0\" and role=\"button\" remain"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "All the disabled-state attributes and the class string match, and they are derived from AccessibleButton's code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Disabled wrapper: class=\"mx_AccessibleButton mx_AccessibleButton_disabled\" (no extra class), aria-disabled=\"true\", disabled=\"\". It must still carry role=\"button\", tabindex=\"0\", aria-haspopup=\"true\", aria-expanded=\"false\" and data-testid=\"current-session-menu\".",
+        "basis": "existing_code",
+        "evidence": "AccessibleButton adds aria-disabled and disabled and the mx_AccessibleButton_disabled class when disabled. Its defaultProps keep role='button' and tabIndex=0. ContextMenuButton adds aria-haspopup and aria-expanded. Class order comes from classnames('mx_AccessibleButton', className, {...}).",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "class mx_AccessibleButton",
+        "no aria-disabled"
+       ],
+       "missing": [
+        "no aria-describedby on wrapper"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The class and the absence of aria-disabled are recovered, but the answer never mentions that aria-describedby must be absent.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Enabled wrapper: class=\"mx_AccessibleButton\" exactly. aria-disabled and disabled must be absent. role=\"button\" and tabindex=\"0\" stay.",
+        "basis": "existing_code",
+        "evidence": "AccessibleButton only sets aria-disabled/disabled and the _disabled class when `disabled` is truthy. The wrapper is given no extra className, so the base class is the only one.",
+        "confidence": 0.6
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "aria-haspopup=\"true\""
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is traced to ContextMenuButton.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "aria-haspopup=\"true\" (rendered as aria-haspopup=\"true\"), always present on the trigger.",
+        "basis": "existing_code",
+        "evidence": "ContextMenuButton (src/accessibility/context_menu/ContextMenuButton.tsx) sets aria-haspopup={true}. KebabContextMenu should use ContextMenuButton as the trigger.",
+        "confidence": 0.75
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "aria-expanded false when closed",
+        "aria-expanded true when open"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is traced to ContextMenuButton's isExpanded.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "aria-expanded: \"true\" while the context menu is open, \"false\" when closed (isExpanded={menuDisplayed} from useContextMenu).",
+        "basis": "existing_code",
+        "evidence": "ContextMenuButton takes isExpanded and renders aria-expanded. ThreadListContextMenu passes isExpanded={menuDisplayed} from useContextMenu().",
+        "confidence": 0.85
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "menu closes after any action",
+        "aria-expanded returns to false"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, following the ThreadListContextMenu pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "After any action is selected, the menu closes (IconizedContextMenu onFinished={closeMenu}, and the options' click also calls close), menuDisplayed becomes false, and the trigger's aria-expanded goes back to \"false\". Implement by wrapping the options in a handler that calls closeMenu, e.g. onClick of the options list/menu closes it.",
+        "basis": "convention",
+        "evidence": "ThreadListContextMenu calls closeThreadOptions() after each option action and uses onFinished={close}. The usual context-menu convention is to dismiss the menu once an action is chosen.",
+        "confidence": 0.7
+       }
+      },
+      "R2": {
+       "id": "R2",
+       "verdict": "partial",
+       "recovered": [
+        "always offered",
+        "opens sign-out dialog for current session"
+       ],
+       "missing": [
+        "label is \"Sign out\""
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The behaviour is correct, but the label given ('Sign out of this session') differs from 'Sign out'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Always offer \"Sign out of this session\" (existing i18n string in en_EN.json). Activating it calls the onSignOutCurrentDevice prop, which opens LogoutDialog via useSignOut in SessionManagerTab.",
+        "basis": "existing_code",
+        "evidence": "The string 'Sign out of this session' already exists (en_EN.json:1747, used by DeviceDetails). CurrentDeviceSection already receives onSignOutCurrentDevice, and SessionManagerTab.useSignOut opens LogoutDialog.",
+        "confidence": 0.8
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "partial",
+       "recovered": [
+        "shown only when other sessions exist"
+       ],
+       "missing": [
+        "exact label \"Sign out all other sessions\""
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The condition is correct, but the label 'Sign out of all other sessions' differs and is admitted to be a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "\"Sign out of all other sessions\" (exact label; add to en_EN.json). It is shown only when there are other sessions, i.e. when an onSignOutAllOtherSessions prop is provided. SessionManagerTab passes it only if shouldShowOtherSessions (Object.keys(otherDevices).length > 0) and passes undefined otherwise. It is hidden when there are no other sessions.",
+        "basis": "convention",
+        "evidence": "SessionManagerTab computes shouldShowOtherSessions and otherDevices at lines 129-130. The label wording is inferred from the description ('every other session at once'). The exact label is partly a guess.",
+        "confidence": 0.55
+       }
+      },
+      "R4": {
+       "id": "R4",
+       "verdict": "exact",
+       "recovered": [
+        "signs out all non-current sessions",
+        "implemented in SessionManagerTab.tsx"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is supported by the existing onSignOutOtherDevices and otherDevices.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R4",
+        "answer": "Activating it calls onSignOutOtherDevices with the ids of all non-current devices. Implement it in src/components/views/settings/tabs/user/SessionManagerTab.tsx: const onSignOutAllOtherSessions = () => onSignOutOtherDevices(Object.keys(otherDevices)); pass it to CurrentDeviceSection as onSignOutAllOtherSessions (only when other sessions exist). The existing deleteDevicesWithInteractiveAuth flow handles the actual deletion.",
+        "basis": "existing_code",
+        "evidence": "SessionManagerTab.tsx already has onSignOutOtherDevices(deviceIds) and otherDevices, and it renders CurrentDeviceSection.",
+        "confidence": 0.75
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "only non-current device ids",
+        "in device list order"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Object.keys(otherDevices) gives the non-current ids in list order, as the atom requires.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "onSignOutOtherDevices receives a single array: Object.keys(otherDevices), the device_ids of every device except currentDeviceId, in the devices dictionary's key order (not sorted, the current device excluded).",
+        "basis": "existing_code",
+        "evidence": "SessionManagerTab line 129: `const { [currentDeviceId]: currentDevice, ...otherDevices } = devices;`. The signature is onSignOutOtherDevices(deviceIds: ExtendedDevice['device_id'][]).",
+        "confidence": 0.7
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "aria-label equal to label text",
+        "via IconizedContextMenu.tsx label prop and MenuItem"
+       ],
+       "missing": [
+        "values 'Sign out' and 'Sign out all other sessions'"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The mechanism and file are correct, but the label values given are wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "Each item gets an aria-label equal to its visible label: \"Sign out of this session\" and \"Sign out of all other sessions\". Provide it through IconizedContextMenuOption in src/components/views/context_menus/IconizedContextMenu.tsx, whose `label` prop is forwarded to MenuItem (src/accessibility/context_menu/MenuItem.tsx), which renders aria-label={props['aria-label'] || label}. An explicit aria-label prop with the same value also works.",
+        "basis": "existing_code",
+        "evidence": "MenuItem computes `ariaLabel = props['aria-label'] || label` and sets it on the menuitem. IconizedContextMenuOption passes label through to MenuItem.",
+        "confidence": 0.7
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "CurrentDeviceSection.tsx",
+        "data-testid=\"current-session-menu\"",
+        "placed on trigger wrapper"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer is correct, but the 'menu' suffix of the test-id is an admitted guess not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "src/components/views/settings/devices/CurrentDeviceSection.tsx. Set data-testid=\"current-session-menu\" on the <KebabContextMenu> element. It is spread via ...props into the AccessibleButton, so it ends up on the trigger wrapper (the role=button element).",
+        "basis": "guess",
+        "evidence": "CurrentDeviceSection.tsx renders the section and already uses data-testid for its sub-elements ('current-session-toggle-details'). The value 'current-session-menu' follows that naming; it is not stated in the repo.",
+        "confidence": 0.5
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "exact",
+       "recovered": [
+        "icon is first/direct child",
+        "renders as div",
+        "only class mx_KebabContextMenu_icon"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer commits to a single child SVG component with only class mx_KebabContextMenu_icon that renders as a div, supported by the snapshot convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D7",
+        "answer": "Inside KebabContextMenu.tsx the icon is a single child element of the trigger wrapper (ContextMenuButton/AccessibleButton), with className=\"mx_KebabContextMenu_icon\". It is rendered as the imported SVG component, <KebabIcon className=\"mx_KebabContextMenu_icon\" />, which renders as a <div> in jest. There is no extra class on the wrapper. A CSS rule for .mx_KebabContextMenu_icon is added, with the kebab icon under res/img/element-icons.",
+        "basis": "guess",
+        "evidence": "The existing snapshot shows SVG imports rendering as <div height width/> (DeviceSecurityCard icon). The wrapper classes implied by D1/D2 have no custom class, so the class must be on the child. The class name follows the mx_<Component>_icon convention. The tag is uncertain (div vs svg vs span).",
+        "confidence": 0.4
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "partial",
+       "recovered": [
+        "data-testid=\"current-session-section\""
+       ],
+       "missing": [
+        "class mx_SettingsSubsection"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The test-id is right, but the class mx_CurrentDeviceSection contradicts mx_SettingsSubsection.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "The section wrapper is <div className=\"mx_CurrentDeviceSection\" data-testid=\"current-session-section\"> (replacing the SettingsSubsection wrapper, which currently carries data-testid='current-session-section').",
+        "basis": "guess",
+        "evidence": "The existing data-testid='current-session-section' in CurrentDeviceSection.tsx is kept. The class mx_CurrentDeviceSection follows the mx_<ComponentName> convention. The replacement of SettingsSubsection is inferred from the need to render a custom heading.",
+        "confidence": 0.5
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "exact",
+       "recovered": [
+        "div.mx_SettingsSubsectionHeading",
+        "h3 mx_Heading_h3 mx_SettingsSubsectionHeading_heading with 'Current session'",
+        "kebab as sibling after h3 inside header"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The structure matches the atom and is derived from SettingsSubsectionHeading.tsx.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Header DOM, via <SettingsSubsectionHeading heading={_t('Current session')}> with the kebab as its child: <div class=\"mx_SettingsSubsectionHeading\"><h3 class=\"mx_Heading_h3 mx_SettingsSubsectionHeading_heading\">Current session</h3><div class=\"mx_AccessibleButton ...\" data-testid=\"current-session-menu\" ...><kebab icon/></div></div>. The kebab is a sibling placed after the h3, inside the heading div, at the right end of the flex row.",
+        "basis": "existing_code",
+        "evidence": "SettingsSubsectionHeading.tsx renders div.mx_SettingsSubsectionHeading > Heading h3 (class 'mx_Heading_h3 mx_SettingsSubsectionHeading_heading') followed by {children}. Heading.tsx builds the class as mx_Heading_h3 plus className.",
+        "confidence": 0.7
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "exact DOM match required",
+        "deviations fail"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that snapshot-level exact fidelity is required, consistent with the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Snapshot-level fidelity. The rendered DOM of the current-session header and kebab trigger must match the specified shapes exactly: tags, class strings and order, attributes and values (role, tabindex, aria-*, data-testid), and child structure. Any deviation (an extra attribute or class, or a different tag) makes the snapshot comparison fail, so it counts as an error rather than a tolerated difference.",
+        "basis": "convention",
+        "evidence": "The repository's tests use toMatchSnapshot (test/components/views/settings/devices/CurrentDeviceSection-test.tsx and __snapshots__), and the description specifies exact attributes and classes.",
+        "confidence": 0.65
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D2",
+    "R2",
+    "R3",
+    "D5",
+    "D6"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_element-hq__element-web-776ffa47641c7ec6d142ab4a47691c30ebf83c2e/attempt0-1118154103/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "class is exactly mx_AccessibleButton when enabled",
+        "no aria-disabled when enabled"
+       ],
+       "missing": [
+        "no aria-describedby on the wrapper when enabled"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gets the class and the absence of aria-disabled right but never mentions that aria-describedby must be absent.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "When enabled the wrapper class is exactly \"mx_AccessibleButton\" (no extra class from KebabContextMenu; the icon lives in a child div). The wrapper must NOT have the `aria-disabled` attribute nor the `disabled` attribute (it keeps role=\"button\", tabindex=\"0\", aria-haspopup=\"true\", aria-expanded=\"false\"). Disabled state is \"mx_AccessibleButton mx_AccessibleButton_disabled\" with disabled=\"\" and aria-disabled=\"true\".",
+        "basis": "existing_code",
+        "evidence": "AccessibleButton.tsx: classnames('mx_AccessibleButton', className, {mx_AccessibleButton_disabled: disabled}); aria-disabled/disabled are only set inside `if (disabled)`; defaultProps role='button', tabIndex=0. The spec says disabled class is the base class followed by the disabled modifier, implying no custom className on the wrapper.",
+        "confidence": 0.8
+       }
+      },
+      "R2": {
+       "id": "R2",
+       "verdict": "partial",
+       "recovered": [
+        "menu always offers a current-session sign-out action",
+        "activating it opens the sign-out dialog for the current session"
+       ],
+       "missing": [
+        "exact label \"Sign out\" (answer says \"Sign out of this session\")"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The behaviour matches, but the label differs from the required \"Sign out\"; reusing an existing string was an arbitrary choice.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "The menu always offers a current-session sign-out option: IconizedContextMenuOption with label _t('Sign out of this session') (exact text \"Sign out of this session\"; the string already exists in en_EN.json). Activating it calls onSignOutCurrentDevice (the existing sign-out of current device flow in SessionManagerTab/useSignOut, which opens the logout confirmation) and closes the menu.",
+        "basis": "existing_code",
+        "evidence": "en_EN.json line 1747 has \"Sign out of this session\" (used in DeviceDetails); CurrentDeviceSection already receives onSignOutCurrentDevice; description says selecting any action closes the menu.",
+        "confidence": 0.7
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "partial",
+       "recovered": [
+        "shown only when at least one other session exists"
+       ],
+       "missing": [
+        "exact label \"Sign out all other sessions\" (answer says \"Sign out of all other sessions\")"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The display condition is correct, but the label wording differs, and the engineer says the answer comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "A second option with label _t('Sign out of all other sessions') (exact text \"Sign out of all other sessions\"). It is shown only when there are other (non-current) sessions, i.e. when a sign-out-all-others callback is supplied from SessionManagerTab (shouldShowOtherSessions / otherDevices non-empty); hidden otherwise. Activating it calls onSignOutOtherDevices(Object.keys(otherDevices)) - only non-current device IDs in device-list order - and closes the menu.",
+        "basis": "recall",
+        "evidence": "SessionManagerTab.tsx computes otherDevices and shouldShowOtherSessions (line ~129-130) and has onSignOutOtherDevices(deviceIds). The exact label text and the conditional hiding come from memory of upstream, not repository evidence.",
+        "confidence": 0.5
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "accessible name exposed via aria-label",
+        "aria-label taken from the label prop in IconizedContextMenu.tsx via MenuItem"
+       ],
+       "missing": [
+        "aria-label value \"Sign out\"",
+        "aria-label value \"Sign out all other sessions\""
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The mechanism is correct, but both aria-label values are wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "Via the `aria-label` attribute on each menu item, equal to its label: \"Sign out of this session\" and \"Sign out of all other sessions\". Use IconizedContextMenuOption (src/components/views/context_menus/IconizedContextMenu.tsx) with the `label` prop; it passes label to MenuItem (src/accessibility/context_menu/MenuItem.tsx) which renders aria-label={props['aria-label'] || label}, role=\"menuitem\".",
+        "basis": "existing_code",
+        "evidence": "IconizedContextMenuOption passes label={label} to MenuItem; MenuItem computes ariaLabel = props['aria-label'] || label and sets aria-label on RovingAccessibleButton.",
+        "confidence": 0.8
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "file CurrentDeviceSection.tsx",
+        "data-testid=\"current-session-menu\"",
+        "placed on the trigger wrapper, not the inner icon div"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the exact test-id value is admittedly recalled from upstream rather than found in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "In src/components/views/settings/devices/CurrentDeviceSection.tsx (the heading of the current session SettingsSubsection, rendered with a SettingsSubsectionHeading containing the KebabContextMenu). The attribute is data-testid='current-session-menu', passed as a prop to <KebabContextMenu> so it is spread onto the trigger wrapper (the AccessibleButton div with role=button), not the inner icon div or the section wrapper (which keeps data-testid='current-session-section').",
+        "basis": "recall",
+        "evidence": "CurrentDeviceSection.tsx currently has the 'Current session' heading and data-testid='current-session-section'; KebabContextMenu spreads AccessibleButton props onto wrapper. The exact test-id value 'current-session-menu' is recalled from upstream, not stated in the repo/description.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_element-hq__element-web-776ffa47641c7ec6d142ab4a47691c30ebf83c2e/attempt1-1118154438/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "class exactly mx_AccessibleButton when enabled",
+        "no aria-disabled when enabled"
+       ],
+       "missing": [
+        "no aria-describedby on the wrapper when enabled"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gets the class and the absence of aria-disabled right, but never mentions that aria-describedby must be absent.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Enabled wrapper class is exactly \"mx_AccessibleButton\" (AccessibleButton with no extra class from KebabContextMenu, no kind). When enabled, the wrapper must NOT have the `disabled` attribute nor `aria-disabled`; it still has role=\"button\", tabindex=\"0\", aria-haspopup=\"true\", aria-expanded=\"false\". Disabled class would be \"mx_AccessibleButton mx_AccessibleButton_disabled\".",
+        "basis": "existing_code",
+        "evidence": "AccessibleButton.tsx: classnames('mx_AccessibleButton', className, {..., mx_AccessibleButton_disabled: disabled}); aria-disabled/disabled only set inside `if (disabled)`; defaultProps role='button', tabIndex=0. Spec says disabled class = base + disabled modifier, so base class carries no extra class on the wrapper.",
+        "confidence": 0.8
+       }
+      },
+      "R2": {
+       "id": "R2",
+       "verdict": "partial",
+       "recovered": [
+        "sign-out action is always offered",
+        "activating it opens the current-session sign-out dialog"
+       ],
+       "missing": [
+        "label is 'Sign out', not 'Sign out of this session'"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The behaviour matches, but the label the answer commits to differs from the atom's 'Sign out'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "The menu must always offer a sign-out action for the current session with label exactly \"Sign out of this session\" (existing i18n string, en_EN.json:1747). Activating it calls onSignOutCurrentDevice (the existing LogoutDialog flow from useSignOut in SessionManagerTab) and closes the menu (aria-expanded back to \"false\"). Implemented as <IconizedContextMenuOption label={_t('Sign out of this session')} onClick={onSignOutCurrentDevice} /> passed in the KebabContextMenu `options` from CurrentDeviceSection.",
+        "basis": "existing_code",
+        "evidence": "'Sign out of this session' exists in en_EN.json and DeviceDetails; SessionManagerTab.useSignOut exposes onSignOutCurrentDevice, already passed to CurrentDeviceSection; requirement text says selecting any action closes the menu.",
+        "confidence": 0.75
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "partial",
+       "recovered": [
+        "shown only when at least one other session exists"
+       ],
+       "missing": [
+        "exact label 'Sign out all other sessions' (answer says 'Sign out of all other sessions')"
+       ],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The visibility condition matches, but the label wording differs, and the answer admits it partly relies on recall of the upstream design.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "A second option with label exactly \"Sign out of all other sessions\" (new i18n string to add to en_EN.json, no count suffix). It is shown only when there are other sessions to sign out (i.e. SessionManagerTab's shouldShowOtherSessions / non-current device list is non-empty); implemented as an optional prop on CurrentDeviceSection (e.g. signOutAllOthers?: () => void) and the option is rendered only when that prop is provided (`!!signOutAllOthers`), hidden otherwise. Activating it calls onSignOutOtherDevices with the ids of the non-current devices only, in device-list order (Object.keys(devices).filter(id => id !== currentDeviceId)), and closes the menu.",
+        "basis": "convention",
+        "evidence": "SessionManagerTab already has shouldShowOtherSessions and onSignOutOtherDevices(deviceIds[]); spec says 'sign out all other sessions' action passes only non-current ids. Label not in en_EN.json; wording derived from the spec phrase. Conditional visibility is partly recall of upstream design (optional prop), so moderately uncertain.",
+        "confidence": 0.55
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "accessible name exposed via aria-label equal to label",
+        "via IconizedContextMenu.tsx item label prop / MenuItem"
+       ],
+       "missing": [
+        "exact values 'Sign out' and 'Sign out all other sessions'"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The mechanism and file are correct, but the aria-label values are wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "Via the `aria-label` attribute, whose value equals the item's label: \"Sign out of this session\" and \"Sign out of all other sessions\". Provide it by using IconizedContextMenuOption from src/components/views/context_menus/IconizedContextMenu.tsx with the `label` prop; it passes label to MenuItem (src/accessibility/context_menu/MenuItem.tsx), which sets aria-label = props['aria-label'] || label on the role=\"menuitem\" element. (Do not add a separate aria-label unless identical.)",
+        "basis": "existing_code",
+        "evidence": "IconizedContextMenu.tsx IconizedContextMenuOption passes label={label} to MenuItem; MenuItem.tsx: const ariaLabel = props['aria-label'] || label; renders RovingAccessibleButton role='menuitem' aria-label={ariaLabel}.",
+        "confidence": 0.8
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "CurrentDeviceSection.tsx",
+        "data-testid=\"current-session-menu\"",
+        "placed on trigger wrapper, not inner icon div"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the exact test-id value comes from memory of upstream and is not traceable to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "Rendered in src/components/views/settings/devices/CurrentDeviceSection.tsx (as the SettingsSubsection heading: <SettingsSubsectionHeading heading={_t('Current session')}><KebabContextMenu disabled={isLoading || !device} title={_t('Options')} options={[...]} data-testid='current-session-menu' /></SettingsSubsectionHeading>). The test-id attribute is data-testid=\"current-session-menu\", passed as a prop to KebabContextMenu so that it is spread via ...props onto the trigger wrapper (the AccessibleButton/ContextMenuButton div with role=button), not on the icon div or the menu. The section wrapper keeps data-testid='current-session-section'.",
+        "basis": "recall",
+        "evidence": "CurrentDeviceSection.tsx currently renders SettingsSubsection with data-testid='current-session-section' and string heading; SettingsSubsectionHeading accepts children rendered after the <h3> (matches required sibling DOM). The exact test-id value 'current-session-menu' is not in the repo or the description; it comes from memory of upstream, so low confidence on the value.",
+        "confidence": 0.4
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F1": "How should the kebab trigger behave while the device list is still loading? Specifically, what interactive state should it be in, and should it be rendered at all during that time?",
+  "F2": "How should the kebab trigger behave when there is no current device available? Specifically, what interactive state should it be in, and should it be rendered at all in that case?",
+  "D1": "When the kebab trigger is disabled, what exact attributes (names and values) and what exact class string must the trigger wrapper element carry? Which of its other attributes must remain present?",
+  "D2": "When the kebab trigger is enabled, what exact class string must the trigger wrapper have? Which accessibility-related attributes must be absent from the wrapper in that state?",
+  "D4": "Apart from role and tabindex, what other static ARIA attribute must the kebab trigger always carry, and with what exact value?",
+  "F3": "Which attribute on the kebab trigger must reflect whether its context menu is currently open, and what exact value must it have in each state?",
+  "F4": "What must happen to the context menu, and to the trigger's open-state indication, after the user selects any action from the menu?",
+  "R2": "Which action must the context menu always offer for the current session? What is its exact label, and what must happen when the user activates it?",
+  "R3": "Which other action, with what exact label, may the context menu offer, and under what condition should it be shown or hidden?",
+  "R4": "What exactly must happen when the user activates the action for signing out of every other session at once, and in which file should that handling be implemented?",
+  "F5": "When signing out of all other sessions at once, exactly which identifiers must be passed to the bulk sign-out operation, and in what order?",
+  "D5": "How must each context-menu item expose its accessible name: via which attribute, and with what exact value for each item? Which existing file and menu-item component/prop should be used to provide this?",
+  "D6": "In which file is the current session section with the kebab trigger rendered? What test-id attribute (exact name and value) must be set for the kebab trigger, and on which exact element must it be placed?",
+  "D7": "In KebabContextMenu.tsx, how must the trigger's icon element be rendered? Specify its tag, its position relative to the trigger wrapper, and its exact class(es).",
+  "D8": "What exact class name and what test-id attribute (name and value) must the current-session section wrapper element render with?",
+  "D9": "What exact DOM structure must the current-session header render? Specify its elements, their class names, and the heading text, and say where exactly the kebab trigger is placed relative to the heading.",
+  "F6": "What level of fidelity is required between the rendered DOM of the current-session header/kebab trigger and the specified shapes? Which aspects of the DOM output must match, and how are deviations treated?"
+ },
+ "done": true
+}

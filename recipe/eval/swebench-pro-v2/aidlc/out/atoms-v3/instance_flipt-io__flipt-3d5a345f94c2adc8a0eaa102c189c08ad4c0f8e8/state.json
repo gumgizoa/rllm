@@ -1,0 +1,842 @@
+{
+ "instance_id": "instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8",
+ "candidates": [
+  "R2",
+  "D1",
+  "D3",
+  "D4",
+  "R4",
+  "R5",
+  "F6",
+  "D5",
+  "F8",
+  "F9",
+  "F10",
+  "F11"
+ ],
+ "hidden": [
+  "R2",
+  "D4",
+  "R4",
+  "D5",
+  "F11"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R2",
+    "D1",
+    "D3",
+    "D4",
+    "R4",
+    "R5",
+    "F6",
+    "D5",
+    "F8",
+    "F9",
+    "F10",
+    "F11"
+   ],
+   "derived": [
+    "D1",
+    "D3",
+    "R5",
+    "F6",
+    "F8",
+    "F9",
+    "F10"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8/attempt0-1118134417/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "samplingRatio key",
+        "floating-point value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the correct key and float type, but it rests on recall against the repo's snake_case convention.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Key `tracing.samplingRatio` (camelCase; YAML `samplingRatio: 0.5`, mapstructure tag `samplingRatio`). Accepts a floating-point number (float64) between 0 and 1 inclusive; default 1. Out of range -> error `sampling ratio should be a number between 0 and 1`.",
+        "basis": "recall",
+        "evidence": "No sampling code exists in the repo. Existing config tags are mostly snake_case (e.g. max_backoff_duration), which would suggest `sampling_ratio`, but I recall the project using `samplingRatio`; the description only says 'sampling ratio'. Env var would be FLIPT_TRACING_SAMPLINGRATIO.",
+        "confidence": 0.55
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "field SamplingRatio",
+        "type float64"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The field name and type match; they follow naturally from Go naming and from the fractional values.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Field `SamplingRatio` of type `float64` on `TracingConfig` in internal/config/tracing.go: `SamplingRatio float64 `json:\"samplingRatio,omitempty\" mapstructure:\"samplingRatio\" yaml:\"samplingRatio,omitempty\"``. Default set in setDefaults as \"samplingRatio\": 1.",
+        "basis": "convention",
+        "evidence": "TracingConfig struct in internal/config/tracing.go uses json/mapstructure/yaml tags per field; fractional values such as 0.5 / 1.1 imply float64.",
+        "confidence": 0.8
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "TracingPropagator",
+        "underlying string",
+        "exported",
+        "internal/config/tracing.go",
+        "used in propagators list"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The type matches the atom fully, and the evidence from the description and the sibling TracingExporter naming supports it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "`TracingPropagator`: exported named type with underlying type `string` (`type TracingPropagator string`), declared in internal/config/tracing.go next to TracingConfig. TracingConfig gets `Propagators []TracingPropagator` (mapstructure:\"propagators\"). A plain string type is used so names can be written directly as list elements (e.g. config.TracingPropagatorTraceContext), unlike the uint8 enum TracingExporter.",
+        "basis": "visible_spec",
+        "evidence": "Description: 'Propagators field typed as a list of propagator names, so a propagator name is written directly as one of its elements'. TracingExporter in the same file is a uint8 enum needing decode hooks, which a string type avoids. Exact type name follows TracingExporter naming (partly recall).",
+        "confidence": 0.75
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "TracingPropagatorTraceContext = tracecontext",
+        "TracingPropagatorBaggage = baggage"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The constant names and values are correct, but the names are recalled and do not follow the existing TracingJaeger-style constant names.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "`TracingPropagatorTraceContext TracingPropagator = \"tracecontext\"` and `TracingPropagatorBaggage TracingPropagator = \"baggage\"` (internal/config/tracing.go). Default Propagators = []TracingPropagator{TracingPropagatorTraceContext, TracingPropagatorBaggage}. Other constants: TracingPropagatorB3 \"b3\", TracingPropagatorB3Multi \"b3multi\", TracingPropagatorJaeger \"jaeger\", TracingPropagatorXRay \"xray\", TracingPropagatorOtTrace \"ottrace\", TracingPropagatorNone \"none\".",
+        "basis": "recall",
+        "evidence": "Names follow the TracingJaeger/TracingZipkin constant style; string values are the standard OTEL_PROPAGATORS names.",
+        "confidence": 0.65
+       }
+      },
+      "R4": {
+       "id": "R4",
+       "verdict": "exact",
+       "recovered": [
+        "tracecontext",
+        "baggage",
+        "b3",
+        "b3multi",
+        "jaeger",
+        "xray",
+        "ottrace",
+        "none"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The list is complete and correct, but it is recalled from autoprop or the OTel spec rather than derived from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R4",
+        "answer": "tracecontext, baggage, b3, b3multi, jaeger, xray, ottrace, none (lower-case, exactly). Anything else -> `invalid propagator option: <name>`. The JSON schema items enum should list the same.",
+        "basis": "recall",
+        "evidence": "Matches the OTEL_PROPAGATORS names supported by the contrib autoprop package; the description refers to B3-related names (plural) and Jaeger as accepted.",
+        "confidence": 0.65
+       }
+      },
+      "R5": {
+       "id": "R5",
+       "verdict": "exact",
+       "recovered": [
+        "FLIPT_TRACING_PROPAGATORS env var"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The env var name follows from the FLIPT prefix and the key replacer in config.go.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R5",
+        "answer": "Environment variables (viper env binding with prefix FLIPT_ and `_` key replacer), i.e. FLIPT_TRACING_PROPAGATORS.",
+        "basis": "existing_code",
+        "evidence": "internal/config/config.go: EnvPrefix = \"FLIPT\"; config tests use envOverrides (config_test.go ~L222, ~L1059).",
+        "confidence": 0.8
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "space-separated",
+        "stringToSliceHookFunc decoding",
+        "same validation as file"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is traced to the existing decode hooks and validation flow.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Written as a single string with names separated by whitespace, e.g. FLIPT_TRACING_PROPAGATORS=\"tracecontext baggage\". The existing `stringToSliceHookFunc` in internal/config/config.go (part of DecodeHooks; splits with strings.Fields; empty string -> empty slice) turns it into []string, which mapstructure converts to []TracingPropagator. It is validated exactly like a list from a file: after Unmarshal, TracingConfig.validate() iterates Propagators and returns `invalid propagator option: <name>` for any unknown name; no extra/separate validation for env.",
+        "basis": "existing_code",
+        "evidence": "config.go L27-35 DecodeHooks includes stringToSliceHookFunc; L195-207 validators run after Unmarshal for every source and Load returns their errors unwrapped.",
+        "confidence": 0.85
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "NewProvider",
+        "ctx context.Context",
+        "version string",
+        "config.TracingConfig by value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the choice of value over pointer is admittedly from recall and is uncertain from the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "`func NewProvider(ctx context.Context, fliptVersion string, cfg config.TracingConfig) (*tracesdk.TracerProvider, error)` in internal/tracing/tracing.go; the tracing settings are passed by value (the TracingConfig struct, not a pointer and not the whole *Config). Called in internal/cmd/grpc.go as tracing.NewProvider(ctx, info.Version, cfg.Tracing). It uses tracesdk.WithSampler(tracesdk.TraceIDRatioBased(cfg.SamplingRatio)).",
+        "basis": "recall",
+        "evidence": "Current signature NewProvider(ctx, fliptVersion string) at tracing.go:33; call site grpc.go:154 has cfg.Tracing available. GetExporter takes *TracingConfig, so pointer vs value is uncertain; I recall a value.",
+        "confidence": 0.55
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "0 valid",
+        "no sampling of root spans",
+        "no substitution of default 1"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and follows from TraceIDRatioBased semantics and viper defaults.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Ratio 0 (minimum valid) is passed straight to TraceIDRatioBased(0), which never samples: root spans are not sampled (nothing recorded/exported). 0 is valid and must not be replaced by the default. The default 1 applies only when the key is absent from config (viper default), so an explicit 0 stays 0. A Go zero-valued TracingConfig{} (ratio 0) therefore samples nothing. 1 samples everything. No ParentBased wrapper (description says trace-ID ratio sampler).",
+        "basis": "language_default",
+        "evidence": "OTel sdk TraceIDRatioBased: fraction <= 0 yields never-sample; viper SetDefault applies only to unset keys; tracing.go currently uses AlwaysSample.",
+        "confidence": 0.8
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "built from configured list",
+        "standard propagator per name",
+        "b3 single header",
+        "b3multi multi-header"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The mapping matches the atom; it relies on autoprop recall, but the per-name mapping is the natural standard one.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Build a composite propagator from the configured names via a helper (e.g. autoprop.TextMapPropagator from go.opentelemetry.io/contrib/propagators/autoprop, a new go.mod requirement, with []TracingPropagator converted to []string). Mapping: tracecontext -> propagation.TraceContext{}; baggage -> propagation.Baggage{}; b3 -> contrib b3 propagator with B3SingleHeader inject encoding (single `b3` header); b3multi -> b3 propagator with B3MultipleHeader (x-b3-* headers); jaeger -> contrib jaeger propagator; xray -> aws xray propagator; ottrace -> ot propagator; none -> no-op propagator.",
+        "basis": "recall",
+        "evidence": "grpc.go:376 hardcodes NewCompositeTextMapPropagator(TraceContext{}, Baggage{}); the description says new module dependencies for propagator implementations are added. The mapping itself is from contrib autoprop (recall).",
+        "confidence": 0.6
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "installed in gRPC server setup",
+        "unconditional even when tracing disabled",
+        "Fields reflect configured propagators"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer places the unconditional global install in NewGRPCServer, which the existing code supports.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "In NewGRPCServer (internal/cmd/grpc.go), replacing the hard-coded line at ~L376 `otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(TraceContext{}, Baggage{}))`, right after otel.SetTracerProvider(tracingProvider): `otel.SetTextMapPropagator(<propagator built from cfg.Tracing.Propagators>)`. Unconditional: runs whether or not cfg.Tracing.Enabled (the tracing provider is also created regardless of enabled). With a zero-valued config (empty Propagators) the autoprop-style builder falls back to the default tracecontext+baggage (or OTEL_PROPAGATORS env), so otel.GetTextMapPropagator().Fields() reports [traceparent tracestate baggage].",
+        "basis": "recall",
+        "evidence": "grpc.go L150-157 'Initialize tracingProvider regardless of configuration' and L375-376 set the global propagator unconditionally; empty-list fallback behaviour comes from recall of autoprop.",
+        "confidence": 0.6
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "partial",
+       "recovered": [
+        "traceparent, tracestate, baggage",
+        "uber-trace-id"
+       ],
+       "missing": [
+        "x-b3-flags in b3multi fields"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The b3multi field list omits x-b3-flags, and the values are recalled without repository verification.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F11",
+        "answer": "Default TraceContext+Baggage: [\"traceparent\", \"tracestate\", \"baggage\"]. B3 multi-header (b3multi): [\"x-b3-traceid\", \"x-b3-spanid\", \"x-b3-sampled\"] (single-header `b3` would report [\"b3\"]). Jaeger: [\"uber-trace-id\"].",
+        "basis": "recall",
+        "evidence": "W3C TraceContext.Fields = traceparent, tracestate; Baggage.Fields = baggage (otel propagation package); b3/jaeger contrib propagators are not in the module cache so I could not verify. The exact b3 multi list is from memory (may include x-b3-flags).",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8/attempt1-1118134817/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "partial",
+       "recovered": [
+        "value is a floating-point number"
+       ],
+       "missing": [
+        "setting key named `samplingRatio` (answer gives `sampling_ratio`)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The float type is right, but the answer commits to a snake_case key `sampling_ratio` instead of `samplingRatio`.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Key `tracing.sampling_ratio` (tag `sampling_ratio`; env FLIPT_TRACING_SAMPLING_RATIO). Accepts a floating-point number in [0,1] (e.g. 0.5), default 1; outside the range -> error `sampling ratio should be a number between 0 and 1`. CUE schema: `sampling_ratio?: float & >=0 & <=1 | *1`.",
+        "basis": "convention",
+        "evidence": "TracingConfig in internal/config/tracing.go uses snake_case mapstructure tags; description sets 0.5 and 1.1 so a float is needed. Exact key name is inferred, not stated.",
+        "confidence": 0.75
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "field `SamplingRatio`",
+        "type `float64`"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the field name and type, which follow from Go naming and the fractional values in the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Field `SamplingRatio` of type `float64` on TracingConfig, with tags json:\"samplingRatio,omitempty\" mapstructure:\"sampling_ratio\" yaml:\"sampling_ratio,omitempty\".",
+        "basis": "convention",
+        "evidence": "TracingConfig struct in internal/config/tracing.go; fractional values 0.5/1.1; float64 is Go's default float type and the type taken by tracesdk.TraceIDRatioBased.",
+        "confidence": 0.8
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "`TracingPropagator`",
+        "exported",
+        "underlying string",
+        "internal/config/tracing.go",
+        "used for propagators list"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Every fact matches, and the name follows the sibling TracingExporter type in the same file.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "`TracingPropagator`: exported, underlying type `string` (`type TracingPropagator string`), declared in internal/config/tracing.go. TracingConfig gets `Propagators []TracingPropagator` (mapstructure:\"propagators\"), so elements are written directly as constants.",
+        "basis": "visible_spec",
+        "evidence": "Description: Propagators field typed as a list of propagator names, name written directly as an element (implies string-based type, not an enum with a lookup map). The name follows the existing TracingExporter naming in tracing.go; exact identifier is a guess.",
+        "confidence": 0.65
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "`TracingPropagatorTraceContext` = \"tracecontext\"",
+        "`TracingPropagatorBaggage` = \"baggage\""
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The constant names and values match, but they rest on recall rather than a repository pattern that fixes these exact identifiers.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In internal/config/tracing.go: `TracingPropagatorTraceContext TracingPropagator = \"tracecontext\"` and `TracingPropagatorBaggage TracingPropagator = \"baggage\"` (others: TracingPropagatorB3 = \"b3\", TracingPropagatorB3Multi = \"b3multi\", TracingPropagatorJaeger = \"jaeger\", TracingPropagatorXRay = \"xray\", TracingPropagatorOtTrace = \"ottrace\").",
+        "basis": "recall",
+        "evidence": "Values follow OTEL_PROPAGATORS spellings; identifier pattern follows TracingJaeger/TracingZipkin constants. Not present in the repo.",
+        "confidence": 0.6
+       }
+      },
+      "R4": {
+       "id": "R4",
+       "verdict": "partial",
+       "recovered": [
+        "tracecontext",
+        "baggage",
+        "b3",
+        "b3multi",
+        "jaeger",
+        "xray",
+        "ottrace"
+       ],
+       "missing": [
+        "none"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer omits the accepted `none` propagator name.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R4",
+        "answer": "tracecontext, baggage, b3, b3multi, jaeger, xray, ottrace (lowercase). Anything else -> `invalid propagator option: <name>`. Default: [tracecontext, baggage].",
+        "basis": "recall",
+        "evidence": "Description names TraceContext, Baggage, B3-related names (plural), Jaeger; set matches the OTEL_PROPAGATORS names supported by contrib propagators (aws xray, b3, jaeger, ot). Not verifiable in repo.",
+        "confidence": 0.6
+       }
+      },
+      "R5": {
+       "id": "R5",
+       "verdict": "exact",
+       "recovered": [
+        "env var FLIPT_TRACING_PROPAGATORS"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names the correct environment variable, derived from the viper FLIPT_ prefix and the env-variant tests.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R5",
+        "answer": "Environment variables: FLIPT_TRACING_PROPAGATORS (viper AutomaticEnv with FLIPT_ prefix and `_` key replacer).",
+        "basis": "existing_code",
+        "evidence": "internal/config/config.go loads env through viper with FLIPT prefix; config_test.go has '(ENV)' variants of every file-based test converting YAML to env vars, so the list must load from env too.",
+        "confidence": 0.85
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "space-separated list",
+        "existing string-to-slice decode hook",
+        "same validation as file input"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches all three facts and cites the existing decode hook and validation flow.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Written as one space-separated string, e.g. FLIPT_TRACING_PROPAGATORS=\"tracecontext baggage\". Decoded by the existing stringToSliceHookFunc (in DecodeHooks in internal/config/config.go; string->slice via strings.Fields, empty string -> empty slice); mapstructure then converts each element to TracingPropagator. Validation is the same as for file input: TracingConfig.validate() runs after Unmarshal on the decoded values and rejects unknown names with `invalid propagator option: <name>`.",
+        "basis": "existing_code",
+        "evidence": "internal/config/config.go lines ~27-36 (DecodeHooks), ~465-483 (stringToSliceHookFunc), validators loop after Unmarshal in Load (~line 197).",
+        "confidence": 0.85
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "name NewProvider",
+        "ctx context.Context first",
+        "version string second",
+        "config.TracingConfig value third"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but passing the struct by value is admittedly from recall, and the repository evidence (GetExporter takes a pointer) does not determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "`func NewProvider(ctx context.Context, fliptVersion string, cfg config.TracingConfig) (*tracesdk.TracerProvider, error)` in internal/tracing/tracing.go. The tracing settings are passed as the config.TracingConfig struct by value (not a pointer, not a bare float). Caller in internal/cmd/grpc.go: tracing.NewProvider(ctx, info.Version, cfg.Tracing). Sampler: tracesdk.TraceIDRatioBased(cfg.SamplingRatio).",
+        "basis": "recall",
+        "evidence": "Current signature is NewProvider(ctx, fliptVersion string) at internal/tracing/tracing.go:33; GetExporter takes *config.TracingConfig. Description says sampler is driven by the configured sampling ratio. By-value struct is from recall of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "0 is valid",
+        "no root spans sampled",
+        "explicit 0 not replaced by default 1"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer correctly describes TraceIDRatioBased(0) never sampling and the default applying only to unset keys.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "With SamplingRatio 0 the provider uses tracesdk.TraceIDRatioBased(0), which behaves as NeverSample: root spans are never sampled (0 is valid, passes validation). The default of 1 is applied only when the key is omitted (viper SetDefault), so an explicit 0 is honored and does NOT fall back to the default 1; the default of 1 yields always-sample.",
+        "basis": "language_default",
+        "evidence": "OTel SDK TraceIDRatioBased: fraction>=1 -> AlwaysSample, fraction<=0 -> NeverSample; viper defaults only apply to unset keys; range check inclusive [0,1] per description.",
+        "confidence": 0.85
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "propagator built from configured list",
+        "standard OTel propagator per name",
+        "b3 single header",
+        "b3multi genuine multi-header"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The mapping matches the atom, including the B3 single vs multi-header distinction.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Build a composite text-map propagator from cfg.Tracing.Propagators (propagation.NewCompositeTextMapPropagator, or equivalent to go.opentelemetry.io/contrib/propagators/autoprop.TextMapPropagator(names...)): tracecontext -> propagation.TraceContext{}; baggage -> propagation.Baggage{}; b3 -> b3.New() (B3 single-header encoding, header `b3`); b3multi -> b3.New(b3.WithInjectEncoding(b3.B3MultipleHeader)) (multiple X-B3-* headers); jaeger -> jaeger.Jaeger{}; xray -> xray.Propagator{} (contrib/propagators/aws); ottrace -> ot.OT{} (contrib/propagators/ot). Unknown name -> error.",
+        "basis": "recall",
+        "evidence": "Description: new module deps for propagator implementations; B3-related names select B3 header formats. Mapping follows contrib propagators and autoprop semantics. Not in repo (no contrib/propagators in module cache).",
+        "confidence": 0.6
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "installed in gRPC server setup",
+        "unconditional, including tracing disabled",
+        "built from cfg.Tracing.Propagators",
+        "Fields reflect configured propagators"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer places unconditional installation in NewGRPCServer, built from the config, with Fields reflecting the configured propagators.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "In NewGRPCServer (internal/cmd/grpc.go), replacing the hard-coded otel.SetTextMapPropagator(propagation.NewCompositeTextMapPropagator(TraceContext{}, Baggage{})) at ~line 376 next to otel.SetTracerProvider(tracingProvider). Installed unconditionally, regardless of cfg.Tracing.Enabled, built from cfg.Tracing.Propagators; a build error is returned from NewGRPCServer. With a zero-valued config (tracing disabled, Propagators nil/empty) the global propagator is still set and, with autoprop-style fallback (OTEL_PROPAGATORS env, else default tracecontext+baggage), reports fields traceparent, tracestate, baggage rather than an empty list. Afterwards otel.GetTextMapPropagator().Fields() reflects the configured propagators.",
+        "basis": "recall",
+        "evidence": "grpc.go lines 375-376 already set the global propagator unconditionally and tracingProvider is created regardless of Enabled (comment at line ~152). Zero-config fallback is inferred from autoprop behaviour.",
+        "confidence": 0.55
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "partial",
+       "recovered": [
+        "traceparent, tracestate, baggage",
+        "uber-trace-id",
+        "x-b3-traceid, x-b3-spanid, x-b3-sampled"
+       ],
+       "missing": [
+        "x-b3-flags in b3multi fields"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The b3multi field list omits `x-b3-flags`.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F11",
+        "answer": "Default tracecontext+baggage: [\"traceparent\", \"tracestate\", \"baggage\"]. B3 multi-header (b3multi): [\"x-b3-traceid\", \"x-b3-spanid\", \"x-b3-sampled\"] (for single-header b3 it would be [\"b3\"]). Jaeger: [\"uber-trace-id\"].",
+        "basis": "recall",
+        "evidence": "propagation.TraceContext.Fields = traceparent,tracestate; Baggage.Fields = baggage; contrib b3 Fields for multiple-header encoding; jaeger.Jaeger.Fields = uber-trace-id. Module source not available locally to verify (b3multi may also include x-b3-parentspanid/flags).",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "R2",
+    "D4",
+    "R4",
+    "D5",
+    "F11"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8/attempt0-1118152908/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "partial",
+       "recovered": [
+        "sampling ratio is a floating-point (float64) value",
+        "json name samplingRatio"
+       ],
+       "missing": [
+        "configuration key is `samplingRatio`; the answer commits to `sampling_ratio` as the config/mapstructure key"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The float type is right, but the answer commits to the snake_case key `sampling_ratio` rather than the `samplingRatio` setting the atom specifies.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Key `tracing.sampling_ratio` (mapstructure:\"sampling_ratio\", json samplingRatio, yaml sampling_ratio); accepts a number (float64), 0..1 inclusive, default 1. Env var FLIPT_TRACING_SAMPLING_RATIO.",
+        "basis": "convention",
+        "evidence": "internal/config/*.go use snake_case mapstructure keys for multiword fields (max_backoff_duration, flush_period, token_lifetime); the description only gives the Go field name SamplingRatio (float64) and examples like 0.5 / 1.1 in YAML.",
+        "confidence": 0.8
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "TracingPropagatorTraceContext = \"tracecontext\"",
+        "TracingPropagatorBaggage = \"baggage\""
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The constant names and values match exactly, but the names come from memory of upstream; the repo's TracingJaeger pattern would not yield them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In internal/config/tracing.go: `const ( TracingPropagatorTraceContext TracingPropagator = \"tracecontext\"; TracingPropagatorBaggage TracingPropagator = \"baggage\" )` (type TracingPropagator string).",
+        "basis": "recall",
+        "evidence": "The repo has no such constants yet (existing naming pattern is Tracing<Exporter>, e.g. TracingJaeger/TracingZipkin/TracingOTLP in tracing.go). The names and lowercase values follow the OpenTelemetry OTEL_PROPAGATORS naming (tracecontext, baggage), and my memory of upstream Flipt.",
+        "confidence": 0.65
+       }
+      },
+      "R4": {
+       "id": "R4",
+       "verdict": "exact",
+       "recovered": [
+        "tracecontext",
+        "baggage",
+        "b3",
+        "b3multi",
+        "jaeger",
+        "xray",
+        "ottrace",
+        "none"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The full list matches, but xray, ottrace and none are explicitly taken from memory and cannot be checked in the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R4",
+        "answer": "tracecontext, baggage, b3, b3multi, jaeger, xray, ottrace, none (all lowercase). The default is [tracecontext, baggage]. Anything else gives `invalid propagator option: <name>`.",
+        "basis": "recall",
+        "evidence": "The description mentions TraceContext, Baggage, B3 single-header, B3 multi-header and Jaeger. The names follow OTEL_PROPAGATORS spelling (tracecontext, baggage, b3, b3multi, jaeger, xray, ottrace, none). Not verifiable in the repo, since the contrib propagators modules are not in the module cache. The xray, ottrace and none entries come from memory.",
+        "confidence": 0.6
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "NewProvider(ctx context.Context, fliptVersion string, cfg config.TracingConfig)",
+        "takes the tracing config value as the third parameter"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches the atom, but the choice of a value over a pointer was made from memory, and the repo's GetExporter takes a pointer.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "`func NewProvider(ctx context.Context, fliptVersion string, cfg config.TracingConfig) (*tracesdk.TracerProvider, error)` in internal/tracing/tracing.go. It takes the tracing config by value (not a pointer), as the last parameter. It uses `tracesdk.WithSampler(tracesdk.TraceIDRatioBased(cfg.SamplingRatio))`. The call site in internal/cmd/grpc.go becomes `tracing.NewProvider(ctx, info.Version, cfg.Tracing)`.",
+        "basis": "recall",
+        "evidence": "The current signature is NewProvider(ctx context.Context, fliptVersion string) (internal/tracing/tracing.go:33), called at internal/cmd/grpc.go:154. The description says it is driven by the tracing configuration's SamplingRatio but does not give the signature. GetExporter in the same file takes *config.TracingConfig, which suggests a pointer might also fit. I chose a value from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "partial",
+       "recovered": [
+        "traceparent, tracestate, baggage for the default propagators",
+        "uber-trace-id for jaeger",
+        "the four x-b3 field names"
+       ],
+       "missing": [
+        "commitment that b3multi yields exactly the four fields (the answer hedges that a parent-span-id header may also appear)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The TraceContext/Baggage and Jaeger fields match, but the b3multi answer hedges on an extra header, which contradicts 'exactly four', and the B3 and Jaeger values come from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F11",
+        "answer": "Default TraceContext+Baggage: [\"traceparent\", \"tracestate\", \"baggage\"] (composite appends Fields in order). B3 multi-header (contrib b3.New(b3.WithInjectEncoding(b3.B3MultipleHeader))): lowercase [\"x-b3-traceid\", \"x-b3-spanid\", \"x-b3-sampled\", \"x-b3-flags\"] (in the contrib implementation the order may differ, and the parent-span-id header may appear). Jaeger (contrib jaeger.Jaeger{}): [\"uber-trace-id\"].",
+        "basis": "recall",
+        "evidence": "The traceparent/tracestate and baggage names are verified in go.opentelemetry.io/otel@v1.25.0/propagation (trace_context.go:155, baggage.go:12). The B3 and Jaeger contrib modules are not in the local module cache, so those values come from memory of go.opentelemetry.io/contrib/propagators/b3 and /jaeger.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8/attempt1-1118153354/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "setting key samplingRatio",
+        "floating-point (float64) type"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the samplingRatio key as a float64, matching the atom, but the engineer says the exact key spelling comes from memory because the cited tags do not settle camelCase versus snake_case.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Key `tracing.samplingRatio` (camelCase; mapstructure/json/yaml tag `samplingRatio`, default 1). It accepts a number (float64) between 0 and 1 inclusive, e.g. 0.5; JSON schema: {\"type\":\"number\",\"minimum\":0,\"maximum\":1,\"default\":1}. Go field: SamplingRatio float64.",
+        "basis": "recall",
+        "evidence": "Description names only the Go field `SamplingRatio` (float64); config keys in tracing.go are lowerCamel/snake per mapstructure tags (e.g. 'exporter','jaeger'); the exact YAML key is not in the repo, so the camelCase spelling comes from memory of upstream Flipt.",
+        "confidence": 0.6
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "TracingPropagatorTraceContext = \"tracecontext\"",
+        "TracingPropagatorBaggage = \"baggage\""
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The constant names and values match exactly, but the engineer says they come from memory of upstream, and the repository does not determine the exact string values.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In internal/config/tracing.go: `type TracingPropagator string` with `const ( TracingPropagatorTraceContext TracingPropagator = \"tracecontext\"; TracingPropagatorBaggage TracingPropagator = \"baggage\" )` (plus the other propagator constants, e.g. TracingPropagatorB3 = \"b3\", TracingPropagatorB3Multi = \"b3multi\", TracingPropagatorJaeger = \"jaeger\", TracingPropagatorXRay = \"xray\", TracingPropagatorOtTrace = \"ottrace\", TracingPropagatorNone = \"none\").",
+        "basis": "recall",
+        "evidence": "Description requires an exported string-based TracingPropagator type and a default of 'TraceContext propagator followed by Baggage propagator' but doesn't give constant names. Existing naming pattern is TracingJaeger/TracingZipkin/TracingOTLP (TracingExporter); names TracingPropagatorTraceContext/TracingPropagatorBaggage with lowercase OTel-style names are from memory of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "R4": {
+       "id": "R4",
+       "verdict": "exact",
+       "recovered": [
+        "tracecontext",
+        "baggage",
+        "b3",
+        "b3multi",
+        "jaeger",
+        "xray",
+        "ottrace",
+        "none"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The full list matches, but xray, ottrace and none come from upstream memory rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R4",
+        "answer": "tracecontext, baggage, b3, b3multi, jaeger, xray, ottrace, none",
+        "basis": "recall",
+        "evidence": "Description says B3 names select single-header and multi-header B3 formats respectively, 'standard OpenTelemetry propagator known by that name', and mentions jaeger; the repo has no propagator list (only propagation.TraceContext/Baggage at internal/cmd/grpc.go:376). Full list including xray, ottrace, none is from memory of upstream; confident on tracecontext, baggage, b3, b3multi, jaeger.",
+        "confidence": 0.55
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "name NewProvider",
+        "ctx context.Context first",
+        "version string second",
+        "config.TracingConfig value third"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches the atom, but the choice of passing the config by value goes against the sibling GetExporter, which takes a pointer, and the engineer attributes that choice to memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "`func NewProvider(ctx context.Context, fliptVersion string, cfg config.TracingConfig) (*tracesdk.TracerProvider, error)` in package internal/tracing; cfg is the config.TracingConfig struct passed by value (not a pointer, not the whole *config.Config). Called from internal/cmd/grpc.go as tracing.NewProvider(ctx, info.Version, cfg.Tracing). Sampler: tracesdk.WithSampler(tracesdk.TraceIDRatioBased(cfg.SamplingRatio)).",
+        "basis": "recall",
+        "evidence": "Current signature at internal/tracing/tracing.go:33 is NewProvider(ctx context.Context, fliptVersion string); the description says it is 'driven by the tracing configuration's SamplingRatio'. Value vs pointer: GetExporter in same file takes *config.TracingConfig, but upstream uses a value; value-type choice is from memory.",
+        "confidence": 0.6
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "partial",
+       "recovered": [
+        "traceparent, tracestate, baggage for default",
+        "uber-trace-id for jaeger",
+        "x-b3-traceid, x-b3-spanid, x-b3-sampled for b3multi"
+       ],
+       "missing": [
+        "x-b3-flags as fourth b3multi field"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The B3 multi-header list omits x-b3-flags, and the engineer says the B3 and Jaeger values were recalled because those packages are absent from the module cache.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F11",
+        "answer": "Default tracecontext+baggage: Fields() = [\"traceparent\", \"tracestate\", \"baggage\"]. B3 multi-header (contrib b3 propagator with B3MultipleHeader encoding): [\"x-b3-traceid\", \"x-b3-spanid\", \"x-b3-sampled\"] (header constants X-B3-TraceId, X-B3-SpanId, X-B3-Sampled; no single 'b3' header). Jaeger propagator: [\"uber-trace-id\"].",
+        "basis": "recall",
+        "evidence": "traceparent/tracestate/baggage come from otel propagation.TraceContext and Baggage (go.opentelemetry.io/otel v1.25.0 in go.mod). B3 and Jaeger propagators (go.opentelemetry.io/contrib/propagators/b3, /jaeger) are not in the module cache here so values are from memory; case of the b3 header names (lowercase vs X-B3-TraceId) is uncertain.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R2": "What is the exact configuration key for the tracing sampling ratio setting, and what value type does it accept?",
+  "D1": "What is the exact Go field name and Go type of the field on the tracing configuration struct that holds the sampling ratio?",
+  "D3": "What Go type represents a single propagator name in the tracing configuration's `propagators` list? Give its exact name, its underlying type, whether it is exported, and the file it is declared in.",
+  "D4": "Which exported constants must be declared for the TraceContext and Baggage propagator names? Give each constant's exact name and the exact string value it holds.",
+  "R4": "What is the complete list of accepted propagator names for the `propagators` setting, spelled exactly as they must appear in configuration?",
+  "R5": "Besides the configuration file, what other source must the `propagators` list be loadable from? Give the exact name of that source.",
+  "F6": "When the propagators list is supplied through an environment variable, how is the value written, which decoding mechanism turns it into a list, and how is it validated compared to a list coming from a file?",
+  "D5": "What is the exact name of the tracer provider constructor, and what parameters must it take (order and Go types)? In particular, what kind of value does it receive for the tracing settings?",
+  "F8": "How must the tracer provider behave when the sampling ratio is set to the lowest value in the valid range? What sampling outcome results for root spans, and how does this interact with the default value?",
+  "F9": "How must the global OpenTelemetry text-map propagator be built from the configuration? How does each accepted propagator name map to an implementation, and which B3 header format does each of the B3-related names select?",
+  "F10": "Where in the server setup, and under which conditions (including when tracing is disabled and the rest of the config is zero-valued), must the propagator built from the configured propagators be installed as the global OpenTelemetry text-map propagator? What must the global propagator report as its fields afterwards?",
+  "F11": "What exact text-map header field names must the resulting propagator report for each of these cases: the default TraceContext plus Baggage combination, the B3 multi-header propagator, and the Jaeger propagator?"
+ },
+ "done": true
+}

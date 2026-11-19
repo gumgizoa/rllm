@@ -1,0 +1,1131 @@
+{
+ "instance_id": "instance_internetarchive__openlibrary-5fb312632097be7e9ac6ab657964af115224d15d-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+ "candidates": [
+  "D1",
+  "D2",
+  "D3",
+  "D4",
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F7"
+ ],
+ "hidden": [
+  "D2",
+  "D3",
+  "D4",
+  "F4",
+  "F5",
+  "F7"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "derived": [
+    "D1",
+    "F2",
+    "F3"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-5fb312632097be7e9ac6ab657964af115224d15d-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4/attempt0-1118135054/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "class WikidataEntity",
+        "statements: dict[str, list[dict]]",
+        "sitelinks: dict[str, dict]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both annotations match, but the statements type is recalled from upstream and contradicts the repo's dict[str, dict].",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Class `WikidataEntity` (dataclass in openlibrary/core/wikidata.py). Attributes: `statements: dict[str, list[dict]]` (property id -> list of statement dicts) and `sitelinks: dict[str, dict]` (wiki key like 'enwiki' -> dict containing at least 'url'). Other existing fields unchanged (id, type, labels, descriptions, aliases, _updated).",
+        "basis": "existing_code",
+        "evidence": "openlibrary/core/wikidata.py already defines @dataclass WikidataEntity with `statements: dict[str, dict]` and `sitelinks: dict[str, dict]`; the name and sitelinks type are existing. Because values are iterated per property as a list of statements, I would tighten statements to dict[str, list[dict]] (recalled from the later upstream form); the repo currently has dict[str, dict], so that part is uncertain.",
+        "confidence": 0.55
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "language: str = 'en' parameter",
+        "return type tuple[str, str] | None"
+       ],
+       "missing": [
+        "method name _get_wikipedia_link (leading underscore)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the method name lacks the required leading underscore, and the tuple return comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "def get_wikipedia_link(self, language: str = 'en') -> tuple[str, str] | None  (method on WikidataEntity). Returns (url, language_code_actually_used).",
+        "basis": "recall",
+        "evidence": "No such method exists in the repo (grep). Name/signature follow the description (lookup for a language, default param) and the existing get_description(self, language: str = 'en') convention; tuple return of (url, language) is from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "property_id: str parameter",
+        "return type list[str]"
+       ],
+       "missing": [
+        "method name _get_statement_values (leading underscore)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The parameter and return type match, but the name lacks the leading underscore, and the name was recalled.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "def get_statement_values(self, property_id: str) -> list[str]  (method on WikidataEntity).",
+        "basis": "recall",
+        "evidence": "Not present in repo. Name from memory of upstream; param name property_id and list[str] return consistent with description ('values recorded for a given Wikidata property'; property ids like 'P1960').",
+        "confidence": 0.45
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "name get_external_profiles",
+        "on WikidataEntity in openlibrary/core/wikidata.py",
+        "language: str parameter",
+        "returns list[dict]"
+       ],
+       "missing": [
+        "default language='en'"
+       ],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The name, location and return type are correct, but the answer explicitly says language has no default, contradicting = 'en'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "WikidataEntity.get_external_profiles(self, language: str) -> list[dict] in openlibrary/core/wikidata.py (no default for language). Returns list of profile dicts each with url, icon_url, label.",
+        "basis": "recall",
+        "evidence": "Description says profile dicts with url/icon_url/label and an 'external profiles' method; core/wikidata.py holds WikidataEntity; template infobox.html already calls page.wikidata(...) and get_description(i18n.get_locale()), so language is passed in similarly. Exact name partly from memory.",
+        "confidence": 0.45
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "return (url, lang) when f'{lang}wiki' exists",
+        "fallback to enwiki returning (url, 'en')",
+        "return None otherwise",
+        "url read from 'url' field"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The rule matches fully, but the tuple return form is admittedly recalled rather than derived from the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "requested_site = f'{language}wiki'. If requested_site in self.sitelinks: return (self.sitelinks[requested_site]['url'], language). Else fall back to English: if 'enwiki' in self.sitelinks return (self.sitelinks['enwiki']['url'], 'en'). Otherwise return None. URL is read directly from the 'url' field, never built from title.",
+        "basis": "visible_spec",
+        "evidence": "Requirements: mapping key f'{lang}wiki' -> dict with 'url', read directly from 'url'. English fallback mirrors get_description (falls back to 'en'). Tuple form is recalled.",
+        "confidence": 0.6
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "statement['value']['content'] path",
+        "original order",
+        "skip entries missing value/content",
+        "empty list when property absent"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "Matches the atom, and it follows naturally from the REST API statement format referenced in wikidata.py.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "For each statement in self.statements.get(property_id, []): take statement['value']['content'], only if statement has 'value' and that has 'content' (entries missing these are skipped silently, no error). Values returned in original statement order as a list; if property not present, return an empty list [].",
+        "basis": "recall",
+        "evidence": "Wikidata REST API statement format is {'value': {'type': 'value', 'content': ...}} (docs link in wikidata.py). Skip/empty-list behavior is the natural fail-soft choice and matches memory of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "url from wikipedia link lookup",
+        "label 'Wikipedia'"
+       ],
+       "missing": [
+        "icon path /static/images/identifier_icons/wikipedia.svg"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The icon path uses /static/images/identifiers/ instead of identifier_icons.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "url comes from get_wikipedia_link(language) (the first element of the returned tuple). Dict: {'url': url, 'icon_url': '/static/images/identifiers/wikipedia.svg', 'label': 'Wikipedia'}. If no link is found, no Wikipedia profile is included (None/omitted).",
+        "basis": "recall",
+        "evidence": "Description requires url/icon_url/label keys; url from the Wikipedia link lookup. Exact icon path and label are from memory; repo has no existing wikipedia icon (find static -iname '*wiki*' empty) and identifier icons dir does not exist yet, so path is a guess following /static/images/identifiers/ convention. Label may be 'Wikipedia' or include the language.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "url https://www.wikidata.org/wiki/{self.id}",
+        "label 'Wikidata'"
+       ],
+       "missing": [
+        "icon path /static/images/identifier_icons/wikidata.svg"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The URL and label are correct, but the icon directory is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "{'url': f'https://www.wikidata.org/wiki/{self.id}', 'icon_url': '/static/images/identifiers/wikidata.svg', 'label': 'Wikidata'}",
+        "basis": "recall",
+        "evidence": "URL format matches author/identifiers.yml entry for wikidata (https://www.wikidata.org/wiki/@@@) with self.id (e.g. Q42). Icon path and label from memory/convention.",
+        "confidence": 0.55
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "Wikipedia + Wikidata profiles",
+        "one Google Scholar entry per P1960 value",
+        "multiple values yield multiple entries"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The combination and P1960 are correct, but the property id comes from outside knowledge not traced to the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Returns a list: the Wikipedia profile (if a link exists), then the Wikidata profile (always), then one Google Scholar profile for every value of property P1960 (Google Scholar author ID) from get_statement_values('P1960'); multiple values yield multiple profile dicts, one each, in order. Order: [wikipedia, wikidata, *google_scholar].",
+        "basis": "recall",
+        "evidence": "Description: Wikipedia + Wikidata profiles and Google Scholar profiles (plural, 'entries'); P1960 is the Wikidata property for Google Scholar author ID (not in repo; from knowledge/recall).",
+        "confidence": 0.55
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "partial",
+       "recovered": [
+        "url https://scholar.google.com/citations?user= + value",
+        "label 'Google Scholar'"
+       ],
+       "missing": [
+        "icon path /static/images/identifier_icons/google_scholar.svg"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The URL and label match, but the icon path uses the wrong directory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "For each identifier value: {'url': f'https://scholar.google.com/citations?user={value}', 'icon_url': '/static/images/identifiers/google_scholar.svg', 'label': 'Google Scholar'}",
+        "basis": "recall",
+        "evidence": "Description requires url/icon_url/label dict for Google Scholar; Scholar profile URL format https://scholar.google.com/citations?user=ID is the public format. Icon path and label from convention/memory; no existing icon in repo.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-5fb312632097be7e9ac6ab657964af115224d15d-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4/attempt1-1118135529/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "statements: dict[str, list[dict]]",
+        "sitelinks: dict[str, dict]"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Both annotations match, and the answer derives them from the existing code and the API's list-per-property shape.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Class `WikidataEntity` (openlibrary/core/wikidata.py, existing @dataclass). Attributes: `statements: dict[str, list[dict]]` (property id -> list of statement dicts; claim data) and `sitelinks: dict[str, dict]` (wiki key like 'enwiki' -> dict with at least 'url'). Other existing fields id, type, labels, descriptions, aliases, _updated stay.",
+        "basis": "existing_code",
+        "evidence": "core/wikidata.py currently has `statements: dict[str, dict]` and `sitelinks: dict[str, dict]`; the Wikidata REST API returns a list of statements per property, so the statements annotation is likely refined to dict[str, list[dict]]. sitelinks annotation exists unchanged.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "language: str = 'en' parameter",
+        "return type tuple[str, str] | None"
+       ],
+       "missing": [
+        "exact method name _get_wikipedia_link (leading underscore)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the name omits the leading underscore, and the tuple type is admittedly partly recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`def get_wikipedia_link(self, language: str = 'en') -> tuple[str, str] | None:` on WikidataEntity; returns (url, language_code).",
+        "basis": "recall",
+        "evidence": "Spec says lookup by f'{lang}wiki' reading 'url'; existing get_description(self, language: str = 'en') -> str | None gives the signature convention. Tuple return (url, lang) needed because of fallback to English; the exact tuple type is partly recall.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "property_id: str parameter",
+        "return type list[str]"
+       ],
+       "missing": [
+        "exact method name _get_statement_values (leading underscore)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the name lacks the leading underscore and was partly recalled.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "`def get_statement_values(self, property_id: str) -> list[str]:` on WikidataEntity.",
+        "basis": "recall",
+        "evidence": "No existing method; name and signature inferred from the question wording ('values recorded for a given Wikidata property', parameter id) and the statements attribute; name partly recall.",
+        "confidence": 0.45
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "name get_external_profiles",
+        "class WikidataEntity in openlibrary/core/wikidata.py",
+        "returns list[dict]"
+       ],
+       "missing": [
+        "default value 'en' for language"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer explicitly omits the 'en' default required by the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "`def get_external_profiles(self, language: str) -> list[dict]:` on class WikidataEntity in openlibrary/core/wikidata.py (language is the user's locale code, e.g. i18n.get_locale()). Returns list of profile dicts with url, icon_url, label.",
+        "basis": "recall",
+        "evidence": "infobox.html calls wikidata.get_description(i18n.get_locale()), so the template would call wikidata.get_external_profiles(i18n.get_locale()). Name from question wording 'external profiles'; no default for language is a guess.",
+        "confidence": 0.5
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "lookup f'{lang}wiki' returning (url, lang)",
+        "fallback to enwiki returning (url, 'en')",
+        "None otherwise"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The rule fully matches the atom and follows from the spec and the existing English-fallback convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Look up key f'{language}wiki' in self.sitelinks. If present, return (self.sitelinks[f'{language}wiki']['url'], language) - the url read directly from the 'url' field, not built from a title. If missing, fall back to 'enwiki': if present return (self.sitelinks['enwiki']['url'], 'en'). If neither exists return None.",
+        "basis": "visible_spec",
+        "evidence": "Requirements: read the URL from the 'url' field of the matching entry; get_description in the same class falls back to 'en'. Return shape (url, lang) is an inference.",
+        "confidence": 0.65
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "path statement['value']['content']",
+        "list order preserved",
+        "skip entries missing value/content",
+        "empty list if absent"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The extraction rule matches exactly and follows naturally from the statement format.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "If property_id in self.statements, return [statement['value']['content'] for statement in self.statements[property_id] if 'value' in statement and 'content' in statement['value']] - i.e. path statement -> 'value' -> 'content', in original list order, entries lacking 'value' or 'content' are skipped silently. If the property is not present return [] (empty list).",
+        "basis": "convention",
+        "evidence": "Wikidata REST API statement format: {'property':..., 'value': {'type': 'value', 'content': ...}}; the 'value' entry is absent for novalue/somevalue statements.",
+        "confidence": 0.7
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "url from wikipedia link method",
+        "label 'Wikipedia'"
+       ],
+       "missing": [
+        "icon path /static/images/identifier_icons/wikipedia.svg"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The icon path uses 'identifiers' instead of 'identifier_icons', which the answer admits is a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Wikipedia profile built from get_wikipedia_link(language): if it returns None there is no Wikipedia profile. Otherwise {'url': <url from the sitelink 'url' field>, 'icon_url': '/static/images/identifiers/wikipedia.svg', 'label': 'Wikipedia'}.",
+        "basis": "recall",
+        "evidence": "Spec: profile dict has url, icon_url, label; no icons in static/images currently; path convention /static/images/identifiers/ is a guess.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "label 'Wikidata'"
+       ],
+       "missing": [
+        "url https://www.wikidata.org/wiki/{id} (www missing)",
+        "icon /static/images/identifier_icons/wikidata.svg"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both the URL and the icon path differ from the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "{'url': f'https://wikidata.org/wiki/{self.id}', 'icon_url': '/static/images/identifiers/wikidata.svg', 'label': 'Wikidata'}",
+        "basis": "recall",
+        "evidence": "Spec only says url, icon_url, label keys; existing infobox/view templates refer to the wikidata remote id. Exact values from memory/convention.",
+        "confidence": 0.4
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "combination of Wikipedia, Wikidata and Google Scholar profiles",
+        "property P1960",
+        "one entry per value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches, but P1960 comes from external knowledge rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "get_external_profiles returns, in order: the Wikipedia profile (only if a Wikipedia link was found, with English fallback), then the Wikidata profile (always), then Google Scholar profiles - one per identifier value from get_statement_values('P1960') (Google Scholar author ID property); multiple values each yield a separate profile (all values included, not just the first).",
+        "basis": "recall",
+        "evidence": "P1960 is the Wikidata 'Google Scholar author ID' property; spec says Google Scholar profile entries (plural) are dicts, implying a list.",
+        "confidence": 0.6
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "partial",
+       "recovered": [
+        "url https://scholar.google.com/citations?user= + value",
+        "label 'Google Scholar'"
+       ],
+       "missing": [
+        "icon /static/images/identifier_icons/google_scholar.svg"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The URL and label match, but the icon path is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "For each id in get_statement_values('P1960'): {'url': f'https://scholar.google.com/citations?user={id}', 'icon_url': '/static/images/identifiers/google_scholar.svg', 'label': 'Google Scholar'}",
+        "basis": "recall",
+        "evidence": "Google Scholar author profile URL format is citations?user=<id>; icon path follows same guessed convention as the other profiles.",
+        "confidence": 0.45
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D2",
+    "D3",
+    "D4",
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "derived": [
+    "F6"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_internetarchive__openlibrary-5fb312632097be7e9ac6ab657964af115224d15d-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4/attempt0-1118152408/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "parameter language: str = 'en'",
+        "return type tuple[str, str] | None",
+        "method on WikidataEntity"
+       ],
+       "missing": [
+        "exact name _get_wikipedia_link (leading underscore)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature matches, but the answer names the method get_wikipedia_link instead of _get_wikipedia_link.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "WikidataEntity.get_wikipedia_link(self, language: str = 'en') -> tuple[str, str] | None",
+        "basis": "convention",
+        "evidence": "Existing get_description(self, language: str = 'en') in openlibrary/core/wikidata.py uses 'language' param with default 'en'; description says returns (url, lang) or None. Name follows get_* convention.",
+        "confidence": 0.6
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "parameter property_id: str",
+        "return type list[str]",
+        "method on WikidataEntity"
+       ],
+       "missing": [
+        "exact name _get_statement_values (leading underscore)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The parameter and return types match, but the name lacks the leading underscore.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "WikidataEntity.get_statement_values(self, property_id: str) -> list[str]",
+        "basis": "convention",
+        "evidence": "Description says 'statement values method' and 'for the given property id'; returns list of strings. get_* naming as in get_description.",
+        "confidence": 0.6
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "none",
+       "recovered": [
+        "class WikidataEntity in openlibrary/core/wikidata.py",
+        "returns list[dict]"
+       ],
+       "missing": [
+        "name get_external_profiles",
+        "parameter language: str = 'en'"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives a different method name (get_profiles_to_render) with no language parameter, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "WikidataEntity.get_profiles_to_render(self) -> list[dict] in openlibrary/core/wikidata.py (no params besides self; Wikipedia link fetched for the current locale language via get_wikipedia_link, defaulting to en)",
+        "basis": "recall",
+        "evidence": "No existing profile method in the repo; name from memory of upstream, signature guessed. Description only says 'external profiles' with dicts having url/icon_url/label.",
+        "confidence": 0.4
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "url from wikipedia link method",
+        "label 'Wikipedia'",
+        "icon /static/images/identifier_icons/wikipedia.svg"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The values match, but the icon path and label are admittedly taken from upstream memory with no repository basis.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Wikipedia profile: {'url': <url from get_wikipedia_link(...)[0], i.e. sitelinks[f'{lang}wiki']['url'] (falls back to enwiki)>, 'icon_url': '/static/images/identifier_icons/wikipedia.svg', 'label': 'Wikipedia'}. Included only if a link exists (get_wikipedia_link not None).",
+        "basis": "recall",
+        "evidence": "Visible spec: url comes directly from sitelink 'url' field. Icon path and label are not in repo (no static/images/identifier_icons dir exists, no icon_url usages); values guessed from upstream memory.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "url https://www.wikidata.org/wiki/{self.id}",
+        "label 'Wikidata'",
+        "icon /static/images/identifier_icons/wikidata.svg"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All values match, but the icon path and label come from recall rather than the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Wikidata profile: {'url': f'https://www.wikidata.org/wiki/{self.id}', 'icon_url': '/static/images/identifier_icons/wikidata.svg', 'label': 'Wikidata'}",
+        "basis": "recall",
+        "evidence": "Repo uses https://www.wikidata.org/ in WIKIDATA_API_URL and team.json uses https://www.wikidata.org/wiki/Q...; icon path/label guessed from upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "combines Wikipedia, Wikidata and Google Scholar profiles",
+        "P1960 property",
+        "one entry per value"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the combination and the per-value handling of P1960, which is the public Wikidata property for Google Scholar author IDs, so it follows from the description naming Google Scholar.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Returns a combined list: first the Wikipedia profile (only if get_wikipedia_link returns non-None), then the Wikidata profile (always), then one Google Scholar profile per value of Wikidata property P1960 (Google Scholar author ID) from get_statement_values('P1960'); multiple values each yield their own profile dict, in order.",
+        "basis": "recall",
+        "evidence": "Description: 'identifiers for external services like Google Scholar'; P1960 is the Wikidata property for Google Scholar author ID. Ordering and conditional inclusion are guessed.",
+        "confidence": 0.5
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "url https://scholar.google.com/citations?user= + value",
+        "icon /static/images/identifier_icons/google_scholar.svg",
+        "label 'Google Scholar'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The values match, but the icon path and label were guessed from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "For each id value: {'url': f'https://scholar.google.com/citations?user={id}', 'icon_url': '/static/images/identifier_icons/google_scholar.svg', 'label': 'Google Scholar'}",
+        "basis": "recall",
+        "evidence": "Google Scholar profile URLs have form https://scholar.google.com/citations?user=ID (external knowledge); icon path and label guessed from upstream memory; no icons exist in repo.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_internetarchive__openlibrary-5fb312632097be7e9ac6ab657964af115224d15d-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4/attempt1-1118152824/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "method name _get_wikipedia_link",
+        "param language: str = 'en'",
+        "return type tuple[str, str] | None"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches exactly, but the private method name comes from recall and is not determined by repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "WikidataEntity._get_wikipedia_link(self, language: str = 'en') -> tuple[str, str] | None  (in openlibrary/core/wikidata.py). Returns (sitelinks[f'{language}wiki']['url'], language) if present, else (sitelinks['enwiki']['url'], 'en') if present, else None.",
+        "basis": "recall",
+        "evidence": "Description specifies behaviour (url, lang) / (url,'en') / None and the requested-language param; the exact private name and param name are not in the repo (no existing method). Naming follows get_description(self, language: str = 'en') in the same class.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "method name _get_statement_values",
+        "param property_id: str",
+        "return list[str]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches exactly, but the evidence admits the exact name is not in the repo, so it rests on recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "WikidataEntity._get_statement_values(self, property_id: str) -> list[str]  -- returns [s['value']['content'] for s in self.statements.get(property_id, []) if 'value' in s and 'content' in s['value']]",
+        "basis": "recall",
+        "evidence": "Description: 'statement values method' takes the property id, returns list of strings, skipping entries missing value/content, [] if absent. Exact name is not in the repo.",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "WikidataEntity.get_external_profiles",
+        "openlibrary/core/wikidata.py",
+        "language: str = 'en'",
+        "returns list[dict]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The method, file, params and return type match, but the evidence says the name and return type are not given in the description, so they come from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "WikidataEntity.get_external_profiles(self, language: str = 'en') -> list[dict] in class WikidataEntity in openlibrary/core/wikidata.py",
+        "basis": "recall",
+        "evidence": "Only WikidataEntity in openlibrary/core/wikidata.py holds wikidata data; get_description(language='en') sets the convention for the language param. Name/return type not explicit in the description.",
+        "confidence": 0.5
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "url from _get_wikipedia_link(language)",
+        "label 'Wikipedia'"
+       ],
+       "missing": [
+        "icon path /static/images/identifier_icons/wikipedia.svg (answer gives /static/images/identifiers/wikipedia.svg)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The url source and label are correct, but the icon directory is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Built from _get_wikipedia_link(language): if it returns (url, lang), the profile is {'url': url, 'icon_url': '/static/images/identifiers/wikipedia.svg', 'label': 'Wikipedia'}; url is taken directly from the sitelink's 'url' field (falls back to English via the link method; omitted if None). Label may be translated per lang via _(...) but plain 'Wikipedia' is the value.",
+        "basis": "guess",
+        "evidence": "No identifier icon directory exists in static/images (only icons/ and top-level svgs like github.svg, twitter.svg), so the path is a guess; url source is from visible spec. Label 'Wikipedia' is the natural value.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "url https://www.wikidata.org/wiki/{self.id}",
+        "label 'Wikidata'"
+       ],
+       "missing": [
+        "icon path /static/images/identifier_icons/wikidata.svg (answer uses identifiers/)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The URL and label match, but the icon path uses the wrong directory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "{'url': f'https://www.wikidata.org/wiki/{self.id}', 'icon_url': '/static/images/identifiers/wikidata.svg', 'label': 'Wikidata'}",
+        "basis": "recall",
+        "evidence": "Wikidata entity page URL format is https://www.wikidata.org/wiki/Qxxx; self.id holds the QID (WikidataEntity.id). Icon path is a guess modelled on /static/images/... convention.",
+        "confidence": 0.5
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "combination of Wikipedia, Wikidata and Google Scholar profiles",
+        "property P1960",
+        "one entry per value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The combination and P1960 handling match, but P1960 comes from external knowledge rather than the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "get_external_profiles returns a combined list: first the Wikipedia profile (only if a wikipedia link exists for the language or English fallback), then the Wikidata profile (always), then one Google Scholar profile for each value of property P1960 (Google Scholar author ID) from _get_statement_values('P1960'); multiple values each yield their own separate profile dict, in statement order.",
+        "basis": "recall",
+        "evidence": "Description mentions Wikipedia links, Wikidata, and Google Scholar identifiers, and that the values method returns a list in order. P1960 is the Wikidata property 'Google Scholar author ID' (external knowledge, not in repo).",
+        "confidence": 0.55
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "partial",
+       "recovered": [
+        "url https://scholar.google.com/citations?user= + value",
+        "label 'Google Scholar'"
+       ],
+       "missing": [
+        "icon path /static/images/identifier_icons/google_scholar.svg (answer uses identifiers/)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The URL format and label are correct, but the icon directory is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "For each value v of P1960: {'url': f'https://scholar.google.com/citations?user={v}', 'icon_url': '/static/images/identifiers/google_scholar.svg', 'label': 'Google Scholar'}",
+        "basis": "recall",
+        "evidence": "Google Scholar profile pages are at scholar.google.com/citations?user=<id>; the icon path is modelled on the other profile icons and not present in the repo.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "D2",
+    "D3",
+    "D4",
+    "F4",
+    "F5",
+    "F7"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_internetarchive__openlibrary-5fb312632097be7e9ac6ab657964af115224d15d-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4/attempt0-1118160908/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "parameter language: str = 'en'",
+        "return type tuple[str, str] | None",
+        "on WikidataEntity"
+       ],
+       "missing": [
+        "exact method name _get_wikipedia_link (leading underscore)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The signature matches, but the answer names the method get_wikipedia_link, not the private _get_wikipedia_link.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "WikidataEntity.get_wikipedia_link(self, language: str = 'en') -> tuple[str, str] | None  (in openlibrary/core/wikidata.py). Returns (sitelinks[f'{language}wiki']['url'], language) if present, else (sitelinks['enwiki']['url'], 'en'), else None.",
+        "basis": "convention",
+        "evidence": "Existing get_description(self, language: str = 'en') -> str | None in WikidataEntity uses 'language' param with 'en' default and the same fall-back-to-English pattern; return shape (url, lang) is given by the description. Parameter name is not in the spec.",
+        "confidence": 0.6
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "partial",
+       "recovered": [
+        "parameter property_id: str",
+        "return type list[str]"
+       ],
+       "missing": [
+        "exact method name _get_statement_values (leading underscore)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The parameter and return type match, but the name lacks the leading underscore, and the engineer calls the name a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "WikidataEntity.get_statement_values(self, property_id: str) -> list[str]  (iterates self.statements.get(property_id, []), collecting statement['value']['content'] when both keys exist)",
+        "basis": "convention",
+        "evidence": "Description says 'statement-values helper' and 'property id'; Wikidata REST API terminology uses property id. Name is a guess consistent with get_description naming.",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "name get_external_profiles",
+        "class WikidataEntity",
+        "file openlibrary/core/wikidata.py",
+        "return list[dict]"
+       ],
+       "missing": [
+        "language default 'en'"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, location and return type match, but the language parameter has no 'en' default, and the evidence cites memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "WikidataEntity.get_external_profiles(self, language: str) -> list[dict]  in openlibrary/core/wikidata.py; returns [wikipedia_profile, wikidata_profile, *google_scholar_profiles] (each dict with url, icon_url, label). Wikipedia profile is omitted if get_wikipedia_link returns None.",
+        "basis": "recall",
+        "evidence": "Description only says 'new external-profiles method' returning Wikipedia and Wikidata profiles plus one per P1960 value; the class is WikidataEntity (the Author template calls page.wikidata(...).get_description(i18n.get_locale()) so language is passed from the template). Exact name/params from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "url from wikipedia link helper with language",
+        "label 'Wikipedia'"
+       ],
+       "missing": [
+        "icon /static/images/identifier_icons/wikipedia.svg"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The url source and label match, but the icon path uses 'identifiers' instead of 'identifier_icons'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "url comes from get_wikipedia_link(language)[0], i.e. sitelinks[f'{lang}wiki']['url'] (falling back to enwiki); built as {'url': url, 'icon_url': '/static/images/identifiers/wikipedia.svg', 'label': 'Wikipedia'}  (label could be language-suffixed but plain 'Wikipedia' is my choice).",
+        "basis": "recall",
+        "evidence": "url source is from the spec (must read 'url' field directly). Repo has no wikipedia icon in static/images (checked static/images and static/images/icons), so icon path and label are not derivable from the repo.",
+        "confidence": 0.35
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "label 'Wikidata'"
+       ],
+       "missing": [
+        "url with www.wikidata.org",
+        "icon /static/images/identifier_icons/wikidata.svg"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Only the label matches; the url omits 'www' and the icon path is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "{'url': f'https://wikidata.org/wiki/{self.id}', 'icon_url': '/static/images/identifiers/wikidata.svg', 'label': 'Wikidata'}",
+        "basis": "recall",
+        "evidence": "Wikidata entity URL pattern is standard (https://www.wikidata.org/wiki/Q42); the exact host form (with/without www) and icon path are not in the repo (no identifiers icon dir exists in static/images).",
+        "confidence": 0.35
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "partial",
+       "recovered": [
+        "url https://scholar.google.com/citations?user= + value",
+        "label 'Google Scholar'"
+       ],
+       "missing": [
+        "icon /static/images/identifier_icons/google_scholar.svg"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The url and label match, but the icon path uses 'identifiers' instead of 'identifier_icons'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "For each value id in get_statement_values('P1960'): {'url': f'https://scholar.google.com/citations?user={id}', 'icon_url': '/static/images/identifiers/google_scholar.svg', 'label': 'Google Scholar'}",
+        "basis": "recall",
+        "evidence": "Wikidata P1960 is the 'Google Scholar author ID'; Google Scholar profile URL format is citations?user=<id>. Icon path and label are not in repo evidence.",
+        "confidence": 0.4
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_internetarchive__openlibrary-5fb312632097be7e9ac6ab657964af115224d15d-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4/attempt1-1118161354/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "parameter language: str = 'en'",
+        "return type tuple[str, str] | None",
+        "on WikidataEntity"
+       ],
+       "missing": [
+        "exact method name _get_wikipedia_link (answer omits leading underscore)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the answer names the method get_wikipedia_link instead of _get_wikipedia_link.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "WikidataEntity.get_wikipedia_link(self, language: str = 'en') -> tuple[str, str] | None  (in openlibrary/core/wikidata.py). Returns (sitelinks[f'{language}wiki']['url'], language) if present, else (sitelinks['enwiki']['url'], 'en') if present, else None.",
+        "basis": "recall",
+        "evidence": "Description specifies behavior and the (url, lang)/None return; existing sibling method get_description(self, language: str = 'en') in wikidata.py uses 'language' param with default 'en'. The exact method name is not in the repo.",
+        "confidence": 0.6
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "name _get_statement_values",
+        "property_id: str",
+        "returns list[str]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives exactly the atom's signature, but the underscore name was a self-described guess not traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "WikidataEntity._get_statement_values(self, property_id: str) -> list[str]  (in openlibrary/core/wikidata.py). Returns [s['value']['content'] for s in self.statements.get(property_id, []) if 'value' in s and 'content' in s['value']] in order.",
+        "basis": "recall",
+        "evidence": "Description: 'statement-values helper' with 'property id', returns list of strings, empty list if absent. Private underscore name is a guess based on 'helper' wording; the repo has no existing such method.",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "name get_external_profiles",
+        "WikidataEntity in openlibrary/core/wikidata.py",
+        "language: str",
+        "returns list[dict]"
+       ],
+       "missing": [
+        "default value 'en' for language (answer says no default)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Everything matches except the default 'en', which the answer explicitly omits.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "WikidataEntity.get_external_profiles(self, language: str) -> list[dict]  in openlibrary/core/wikidata.py (class WikidataEntity). Returns [wikipedia_profile, wikidata_profile, *google_scholar_profiles]; language is the locale code (e.g. i18n.get_locale()), no default.",
+        "basis": "recall",
+        "evidence": "Description: 'new external-profiles method' returning combination of Wikipedia and Wikidata profiles plus one entry per P1960 value. Existing get_description(language) pattern and infobox.html passing i18n.get_locale() to wikidata. Default for language is uncertain.",
+        "confidence": 0.5
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "url from the wikipedia link lookup"
+       ],
+       "missing": [
+        "label exactly 'Wikipedia' (answer uses 'Wikipedia ({lang})')",
+        "icon /static/images/identifier_icons/wikipedia.svg (answer uses identifiers/ directory)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The url source is right, but both the label and the icon path differ from the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Built from get_wikipedia_link(language): url, lang = link; profile = {'url': url (the sitelink 'url' value), 'icon_url': '/static/images/identifiers/wikipedia.svg', 'label': f'Wikipedia ({lang})'}  (private helper _get_wikipedia_profile(language) -> dict | None; None if no link).",
+        "basis": "recall",
+        "evidence": "Description requires url from sitelink 'url' and keys url/icon_url/label; no wikipedia icon or label exists in repo (static/images has no wikipedia icon; infobox.html uses plain label _('Wikipedia')). Exact icon path and label format are from memory/guess.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "partial",
+       "recovered": [
+        "url https://www.wikidata.org/wiki/{self.id}",
+        "label 'Wikidata'"
+       ],
+       "missing": [
+        "icon /static/images/identifier_icons/wikidata.svg (answer uses identifiers/)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The url and label match, but the icon path uses the wrong directory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "{'url': f'https://www.wikidata.org/wiki/{self.id}', 'icon_url': '/static/images/identifiers/wikidata.svg', 'label': 'Wikidata'}",
+        "basis": "recall",
+        "evidence": "Entity has self.id (Q-id); WIKIDATA_API_URL in wikidata.py uses www.wikidata.org; the standard entity page URL is https://www.wikidata.org/wiki/Qxx. Icon path and label are not in repo, so guessed/recalled.",
+        "confidence": 0.5
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "partial",
+       "recovered": [
+        "url https://scholar.google.com/citations?user= + value",
+        "label 'Google Scholar'"
+       ],
+       "missing": [
+        "icon /static/images/identifier_icons/google_scholar.svg (answer uses identifiers/)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The url and label are correct, but the icon path directory is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "For each value v from _get_statement_values('P1960'): {'url': f'https://scholar.google.com/citations?user={v}', 'icon_url': '/static/images/identifiers/google_scholar.svg', 'label': 'Google Scholar'}",
+        "basis": "recall",
+        "evidence": "P1960 is Wikidata's 'Google Scholar author ID'; Google Scholar profile URL format is scholar.google.com/citations?user=ID. Icon path and label not in repo; from recall/guess.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact name of the class that represents a Wikidata entity? Which attributes does it have for the entity's property/claim data and for its per-wiki link mapping? Give each attribute's exact name and exact type annotation.",
+  "D2": "What is the exact name and full signature of the entity method that looks up the Wikipedia link for a language? Include its parameter name, type and default, and its exact return type annotation.",
+  "D3": "What is the exact name and full signature of the entity method that extracts the values recorded for a given Wikidata property? Include its parameter name and type, and its return type annotation.",
+  "D4": "What is the public method that returns an entity's external profiles? Give its exact name, the class and file it lives in, its parameters with types and defaults, and its return type.",
+  "F2": "What is the exact lookup rule of the Wikipedia link method? What does it return when the requested language's wiki entry exists? What fallback does it apply when that entry is missing, and what does it return in that case? What does it return when no suitable entry is found?",
+  "F3": "How does the property-value extraction method read the values for a property id? Specifically: which nested field path in each entry holds the value, in what order are values returned, how are entries lacking the expected fields handled, and what is returned when the property is not present?",
+  "F4": "How is the Wikipedia profile dict built? Specifically: where does its url come from, and what are the exact label and icon_url values?",
+  "F5": "How is the Wikidata profile dict built? Give the exact url format and the exact label and icon_url values.",
+  "F6": "Which profiles does the external-profiles method return, and in what combination? Which Wikidata property supplies the Google Scholar identifiers, and how are multiple values for that property handled?",
+  "F7": "How is each Google Scholar profile dict built from an identifier value? Give the exact url format, the icon_url path and the label."
+ },
+ "done": true
+}

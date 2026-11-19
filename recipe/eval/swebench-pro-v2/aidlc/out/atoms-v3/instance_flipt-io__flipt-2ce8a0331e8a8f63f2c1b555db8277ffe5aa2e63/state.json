@@ -1,0 +1,396 @@
+{
+ "instance_id": "instance_flipt-io__flipt-2ce8a0331e8a8f63f2c1b555db8277ffe5aa2e63",
+ "candidates": [
+  "D1",
+  "D2",
+  "D4",
+  "F5"
+ ],
+ "hidden": [
+  "D4"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "D2",
+    "D4",
+    "F5"
+   ],
+   "derived": [
+    "D1",
+    "F5"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-2ce8a0331e8a8f63f2c1b555db8277ffe5aa2e63/attempt0-1118132819/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name FliptAcceptServerVersionUnaryInterceptor",
+        "file internal/server/middleware/grpc/middleware.go",
+        "input logger *zap.Logger",
+        "returns grpc.UnaryServerInterceptor"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name, path and signature match. The package name differs only because the answer gives the actual Go package of the 'grpc' directory, and the name follows the repo's XxxUnaryInterceptor convention with a logger parameter.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "In internal/server/middleware/grpc/middleware.go (package grpc_middleware, the dir the description calls 'grpc'): func FliptAcceptServerVersionUnaryInterceptor(logger *zap.Logger) grpc.UnaryServerInterceptor. It reads metadata.FromIncomingContext(ctx), takes md.Get(\"x-flipt-accept-server-version\"); if no metadata, no/empty value, or parse error (logged at warn), it calls handler(ctx, req) once with the original ctx; otherwise handler(WithFliptAcceptServerVersion(ctx, v), req). It would be registered in internal/cmd/grpc.go's interceptor chain.",
+        "basis": "convention",
+        "evidence": "Existing interceptors in internal/server/middleware/grpc/middleware.go are named XxxUnaryInterceptor and constructors with a logger return grpc.UnaryServerInterceptor (CacheUnaryInterceptor(cache, logger), AuditUnaryInterceptor(logger, ...)); internal/server/auth/middleware/grpc takes logger *zap.Logger. The exact name and logger parameter are not in the repo; they are inferred from convention and the description's 'new unary server interceptor'.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "name FliptAcceptServerVersionFromContext",
+        "file middleware.go in the grpc middleware dir",
+        "input ctx context.Context",
+        "returns semver.Version"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches, but the cited convention (GetAuthenticationFrom) does not lead to the exact 'XxxFromContext' name, so the name is an untraced specific.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In internal/server/middleware/grpc/middleware.go (package grpc_middleware): func FliptAcceptServerVersionFromContext(ctx context.Context) semver.Version. It does ctx.Value(fliptAcceptServerVersionContextKey{}).(semver.Version) and returns the default version if the value is missing or has the wrong type. The setter is func WithFliptAcceptServerVersion(ctx context.Context, version semver.Version) context.Context, which returns context.WithValue(ctx, fliptAcceptServerVersionContextKey{}, version). The context key is an unexported empty struct type, as authenticationContextKey is.",
+        "basis": "convention",
+        "evidence": "internal/server/auth/middleware/grpc/middleware.go has the pattern GetAuthenticationFrom / ContextWithAuthentication using an unexported struct{} key with context.WithValue. The setter name WithFliptAcceptServerVersion is given in the description, so the accessor is named to match it. The accessor name is not specified in the repo.",
+        "confidence": 0.45
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "package-level semver.Version variable",
+        "named preFliptAcceptServerVersion",
+        "represents the version that predates header support"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The identifier and its meaning match, but the engineer explicitly says the name came from memory of upstream code.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "A package-level unexported variable in internal/server/middleware/grpc/middleware.go: var preFliptAcceptServerVersion = semver.Version{Major: 1, Minor: 0, Patch: 0} (equivalent to semver.MustParse(\"1.0.0\")). Its type is github.com/blang/semver/v4 Version. It is the version assumed for clients that send no header, because they predate the header and expect the original behaviour.",
+        "basis": "recall",
+        "evidence": "The description only says 'a safe default version' with no value. The repo already uses blang/semver/v4 (go.mod, internal/ext/exporter.go has package-level semver.Version vars, and its oldest supported version is {Major: 1}). The identifier name and the 1.0.0 value come from memory of upstream, not from repo evidence.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "tolerant parsing",
+        "leading v prefix accepted",
+        "v1.0.0 yields the same result as 1.0.0"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Using ParseTolerant, which the repo already uses elsewhere, strips the v prefix, giving the same parsed result as the atom requires.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Parse with semver.ParseTolerant(value) from blang/semver/v4. It accepts full semver (\"1.2.3\", \"1.2.3-beta\"), short forms like \"1\" or \"1.2\" (missing parts are zero-filled), and a leading \"v\" prefix. The \"v\" is stripped, so \"v1.2.3\" yields the same Version as \"1.2.3\" (Major 1, Minor 2, Patch 3), and \"v1.2\" yields 1.2.0. If parsing still fails, the interceptor leaves the context unchanged and the accessor returns the default.",
+        "basis": "existing_code",
+        "evidence": "The repo parses user-supplied versions with semver.ParseTolerant in internal/ext/importer.go:68 and internal/release/check.go:65 and :77. ParseTolerant trims whitespace, strips a leading 'v' and zero-fills missing minor/patch parts. The description says to parse the header as a semantic version and to handle a version-like prefix.",
+        "confidence": 0.7
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-2ce8a0331e8a8f63f2c1b555db8277ffe5aa2e63/attempt1-1118133040/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "function name FliptAcceptServerVersionUnaryInterceptor",
+        "file internal/server/middleware/grpc/middleware.go",
+        "input logger *zap.Logger",
+        "output grpc.UnaryServerInterceptor"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name, path and signature match; the package is given as the actual declared grpc_middleware for the same directory, and the name follows the With... spec name and the existing <Thing>UnaryInterceptor pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "In internal/server/middleware/grpc/middleware.go (package grpc_middleware, imported elsewhere as middlewaregrpc): func FliptAcceptServerVersionUnaryInterceptor(logger *zap.Logger) grpc.UnaryServerInterceptor. It uses metadata.FromIncomingContext, reads the header \"x-flipt-accept-server-version\", and if present and non-empty parses it with semver.ParseTolerant; on success calls handler(WithFliptAcceptServerVersion(ctx, v), req); in all other cases (no metadata, absent header, empty value, parse error - logging a warning with logger) calls handler(ctx, req) exactly once with the original ctx. Registered in internal/cmd/grpc.go in the interceptors chain (next to ErrorUnaryInterceptor).",
+        "basis": "convention",
+        "evidence": "Existing interceptors in internal/server/middleware/grpc/middleware.go (CacheUnaryInterceptor(cache, logger), AuditUnaryInterceptor(logger, ...)) return grpc.UnaryServerInterceptor and take a *zap.Logger; naming pattern <Thing>UnaryInterceptor; registration in internal/cmd/grpc.go. Exact name/logger parameter is not in the repo (spec gives only 'new unary server interceptor'), so partly a guess.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "function name FliptAcceptServerVersionFromContext",
+        "file internal/server/middleware/grpc/middleware.go",
+        "input ctx context.Context",
+        "output semver.Version"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer matches the atom, but the accessor name is a guess: the cited auth pattern (GetAuthenticationFrom) would point to a different name.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "internal/server/middleware/grpc/middleware.go (package grpc_middleware): func FliptAcceptServerVersionFromContext(ctx context.Context) semver.Version. It does ctx.Value(fliptAcceptServerVersionContextKey{}).(semver.Version) and returns the default version if not present. Paired with func WithFliptAcceptServerVersion(ctx context.Context, version semver.Version) context.Context { return context.WithValue(ctx, fliptAcceptServerVersionContextKey{}, version) }, using an unexported empty-struct key type like auth's authenticationContextKey struct{}.",
+        "basis": "convention",
+        "evidence": "Spec names WithFliptAcceptServerVersion(ctx, semver.Version) context.Context; auth middleware has GetAuthenticationFrom(ctx) and 'type authenticationContextKey struct{}' pattern in internal/server/auth/middleware/grpc/middleware.go. Accessor name mirrors the With... name and is not stated in the repo.",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "package-level semver.Version variable in middleware package",
+        "represents legacy/old version default"
+       ],
+       "missing": [
+        "exact identifier preFliptAcceptServerVersion",
+        "meaning as last version predating header support"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer names the variable defaultServerVersion instead of preFliptAcceptServerVersion.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "A package-level unexported var in internal/server/middleware/grpc/middleware.go: `var defaultServerVersion = semver.Version{Major: 1, Minor: 0}` (type github.com/blang/semver/v4 semver.Version), representing version 1.0.0 (the safe, oldest/legacy behavior). Returned by the accessor when nothing is stored or the header was missing/invalid.",
+        "basis": "convention",
+        "evidence": "internal/ext/exporter.go declares `latestVersion = semver.Version{Major: 1, Minor: 2}` and supportedVersions with {Major: 1} as oldest, using blang/semver/v4 (go.mod). Identifier name is a guess; 'safe default' suggests oldest supported version 1.0.0.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "tolerant parsing",
+        "leading v prefix accepted",
+        "v-prefixed yields same result as bare version"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer specifies semver.ParseTolerant with v-prefix equivalence, which follows from existing repo usage of that function.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Parse with github.com/blang/semver/v4 semver.ParseTolerant, so it accepts full semver (\"1.2.3\", \"1.2.3-rc.1\"), as well as partial major.minor / major (\"1.2\" -> 1.2.0, \"1\" -> 1.0.0), and tolerates a leading 'v' prefix (and surrounding whitespace / leading zeros): \"v1.2.3\" yields the same result as \"1.2.3\", i.e. semver.Version{Major:1, Minor:2, Patch:3}. Invalid values (e.g. \"foo\") fail to parse, leaving ctx unchanged so the accessor returns the default version.",
+        "basis": "existing_code",
+        "evidence": "internal/release/check.go already uses semver.ParseTolerant(version) for versions possibly with 'v' prefix (GitHub tags); blang/semver/v4 is in go.mod. Spec mentions parsing 'as a semantic version' and invalid -> default.",
+        "confidence": 0.75
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D2",
+    "D4"
+   ],
+   "derived": [
+    "D2"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-2ce8a0331e8a8f63f2c1b555db8277ffe5aa2e63/attempt0-1118152343/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "function name FliptAcceptServerVersionFromContext",
+        "file internal/server/middleware/grpc/middleware.go",
+        "input ctx context.Context",
+        "output semver.Version"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name, file and signature match the atom; the package is written as grpc_middleware rather than grpc, but that is the same middleware/grpc package. The name follows the repository's XFromContext convention (ActorFromContext).",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "func FliptAcceptServerVersionFromContext(ctx context.Context) semver.Version, declared in internal/server/middleware/grpc/middleware.go (package grpc_middleware), using github.com/blang/semver/v4. It reads a private context key (type fliptAcceptServerVersionContextKey struct{}) set by WithFliptAcceptServerVersion(ctx, version semver.Version) context.Context, and returns the default version if nothing (or a non-semver.Version) is stored.",
+        "basis": "convention",
+        "evidence": "Spec names WithFliptAcceptServerVersion but not the getter. The repo's analogous pair in internal/server/auth/middleware/grpc/middleware.go is GetAuthenticationFrom(ctx) / ContextWithAuthentication, with an unexported struct{} context key. The name FliptAcceptServerVersionFromContext follows the 'XFromContext' pattern (auth.ActorFromContext in internal/server/auth/server.go). github.com/blang/semver/v4 is in go.mod and returns the value type semver.Version, as the spec says.",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "package-level variable preFliptAcceptServerVersion",
+        "type semver.Version",
+        "declared in middleware package"
+       ],
+       "missing": [
+        "represents the last server version that predates x-flipt-accept-server-version support (answer instead says it is a 1.0.0 baseline)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The identifier, type and location match, but the name comes from memory. The answer describes the variable as a guessed 1.0.0 baseline rather than the last server version before header support.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "A package-level unexported variable in internal/server/middleware/grpc/middleware.go: `var preFliptAcceptServerVersion = semver.MustParse(\"1.0.0\")`, of type semver.Version (blang/semver/v4). It represents version 1.0.0, the assumed client version when the header is absent or invalid. The accessor returns it when no version is in the context.",
+        "basis": "recall",
+        "evidence": "The repo does not define a default version. The spec only says 'a default version' / 'safe default'. 1.0.0 is a guess at the baseline pre-header version (the header is new, and v1.0.0 is the example in the spec). The identifier name comes from memory of upstream and is not confirmed by the repo.",
+        "confidence": 0.35
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-2ce8a0331e8a8f63f2c1b555db8277ffe5aa2e63/attempt1-1118152644/answers.json",
+     "grades": {
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "function name FliptAcceptServerVersionFromContext",
+        "file internal/server/middleware/grpc/middleware.go",
+        "input ctx context.Context",
+        "output semver.Version"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, file and signature match the atom; the package clause it cites (grpc_middleware) is the one in that file, and the evidence admits the name came from memory of upstream, not the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "In internal/server/middleware/grpc/middleware.go (package grpc_middleware): `func FliptAcceptServerVersionFromContext(ctx context.Context) semver.Version` (semver = github.com/blang/semver/v4). Returns the stored version, or the default version if none stored. Companion setter: `func WithFliptAcceptServerVersion(ctx context.Context, version semver.Version) context.Context` using an unexported empty struct context key type.",
+        "basis": "recall",
+        "evidence": "The spec names only WithFliptAcceptServerVersion and not the accessor. The repo's analogous pair in internal/server/auth/middleware/grpc/middleware.go is GetAuthenticationFrom / ContextWithAuthentication, with an unexported struct key. The name FliptAcceptServerVersionFromContext is from memory of upstream, not from the repo. blang/semver/v4 is in go.mod.",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "package-level variable named preFliptAcceptServerVersion",
+        "type semver.Version",
+        "declared in the middleware package",
+        "default version for clients predating header support"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The identifier, type and location match the atom, but the evidence says the name was recalled from upstream and no repository convention determines it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "An unexported package-level var in internal/server/middleware/grpc/middleware.go: `var preFliptAcceptServerVersion = semver.Version{Major: 1}` (equivalent to semver.MustParse(\"1.0.0\"), type semver.Version). It represents version 1.0.0, the safe default for clients that send no header or an unparsable one. The accessor returns it when no version is in the context.",
+        "basis": "recall",
+        "evidence": "The spec says a 'default version' is used when the header is missing or invalid but gives no identifier or value. The repo has no existing default-version identifier (grep found none). The name and 1.0.0 value are from memory of upstream. 1.0.0 is also a reasonable choice because the spec's example versions are 1.0.0 and v1.0.0.",
+        "confidence": 0.4
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "D4"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_flipt-io__flipt-2ce8a0331e8a8f63f2c1b555db8277ffe5aa2e63/attempt0-1118161845/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "package-level variable in the middleware package",
+        "type semver.Version"
+       ],
+       "missing": [
+        "exact identifier name preFliptAcceptServerVersion",
+        "represents the last server version predating x-flipt-accept-server-version header support"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer gets the type and package-level placement right, but it names the variable defaultFliptVersion instead of preFliptAcceptServerVersion. It also describes the value as a 1.0.0 baseline rather than the last version before header support.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "A package-level unexported variable in internal/server/middleware/grpc/middleware.go (package grpc_middleware): `var defaultFliptVersion = semver.MustParse(\"1.0.0\")`, of type semver.Version (github.com/blang/semver/v4). It represents version 1.0.0 (the oldest/safe baseline). FliptAcceptServerVersionFromContext returns it when the context has no stored version (type assertion on the context value fails): `v, ok := ctx.Value(fliptAcceptServerVersionContextKey{}).(semver.Version); if !ok { return defaultFliptVersion }`. The interceptor never stores it on missing/invalid headers; it just calls handler(ctx, req) with the original ctx.",
+        "basis": "convention",
+        "evidence": "blang/semver/v4 is already in go.mod and used with ParseTolerant in internal/release/check.go. middleware.go already uses package-level unexported vars (legacyEvalCachePrefix etc.) and auth middleware uses an unexported struct{} context key (authenticationContextKey). The description's example '1.0.0' / 'v1.0.0' and 'safe default version' suggest 1.0.0. The exact identifier name is not in the repo, so the name is a guess/partly recalled; the type and 1.0.0 value are inferred.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_flipt-io__flipt-2ce8a0331e8a8f63f2c1b555db8277ffe5aa2e63/attempt1-1118162404/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "package-level semver.Version variable",
+        "declared in the middleware package"
+       ],
+       "missing": [
+        "exact name preFliptAcceptServerVersion",
+        "represents the last server version predating x-flipt-accept-server-version header support"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer gets the type and the location right. It names the variable defaultFliptAcceptServerVersion rather than preFliptAcceptServerVersion, and it gives the value as 1.0.0 rather than the last version before header support, both of which the engineer admits were inferences.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In internal/server/middleware/grpc/middleware.go (package grpc_middleware), add a package-level unexported variable: `var defaultFliptAcceptServerVersion = semver.Version{Major: 1}` (type semver.Version from github.com/blang/semver/v4, i.e. version 1.0.0; a var rather than const because a struct cannot be const). FliptAcceptServerVersionFromContext returns it when ctx.Value(fliptAcceptServerVersionContextKey{}) is missing or not a semver.Version. The context key is an unexported empty struct type `fliptAcceptServerVersionContextKey struct{}`, following authenticationContextKey in internal/server/auth/middleware/grpc/middleware.go.",
+        "basis": "convention",
+        "evidence": "The description only says 'safe default version' with no number. The repo already uses github.com/blang/semver/v4 (go.mod; internal/ext/exporter.go uses semver.Version{Major: 1, Minor: 2} as a package-level var latestVersion, and importer.go uses semver.ParseTolerant). Flipt's earliest version for this kind of compatibility check is 1.0, the oldest/safest client behaviour. Unexported var style matches legacyEvalCachePrefix var block in middleware.go. The exact identifier and the 1.0.0 value are my best inference, not stated anywhere.",
+        "confidence": 0.4
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact name, file location (path and package), and signature (parameters and return type) of the new unary server interceptor that reads the accept-server-version header?",
+  "D2": "What is the exact name, file location, and signature (input and output types) of the context accessor function that retrieves the stored client-declared server version from a context?",
+  "D4": "How should the default version returned by the context accessor be defined in code? Give its exact identifier name, its type, where it is declared, and what version it represents.",
+  "F5": "Which version string formats in the x-flipt-accept-server-version header must the interceptor accept? How should a version-like prefix on the value be handled, and what parsed result should such a prefixed value yield?"
+ },
+ "done": true
+}

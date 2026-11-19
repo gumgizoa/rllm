@@ -1,0 +1,122 @@
+{
+ "instance_id": "instance_navidrome__navidrome-3977ef6e0f287f598b6e4009876239d6f13b686d",
+ "candidates": [
+  "F4",
+  "D2"
+ ],
+ "hidden": [],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F4",
+    "D2"
+   ],
+   "derived": [
+    "F4",
+    "D2"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_navidrome__navidrome-3977ef6e0f287f598b6e4009876239d6f13b686d/attempt0-1118133800/answers.json",
+     "grades": {
+      "F4": {
+       "id": "F4",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "seed is automatically initialized (created/stored) when none exists for the identifier"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer explicitly rejects lazy seed initialization and uses an unstored empty-string fallback, which contradicts the atom; the repository's existing code, which lazily creates a seed, points the other way.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "No error and no lazy random seed: an id without a seed uses the empty string \"\" as its seed (seeds[id] missing -> seed = \"\"), and the hash is computed as maphash.String(h.globalSeed, seed+str) (globalSeed made once in NewHasher via maphash.MakeSeed()). So it is stable within the process for the same id/str, and not stored into the map on read. Reseed(id) sets seeds[id] to a new random string (e.g. strconv.FormatUint(rand.Uint64(), 36) or a UUID).",
+        "basis": "convention",
+        "evidence": "Current hasher.go HashFunc lazily creates a random maphash.Seed when none exists; but the new interface says seeds are strings (SetSeed(id, seed string)) plus a 'global maphash seed' held in the struct, which suggests seed string combined with the global seed, and missing ids fall back to a default seed. Exact fallback is not stated in the repo, so this is inferred.",
+        "confidence": 0.4
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "package-level SetSeed(id string, seed string)",
+        "no return value",
+        "sets seed on global instance",
+        "in utils/hasher/hasher.go"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom exactly, and the existing package-level Reseed/HashFunc wrappers that delegate to instance establish the convention it follows.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Yes. In utils/hasher/hasher.go: `func SetSeed(id string, seed string) { instance.SetSeed(id, seed) }` -- no return value, delegating to the global `instance`, alongside the existing package-level Reseed(id) and HashFunc(). The method is `func (h *Hasher) SetSeed(id string, seed string)`, which does h.seeds[id] = seed.",
+        "basis": "convention",
+        "evidence": "hasher.go already has package-level wrappers Reseed(id string) and HashFunc() delegating to `instance`; the description lists a method taking (id string, seed string) with no output (name omitted, naturally SetSeed, matching 'Sets the seed').",
+        "confidence": 0.75
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_navidrome__navidrome-3977ef6e0f287f598b6e4009876239d6f13b686d/attempt1-1118134229/answers.json",
+     "grades": {
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "lazily initializes a random seed when no seed exists for the identifier",
+        "stores the seed for reuse on later calls"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer describes automatic seed initialization on first use, and this is traced directly to the existing HashFunc code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Lazily seed it on first use: in the closure returned by HashFunc, if h.seeds[id] is missing, generate a new random seed (a random string, e.g. uuid.NewString(), consistent with Reseed), store it in h.seeds[id] and use it. Later calls with the same id then return the same hash until Reseed/SetSeed. No error and no empty-string default. The hash is computed as maphash over the per-id seed string plus the input, using the Hasher's global maphash.Seed (e.g. hash.SetSeed(h.globalSeed); hash.WriteString(seed); hash.WriteString(str); return hash.Sum64()).",
+        "basis": "existing_code",
+        "evidence": "Current utils/hasher/hasher.go HashFunc: `if seed, ok = h.seeds[id]; !ok { seed = maphash.MakeSeed(); h.seeds[id] = seed }` - unseeded ids get a random seed stored on first use. The new design stores string seeds (SetSeed takes a string), so the random seed becomes a random string. The existing test 'keeps different hashes for different ids' requires different ids to get different, stable seeds.",
+        "confidence": 0.8
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "package-level function in utils/hasher/hasher.go",
+        "name SetSeed",
+        "signature (id string, seed string)",
+        "no return value",
+        "sets the seed on the global instance"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom exactly; it follows the existing package-level wrappers Reseed and HashFunc, and the name mirrors the SetSeed naming already used with maphash in the file.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Yes. In utils/hasher/hasher.go: `func SetSeed(id string, seed string) { instance.SetSeed(id, seed) }` with no return value, delegating to the global `instance`. It sits alongside the existing package-level Reseed(id string) and HashFunc(). The method is `func (h *Hasher) SetSeed(id string, seed string) { h.seeds[id] = seed }`.",
+        "basis": "convention",
+        "evidence": "The existing file has package-level wrappers Reseed(id) and HashFunc() that delegate to `instance`. The description lists the id,seed method with no output and omits its name; SetSeed is the natural name. Tests for 'set a seed, reseed, restore the seed' need to set the seed on the global instance, as the existing tests use hasher.Reseed.",
+        "confidence": 0.75
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F4": "What should the hasher do when a hash is requested for an identifier that has never had a seed set, i.e. how is the seed for such an identifier established?",
+  "D2": "Besides the method on the Hasher struct, is there a package-level function in utils/hasher/hasher.go for setting the seed of an identifier on the global Hasher instance? If so, what is its exact name, signature, and return value?"
+ },
+ "done": true
+}

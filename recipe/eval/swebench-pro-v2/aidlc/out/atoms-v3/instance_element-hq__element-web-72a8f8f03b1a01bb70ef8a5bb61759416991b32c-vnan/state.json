@@ -1,0 +1,206 @@
+{
+ "instance_id": "instance_element-hq__element-web-72a8f8f03b1a01bb70ef8a5bb61759416991b32c-vnan",
+ "candidates": [
+  "D1",
+  "D2",
+  "F1",
+  "F2"
+ ],
+ "hidden": [],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "D2",
+    "F1",
+    "F2"
+   ],
+   "derived": [
+    "D1",
+    "D2",
+    "F1",
+    "F2"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_element-hq__element-web-72a8f8f03b1a01bb70ef8a5bb61759416991b32c-vnan/attempt0-1118132803/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "path src/hooks/useWindowWidth.ts",
+        "module useWindowWidth.ts"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the exact path, and it follows the one-hook-per-file naming convention evident in src/hooks.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "src/hooks/useWindowWidth.ts (module '../hooks/useWindowWidth', i.e. matrix-react-sdk/src/hooks/useWindowWidth)",
+        "basis": "convention",
+        "evidence": "All hooks live in src/hooks/ with one file per hook named after the hook (useTimeout.ts, useHover.ts, useRoomName.ts...). UIStore is in src/stores/UIStore.ts and exposes windowWidth.",
+        "confidence": 0.8
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "named export useWindowWidth",
+        "no parameters",
+        "returns number"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name and signature match the atom, and both follow from the hook naming convention and from UIStore.windowWidth being a number.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "export function useWindowWidth(): number  (named export, no parameters, returns the current window width as a number; implemented with useState + useEventEmitter)",
+        "basis": "convention",
+        "evidence": "Hooks in src/hooks use named exports (e.g. useInitialSyncComplete, useEncryptionStatus); the description says 'the hook' returns the width, 'new updated width in subsequent renders'. UIStore.windowWidth is a number.",
+        "confidence": 0.75
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "initial value from UIStore.instance.windowWidth"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer reads UIStore.instance.windowWidth for the initial value, which matches the atom and is backed by the existing code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "UIStore.instance.windowWidth (the public windowWidth property on the singleton), used as the initial useState value: const [width, setWidth] = useState(UIStore.instance.windowWidth);",
+        "basis": "existing_code",
+        "evidence": "src/stores/UIStore.ts has `public windowWidth: number` set from window.innerWidth and updated in resizeObserverCallback; other components (ContextMenu, MatrixChat, RoomSummaryCard) read UIStore.instance.windowWidth.",
+        "confidence": 0.9
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "subscribe to UI_EVENTS.Resize on UIStore",
+        "re-read windowWidth on emit"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer subscribes to UI_EVENTS.Resize and updates from windowWidth, consistent with the existing UIStore code and how other components use it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Subscribe to UI_EVENTS.Resize (\"resize\") on UIStore.instance via useEventEmitter(UIStore.instance, UI_EVENTS.Resize, () => setWidth(UIStore.instance.windowWidth)). The update is triggered when UIStore emits UI_EVENTS.Resize (from its ResizeObserver callback, or manually in tests via UIStore.instance.emit(UI_EVENTS.Resize)); the handler re-reads UIStore.instance.windowWidth and sets state.",
+        "basis": "existing_code",
+        "evidence": "UIStore.ts defines enum UI_EVENTS { Resize = \"resize\" } and emits this.emit(UI_EVENTS.Resize, entries) after updating windowWidth; PictureInPictureDragger subscribes with UIStore.instance.on(UI_EVENTS.Resize, ...); src/hooks/useEventEmitter.ts provides useEventEmitter. The description's 'manually emit a resize event'.",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_element-hq__element-web-72a8f8f03b1a01bb70ef8a5bb61759416991b32c-vnan/attempt1-1118133110/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "path src/hooks/useWindowWidth.ts",
+        "module useWindowWidth"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the same path and module name, following the useXxx.ts hook-file convention seen in src/hooks.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "src/hooks/useWindowWidth.ts (module name useWindowWidth)",
+        "basis": "convention",
+        "evidence": "Hooks live in src/hooks/useXxx.ts, one hook per file named after the hook (useHover.ts, useTimeout.ts, useEventEmitter.ts).",
+        "confidence": 0.8
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "name useWindowWidth",
+        "no parameters",
+        "returns number"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The name and signature match the atom; the default-versus-named export choice is not specified by the atom, and the name follows from the file convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "export default function useWindowWidth(): number  (no parameters, returns the current window width as a number; a default export, with a named export as an alternative)",
+        "basis": "convention",
+        "evidence": "Description says 'hook' reading window width from UIStore; UIStore.windowWidth is number. Hook files in src/hooks mostly use named exports, but UIStore is itself a default export, and the default-export form is a guess.",
+        "confidence": 0.5
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "initial value from UIStore.instance.windowWidth"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer reads UIStore.instance.windowWidth for the initial state, citing UIStore.ts and existing usages.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "UIStore.instance.windowWidth (public number property), used as the initial useState value: useState(UIStore.instance.windowWidth)",
+        "basis": "existing_code",
+        "evidence": "src/stores/UIStore.ts has public windowWidth set from window.innerWidth and updated in resizeObserverCallback; ContextMenu/PictureInPictureDragger read UIStore.instance.windowWidth.",
+        "confidence": 0.9
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "subscribes to UI_EVENTS.Resize on UIStore.instance",
+        "re-reads windowWidth on emit"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer identifies the UI_EVENTS.Resize subscription and the update-on-emit behaviour, both grounded in UIStore.ts and useEventEmitter.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "UI_EVENTS.Resize (\"resize\") on UIStore.instance, subscribed via useEventEmitter(UIStore.instance, UI_EVENTS.Resize, handler). The store emits it with (entries) from its ResizeObserver callback (or a test calls UIStore.instance.emit(UI_EVENTS.Resize)). The handler does setWidth(UIStore.instance.windowWidth), re-reading the property, so the new width is returned on later renders.",
+        "basis": "existing_code",
+        "evidence": "UIStore.ts emits UI_EVENTS.Resize at the end of resizeObserverCallback; other components subscribe with UIStore.instance.on(UI_EVENTS.Resize, ...); src/hooks/useEventEmitter.ts wraps on/off. The description's 'manually emit a resize event' fits this.",
+        "confidence": 0.85
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "In which file (exact path and module name) should the new React hook that reads the current window width from UIStore be created?",
+  "D2": "What is the exact exported name and signature (parameters and return type) of the new hook that provides the current window width?",
+  "F1": "On the hook's first render, from which exact UIStore property or accessor should it read the window width value it returns?",
+  "F2": "Which exact UIStore event should the hook subscribe to so that it updates its returned width when the window is resized, and how is that update triggered?"
+ },
+ "done": true
+}

@@ -1,0 +1,815 @@
+{
+ "instance_id": "instance_internetarchive__openlibrary-f8cc11d9c1575fdba5ac66aee0befca970da8d64-v13642507b4fc1f8d234172bf8129942da2c2ca26",
+ "candidates": [
+  "D1",
+  "F1",
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F7",
+  "F8",
+  "F9",
+  "F10",
+  "F11",
+  "F12",
+  "F13",
+  "F14"
+ ],
+ "hidden": [
+  "F4",
+  "F9",
+  "F10"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F11",
+    "F12",
+    "F13",
+    "F14"
+   ],
+   "derived": [
+    "D1",
+    "F2",
+    "F3",
+    "F5",
+    "F6",
+    "F7",
+    "F8",
+    "F11",
+    "F12",
+    "F13",
+    "F14"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-f8cc11d9c1575fdba5ac66aee0befca970da8d64-v13642507b4fc1f8d234172bf8129942da2c2ca26/attempt0-1118131228/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "function map_data",
+        "file scripts/import_open_textbook_library.py",
+        "parameter data",
+        "returns dict[str, Any]"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom, and it follows the sibling map_data in import_standard_ebooks.py and the data parameter in pressbooks.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "File scripts/import_open_textbook_library.py (sibling of import_standard_ebooks.py / import_pressbooks.py). Function: def map_data(data: dict) -> dict[str, Any]  (param named `data`, return annotation dict[str, Any]; `from typing import Any`).",
+        "basis": "convention",
+        "evidence": "scripts/import_standard_ebooks.py has `map_data(entry) -> dict[str, Any]` 'Maps ... to an Open Library import object'; scripts/import_pressbooks.py has convert_pressbooks_to_ol(data). Description says 'a single conversion routine' taking a dict. Exact name is a guess from the sibling convention.",
+        "confidence": 0.5
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "source_records key",
+        "list with 'open_textbook_library:<id>'",
+        "stringified id"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Same format, derived from the standard_ebooks/pressbooks source_records convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Key 'source_records' with a list containing one string: ['open_textbook_library:' + str(data['id'])], e.g. ['open_textbook_library:1234'].",
+        "basis": "convention",
+        "evidence": "import_standard_ebooks.py: \"source_records\": [f\"standard_ebooks:{id}\"]; import_pressbooks.py: 'pressbooks:%s'; Batch.add_items uses r['source_records'][0] as ia_id.",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "title copied to title"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Direct copy of title, matching the import schema convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Input field 'title' -> output key 'title' as a plain string, copied unchanged (only when truthy/present).",
+        "basis": "convention",
+        "evidence": "Import record schema uses 'title' (standard ebooks, pressbooks, isbndb). Input key name 'title' is assumed from 'heading' in description.",
+        "confidence": 0.7
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "input keys ISBN13/ISBN10",
+        "scalar string outputs (not lists)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "It commits to lowercase input keys and list outputs, contradicting the atom's ISBN13/ISBN10 inputs and scalar outputs.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Input 'isbn_10' -> output 'isbn_10' and input 'isbn_13' -> output 'isbn_13'; each output is a list of strings: [data['isbn_10']] / [data['isbn_13']] (only when present). (Input key casing could be 'ISBN10'/'ISBN13' per the OTL API; I'd use data.get('isbn_10') / data.get('isbn_13').)",
+        "basis": "guess",
+        "evidence": "Import schema/pressbooks: book['isbn_13'] is a list of strings (import_pressbooks.py). Input key names not visible in repo.",
+        "confidence": 0.4
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "description copied unchanged to description"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom, consistent with sibling importers.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Input 'description' -> output 'description' as a plain string copied as-is (only when present).",
+        "basis": "convention",
+        "evidence": "import_standard_ebooks.py and import_pressbooks.py emit 'description' as a string. Input key name 'description' is assumed from 'summary blurb'.",
+        "confidence": 0.55
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "copyright_year to publish_date",
+        "as string"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom; the string type follows the publish_date convention in sibling importers.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Input 'copyright_year' -> output 'publish_date' as a string: str(data['copyright_year']) (only when present).",
+        "basis": "convention",
+        "evidence": "import_standard_ebooks.py: \"publish_date\": entry.dc_issued[0:4] (year string); pressbooks publish_date string; import schema wants publish_date string. Input could be an int so str() it.",
+        "confidence": 0.6
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "language to languages",
+        "one-element list"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom, following the languages-list convention in sibling importers.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "Input 'language' (linguistic code, e.g. 'eng') -> output 'languages' as a list with one string: [data['language']] (only when present); no translation.",
+        "basis": "convention",
+        "evidence": "import_standard_ebooks.py: \"languages\": [marc_lang_code]; pressbooks: book['languages'] = [langs[...]]. Input key name assumed.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "omit fields when source absent/None",
+        "omit list fields when no entries",
+        "no null/empty values"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Same omission rule, supported by the pressbooks guard pattern and the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Optional fields are omitted from the output entirely (key absent) when the source value is missing, None, empty, or yields no entries (e.g. no title, isbn_10, isbn_13, language, description, copyright_year, subjects, publishers, authors, contributions, lc_classifications). Only identifiers and source_records are always present. No None / empty-list values emitted. Implemented with `if data.get(key):` guards and for derived lists only set if the resulting list is non-empty.",
+        "basis": "convention",
+        "evidence": "import_pressbooks.py guards every field with `if data.get(...)`; promise_batch_imports.py deletes empty identifiers; description says 'When the source provides them, the import record also includes'.",
+        "confidence": 0.7
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "contributors list",
+        "primary True or contribution == 'Author' goes to authors",
+        "authors entries are {'name': name}",
+        "others go to contributions as plain strings"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Correct, but the key names 'contributors', 'contribution' and 'primary' come from knowledge of the external API, not from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Input key 'contributors' (list of dicts). A person is a writer if contributor.get('contribution') == 'Author' OR contributor.get('primary') is truthy (True). Writers go to output 'authors' as list of {'name': <display name>} dicts. Everyone else goes to output 'contributions' as a list of plain display-name strings (not dicts), e.g. ['Jane Q Editor'].",
+        "basis": "convention",
+        "evidence": "Import schema/import_edition_builder: authors is list of {'name': ...}, contributions is list of strings (import_edition_builder.py add_list('contributions', val + ' (Illustrator)')). Description: 'credited with writing the work or flagged as main creator'. Input key names ('contributors', 'contribution', 'primary') are guesses from the Open Textbook Library API.",
+        "confidence": 0.4
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "first_name, middle_name, last_name order",
+        "space-joined",
+        "non-empty parts only"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "Matches the atom, but the exact field names are assumed rather than shown by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Name parts first_name, middle_name, last_name, in that order, joined with a single space after dropping None/empty parts: ' '.join(filter(None, [c.get('first_name'), c.get('middle_name'), c.get('last_name')])). Missing parts simply skipped (no extra spaces).",
+        "basis": "guess",
+        "evidence": "Description says 'display names built from whatever name parts exist'. Field names are assumed (conventional first/middle/last order).",
+        "confidence": 0.5
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "exact",
+       "recovered": [
+        "{'name': ''} produced, not omitted"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Follows naturally from the join implementation and matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F11",
+        "answer": "An author entry with an empty name: {'name': ''} (the join of zero parts is the empty string); it is not skipped and no exception is raised.",
+        "basis": "guess",
+        "evidence": "Follows directly from the ' '.join(filter(None, parts)) implementation; description doesn't say to drop it. Could alternatively be skipped.",
+        "confidence": 0.35
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "subjects as list of name strings"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom; 'subject names' in the description makes the name field natural.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F12",
+        "answer": "Output key 'subjects': list of strings taken from the 'name' field of each object in data['subjects'] (skipping entries without a name); key omitted if empty.",
+        "basis": "convention",
+        "evidence": "import_standard_ebooks.py/pressbooks emit 'subjects' as list of strings; description says 'subject names'. Input key 'subjects' and field 'name' assumed.",
+        "confidence": 0.65
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "lc_classifications",
+        "call_number from subject objects",
+        "list of strings when present"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom, with 'subject call numbers' in the description pointing to call_number.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Output key 'lc_classifications': list of strings from the 'call_number' field of each object in data['subjects'] that has a call_number; omitted if none.",
+        "basis": "convention",
+        "evidence": "import_edition_builder.py uses 'lc_classifications' as a list of strings; description: 'Library of Congress call numbers taken from subject call numbers'. 'call_number' field name assumed.",
+        "confidence": 0.65
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "publishers as list of name strings, not dicts"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom, consistent with the schema and the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F14",
+        "answer": "Output key 'publishers': list of strings, each being the 'name' field of the corresponding object in data['publishers'] (not the whole object); omitted if no publishers.",
+        "basis": "convention",
+        "evidence": "Import schema/standard ebooks: 'publishers' is list of strings; description 'publisher names'.",
+        "confidence": 0.65
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_internetarchive__openlibrary-f8cc11d9c1575fdba5ac66aee0befca970da8d64-v13642507b4fc1f8d234172bf8129942da2c2ca26/attempt1-1118133411/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "function name map_data",
+        "file scripts/import_open_textbook_library.py",
+        "parameter data",
+        "return dict[str, Any]"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer matches every detail, and the sibling import_standard_ebooks.map_data and the script naming pattern support it, though the engineer also cites memory.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "File scripts/import_open_textbook_library.py (new, next to scripts/import_pressbooks.py and import_standard_ebooks.py). Function: def map_data(data: dict) -> dict[str, Any]: with parameter named `data`.",
+        "basis": "recall",
+        "evidence": "Sibling import scripts: import_standard_ebooks.py has map_data(entry) -> dict[str, Any] ('Maps ... to an Open Library import object'); import_pressbooks.py has convert_pressbooks_to_ol(data). Name map_data and file name chosen by analogy plus memory.",
+        "confidence": 0.5
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "source_records key",
+        "one-element list",
+        "open_textbook_library:<id> format"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The format matches and follows the sibling source_records prefix convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Key 'source_records': a list with one string 'open_textbook_library:<id>', e.g. ['open_textbook_library:1581'] (built as f\"open_textbook_library:{data['id']}\").",
+        "basis": "convention",
+        "evidence": "standard_ebooks: [f\"standard_ebooks:{id}\"]; pressbooks: ['pressbooks:%s' % url]; isbndb: source_records=[f'idb:{isbn}'].",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "title copied to title"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Title is copied directly, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Input field 'title' -> output key 'title' as a plain string (copied as-is), only set when present/truthy.",
+        "basis": "convention",
+        "evidence": "All other import scripts emit 'title' as a string (isbndb, pressbooks, standard_ebooks); import schema requires title string. Description says 'heading'.",
+        "confidence": 0.7
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "ISBN13/ISBN10 input keys",
+        "isbn_13/isbn_10 output keys"
+       ],
+       "missing": [
+        "values are scalar strings, not lists"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer makes the outputs lists, which contradicts the atom's scalar-string requirement, and the input key names come from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Input 'ISBN10' -> output 'isbn_10'; input 'ISBN13' -> output 'isbn_13'. Each output is a list of strings with one element: [data['ISBN10']] / [data['ISBN13']]; omitted if missing/None/empty.",
+        "basis": "recall",
+        "evidence": "Output keys and list type from import_edition_builder.py type_dict ('isbn_10': add_list, 'isbn_13': add_list) and isbndb.py (self.isbn_13 = [..]). Input key spelling 'ISBN10'/'ISBN13' is from memory of the Open Textbook Library API, not from repo.",
+        "confidence": 0.5
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "description copied unchanged"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Description is copied unchanged, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Input 'description' -> output 'description' as a plain string (copied as-is); omitted if falsy.",
+        "basis": "convention",
+        "evidence": "import_edition_builder 'description': add_string; pressbooks and standard_ebooks emit 'description' as str.",
+        "confidence": 0.65
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "copyright_year to publish_date",
+        "string type"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This matches the atom and follows from the description and the import conventions.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Input 'copyright_year' -> output 'publish_date' as a string: str(data['copyright_year']); omitted if missing/None.",
+        "basis": "convention",
+        "evidence": "Import records use 'publish_date' as string (standard_ebooks: dc_issued[0:4]; isbndb comment 'YYYY'; import_edition_builder add_string). Input name 'copyright_year' follows description 'copyright year'.",
+        "confidence": 0.65
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "language to languages",
+        "one-element list"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Language is wrapped in a one-element languages list, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "Input 'language' (linguistic code) -> output 'languages' as a one-element list [data['language']] (value passed through as given); omitted if missing/None.",
+        "basis": "convention",
+        "evidence": "isbndb/pressbooks/standard_ebooks all emit 'languages' as list of codes; import_edition_builder 'language': ['languages', add_list]. Input key 'language' is inferred.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "missing/None fields omitted entirely",
+        "list fields omitted when empty",
+        "no null/empty values"
+       ],
+       "missing": [
+        "contributions key (answer says contributors)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The omission rule matches, but the answer names the wrong key for non-author credits and claims an identifiers key is always present.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Optional output fields are omitted from the returned dict (key absent, not None/empty list) when the source value is missing, None, empty, or the list yields no entries: title, languages, description, subjects, publishers, publish_date, isbn_10, isbn_13, lc_classifications, authors, contributors. Only identifiers and source_records are always present.",
+        "basis": "convention",
+        "evidence": "pressbooks.py guards each field with `if data.get(...)` and only sets 'subjects'/'contributors' when non-empty; import validators reject empty/None values.",
+        "confidence": 0.65
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "partial",
+       "recovered": [
+        "contributors input",
+        "primary or contribution == Author goes to authors",
+        "authors as {name}"
+       ],
+       "missing": [
+        "non-authors go to contributions",
+        "as plain name strings"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The classification and authors shape are right, but non-writers go to the wrong key with the wrong shape, and the field names come from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Input key 'contributors' (list of person dicts, default none). A person is a writer if person.get('contribution') == 'Author' OR person.get('primary') is truthy (flagged main creator). Writers go to output 'authors': [{'name': <display name>}]. All others go to output 'contributors': [{'name': <display name>}] (named credit without role/writer status).",
+        "basis": "recall",
+        "evidence": "Repo has no OTL data. Output shapes: authors=[{'name': ...}] (standard_ebooks, pressbooks); contributors=[{'name','role'}] in import_pressbooks.py. Input key/field names ('contributors','contribution','primary') are from memory of the OTL API; exact shape of non-writer entries is uncertain (could include 'role').",
+        "confidence": 0.35
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "first/middle/last order",
+        "space join",
+        "skip empty parts"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "This matches the atom, but the field names are recalled from the API rather than found in the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Name = ' '.join(part for part in [first_name, middle_name, last_name] if part), using person fields 'first_name', 'middle_name', 'last_name' in that order, joined by a single space; None/empty parts are skipped (no extra spaces).",
+        "basis": "recall",
+        "evidence": "Description says 'display names built from whatever name parts exist'; field names recalled from the OTL API (first_name, middle_name, last_name), not in repo.",
+        "confidence": 0.55
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "exact",
+       "recovered": [
+        "entry {name: ''} still produced"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The empty name follows from the join rule and matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F11",
+        "answer": "The writer entry is still produced, with an empty name: {'name': ''} (join of zero parts is the empty string); not skipped and no exception.",
+        "basis": "guess",
+        "evidence": "Follows directly from ' '.join over filtered parts producing ''; description does not say to skip.",
+        "confidence": 0.4
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "subjects as list of subject name strings"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Subjects is a list of the subject objects' name fields, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F12",
+        "answer": "Output key 'subjects': list of strings, [s['name'] for s in data['subjects'] if s.get('name')] — the 'name' field of each subject object, in source order; key omitted if none.",
+        "basis": "recall",
+        "evidence": "Description: 'subject names'. Output 'subjects' as list of strings per import_edition_builder and other scripts; 'name' field per the description/OTL API.",
+        "confidence": 0.65
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "lc_classifications key",
+        "call_number from subject objects",
+        "list of strings when present"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "This matches the atom; the description's 'subject call numbers' naturally leads to call_number, though the engineer cites memory.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Output key 'lc_classifications': list of strings taken from the 'call_number' field of each subject object in data['subjects'] (only those with a call_number present/truthy); key omitted if none.",
+        "basis": "recall",
+        "evidence": "Description: 'Library of Congress call numbers taken from subject call numbers'; 'lc_classifications' is the import key (import_edition_builder.py line 134, test data line 48). Input 'call_number' name from memory.",
+        "confidence": 0.6
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "publishers as list of name strings"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Publishers is a list of name strings only, matching the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F14",
+        "answer": "Output key 'publishers': list of strings, [p['name'] for p in data['publishers']] — only the 'name' field of each publisher object; key omitted if no publishers.",
+        "basis": "convention",
+        "evidence": "Import records use 'publishers' as list of strings (isbndb, pressbooks, standard_ebooks, import_edition_builder add_list); description says 'publisher names'.",
+        "confidence": 0.7
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F4",
+    "F9",
+    "F10"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_internetarchive__openlibrary-f8cc11d9c1575fdba5ac66aee0befca970da8d64-v13642507b4fc1f8d234172bf8129942da2c2ca26/attempt0-1118154331/answers.json",
+     "grades": {
+      "F4": {
+       "id": "F4",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "input keys are uppercase ISBN13/ISBN10",
+        "output fields isbn_13/isbn_10 are scalar strings, not lists"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives lowercase input keys and list-valued outputs, which contradicts the atom's uppercase keys and scalar string outputs.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Input keys 'isbn_10' and 'isbn_13' (strings, as in the Open Textbook Library API). Output keys 'isbn_10' and 'isbn_13', each a one-element list of strings: book['isbn_10'] = [data['isbn_10']] when data.get('isbn_10') is not None; same for isbn_13. Omitted entirely if absent/None. Value copied as-is.",
+        "basis": "recall",
+        "evidence": "Import record schema in openlibrary/plugins/importapi/import_edition_builder.py and scripts/import_pressbooks.py use list-of-string isbn_10/isbn_13 (e.g. 'isbn_13': ['9780441569595']). Input key names come from my memory of the OTL API (isbn_10/isbn_13); the repo has no OTL sample.",
+        "confidence": 0.6
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "partial",
+       "recovered": [
+        "input key contributors",
+        "contribution == 'Author' makes a contributor an author",
+        "authors entries shaped {'name': name}"
+       ],
+       "missing": [
+        "primary == True also qualifies as author",
+        "non-authors go to output key 'contributions'",
+        "non-author entries are plain name strings"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer recovers the Author check and the authors shape, but it omits the primary flag and puts non-authors in 'contributors' as name/role dicts instead of in 'contributions' as plain strings.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Input key 'contributors' (list of person dicts; default empty). Each person has 'contribution' (string role, e.g. 'Author', 'Editor', 'Reviewer') and name parts. A person is a writer if person.get('contribution') == 'Author' (exact string). Writers go to output 'authors' as [{'name': <display name>}] (name '' if all parts None/empty); output key omitted if no authors. Everyone else goes to output 'contributors' as [{'name': <display name>, 'role': <contribution string>}] (following the scripts/import_pressbooks.py contributors shape {'name', 'role'}); key omitted if none.",
+        "basis": "recall",
+        "evidence": "Pressbooks importer (scripts/import_pressbooks.py lines ~96-114) builds 'contributors' as [{'name':..., 'role':...}] and 'authors' as [{'name':...}]; spec says authors with no name still give {'name': ''}. The 'contributors' input key and 'contribution' == 'Author' test are from memory of the OTL API, not visible in the repo.",
+        "confidence": 0.45
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "first_name, middle_name, last_name in order",
+        "non-empty parts joined with a space"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but its field names come from memory of the OTL API, and nothing in the repository supports them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Use name parts in order first_name, middle_name, last_name (OTL API fields); drop parts that are None/empty and join the rest with a single space: ' '.join(p for p in (first, middle, last) if p). All parts missing gives ''. Prefix/suffix are not used.",
+        "basis": "recall",
+        "evidence": "Spec: 'display names built from whatever name parts exist' and 'all name parts None' -> {'name': ''}. Order/field names assumed from natural Western name order and OTL API field names; not in repo.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_internetarchive__openlibrary-f8cc11d9c1575fdba5ac66aee0befca970da8d64-v13642507b4fc1f8d234172bf8129942da2c2ca26/attempt0-1118155913/answers.json",
+     "grades": {
+      "F4": {
+       "id": "F4",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "input keys ISBN13/ISBN10 (uppercase)",
+        "outputs are scalar strings, not lists"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the wrong input key names (isbn_10/isbn_13) and wraps the values in lists, which contradicts the atom's scalar string outputs.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Input keys are 'isbn_10' and 'isbn_13' (Open Textbook Library API field names). Output keys are 'isbn_10' and 'isbn_13' (same names, as in Open Library import schema). Each output value is a one-element list of strings: {'isbn_10': [data['isbn_10']], 'isbn_13': [data['isbn_13']]}, copied unchanged (no hyphen stripping), and each key omitted when the source value is absent or None.",
+        "basis": "convention",
+        "evidence": "Repo has no Open Textbook Library code (scripts/import_pressbooks.py sets book['isbn_13'] as a list; the import schema uses list-valued isbn_10/isbn_13). The description only says 'ISBN-10, ISBN-13' and 'ISBN fields'. Input key names come from the OTL API shape, not from the repo, so this is partly inferred.",
+        "confidence": 0.6
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "partial",
+       "recovered": [
+        "input key contributors",
+        "contribution == 'Author' goes to authors",
+        "authors entries are {'name': name}",
+        "others go to contributions"
+       ],
+       "missing": [
+        "primary True also qualifies as author",
+        "contributions entries are plain name strings (answer appends ' (contribution)')"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer omits the primary-flag rule and uses a 'Name (Role)' format for contributions, which contradicts the atom's plain name strings; the rest matches.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Input key: 'contributors' (list of dicts). A person is a writer if contributor.get('contribution') == 'Author' (exact string). Writers go to output 'authors' as [{'name': <display name>}, ...]; everyone else goes to output 'contributions' as a list of strings in the form '<display name> (<contribution>)', e.g. 'Jane Doe (Editor)'. Writer with no name parts still yields {'name': ''}. Omit 'authors' if none, omit 'contributions' if none.",
+        "basis": "recall",
+        "evidence": "Nothing in the repo describes the OTL contributor structure. The description says writers go in the author list and 'other people appear as named credits'. Existing import_edition_builder.py uses 'contributions' as a list of strings like 'Name (Illustrator)', which supports that shape for other credits. The 'contributors' key and the 'contribution' == 'Author' check come from my memory of the OTL API, not from the repo.",
+        "confidence": 0.4
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "space-join non-empty parts",
+        "order first_name, middle_name, last_name"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but its field names come from memory of the OTL API rather than from anything in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Display name = ' '.join of the non-empty parts in the order first_name, middle_name, last_name, skipping parts that are None (or empty), joined with a single space. If all parts are missing, the name is ''. Example: first='Jane', middle=None, last='Doe' gives 'Jane Doe'. Implementation: ' '.join(p for p in (c.get('first_name'), c.get('middle_name'), c.get('last_name')) if p).",
+        "basis": "convention",
+        "evidence": "The description says names are 'built from whatever name parts exist' and that all-None parts give {'name': ''}. The order first, middle, last and the field names are the natural Western-name order and the OTL API field names. Nothing in the repo confirms the field names.",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact name of the conversion function, which file should it live in, what is its parameter called, and what is its return type annotation?",
+  "F1": "What exact output key holds the stable external identifier, and what exact structure and value (including the key name inside it and how the source record's identifier is formatted) should it contain?",
+  "F2": "What exact output key holds the source reference, and what exact structure and string format should its value have?",
+  "F3": "Which input field supplies the book's heading, and under which output key and in what form should it appear in the import record?",
+  "F4": "Which input keys hold the ISBN-10 and ISBN-13 values, which output keys should they map to, and what value type should those output fields have?",
+  "F5": "Which input field supplies the summary blurb, and under which output key and in what form should it be placed?",
+  "F6": "Which output key should the copyright year be mapped to, what is the input key name, and what value type should the output have?",
+  "F7": "Which input field holds the linguistic code, which output key should it map to, and what exact shape should that output value take?",
+  "F8": "How should the conversion handle output fields whose source data is missing, None, or has no entries — which fields are affected and what should appear in the returned record in those cases?",
+  "F9": "Which input key holds the list of people linked to a textbook, which exact fields and values on each person determine whether they are a writer, which output keys receive writers versus other credits, and what exact shape does each entry in those two outputs take?",
+  "F10": "How exactly is a person's display name built — which input name-part fields are used, in what order, how are they joined, and how are missing parts handled?",
+  "F11": "What should be produced for a person classified as a writer when all of their name parts are None?",
+  "F12": "Under which output key and in what form should subject names be extracted from the source's subject objects, and which field of each subject object is used?",
+  "F13": "Under which output key should Library of Congress call numbers be emitted, which field are they read from, from which source objects, and in what form?",
+  "F14": "Under which output key should publisher names be emitted, and what exactly should each entry contain relative to the source's publisher objects?"
+ },
+ "done": true,
+ "leaked_in_spec": [
+  "F1"
+ ]
+}

@@ -1,0 +1,195 @@
+{
+ "instance_id": "instance_future-architect__vuls-4c04acbd9ea5b073efe999e33381fa9f399d6f27",
+ "candidates": [
+  "D1",
+  "D2",
+  "F6"
+ ],
+ "hidden": [
+  "D1"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "F6"
+   ],
+   "derived": [
+    "F6"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_future-architect__vuls-4c04acbd9ea5b073efe999e33381fa9f399d6f27/attempt0-1118140006/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "public type named DiffStatus",
+        "string-based underlying type",
+        "declared in models/vulninfos.go",
+        "\"+\" for newly detected or changed CVEs",
+        "\"-\" for resolved CVEs"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but its evidence admits the name and file come from memory of upstream, and no repository convention fixes the name DiffStatus.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "In models/vulninfos.go declare `type DiffStatus string` with constants `DiffPlus = DiffStatus(\"+\")` (newly detected or changed) and `DiffMinus = DiffStatus(\"-\")` (resolved). Add a field `DiffStatus DiffStatus `json:\"diffStatus,omitempty\"`` to VulnInfo so getDiffCves can set it on each returned CVE.",
+        "basis": "recall",
+        "evidence": "The description requires `+` and `-` markers per CVE. models/vulninfos.go holds VulnInfo and similar string types (CvssType, DetectionMethod), and no DiffStatus exists yet. The exact names and the file location come from memory of upstream vuls, not from the repository.",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "package map holds only packages referenced by retained CVEs",
+        "packages for \"+\" CVEs come from the current scan result",
+        "packages for \"-\" CVEs come from the previous scan result"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer states the same rule as the atom; the basis is recall, but the existing diff() logic and the fact that resolved CVEs exist only in the previous scan make this the natural implementation.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Rebuild the package map from the diffed CVEs only, so unchanged CVEs' packages are dropped. For each diffed CVE and each of its AffectedPackages name, take the package entry from current.Packages if the CVE's DiffStatus is DiffPlus (new or changed). Take it from previous.Packages if it is DiffMinus (resolved), because a resolved CVE is absent from the current scan. Key the map by affected package name. Only packages referenced by a diffed CVE are kept. This runs only when a previous result was found for the server. If there is no previous result, the result is left unchanged.",
+        "basis": "recall",
+        "evidence": "The existing diff() in report/util.go rebuilds `packages` from current.ScannedCves' AffectedPackages using current.Packages, and replaces current.Packages with it. Resolved CVEs exist only in previous.ScannedCves, so their packages can only be found in previous.Packages. This extends the existing logic with the status-dependent source. The exact upstream shape is partly from memory.",
+        "confidence": 0.75
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_future-architect__vuls-4c04acbd9ea5b073efe999e33381fa9f399d6f27/attempt1-1118140428/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "type DiffStatus string",
+        "in models/vulninfos.go",
+        "\"+\" for new/changed",
+        "\"-\" for resolved"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the exact name DiffStatus comes from memory of upstream code rather than from a repository pattern that would force it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Add in models/vulninfos.go: `// DiffStatus keeps a comparison with the previous detection result\ntype DiffStatus string\n\nconst (\n\t// DiffPlus is newly detected or changed CVE\n\tDiffPlus = DiffStatus(\"+\")\n\t// DiffMinus is resolved CVE\n\tDiffMinus = DiffStatus(\"-\")\n)`. Underlying type string; DiffPlus = \"+\" (new or changed), DiffMinus = \"-\" (resolved). VulnInfo gets a new field `DiffStatus DiffStatus` with json tag `diffStatus,omitempty`, set by the diff logic.",
+        "basis": "recall",
+        "evidence": "models/vulninfos.go holds VulnInfo and similar string-typed enums (CvssType, DetectionMethod) with const blocks; no DiffStatus exists yet. The description specifies '+' and '-' markers. Exact name/location/values follow the pattern but are partly from memory of upstream vuls.",
+        "confidence": 0.7
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "Packages only for packages referenced by retained CVEs",
+        "plus CVE packages from current",
+        "minus CVE packages from previous"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states the same rule as the atom, and it follows naturally from the existing diff code, since resolved CVEs exist only in the previous result.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "After computing the diffed ScannedCves (plus and/or minus per flags), rebuild current.Packages as a new models.Packages containing only packages referenced by AffectedPackages of the remaining (diffed) CVEs; all other packages are dropped. For each affected package name: if the CVE's DiffStatus == models.DiffPlus (new/changed), take the package entry from current.Packages[affected.Name]; otherwise (DiffMinus, resolved) take it from previous.Packages[affected.Name], since a resolved CVE only exists in the previous result. Implemented in the four-parameter diff(curResults, preResults models.ScanResults, isPlus, isMinus bool) (models.ScanResults, error) in report/util.go, only for results that have a matching previous result (same ServerName and Container.Name); unmatched current results pass through unchanged.",
+        "basis": "existing_code",
+        "evidence": "report/util.go diff(): currently builds packages from current.Packages[affected.Name] for each diffed CVE's AffectedPackages and replaces current.Packages; resolved CVEs are not in current, so their packages must come from previous (available in that loop).",
+        "confidence": 0.8
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D1"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_future-architect__vuls-4c04acbd9ea5b073efe999e33381fa9f399d6f27/attempt0-1118151939/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "type name DiffStatus",
+        "string underlying type",
+        "declared in models/vulninfos.go",
+        "\"+\" for newly detected/changed",
+        "\"-\" for resolved"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the exact type name, its underlying type, the file, and both values, but the engineer says the name comes from memory of upstream and the repository does not determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Add `type DiffStatus string` in models/vulninfos.go (next to VulnInfo / the other string-typed enums like CvssType and DetectionMethod), with exported constants: `DiffPlus DiffStatus = \"+\"` (newly detected or changed) and `DiffMinus DiffStatus = \"-\"` (resolved). Add a field to VulnInfo: `DiffStatus DiffStatus `json:\"diffStatus,omitempty\"``. Each constant gets a doc comment like the CvssType constants.",
+        "basis": "recall",
+        "evidence": "The description requires '+' and '-' markers per CVE (plus status / minus status). Repo convention in models/vulninfos.go: string-based enum types (CvssType string with const CVSS2 CvssType = \"2\"; DetectionMethod string) declared in vulninfos.go, and VulnInfo is the per-CVE struct with json omitempty tags. The names DiffStatus/DiffPlus/DiffMinus are not derivable from the repo; they match my memory of upstream, so basis is recall.",
+        "confidence": 0.7
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_future-architect__vuls-4c04acbd9ea5b073efe999e33381fa9f399d6f27/attempt1-1118152401/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "type name DiffStatus",
+        "string underlying type",
+        "declared in models/vulninfos.go",
+        "\"+\" for newly detected/changed",
+        "\"-\" for resolved"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom: a string type `DiffStatus` in models/vulninfos.go with values \"+\" and \"-\", but the engineer admits the exact name came partly from recall of upstream vuls, and no repository convention determines it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Add `type DiffStatus string` in models/vulninfos.go (next to the other string-typed enums CvssType/DetectionMethod), with constants `DiffPlus DiffStatus = \"+\"` (newly detected or changed) and `DiffMinus DiffStatus = \"-\"` (resolved). Add a field `DiffStatus DiffStatus` with json tag `diffStatus,omitempty` to models.VulnInfo so each diffed CVE carries its marker.",
+        "basis": "convention",
+        "evidence": "models/vulninfos.go already declares string-based enums (`type CvssType string` with CVSS2 = \"2\"; `type DetectionMethod string`) with a const block and doc comments; VulnInfo struct (line ~148) has no diff field yet. The description says '+' marker for new/changed and '-' for resolved. Exact names DiffStatus/DiffPlus/DiffMinus partly from recall of upstream vuls.",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What new type, if any, should represent a CVE's diff marker (newly detected/changed vs. resolved) in diff output? Give its exact name, its underlying type, the file it should be declared in, and the exact value used for each status.",
+  "F6": "For each diffed scan result, which packages should the resulting package map contain? Specifically, which packages are kept or dropped, and from which scan result (current or previous) are package entries taken for newly detected/changed CVEs versus resolved CVEs?"
+ },
+ "leaked_in_spec": [
+  "D2"
+ ],
+ "done": true
+}

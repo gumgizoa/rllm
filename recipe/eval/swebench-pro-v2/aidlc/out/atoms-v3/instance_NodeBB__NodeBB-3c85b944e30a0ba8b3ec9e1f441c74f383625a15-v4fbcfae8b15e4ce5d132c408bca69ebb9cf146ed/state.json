@@ -1,0 +1,214 @@
+{
+ "instance_id": "instance_NodeBB__NodeBB-3c85b944e30a0ba8b3ec9e1f441c74f383625a15-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed",
+ "candidates": [
+  "D1",
+  "F2",
+  "D2",
+  "F4"
+ ],
+ "hidden": [],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "F2",
+    "D2",
+    "F4"
+   ],
+   "derived": [
+    "D1",
+    "F2",
+    "D2",
+    "F4"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3-pilot/probe-r1/instance_NodeBB__NodeBB-3c85b944e30a0ba8b3ec9e1f441c74f383625a15-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed/attempt0-1118115603/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name groupsExemptFromMaintenanceMode",
+        "array in meta config"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the exact name, places it in meta.config and makes it an array, all following the groupsExemptFromPostQueue convention in the repository.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Setting name: `groupsExemptFromMaintenanceMode`. Stored in the NodeBB config object (meta.config, persisted in the `config` DB object via meta.configs; saved from the admin advanced settings form via data-field=\"groupsExemptFromMaintenanceMode\"). Value type: an array of group-name strings (e.g. [\"administrators\",\"Global Moderators\"]); add a default in install/data/defaults.json as an array (e.g. [] or [\"administrators\",\"Global Moderators\"]) so meta/configs.js deserializes the stored JSON string into an array and serializes arrays with JSON.stringify.",
+        "basis": "convention",
+        "evidence": "Mirrors existing `groupsExemptFromPostQueue` (install/data/defaults.json line 27 array default; used in src/posts/queue.js via groups.isMemberOfAny(uid, meta.config.groupsExemptFromPostQueue); src/meta/configs.js lines 44-46, 78-79 JSON (de)serialize arrays when default is an array). Name follows the 'groupsExemptFrom...' pattern plus the maintenanceMode key.",
+        "confidence": 0.8
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "unauthenticated treated as guests",
+        "allowed if guests in list",
+        "normal 200 response"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and its evidence (isMemberOfGroups returning guests for uid 0, and next() leaving the status unchanged) leads directly to this behaviour.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "In middleware.maintenanceMode (src/middleware/maintenance.js), after the isAdmin check, add: `const isExempt = await groups.isMemberOfAny(req.uid, meta.config.groupsExemptFromMaintenanceMode); if (isExempt) return next();`. For unauthenticated visitors (uid 0) no DB membership lookup is done: groups.isMemberOfGroups returns `groupName === 'guests'` for uid<=0, so guests may proceed only if the 'guests' group is explicitly in groupsExemptFromMaintenanceMode. In that case the request just continues via next() with the normal status (200; no maintenance status applied, not the maintenanceModeStatus 503). Otherwise guests get the usual maintenance response with res.status(meta.config.maintenanceModeStatus) (default 503) and the 503 page / JSON. An empty exempt list yields false (isMemberOfAny returns false for empty list). The same exemption should also be applied in socket.io checkMaintenance.",
+        "basis": "existing_code",
+        "evidence": "src/groups/membership.js isMemberOfGroups (line 65-68) returns groupName === 'guests' for falsy uid; isMemberOfAny returns false on empty list; maintenance.js sets res.status(maintenanceModeStatus) only when not exempt; so exempt requests proceed via next() with normal status (200).",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "advanced function",
+        "src/controllers/admin/settings.js",
+        "(req,res) Promise<void>",
+        "renders admin/settings/advanced"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The function name, file, signature and template all match the atom and are derived from the existing advanced.tpl and the analogous post controller.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`settingsController.advanced` in src/controllers/admin/settings.js: `settingsController.advanced = async (req, res) => { const groupData = await groups.getNonPrivilegeGroups('groups:createtime', 0, -1); res.render('admin/settings/advanced', { groupsExemptFromMaintenanceMode: groupData }); };` Signature: async function (req, res), returns Promise<void> (no return value; sends response via res.render). Renders template `admin/settings/advanced` (src/views/admin/settings/advanced.tpl, which holds the maintenance mode section). Register route in src/routes/admin.js: helpers.setupAdminPageRoute(app, `/${name}/settings/advanced`, middlewares, controllers.admin.settings.advanced) (currently handled by generic settingsController.get), plus openapi doc public/openapi/read/admin/settings/advanced.yaml.",
+        "basis": "convention",
+        "evidence": "Analogous settingsController.post in src/controllers/admin/settings.js lines 44-49 (async arrow, getNonPrivilegeGroups, renders admin/settings/post with groupsExemptFromPostQueue); advanced.tpl at src/views/admin/settings/advanced.tpl contains maintenance mode settings and is currently rendered by generic settingsController.get; routes in src/routes/admin.js lines 34-40.",
+        "confidence": 0.65
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "retrieves non-privilege groups",
+        "key groupsExemptFromMaintenanceMode",
+        "array of group data"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, mirroring the existing settingsController.post pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "The controller retrieves all non-privilege groups via `groups.getNonPrivilegeGroups('groups:createtime', 0, -1)` and passes them under the context key `groupsExemptFromMaintenanceMode`, as an array of group objects (each with name, displayName, etc., ordered by creation time), i.e. res.render('admin/settings/advanced', { groupsExemptFromMaintenanceMode: groupData }). The template iterates it (<!-- BEGIN groupsExemptFromMaintenanceMode --> <option value=\"{groupsExemptFromMaintenanceMode.displayName}\">...) in a multi-select with data-field=\"groupsExemptFromMaintenanceMode\".",
+        "basis": "convention",
+        "evidence": "settingsController.post passes `groupsExemptFromPostQueue: groupData` from getNonPrivilegeGroups('groups:createtime', 0, -1); post.tpl lines 143-146 iterate that key; openapi public/openapi/read/admin/settings/post.yaml documents it as an array of group objects.",
+        "confidence": 0.7
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3-pilot/probe-r1/instance_NodeBB__NodeBB-3c85b944e30a0ba8b3ec9e1f441c74f383625a15-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed/attempt0-1118120316/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name groupsExemptFromMaintenanceMode",
+        "array in meta config"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names the setting exactly and makes it an array in meta.config, following the existing groupsExemptFromPostQueue sibling.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Setting name: groupsExemptFromMaintenanceMode. Stored in the NodeBB config object (meta.config.groupsExemptFromMaintenanceMode, persisted via meta.configs / the 'config' DB object, editable via data-field on the admin settings page, default added to install/data/defaults.json as []). Value is an array of group-name strings (e.g. [\"Maintenance Users\"]).",
+        "basis": "convention",
+        "evidence": "Mirrors existing groupsExemptFromPostQueue: install/data/defaults.json line 27 (array of strings), used in src/posts/queue.js via groups.isMemberOfAny(uid, meta.config.groupsExemptFromPostQueue), src/groups/update.js rename handling. Naming pattern groupsExemptFrom<Feature>.",
+        "confidence": 0.8
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "guests treated as guests group members",
+        "allowed when guests in exempt list",
+        "normal 200 response"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and its reasoning rests on the existing isMemberOfGroups handling of uid 0.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "In the maintenance middleware (src/middleware/maintenance.js, after the isAdmin check) use groups.isMemberOfAny(req.uid, meta.config.groupsExemptFromMaintenanceMode); if true call next(). For unauthenticated visitors (uid 0) groups.isMemberOfGroups returns true only for the ephemeral 'guests' group, so guests may proceed only if 'guests' is in the exempt list; then the request proceeds normally via next() with the normal 200 status (not the maintenanceModeStatus 503). Otherwise they get the usual maintenance response (res.status(meta.config.maintenanceModeStatus), default 503, and the 503 page / JSON). Same check could be applied to socket.io checkMaintenance.",
+        "basis": "existing_code",
+        "evidence": "src/groups/membership.js isMemberOfGroups: `if (!uid || uid<=0 ...) return groups.map(g => g === 'guests')`; isMemberOfAny returns false on empty list; src/middleware/maintenance.js sets status 503 only when not exempt/admin.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "advanced function",
+        "src/controllers/admin/settings.js",
+        "async (req,res) Promise<void>",
+        "renders admin/settings/advanced"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "All facts match, and they follow from the existing advanced.tpl and the settingsController.post pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "settingsController.advanced in src/controllers/admin/settings.js: `settingsController.advanced = async (req, res) => {...}` i.e. async (req, res) returning Promise<void> (no return value; calls res.render). It renders template 'admin/settings/advanced' (src/views/admin/settings/advanced.tpl), with a route added in src/routes/admin.js: helpers.setupAdminPageRoute(app, `/${name}/settings/advanced`, middlewares, controllers.admin.settings.advanced) before the generic :term? route.",
+        "basis": "convention",
+        "evidence": "Maintenance mode fields live in src/views/admin/settings/advanced.tpl; currently handled by generic settingsController.get (settings.js) which renders admin/settings/${term}. Analogous pattern: settingsController.post (async (req,res)) fetches groups and renders admin/settings/post; routes in src/routes/admin.js lines 34-41.",
+        "confidence": 0.65
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "non-privilege groups retrieved",
+        "key groupsExemptFromMaintenanceMode",
+        "array of group data"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer mirrors the post settings controller pattern, which is cited from the repository, and its result matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Controller retrieves all non-privilege groups: `const groupData = await groups.getNonPrivilegeGroups('groups:createtime', 0, -1);` and passes them as `groupsExemptFromMaintenanceMode: groupData` in res.render('admin/settings/advanced', { groupsExemptFromMaintenanceMode: groupData }). Shape: array of group data objects (each with name, displayName, etc.), used in the template as a multi-select <select multiple data-field=\"groupsExemptFromMaintenanceMode\"> iterating groupsExemptFromMaintenanceMode with option value/text displayName.",
+        "basis": "convention",
+        "evidence": "settingsController.post in src/controllers/admin/settings.js: getNonPrivilegeGroups('groups:createtime', 0, -1) passed as groupsExemptFromPostQueue; src/views/admin/settings/post.tpl lines 143-146 template loop.",
+        "confidence": 0.75
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What is the exact name of the configuration setting that holds the list of groups exempt from Maintenance Mode? Where is it stored, and what data type must its value have?",
+  "F2": "How should unauthenticated visitors be treated when checking membership in the exempt-groups list during Maintenance Mode? Under what condition may their requests proceed, and what response status should they get in that case?",
+  "D2": "Which admin controller function handles the settings page where administrators configure the exempt groups? Please give its exact name, the file it lives in, its signature and return type, and the template it renders.",
+  "F4": "For the admin settings page that configures the exempt groups, what data must the controller pass into the render context? Specifically: which set of groups does it retrieve, under what exact context key are they passed, and what is the shape of that value?"
+ },
+ "done": true
+}

@@ -1,0 +1,399 @@
+{
+ "instance_id": "instance_flipt-io__flipt-15b76cada1ef29cfa56b0fba36754be36243dded",
+ "candidates": [
+  "F3",
+  "D2",
+  "F5",
+  "D3",
+  "D4",
+  "D5",
+  "F6"
+ ],
+ "hidden": [
+  "F3"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F3",
+    "D2",
+    "F5",
+    "D3",
+    "D4",
+    "D5",
+    "F6"
+   ],
+   "derived": [
+    "D2",
+    "F5",
+    "D3",
+    "D4",
+    "D5",
+    "F6"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-15b76cada1ef29cfa56b0fba36754be36243dded/attempt0-1118131037/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "format string \"s:ero:%s:%s\"",
+        "fmt.Sprintf with namespaceKey first, flagKey second"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the exact \"s:ero\" prefix is admitted as a recalled guess; the rules-key sibling does not uniquely determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "const evaluationRolloutsCacheKeyFmt = \"s:ero:%s:%s\" (comment: storage:evaluationRollouts:<namespaceKey>:<flagKey>); built as fmt.Sprintf(evaluationRolloutsCacheKeyFmt, namespaceKey, flagKey), i.e. namespace key first, flag key second. It must differ from the rules format \"s:er:%s:%s\" so keys don't collide.",
+        "basis": "recall",
+        "evidence": "internal/storage/cache/cache.go has `const evaluationRulesCacheKeyFmt = \"s:er:%s:%s\"` built with (namespaceKey, flagKey). The description gives no rollouts pattern, so the exact string \"s:ero:%s:%s\" is a best guess that extends the rules one. The argument order follows the rules method.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "method GetEvaluationRollouts(ctx, namespaceKey, flagKey) on cache Store",
+        "identified by namespace key and flag key"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature mirrors the existing EvaluationStore interface declaration and the GetEvaluationRules pattern in the cache store.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "func (s *Store) GetEvaluationRollouts(ctx context.Context, namespaceKey, flagKey string) ([]*storage.EvaluationRollout, error) on the cache.Store in internal/storage/cache/cache.go. The namespace key and flag key identify the rollouts.",
+        "basis": "existing_code",
+        "evidence": "storage.EvaluationStore already declares GetEvaluationRollouts(ctx, namespaceKey, flagKey string) ([]*EvaluationRollout, error), and cache.Store embeds storage.Store, so it currently inherits the uncached version. The cached wrapper must override it with this same signature, mirroring GetEvaluationRules.",
+        "confidence": 0.9
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "uses s.get and s.set helpers",
+        "JSON marshalling consistent with other cached methods"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names the existing helpers and their JSON serialization, as shown in cache.go.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Use the existing helpers s.get(ctx, cacheKey, &rollouts) and s.set(ctx, cacheKey, rollouts). They wrap s.cacher (cache.Cacher) Get/Set and serialize with encoding/json (json.Marshal/json.Unmarshal into []byte). Flow: get -> on hit return; on miss call s.Store.GetEvaluationRollouts, return the error if any, then s.set and return. Same as GetEvaluationRules.",
+        "basis": "existing_code",
+        "evidence": "internal/storage/cache/cache.go: set() uses json.Marshal then cacher.Set, get() uses cacher.Get then json.Unmarshal, and GetEvaluationRules uses them in the get / fallback / set pattern.",
+        "confidence": 0.95
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluationStore interface declares GetEvaluationRollouts",
+        "takes namespaceKey and flagKey, returns rollouts"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer points to the existing interface declaration in storage.go.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "storage.EvaluationStore in internal/storage/storage.go. It declares GetEvaluationRollouts(ctx context.Context, namespaceKey, flagKey string) ([]*EvaluationRollout, error). The declaration is already present, and storage.Store embeds this interface. Nothing new needs adding.",
+        "basis": "existing_code",
+        "evidence": "internal/storage/storage.go lines ~185-191 declare EvaluationStore with GetEvaluationRollouts, and Store (line ~167) embeds EvaluationStore.",
+        "confidence": 0.85
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "underlying storage.Store exposes GetEvaluationRollouts(ctx, namespaceKey, flagKey)",
+        "cached wrapper delegates on miss"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Grep evidence shows the underlying stores implement the method, and the cache wrapper delegates to it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "The SQL store (*Store in internal/storage/sql/common/evaluation.go) already implements GetEvaluationRollouts(ctx context.Context, namespaceKey, flagKey string) (_ []*storage.EvaluationRollout, err error). The fs store (internal/storage/fs/store.go and snapshot.go) also implements it. The cached wrapper delegates to s.Store.GetEvaluationRollouts(ctx, namespaceKey, flagKey) on a miss. No new method is needed on the underlying stores.",
+        "basis": "existing_code",
+        "evidence": "grep shows GetEvaluationRollouts in sql/common/evaluation.go:257, fs/store.go:164, fs/snapshot.go:772 and the mocks.",
+        "confidence": 0.8
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluationRollout, RolloutThreshold, RolloutSegment fields all get json tags",
+        "all tags use omitempty"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer adds omitempty json tags on every field of the three structs, following the sibling struct convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D5",
+        "answer": "In internal/storage/storage.go, add json tags to every field of EvaluationRollout, RolloutThreshold and RolloutSegment. Every tag is snake_case with omitempty. EvaluationRollout: NamespaceKey `json:\"namespace_key,omitempty\"`, RolloutType `json:\"rollout_type,omitempty\"`, Rank `json:\"rank,omitempty\"`, Threshold `json:\"threshold,omitempty\"`, Segment `json:\"segment,omitempty\"`. RolloutThreshold: Percentage `json:\"percentage,omitempty\"`, Value `json:\"value,omitempty\"`. RolloutSegment: Value `json:\"value,omitempty\"`, SegmentOperator `json:\"segment_operator,omitempty\"`, Segments `json:\"segments,omitempty\"`. The nested EvaluationSegment and EvaluationConstraint are already tagged.",
+        "basis": "convention",
+        "evidence": "The EvaluationRollout, RolloutThreshold and RolloutSegment structs have no tags at present. The sibling structs EvaluationRule, EvaluationSegment and EvaluationConstraint use snake_case names with omitempty. The description asks for empty values to be handled correctly. The exact tag names are inferred. The rule's SegmentOperator uses the odd name \"segmentOperator\", so the rollout one could differ.",
+        "confidence": 0.65
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "[{\"rank\":1}]"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The output follows directly from the rank,omitempty tag and the omitempty tags on the other fields.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "[{\"rank\":1}]",
+        "basis": "visible_spec",
+        "evidence": "With `json:\"rank,omitempty\"` and omitempty on all other fields (namespace_key, rollout_type, threshold, segment), json.Marshal of []*EvaluationRollout{{Rank: 1}} gives exactly [{\"rank\":1}]. This matches the description's \"compact outputs that only include meaningful fields\".",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-15b76cada1ef29cfa56b0fba36754be36243dded/attempt1-1118131518/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "format string \"s:ero:%s:%s\"",
+        "fmt.Sprintf with namespaceKey first, flagKey second",
+        "keys of the form s:ero:<namespace>:<flag>"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the engineer admits the \"s:ero\" prefix is not in the repo and was a recalled guess, so the evidence does not determine it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "const evaluationRolloutsCacheKeyFmt = \"s:ero:%s:%s\" (comment: storage:evaluationRollouts:<namespaceKey>:<flagKey>), built as fmt.Sprintf(evaluationRolloutsCacheKeyFmt, namespaceKey, flagKey) i.e. namespace first, flag second (same order as the rules key \"s:er:%s:%s\"). For ns/flag-1 the key is \"s:ero:ns:flag-1\".",
+        "basis": "recall",
+        "evidence": "internal/storage/cache/cache.go has evaluationRulesCacheKeyFmt = \"s:er:%s:%s\" built with (namespaceKey, flagKey). The exact rollouts prefix is not in the repo or description; \"s:ero\" is my best guess, distinct from \"s:er\" and parallel to it. The argument order follows the existing pattern.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "method GetEvaluationRollouts(ctx, namespaceKey, flagKey) on cached Store",
+        "identified by namespace key and flag key"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature and the identifying inputs match the atom and follow from the existing interface and the GetEvaluationRules override.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "func (s *Store) GetEvaluationRollouts(ctx context.Context, namespaceKey, flagKey string) ([]*storage.EvaluationRollout, error) on the cache Store in internal/storage/cache/cache.go. The rollouts are identified by namespaceKey and flagKey.",
+        "basis": "existing_code",
+        "evidence": "storage.EvaluationStore already declares GetEvaluationRollouts(ctx, namespaceKey, flagKey string). The cache Store embeds storage.Store and currently overrides only GetEvaluationRules with the same shape. So the cached override must have the same signature to take effect.",
+        "confidence": 0.93
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "uses s.get and s.set helpers",
+        "JSON marshalling consistent with other cached methods"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names the existing get/set helpers with JSON serialization, as GetEvaluationRules does.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Use the cache Store's existing private helpers: s.get(ctx, cacheKey, &rollouts) to read and s.set(ctx, cacheKey, rollouts) to write. These wrap s.cacher (cache.Cacher) Get/Set and serialize with encoding/json (json.Marshal / json.Unmarshal into []byte). Flow: cache hit returns the cached rollouts. On a miss, call s.Store.GetEvaluationRollouts(ctx, namespaceKey, flagKey), return (nil, err) on error, otherwise s.set and return.",
+        "basis": "existing_code",
+        "evidence": "internal/storage/cache/cache.go: set() uses json.Marshal then cacher.Set; get() uses cacher.Get then json.Unmarshal; GetEvaluationRules uses exactly this pattern.",
+        "confidence": 0.95
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluationStore interface declares GetEvaluationRollouts",
+        "takes namespace key and flag key, returns rollouts"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer identifies the declaration in EvaluationStore and cites the repository location.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "storage.EvaluationStore in internal/storage/storage.go. The declaration is GetEvaluationRollouts(ctx context.Context, namespaceKey, flagKey string) ([]*EvaluationRollout, error). It is already there, so no new declaration is needed. EvaluationStore is embedded in storage.Store, so the cache Store can override it.",
+        "basis": "existing_code",
+        "evidence": "internal/storage/storage.go lines ~185-191 declare it. storage.go lines 162 and 173 embed EvaluationStore into the Store interfaces.",
+        "confidence": 0.9
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "underlying store exposes GetEvaluationRollouts(ctx, namespaceKey, flagKey)",
+        "cached wrapper delegates on cache miss"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer cites the existing SQL store implementation and the delegation through the embedded storage.Store.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "The SQL store, *Store in internal/storage/sql/common (evaluation.go), which already has GetEvaluationRollouts(ctx context.Context, namespaceKey, flagKey string) (_ []*storage.EvaluationRollout, err error). The cached wrapper calls it through its embedded storage.Store: s.Store.GetEvaluationRollouts(ctx, namespaceKey, flagKey). The fs Store/Snapshot and the mocks also implement it.",
+        "basis": "existing_code",
+        "evidence": "internal/storage/sql/common/evaluation.go:257. internal/storage/fs/store.go:164. internal/common/store_mock.go:236.",
+        "confidence": 0.9
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluationRollout, RolloutThreshold, RolloutSegment fields all get json tags",
+        "every tag includes omitempty"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Tagging all fields of the three structs with omitempty matches the atom and follows the convention of the sibling structs.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D5",
+        "answer": "Add JSON tags to storage.EvaluationRollout, storage.RolloutThreshold and storage.RolloutSegment in internal/storage/storage.go. Every field gets snake_case name plus omitempty. EvaluationRollout: NamespaceKey `json:\"namespace_key,omitempty\"`, RolloutType `json:\"rollout_type,omitempty\"`, Rank `json:\"rank,omitempty\"`, Threshold `json:\"threshold,omitempty\"`, Segment `json:\"segment,omitempty\"`. RolloutThreshold: Percentage `json:\"percentage,omitempty\"`, Value `json:\"value,omitempty\"`. RolloutSegment: Value `json:\"value,omitempty\"`, SegmentOperator `json:\"segment_operator,omitempty\"`, Segments `json:\"segments,omitempty\"`. EvaluationSegment and EvaluationConstraint are already tagged.",
+        "basis": "convention",
+        "evidence": "Sibling structs EvaluationRule, EvaluationSegment and EvaluationConstraint use snake_case names with omitempty, e.g. `json:\"namespace_key,omitempty\"`. The rollout structs currently have no tags. The description asks for compact output with only meaningful fields. EvaluationRule uses the camelCase `segmentOperator`, so the exact segment_operator spelling is a guess.",
+        "confidence": 0.7
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "[{\"rank\":1}]"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The expected output follows directly from omitempty tags and mirrors the existing rules test.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "[{\"rank\":1}]",
+        "basis": "convention",
+        "evidence": "With `json:\"rank,omitempty\"` on Rank and omitempty on all other fields (nil pointers Threshold and Segment, empty NamespaceKey, zero RolloutType), json.Marshal of []*EvaluationRollout{{Rank: 1}} gives []byte(`[{\"rank\":1}]`). This is the same as the existing rules test, which expects `[{\"id\":\"123\"}]`.",
+        "confidence": 0.9
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F3"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-15b76cada1ef29cfa56b0fba36754be36243dded/attempt0-1118151536/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "format string \"s:ero:%s:%s\"",
+        "fmt.Sprintf(evaluationRolloutsCacheKeyFmt, namespaceKey, flagKey)",
+        "namespace first, flag second"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the engineer says the 'ero' prefix was chosen from memory of upstream; the sibling 's:er:' pattern does not uniquely determine 'ero'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "In internal/storage/cache/cache.go: // storage:evaluationRollouts:<namespaceKey>:<flagKey>\nconst evaluationRolloutsCacheKeyFmt = \"s:ero:%s:%s\"; the key is built as fmt.Sprintf(evaluationRolloutsCacheKeyFmt, namespaceKey, flagKey), i.e. namespace key first, then flag key.",
+        "basis": "recall",
+        "evidence": "Existing sibling const evaluationRulesCacheKeyFmt = \"s:er:%s:%s\" used as Sprintf(fmt, namespaceKey, flagKey) in GetEvaluationRules. The order is by that convention; the exact prefix 'ero' is not shown in the repo (only must differ from 's:er:'), chosen from memory of upstream.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-15b76cada1ef29cfa56b0fba36754be36243dded/attempt1-1118151926/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "format string \"s:ero:%s:%s\"",
+        "fmt.Sprintf(evaluationRolloutsCacheKeyFmt, namespaceKey, flagKey)",
+        "namespace first, flag second"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly. The argument order follows from the sibling rules key, but the engineer admits the 'ero' abbreviation is not in the repo, so the exact string is not determined by the evidence and likely comes from recall or a lucky guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "const evaluationRolloutsCacheKeyFmt = \"s:ero:%s:%s\" (comment: // storage:evaluationRollouts:<namespaceKey>:<flagKey>), built as fmt.Sprintf(evaluationRolloutsCacheKeyFmt, namespaceKey, flagKey) - namespace key first, flag key second, same order as the rules key.",
+        "basis": "convention",
+        "evidence": "internal/storage/cache/cache.go: evaluationRulesCacheKeyFmt = \"s:er:%s:%s\" with comment storage:evaluationRules:<namespaceKey>:<flagKey>, used as Sprintf(fmt, namespaceKey, flagKey). Rollouts key must differ from 's:er:' to avoid collision; 's:ero:' follows the abbreviation pattern (also auth keys use s:a:t / s:a:i). The exact suffix is not in the repo, so partly a guess.",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F3": "What exact format string should the rollouts cache key constant contain, and in what order are the namespace key and the flag key substituted into it when the cache key is built?",
+  "D2": "What is the exact name and parameter list of the new method on the cached store that retrieves evaluation rollouts, and which inputs identify the rollouts it returns?",
+  "F5": "Which mechanism should the cached rollouts retrieval method use to read from and write to the cache, and how should cached values be serialized so they match the other cached methods?",
+  "D3": "Which storage interface should declare the rollouts retrieval method, and what does that declaration take and return?",
+  "D4": "Which underlying (non-cached) store type must provide the rollouts retrieval method that the cached wrapper delegates to on a cache miss, and with what exact method name and parameters?",
+  "D5": "Which data structures representing evaluation rollouts and their nested parts need serialization annotations on their fields, and what exact annotation form should every field carry so that empty values are handled correctly?",
+  "F6": "What exact serialized output is expected for a list containing a single rollout whose only populated field is its rank-ordering value, set to 1?"
+ },
+ "done": true
+}

@@ -1,0 +1,31 @@
+# Title: Missing module for managing device accounts
+
+## Description
+
+Currently, there is no dedicated module for managing users on network devices, so creating, modifying, or deleting users requires manual CLI commands or custom scripts, which makes automation unreliable.
+
+A new `pn_user` module is needed to manage user accounts on Pluribus Networks devices through the CLI. It must support the `present`, `absent`, and `update` states, mapping them respectively to the `user-create`, `user-delete`, and `user-modify` CLI actions, and carry the values of `pn_cliswitch`, `pn_name`, `pn_scope`, and `pn_password` into the command it builds.
+
+The command must be assembled on top of the shared base CLI prefix produced for the target switch. For switch `sw01` this base prefix is `/usr/bin/cli --quiet -e --no-login-prompt  switch sw01` and contains two spaces before `switch`. The action and name segment is appended in the form ` <action> name <name> ` (a leading space, the action keyword, ` name `, the name value, and a trailing space), and any further ` scope <scope>` and ` password <password>` segments are each appended with a single leading space. As a consequence, the trailing space left after the name yields a double space before the following keyword, and a delete command (which appends no further segments) ends with a trailing space.
+
+## Requirements
+- The `pn_user` module should be available as the entry point for managing device accounts through the CLI, supporting the `present`, `absent`, and `update` states.
+
+- Choosing `present` should result in a `user-create` action, `absent` in a `user-delete` action, and `update` in a `user-modify` action.
+
+- The module should accept the inputs `pn_cliswitch`, `pn_name`, `pn_scope`, and `pn_password`, and the provided values should be carried into the resulting command.
+
+- The command must be built on top of the base CLI prefix produced for the target switch, which for switch `sw01` is `/usr/bin/cli --quiet -e --no-login-prompt  switch sw01` (note the two spaces between `--no-login-prompt` and `switch`). The action and name segment must be appended in the form ` <action> name <name> ` (a leading space, the action keyword, ` name `, the name value, and a trailing space). Any further segments such as ` scope <scope>` and ` password <password>` are each appended with a single leading space, so the trailing space left after the name yields a double space before the following keyword.
+
+- When `absent` is requested with `pn_cliswitch` `sw01` and `pn_name` `foo`, the resulting command should be exactly `/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-delete name foo ` (with a trailing space and no `scope`/`password` segments appended for delete).
+
+- When `update` is requested with `pn_cliswitch` `sw01`, `pn_name` `foo`, and `pn_password` `test1234`, the resulting command should be exactly `/usr/bin/cli --quiet -e --no-login-prompt  switch sw01 user-modify name foo  password test1234`.
+
+- A create, delete, or update that runs should be reported as a change applied to the target.
+
+## New Interfaces
+- Name: `pn_user`
+- Type: file
+- Input: NA
+- Output: NA
+- Description: New Ansible module for managing users on Pluribus Networks devices, supporting create, modify, and delete operations.

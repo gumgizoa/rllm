@@ -12,7 +12,7 @@ openhands-sdk through rLLM, in the task's own container at the base commit, no n
 the spec without the candidate atoms and one question per candidate, explores the repository and
 answers. An atom whose content it recovers exactly is derivable and stays visible; the rest are the
 hidden atoms. Because restoring the derivable atoms adds information, the remaining ones are probed
-again with that spec, until no further atom is recovered (a fixed point; the final probe spec is the
+again with that spec, until no further atom is recovered (a fixed point, at most MAX_ROUNDS rounds; the final probe spec is the
 agent spec C6 would get).
 
 Atoms, stage labels and test coupling come from atoms-v2 (``out/atoms/<id>/atoms.json``). Candidates:
@@ -53,7 +53,7 @@ from build_atoms import COMMON_DEFS, COMMON_WORDS, REWRITE_SCHEMA, REWRITE_SYSTE
 from common import ATOMS_DIR, HERE, OUT_DIR, RUNS_DIR, load_env_file, read_ids  # noqa: E402
 
 V3_DIR = OUT_DIR / "atoms-v3"
-MAX_ROUNDS = 3
+MAX_ROUNDS = 5
 SAMPLES = 2  # probe rollouts per task and round; an atom any of them recovers is derivable
 
 QUESTION_SYSTEM = (
@@ -309,6 +309,9 @@ async def prepare_one(iid: str, rnd: int, client) -> str:
         # still in the spec after three rewrites: the engineer has it anyway
         hidden = [h for h in hidden if h not in leaking]
         state.setdefault("leaked_in_spec", []).extend(leaking)
+        if not hidden:
+            save_state(iid, {**state, "hidden": [], "done": True})
+            return "done (the rest stays in the spec)"
     by_id = {a["id"]: a for a in atoms}
     questions = state.get("questions") or {}
     missing = [h for h in hidden if h not in questions]

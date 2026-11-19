@@ -1,0 +1,1935 @@
+{
+ "instance_id": "instance_flipt-io__flipt-9d25c18b79bc7829a6fb08ec9e8793d5d17e2868",
+ "candidates": [
+  "R2",
+  "D1",
+  "D2",
+  "D3",
+  "D4",
+  "D5",
+  "D6",
+  "D7",
+  "D8",
+  "D9",
+  "D10",
+  "F2",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F8",
+  "F9"
+ ],
+ "hidden": [
+  "D1",
+  "D2",
+  "D3",
+  "D4",
+  "D5",
+  "D7",
+  "D8",
+  "D9",
+  "D10"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R2",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "D10",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F8",
+    "F9"
+   ],
+   "derived": [
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F8",
+    "F9"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-9d25c18b79bc7829a6fb08ec9e8793d5d17e2868/attempt0-1118131532/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "partial",
+       "recovered": [
+        "optional Context map[string]string",
+        "forwarded unchanged to evaluation"
+       ],
+       "missing": [
+        "absent/empty Context must still be evaluated and return an evaluated flag (answer says it is rejected without targetingKey)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The name, type and forwarding match, but the answer says requests without a targetingKey are rejected, which contradicts the atom's requirement that an empty Context is still evaluated.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Optional `context` of type map<string,string> (proto field context = 2 on the request; Go `Context map[string]string`). It is passed unchanged as the `Context` field of the bridge input (EvaluationBridgeInput.Context), which becomes EvaluationRequest.Context for evaluation. When absent/empty it is a nil/empty map and not an error by itself (but without a targetingKey entry the request is rejected, see F2).",
+        "basis": "convention",
+        "evidence": "rpcevaluation.EvaluationRequest has `map<string,string> context = 5`; legacy_evaluator reads r.Context; OFREP spec has a context object. Nothing in the repo's ofrep package yet.",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluateFlagRequest",
+        "rpc/flipt/ofrep/ofrep.pb.go",
+        "Key string",
+        "Context map[string]string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Everything matches, but the engineer explicitly says the naming came from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Message `EvaluateFlagRequest` in rpc/flipt/ofrep/ofrep.pb.go (generated from rpc/flipt/ofrep/ofrep.proto, package flipt.ofrep). Exported fields: `Key string` (key=1) and `Context map[string]string` (context=2). HTTP route POST /ofrep/v1/evaluate/flags/{key} (body \"*\") added in rpc/flipt/flipt.yaml.",
+        "basis": "recall",
+        "evidence": "ofrep.proto currently only has GetProviderConfiguration; description speaks of the request's flag key. Naming from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluatedFlag",
+        "ofrep.pb.go",
+        "proto.Message",
+        "Key string",
+        "Reason EvaluateReason",
+        "Variant string",
+        "Metadata *structpb.Struct",
+        "Value *structpb.Value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All facts match, and the exact names are stated to come from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Message `EvaluatedFlag` in rpc/flipt/ofrep/ofrep.pb.go; implements proto.Message (protoreflect ProtoMessage: Reset/String/ProtoMessage/ProtoReflect). Fields: `Key string`, `Reason EvaluateReason`, `Variant string`, `Value *structpb.Value`, `Metadata *structpb.Struct`.",
+        "basis": "recall",
+        "evidence": "Description lists key, variant, value, reason, metadata; generated pb.go pattern in repo; exact names from memory.",
+        "confidence": 0.45
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluateReason",
+        "DISABLED/TARGETING_MATCH/DEFAULT",
+        "EvaluateReason_* constants"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The enum name and constants match; the name EvaluateReason differs from the repo's EvaluationReason and is not derivable from the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Enum `EvaluateReason` with values UNKNOWN, DISABLED, TARGETING_MATCH, DEFAULT; Go constants EvaluateReason_UNKNOWN, EvaluateReason_DISABLED, EvaluateReason_TARGETING_MATCH, EvaluateReason_DEFAULT.",
+        "basis": "recall",
+        "evidence": "Repo EvaluationReason has UNKNOWN/FLAG_DISABLED/MATCH/DEFAULT; OFREP spec reasons DEFAULT/DISABLED/TARGETING_MATCH; protoc-gen-go prefixes enum name.",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "Server.EvaluateFlag",
+        "signature (ctx, *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)"
+       ],
+       "missing": [
+        "file internal/server/ofrep/evaluation.go (answer says extensions.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches but the file location is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "internal/server/ofrep/extensions.go (next to GetProviderConfiguration): `func (s *Server) EvaluateFlag(ctx context.Context, r *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)`; also an `rpc EvaluateFlag` in OFREPService in the proto.",
+        "basis": "recall",
+        "evidence": "Existing method pattern in internal/server/ofrep/extensions.go; name from memory.",
+        "confidence": 0.5
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "errors.go location",
+        "NewBadRequestError(key, err)",
+        "NewFlagNotFoundError(key)",
+        "NewUnauthenticatedError()",
+        "NewUnauthorizedError()"
+       ],
+       "missing": [
+        "NewTargetingKeyMissing name (answer: NewMissingFlagKeyError)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Four constructors match, but the missing-key constructor name is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "internal/server/ofrep/errors.go (package ofrep): `func NewMissingFlagKeyError() error`, `func NewBadRequestError(flagKey string, err error) error`, `func NewFlagNotFoundError(flagKey string) error`, `func NewUnauthenticatedError() error`, `func NewUnauthorizedError() error`.",
+        "basis": "recall",
+        "evidence": "Arities from the description (no args / key+err / key / none / none); exact names are best guess; no errors.go exists yet.",
+        "confidence": 0.4
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "New",
+        "logger, cache config, Bridge order",
+        "returns *Server"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches; the Bridge type name is not traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "`func New(logger *zap.Logger, cacheCfg config.CacheConfig, bridge Bridge) *Server` in internal/server/ofrep/server.go; returns *Server. Wired in internal/cmd/grpc.go as ofrep.New(logger, cfg.Cache, evalsrv).",
+        "basis": "recall",
+        "evidence": "Existing New(cacheCfg config.CacheConfig) *Server; logger-first convention (evaluation.New(logger, store)); the evaluation server provides the bridge.",
+        "confidence": 0.45
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "partial",
+       "recovered": [
+        "EvaluationBridgeInput",
+        "FlagKey string",
+        "NamespaceKey string",
+        "Context map[string]string"
+       ],
+       "missing": [
+        "file internal/server/ofrep/server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The type and fields match (plus an extra EntityId field), but the file is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "`EvaluationBridgeInput` in internal/server/ofrep/bridge.go. Fields: FlagKey string, NamespaceKey string, EntityId string, Context map[string]string.",
+        "basis": "recall",
+        "evidence": "Mirrors rpcevaluation.EvaluationRequest fields; name from memory.",
+        "confidence": 0.5
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "partial",
+       "recovered": [
+        "EvaluationBridgeOutput",
+        "FlagKey string",
+        "Reason rpcevaluation.EvaluationReason",
+        "Variant string",
+        "Value any"
+       ],
+       "missing": [
+        "file server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The fields match but the file location is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "`EvaluationBridgeOutput` in internal/server/ofrep/bridge.go. Fields: FlagKey string, Reason rpcevaluation.EvaluationReason (go.flipt.io/flipt/rpc/flipt/evaluation), Variant string, Value any.",
+        "basis": "recall",
+        "evidence": "Description of bridge output (flag key, reason, variant, value); types inferred from evaluation responses.",
+        "confidence": 0.5
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "partial",
+       "recovered": [
+        "Bridge interface",
+        "OFREPEvaluationBridge signature"
+       ],
+       "missing": [
+        "file server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The interface and method match but the file is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Interface `Bridge` in internal/server/ofrep/bridge.go with method `OFREPEvaluationBridge(ctx context.Context, input EvaluationBridgeInput) (EvaluationBridgeOutput, error)`.",
+        "basis": "recall",
+        "evidence": "Method name implied by 'OFREP bridge entry point'; signature consistent with D10.",
+        "confidence": 0.5
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "exact",
+       "recovered": [
+        "internal/server/evaluation/ofrep_bridge.go",
+        "*Server receiver",
+        "OFREPEvaluationBridge signature"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Exact match, but the file name and method name come from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "internal/server/evaluation/ofrep_bridge.go: `func (s *Server) OFREPEvaluationBridge(ctx context.Context, input ofrep.EvaluationBridgeInput) (ofrep.EvaluationBridgeOutput, error)` with receiver *Server of package evaluation (ofrep = go.flipt.io/flipt/internal/server/ofrep).",
+        "basis": "recall",
+        "evidence": "internal/server/evaluation/server.go defines Server; must satisfy the Bridge interface.",
+        "confidence": 0.5
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "partial",
+       "recovered": [
+        "targetingKey used as entity"
+       ],
+       "missing": [
+        "missing targetingKey must still be evaluated (answer rejects with bad request)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The key name is right, but the missing-key behaviour contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Context entry `targetingKey` (OpenFeature targeting key) is the entity ID. If absent from r.Context, EvaluateFlag returns NewBadRequestError(r.Key, error saying targetingKey is required) (InvalidArgument).",
+        "basis": "recall",
+        "evidence": "OFREP/OpenFeature standard key; EvaluationRequest.EntityId needs a value. Missing-behaviour is a guess.",
+        "confidence": 0.5
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "x-flipt-namespace metadata key",
+        "default namespace fallback"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Matches, but the engineer says the key name came from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Namespace is read from incoming gRPC metadata (metadata.FromIncomingContext) key `x-flipt-namespace` (first value); when missing, namespace is `default`.",
+        "basis": "recall",
+        "evidence": "Repo reads metadata via FromIncomingContext in several servers and uses 'default' namespace throughout; key name from memory.",
+        "confidence": 0.6
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "Key, Reason, Variant, Value, Metadata always set",
+        "Key equals flag key",
+        "Metadata non-nil empty struct"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "Matches, but the non-nil metadata rule is admitted as a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Always populate Key (== the requested flag key), Reason, Variant, Value, and Metadata. Metadata must be a non-nil empty *structpb.Struct (empty Fields) when there are no entries, not nil.",
+        "basis": "guess",
+        "evidence": "Description wording; proto types inferred; non-nil empty struct is a guess.",
+        "confidence": 0.45
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "boolean variant \"true\"/\"false\" and bool value",
+        "variant flag variant and value = variant key",
+        "empty string when no variant"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Matches; the empty-variant behaviour is a stated guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Boolean flag: Variant = strconv.FormatBool(enabled) (\"true\"/\"false\") and Value = structpb.NewBoolValue(enabled). Variant flag: Variant = selected variant key and Value = structpb.NewStringValue(variant key); when no variant is selected both are empty string (Variant \"\", Value string \"\").",
+        "basis": "recall",
+        "evidence": "BooleanEvaluationResponse.Enabled and VariantEvaluationResponse.VariantKey in internal/server/evaluation/evaluation.go; empty-variant behaviour is a guess.",
+        "confidence": 0.45
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "DEFAULT mapping",
+        "DISABLED mapping",
+        "TARGETING_MATCH mapping"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The mapping matches and follows the repo's reason switch and the OFREP names.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "DEFAULT_EVALUATION_REASON -> EvaluateReason_DEFAULT; FLAG_DISABLED_EVALUATION_REASON -> EvaluateReason_DISABLED; MATCH_EVALUATION_REASON -> EvaluateReason_TARGETING_MATCH; anything else (UNKNOWN) -> EvaluateReason_UNKNOWN.",
+        "basis": "convention",
+        "evidence": "Mirrors the reason switch in internal/server/evaluation/evaluation.go and OFREP reason names.",
+        "confidence": 0.65
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "InvalidArgument for missing key and bad request",
+        "NotFound with flag key in message",
+        "Unauthenticated",
+        "PermissionDenied"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "All codes and the not-found message requirement match, following repo error conventions.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Using google.golang.org/grpc/status: missing flag key -> codes.InvalidArgument; bad request -> codes.InvalidArgument; flag not found -> codes.NotFound; unauthenticated -> codes.Unauthenticated; unauthorized -> codes.PermissionDenied. Messages: bad request and flag-not-found messages must include the flag key (bad request also the wrapped error text); the others have fixed messages; no other requirements.",
+        "basis": "convention",
+        "evidence": "errors/errors.go ErrUnauthenticated/ErrUnauthorized; standard gRPC code mapping used by the gateway.",
+        "confidence": 0.6
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "evaluate by flag type with namespace and context",
+        "FlagKey echoed",
+        "Reason from evaluation",
+        "boolean variant/value",
+        "variant flag variant/value = variant key"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The behaviour matches and follows naturally from the existing Boolean/Variant evaluation methods.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "OFREPEvaluationBridge builds an rpcevaluation.EvaluationRequest from the input (FlagKey, NamespaceKey, EntityId, Context), loads the flag with s.store.GetFlag(ctx, storage.NewResource(ns, key)), and dispatches on flag.Type: boolean -> s.boolean, variant -> s.variant. Output: FlagKey = flag key; Reason = response Reason; boolean: Variant = strconv.FormatBool(resp.Enabled), Value = resp.Enabled (bool); variant: Variant = resp.VariantKey, Value = resp.VariantKey (string). Store errors (not found/invalid) are returned unchanged for the OFREP server to map.",
+        "basis": "recall",
+        "evidence": "Boolean/Variant methods in internal/server/evaluation/evaluation.go; description's error mapping of bridge errors.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-9d25c18b79bc7829a6fb08ec9e8793d5d17e2868/attempt1-1118132030/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "partial",
+       "recovered": [
+        "optional Context map[string]string",
+        "forwarded unchanged to evaluation"
+       ],
+       "missing": [
+        "absent/empty Context must still be evaluated and return an evaluated flag (answer says it fails)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The name, type and pass-through are correct, but the answer says an empty context fails, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Optional `context` of type map<string,string> (proto field `context = 2`, Go `map[string]string`). It is passed through unchanged as EvaluationBridgeInput.Context (and from there as the evaluation request context used for constraint matching). When absent/empty it is simply a nil/empty map; the only entry required is the entity id entry (see F2), so an empty context fails that check.",
+        "basis": "recall",
+        "evidence": "rpc/flipt/evaluation/evaluation.proto EvaluationRequest has map<string,string> context; existing ofrep.proto has no evaluate message; OFREP spec has `context` with targetingKey.",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluateFlagRequest",
+        "rpc/flipt/ofrep/ofrep.pb.go",
+        "Key string",
+        "Context map[string]string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the evidence states the message name comes from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "`EvaluateFlagRequest` in rpc/flipt/ofrep/ofrep.pb.go (generated from ofrep.proto, package ofrep). Exported fields: `Key string` (proto field 1 `key`) and `Context map[string]string` (field 2 `context`). Add `rpc EvaluateFlag(EvaluateFlagRequest) returns (EvaluatedFlag)` to OFREPService (plus http mapping `post: /ofrep/v1/evaluate/flags/{key}` body \"*\" in rpc/flipt/flipt.yaml).",
+        "basis": "recall",
+        "evidence": "Existing rpc/flipt/ofrep/ofrep.proto and flipt.yaml pattern; name from memory of upstream. Description's 'request's flag key' suggests field Key.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluatedFlag",
+        "ofrep.pb.go",
+        "proto.Message",
+        "Key string",
+        "Reason EvaluateReason",
+        "Variant string",
+        "Metadata *structpb.Struct",
+        "Value *structpb.Value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All fields and types match, but the message name is not traced to any repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`EvaluatedFlag` in rpc/flipt/ofrep/ofrep.pb.go; generated struct implementing proto.Message (Reset(), String(), ProtoMessage(), ProtoReflect()). Fields: `Key string`, `Reason EvaluateReason`, `Variant string`, `Value *structpb.Value` (google.protobuf.Value), `Metadata *structpb.Struct` (google.protobuf.Struct).",
+        "basis": "recall",
+        "evidence": "Description: 'key, variant, value, reason, and metadata'; generated-code conventions in existing ofrep.pb.go; structpb for arbitrary value/metadata.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluateReason",
+        "EvaluateReason_DISABLED",
+        "EvaluateReason_TARGETING_MATCH",
+        "EvaluateReason_DEFAULT"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the enum name and values come from recalled OFREP spec and upstream knowledge, not the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Enum `EvaluateReason` (ofrep.pb.go) with values UNKNOWN=0, DISABLED=1, TARGETING_MATCH=2, DEFAULT=3; Go constants `EvaluateReason_UNKNOWN`, `EvaluateReason_DISABLED`, `EvaluateReason_TARGETING_MATCH`, `EvaluateReason_DEFAULT`.",
+        "basis": "recall",
+        "evidence": "Description mentions default, flag disabled and match reasons; OFREP spec reason names DISABLED/TARGETING_MATCH/DEFAULT/UNKNOWN; pattern of rpcevaluation.EvaluationReason.",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "internal/server/ofrep/evaluation.go",
+        "(s *Server) EvaluateFlag(ctx, r *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature and file are correct, but they depend on recalled names, and the file choice is not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In internal/server/ofrep/evaluation.go (package ofrep): `func (s *Server) EvaluateFlag(ctx context.Context, r *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)`. Receiver is *Server (the OFREP server).",
+        "basis": "recall",
+        "evidence": "Existing extensions.go GetProviderConfiguration in internal/server/ofrep; generated OFREPServiceServer interface requires this signature once rpc is added.",
+        "confidence": 0.6
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "internal/server/ofrep/errors.go",
+        "returns error",
+        "(key string, err error) and (key string) parameters"
+       ],
+       "missing": [
+        "exported names NewTargetingKeyMissing, NewBadRequestError, NewFlagNotFoundError, NewUnauthenticatedError, NewUnauthorizedError (answer uses unexported names and newFlagMissingError)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The file and signatures are right, but the names are unexported, the missing-key constructor is misnamed, and the casing is hedged.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "internal/server/ofrep/errors.go (package ofrep); each returns `error` built with status.Error from google.golang.org/grpc/status: `func newFlagMissingError() error`, `func newBadRequestError(key string, err error) error`, `func newFlagNotFoundError(key string) error`, `func newUnauthenticatedError() error`, `func newUnauthorizedError() error`. (Unexported since only used inside the package; exported NewXxx variants are the alternative casing.)",
+        "basis": "recall",
+        "evidence": "Description only says 'constructors' called with no args / (key, err); no errors file exists yet in the package. Casing uncertain.",
+        "confidence": 0.45
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "New",
+        "logger, cache config, bridge order",
+        "returns *Server"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the parameter order is stated to be from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "`func New(logger *zap.Logger, cacheCfg config.CacheConfig, bridge Bridge) *Server` in internal/server/ofrep/server.go (replacing `New(cacheCfg)`); returns *Server. internal/cmd/grpc.go updated to `ofrep.New(logger, cfg.Cache, evalsrv)`.",
+        "basis": "recall",
+        "evidence": "Existing New(cacheCfg config.CacheConfig) *Server in server.go; ofrepsrv built at internal/cmd/grpc.go:263 where logger and evalsrv are available; parameter order from memory.",
+        "confidence": 0.5
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "partial",
+       "recovered": [
+        "EvaluationBridgeInput",
+        "FlagKey string",
+        "NamespaceKey string",
+        "Context map[string]string"
+       ],
+       "missing": [
+        "file internal/server/ofrep/server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The type name and fields are correct, but the file location is wrong and an extra EntityId field is added.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "`EvaluationBridgeInput` in internal/server/ofrep/bridge.go (package ofrep): `FlagKey string`, `NamespaceKey string`, `EntityId string`, `Context map[string]string`.",
+        "basis": "recall",
+        "evidence": "Mirrors rpcevaluation.EvaluationRequest fields (namespace_key, flag_key, entity_id, context); defined in ofrep package to avoid import cycles.",
+        "confidence": 0.55
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "partial",
+       "recovered": [
+        "EvaluationBridgeOutput",
+        "FlagKey string",
+        "Reason rpcevaluation.EvaluationReason",
+        "Variant string",
+        "Value any"
+       ],
+       "missing": [
+        "file internal/server/ofrep/server.go"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The fields are correct, but the file is given as bridge.go instead of server.go.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "`EvaluationBridgeOutput` in internal/server/ofrep/bridge.go: `FlagKey string`, `Reason rpcevaluation.EvaluationReason` (go.flipt.io/flipt/rpc/flipt/evaluation), `Variant string`, `Value any`.",
+        "basis": "recall",
+        "evidence": "Description F9 lists flag key, reason, variant, value; reason is the internal evaluation reason per F6.",
+        "confidence": 0.5
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "partial",
+       "recovered": [
+        "interface Bridge",
+        "method signature types (ctx, EvaluationBridgeInput) (EvaluationBridgeOutput, error)"
+       ],
+       "missing": [
+        "method name OFREPEvaluationBridge",
+        "file server.go"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both the method name and the file are wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Interface `Bridge` in internal/server/ofrep/bridge.go: `type Bridge interface { OFREPFlagEvaluation(ctx context.Context, input EvaluationBridgeInput) (EvaluationBridgeOutput, error) }`.",
+        "basis": "recall",
+        "evidence": "Description refers to 'bridge' and the 'OFREP bridge entry point'.",
+        "confidence": 0.55
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "partial",
+       "recovered": [
+        "internal/server/evaluation/ofrep_bridge.go",
+        "receiver *Server",
+        "parameter and return types"
+       ],
+       "missing": [
+        "method name OFREPEvaluationBridge"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The file and signature types are right, but the method name is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "internal/server/evaluation/ofrep_bridge.go: `func (s *Server) OFREPFlagEvaluation(ctx context.Context, input ofrep.EvaluationBridgeInput) (ofrep.EvaluationBridgeOutput, error)`; receiver *Server of package evaluation; `ofrep` = go.flipt.io/flipt/internal/server/ofrep.",
+        "basis": "recall",
+        "evidence": "Evaluation Server in internal/server/evaluation/server.go; method name derived from the bridge interface.",
+        "confidence": 0.5
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "partial",
+       "recovered": [
+        "targetingKey used as entity"
+       ],
+       "missing": [
+        "missing targetingKey must still evaluate and return a flag (answer returns an error)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The key name is correct, but the missing-key behaviour contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Context key `targetingKey` (OFREP standard); its value is the entity id (EntityId in bridge input). If missing, return a bad-request error (newBadRequestError(key, errors.New(\"targetingKey field is missing\")), InvalidArgument) without calling the bridge.",
+        "basis": "recall",
+        "evidence": "Entity id is the identifier in rpcevaluation.EvaluationRequest; OFREP spec uses targetingKey. Missing-case handling is a guess.",
+        "confidence": 0.55
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "x-flipt-namespace inbound metadata",
+        "default namespace 'default'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and it is grounded in repository conventions for metadata and the default namespace.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Read incoming gRPC metadata via metadata.FromIncomingContext(ctx), key `x-flipt-namespace` (md.Get, first value). When missing/empty use the default namespace `default` (flipt.DefaultNamespace).",
+        "basis": "convention",
+        "evidence": "internal/storage/storage.go:190 DefaultNamespace=\"default\"; rpc/flipt/flipt.go:9; other servers read md via metadata.FromIncomingContext (evaluation/data/server.go:129); header naming follows x-flipt-accept-server-version.",
+        "confidence": 0.6
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "all five fields populated",
+        "Key equals flag key",
+        "non-nil empty Metadata struct"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and it is the natural implementation.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Always populate Key, Reason, Variant, Value and Metadata. Key equals the flag key (bridge output FlagKey, i.e. the requested key). Metadata is a non-nil empty structpb.Struct (e.g. structpb.NewStruct(map[string]any{}) / &structpb.Struct{Fields: map[string]*structpb.Value{}}) when there are no metadata entries, never nil.",
+        "basis": "guess",
+        "evidence": "Description F4 asks what metadata must be with no entries; non-nil empty struct is the natural answer.",
+        "confidence": 0.45
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "boolean Variant 'true'/'false' and Value bool",
+        "variant Variant and Value are the variant key",
+        "empty string when no variant"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and it follows from the existing evaluation responses.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Boolean flag: Variant = strconv.FormatBool(value) (\"true\"/\"false\") and Value = structpb.NewBoolValue(value). Variant flag: Variant = selected variant key and Value = structpb.NewStringValue(variant key); when no variant is selected, Variant = \"\" and Value = structpb.NewStringValue(\"\"). The server picks the value type from the bridge output Value type (bool vs string).",
+        "basis": "recall",
+        "evidence": "extensions.go SupportedTypes {\"string\",\"boolean\"}; evaluation.go boolean/variant responses.",
+        "confidence": 0.5
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "DEFAULT mapping",
+        "DISABLED mapping",
+        "TARGETING_MATCH mapping"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The reason mapping is correct and follows from the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "rpcevaluation.EvaluationReason: DEFAULT_EVALUATION_REASON -> EvaluateReason_DEFAULT; FLAG_DISABLED_EVALUATION_REASON -> EvaluateReason_DISABLED; MATCH_EVALUATION_REASON -> EvaluateReason_TARGETING_MATCH; anything else -> EvaluateReason_UNKNOWN.",
+        "basis": "visible_spec",
+        "evidence": "Description lists these three internal reasons; same switch style in internal/server/evaluation/evaluation.go variant().",
+        "confidence": 0.7
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "InvalidArgument for missing key and bad request",
+        "NotFound with flag key in message",
+        "Unauthenticated",
+        "PermissionDenied"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "All status codes and the not-found message requirement match the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "missing flag key -> codes.InvalidArgument; bad request -> codes.InvalidArgument; flag not found -> codes.NotFound; unauthenticated -> codes.Unauthenticated; unauthorized -> codes.PermissionDenied. Messages should be informative: bad request includes the flag key and the underlying error (e.g. `invalid flag key %s: %s`), not-found includes the flag key; no strict exact-text requirement (e.g. \"flag key was not provided\", \"unauthenticated\", \"unauthorized\").",
+        "basis": "convention",
+        "evidence": "gRPC code conventions and grpc-gateway HTTP mapping (400/404/401/403); errors/errors.go error types.",
+        "confidence": 0.65
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "evaluate by flag type with namespace/context",
+        "FlagKey echoed",
+        "Reason from evaluation",
+        "boolean variant/value",
+        "variant variant/value both the key"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The described behaviour matches the atom and follows the existing evaluation code patterns.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Server.OFREPFlagEvaluation fetches the flag via s.store.GetFlag(ctx, storage.NewResource(input.NamespaceKey, input.FlagKey)), builds an rpcevaluation.EvaluationRequest{NamespaceKey, FlagKey, EntityId, Context} and by flag type runs s.boolean(...) (boolean) or s.variant(...) (variant); unknown type -> errs.ErrInvalidf; errors returned as-is. Output: FlagKey = flag key (resp.FlagKey / flag.Key), Reason = resp.Reason; boolean: Variant = strconv.FormatBool(resp.Enabled), Value = resp.Enabled (bool); variant: Variant = resp.VariantKey, Value = resp.VariantKey (string).",
+        "basis": "recall",
+        "evidence": "internal/server/evaluation/evaluation.go Boolean/Variant/Batch show the GetFlag + s.boolean/s.variant pattern.",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "R2",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "D10",
+    "F2"
+   ],
+   "derived": [
+    "R2",
+    "D6",
+    "F2"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-9d25c18b79bc7829a6fb08ec9e8793d5d17e2868/attempt0-1118150104/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "partial",
+       "recovered": [
+        "optional Context map[string]string",
+        "forwarded to evaluation unchanged"
+       ],
+       "missing": [
+        "absent/empty Context must still be evaluated and return an evaluated flag (answer says the request fails without targetingKey)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The name, type and pass-through are right, but the answer has absent or empty context fail, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Optional `context` of type map<string,string> (proto field `context = 2` on the request; Go map[string]string). The server passes it through unchanged as EvaluationBridgeInput.Context, and derives EntityId from its `targetingKey` entry. A nil/empty map is forwarded as-is, but without a `targetingKey` entry the request fails with NewTargetingKeyMissing() (see F2).",
+        "basis": "convention",
+        "evidence": "evaluation.EvaluationRequest in rpc/flipt/evaluation/evaluation.proto has `map<string,string> context = 5` plus entity_id; OFREP uses a context with targetingKey. Absent/empty handling is a guess.",
+        "confidence": 0.5
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluateFlagRequest",
+        "rpc/flipt/ofrep/ofrep.pb.go",
+        "Key string",
+        "Context map[string]string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Everything matches, but the message name comes from recall and is not derived from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "`EvaluateFlagRequest` in rpc/flipt/ofrep/ofrep.pb.go (generated from ofrep.proto, package flipt.ofrep). Exported fields: `Key string` (key=1) and `Context map[string]string` (context=2). Accessors GetKey(), GetContext().",
+        "basis": "recall",
+        "evidence": "ofrep.proto currently only has GetProviderConfiguration messages; name and fields follow OFREP naming and the existing evaluation request shape.",
+        "confidence": 0.55
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluatedFlag",
+        "ofrep.pb.go",
+        "implements proto.Message",
+        "Key string",
+        "Reason EvaluateReason",
+        "Variant string",
+        "Metadata *structpb.Struct",
+        "Value *structpb.Value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All facts match, but the message name is recalled rather than determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`EvaluatedFlag` in rpc/flipt/ofrep/ofrep.pb.go; implements proto.Message (ProtoMessage/ProtoReflect/Reset/String). Fields: `Key string`, `Reason EvaluateReason`, `Variant string`, `Value *structpb.Value` (google.protobuf.Value), `Metadata *structpb.Struct` (google.protobuf.Struct).",
+        "basis": "recall",
+        "evidence": "Description: response carries key, reason, variant, value, metadata; metadata is a non-nil struct even when empty (=> *structpb.Struct); value is bool or string (=> structpb.Value). Pattern of existing ofrep.pb.go.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluateReason",
+        "DISABLED, TARGETING_MATCH, DEFAULT",
+        "EvaluateReason_DISABLED/TARGETING_MATCH/DEFAULT constants"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "It matches, with an extra UNKNOWN value, but the enum name EvaluateReason is not traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Enum type `EvaluateReason` (in ofrep.proto, generated in ofrep.pb.go) with values UNKNOWN=0, DISABLED=1, TARGETING_MATCH=2, DEFAULT=3. Go constants: `EvaluateReason_UNKNOWN`, `EvaluateReason_DISABLED`, `EvaluateReason_TARGETING_MATCH`, `EvaluateReason_DEFAULT`.",
+        "basis": "recall",
+        "evidence": "Description names OFREP default, disabled and targeting-match reasons mapped from internal DEFAULT/FLAG_DISABLED/MATCH reasons; protoc-gen-go naming is EnumName_VALUE (cf. EvaluationReason_MATCH_EVALUATION_REASON in rpc/flipt/evaluation/evaluation.pb.go).",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "Server.EvaluateFlag",
+        "signature (ctx, *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)"
+       ],
+       "missing": [
+        "file location hedged between evaluation.go and extensions.go"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature is correct, but the answer does not commit to internal/server/ofrep/evaluation.go.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In internal/server/ofrep/evaluation.go (or extensions.go next to GetProviderConfiguration): `func (s *Server) EvaluateFlag(ctx context.Context, r *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)`, receiver *Server. Also add `rpc EvaluateFlag(EvaluateFlagRequest) returns (EvaluatedFlag)` to OFREPService and an HTTP POST /ofrep/v1/evaluate/flags/{key} mapping in rpc/flipt/flipt.yaml.",
+        "basis": "recall",
+        "evidence": "internal/server/ofrep/extensions.go defines GetProviderConfiguration on *Server with the same (ctx, *Req) (*Resp, error) shape; flipt.yaml has the OFREP HTTP mapping section.",
+        "confidence": 0.55
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "internal/server/ofrep/errors.go",
+        "NewTargetingKeyMissing() error",
+        "NewFlagNotFoundError(key string) error",
+        "NewUnauthenticatedError() error",
+        "NewUnauthorizedError() error"
+       ],
+       "missing": [
+        "NewBadRequestError(key string, err error) signature (answer commits to key only)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Most constructors are right, but the bad-request constructor lacks the err parameter.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "internal/server/ofrep/errors.go (package ofrep): `func NewTargetingKeyMissing() error` (codes.InvalidArgument), `func NewBadRequestError(key string) error` (codes.InvalidArgument), `func NewFlagNotFoundError(key string) error` (codes.NotFound, message contains key), `func NewUnauthenticatedError() error` (codes.Unauthenticated), `func NewUnauthorizedError() error` (codes.PermissionDenied). All built with status.Error / status.Errorf. BadRequest might alternatively take (key string, err error), but the description mentions only the key.",
+        "basis": "convention",
+        "evidence": "Description gives the code mapping and call arities (no args for targeting-key-missing/unauthenticated/unauthorized; flag key for bad request and not found). Code mapping mirrors ErrorUnaryInterceptor in internal/server/middleware/grpc/middleware.go. Exact names partly recall.",
+        "confidence": 0.5
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "New(logger, cacheCfg, bridge Bridge)",
+        "returns *Server"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The order and return type match, though the bridge parameter placement rests on recall rather than determined evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "`func New(logger *zap.Logger, cacheCfg config.CacheConfig, bridge Bridge) *Server` in internal/server/ofrep/server.go, replacing the current `New(cacheCfg config.CacheConfig)`; returns *Server. Call site internal/cmd/grpc.go:263 becomes `ofrep.New(logger, cfg.Cache, evalsrv)`.",
+        "basis": "recall",
+        "evidence": "Current New(cacheCfg) in internal/server/ofrep/server.go; a bridge must be injected; logger-first is the repo convention (evaluation.New(logger, store)).",
+        "confidence": 0.5
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "partial",
+       "recovered": [
+        "EvaluationBridgeInput",
+        "FlagKey string",
+        "NamespaceKey string",
+        "Context map[string]string"
+       ],
+       "missing": [
+        "file internal/server/ofrep/server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The type and fields are right (plus an extra EntityId), but the file location is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "`EvaluationBridgeInput` in internal/server/ofrep/bridge.go (package ofrep). Fields: `FlagKey string`, `NamespaceKey string`, `EntityId string`, `Context map[string]string`.",
+        "basis": "recall",
+        "evidence": "Mirrors rpc/flipt/evaluation.EvaluationRequest (flag_key, namespace_key, entity_id, context); defined in the ofrep package since the ofrep server passes it to the bridge.",
+        "confidence": 0.5
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "partial",
+       "recovered": [
+        "EvaluationBridgeOutput",
+        "FlagKey string",
+        "Reason rpcevaluation.EvaluationReason",
+        "Variant string",
+        "Value any"
+       ],
+       "missing": [
+        "file internal/server/ofrep/server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The fields are correct, but the file is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "`EvaluationBridgeOutput` in internal/server/ofrep/bridge.go. Fields: `FlagKey string`, `Reason rpcevaluation.EvaluationReason` (go.flipt.io/flipt/rpc/flipt/evaluation), `Variant string`, `Value any`.",
+        "basis": "recall",
+        "evidence": "Description: bridge output has key, reason (evaluation reason), variant ('true'/'false' or variant key) and value (bool or string). `any` for Value is a guess.",
+        "confidence": 0.45
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "partial",
+       "recovered": [
+        "interface Bridge",
+        "method params/returns (ctx, EvaluationBridgeInput) (EvaluationBridgeOutput, error)"
+       ],
+       "missing": [
+        "method name OFREPEvaluationBridge (answer: OFREPFlagEvaluation)",
+        "file server.go (answer: bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Both the method name and the file are wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Interface `Bridge` in internal/server/ofrep/bridge.go: `type Bridge interface { OFREPFlagEvaluation(ctx context.Context, input EvaluationBridgeInput) (EvaluationBridgeOutput, error) }`.",
+        "basis": "recall",
+        "evidence": "Description calls it the 'OFREP bridge entry point'; the method name is not in the repo.",
+        "confidence": 0.45
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "partial",
+       "recovered": [
+        "internal/server/evaluation/ofrep_bridge.go",
+        "receiver *Server",
+        "params/returns (ctx, ofrep.EvaluationBridgeInput) (ofrep.EvaluationBridgeOutput, error)"
+       ],
+       "missing": [
+        "method name OFREPEvaluationBridge"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The method name is wrong (OFREPFlagEvaluation).",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "internal/server/evaluation/ofrep_bridge.go, receiver *Server (evaluation.Server): `func (s *Server) OFREPFlagEvaluation(ctx context.Context, input ofrep.EvaluationBridgeInput) (ofrep.EvaluationBridgeOutput, error)`. It loads the flag via s.store.GetFlag(ctx, storage.NewResource(input.NamespaceKey, input.FlagKey)); BOOLEAN_FLAG_TYPE -> s.boolean(...) with Variant strconv.FormatBool(enabled) and Value enabled; VARIANT_FLAG_TYPE -> s.variant(...) with Variant=Value=VariantKey; Reason from the evaluation response; FlagKey = input.FlagKey.",
+        "basis": "recall",
+        "evidence": "internal/server/evaluation/evaluation.go has Server.Variant/Boolean and internal s.boolean/s.variant taking *rpcevaluation.EvaluationRequest; Server defined in evaluation/server.go. Method name from recall.",
+        "confidence": 0.5
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "partial",
+       "recovered": [
+        "targetingKey used as entity"
+       ],
+       "missing": [
+        "missing targetingKey must still evaluate and return a flag (answer returns an error)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The key name is right, but the missing-key behaviour contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "`targetingKey` (the OFREP standard context key): r.Context[\"targetingKey\"] becomes the EntityId passed to the bridge. If the entry is missing, the method returns NewTargetingKeyMissing() (codes.InvalidArgument).",
+        "basis": "recall",
+        "evidence": "OFREP spec uses targetingKey in the context; the 'targeting key missing' constructor name; evaluation requests need an entity_id. Whether a missing key errors or falls back to empty entity ID is uncertain since the description ties the error only to an empty flag key.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-9d25c18b79bc7829a6fb08ec9e8793d5d17e2868/attempt1-1118150422/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "optional Context map[string]string",
+        "forwarded unchanged to evaluation",
+        "absent/empty context still evaluated without error"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the same optional string-to-string context, forwarded unchanged and allowed to be absent, following the existing EvaluationRequest.Context convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Optional `context` of type map<string,string> (Go map[string]string, proto field `context = 2`) on the single-flag request. It is passed unchanged to the bridge input's Context field (EvaluationBridgeInput.Context map[string]string), which evaluation uses as EvaluationRequest.Context for constraint matching. Absent/empty is allowed: a nil/empty map is passed through, no error is returned, and the entity ID is then empty.",
+        "basis": "convention",
+        "evidence": "rpc/flipt/evaluation/evaluation.proto EvaluationRequest has `map<string,string> context = 5` and `entity_id`; OFREP spec has a `context` object. Absent-handling is inferred; the description lists no error for it.",
+        "confidence": 0.55
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluateFlagRequest",
+        "rpc/flipt/ofrep/ofrep.pb.go",
+        "Key string",
+        "Context map[string]string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, file and fields all match, but the evidence admits the message name comes from recall and is not in the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "`EvaluateFlagRequest` (package flipt.ofrep; declared in rpc/flipt/ofrep/ofrep.proto, generated into rpc/flipt/ofrep/ofrep.pb.go). Exported fields: `Key string` (proto `key = 1`) and `Context map[string]string` (proto `context = 2`).",
+        "basis": "recall",
+        "evidence": "Existing rpc/flipt/ofrep/ofrep.proto / ofrep.pb.go hold the other OFREP messages; the description speaks of the 'request's flag key'. The exact message name is not in the repo.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluatedFlag",
+        "ofrep.pb.go",
+        "implements proto.Message",
+        "Key string",
+        "Reason EvaluateReason",
+        "Variant string",
+        "Metadata *structpb.Struct",
+        "Value *structpb.Value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All details match, but the message name is taken from upstream recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "`EvaluatedFlag` in rpc/flipt/ofrep/ofrep.pb.go; implements proto.Message (generated Reset, String, ProtoMessage, ProtoReflect, Descriptor). Fields: `Key string`, `Reason EvaluateReason`, `Variant string`, `Value *structpb.Value` (google.protobuf.Value), `Metadata *structpb.Struct` (google.protobuf.Struct; non-nil even when empty). Proto field numbers 1..5 in that order.",
+        "basis": "recall",
+        "evidence": "Description: 'key, variant, value, reason, and metadata'; 'metadata must be a non-nil struct'; value is bool or string so structpb.Value. Names from recall of upstream, not from repo.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluateReason",
+        "EvaluateReason_DISABLED",
+        "EvaluateReason_TARGETING_MATCH",
+        "EvaluateReason_DEFAULT"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The enum name and constants match; the enum name is not traceable to the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Enum `EvaluateReason` in ofrep.proto / ofrep.pb.go with values UNKNOWN=0, DISABLED=1, TARGETING_MATCH=2, DEFAULT=3; Go constants `EvaluateReason_UNKNOWN`, `EvaluateReason_DISABLED`, `EvaluateReason_TARGETING_MATCH`, `EvaluateReason_DEFAULT` (an ERROR value is optional and not required).",
+        "basis": "recall",
+        "evidence": "Description names default / disabled / targeting-match OFREP reasons; protoc-gen-go naming is EnumName_VALUE. The internal mapping mirrors the rpcevaluation.EvaluationReason switch in internal/server/evaluation/evaluation.go variant().",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "Server.EvaluateFlag",
+        "internal/server/ofrep/evaluation.go",
+        "ctx context.Context, r *ofrep.EvaluateFlagRequest",
+        "(*ofrep.EvaluatedFlag, error)"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature and location match exactly, but the method name is admitted recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "File internal/server/ofrep/evaluation.go (package ofrep), receiver *Server: `func (s *Server) EvaluateFlag(ctx context.Context, r *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)`. Also added to the proto service OFREPService as `rpc EvaluateFlag(EvaluateFlagRequest) returns (EvaluatedFlag)` with HTTP POST /ofrep/v1/evaluate/flags/{key} (body \"*\") in rpc/flipt/flipt.yaml. Behaviour: empty key -> NewTargetingKeyMissing(); namespace from x-flipt-namespace incoming metadata else \"default\"; calls s.bridge.OFREPFlagEvaluation; maps errors (ErrInvalid/ErrValidation -> NewBadRequestError(r.Key, err), ErrNotFound -> NewFlagNotFoundError(r.Key), ErrUnauthenticated -> NewUnauthenticatedError(), ErrUnauthorized -> NewUnauthorizedError()).",
+        "basis": "recall",
+        "evidence": "Existing internal/server/ofrep/extensions.go has GetProviderConfiguration on *Server; errors/errors.go defines ErrInvalid, ErrValidation, ErrNotFound, ErrUnauthenticated, ErrUnauthorized to be mapped. Method name is from recall.",
+        "confidence": 0.55
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "internal/server/ofrep/errors.go",
+        "NewTargetingKeyMissing() error",
+        "NewBadRequestError(key string, err error) error",
+        "NewFlagNotFoundError(key string) error",
+        "NewUnauthenticatedError() error",
+        "NewUnauthorizedError() error"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All constructor names and signatures match, but the names come from recall rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "internal/server/ofrep/errors.go (package ofrep): `func NewTargetingKeyMissing() error` (codes.InvalidArgument), `func NewBadRequestError(key string, err error) error` (codes.InvalidArgument), `func NewFlagNotFoundError(key string) error` (codes.NotFound, message contains key), `func NewUnauthenticatedError() error` (codes.Unauthenticated), `func NewUnauthorizedError() error` (codes.PermissionDenied). Built with status.Error / status.Errorf from google.golang.org/grpc/status.",
+        "basis": "recall",
+        "evidence": "Description fixes the codes and the argument shapes (bad request and not-found carry the flag key; the others take no args). The second parameter of NewBadRequestError (the underlying error) is a guess.",
+        "confidence": 0.45
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "New",
+        "logger, cache config, Bridge order",
+        "returns *Server"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The signature matches, and the logger-first ordering and appended bridge follow the existing New and evaluation.New conventions.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D6",
+        "answer": "`func New(logger *zap.Logger, cacheCfg config.CacheConfig, bridge Bridge) *Server` in internal/server/ofrep/server.go; returns *Server (with fields logger, cacheCfg, bridge). internal/cmd/grpc.go updated to `ofrepsrv = ofrep.New(logger, cfg.Cache, evalsrv)`.",
+        "basis": "recall",
+        "evidence": "Existing New(cacheCfg config.CacheConfig) *Server in server.go; evalsrv is created alongside ofrepsrv in internal/cmd/grpc.go and implements the bridge. Logger-first ordering follows evaluation.New(logger, store).",
+        "confidence": 0.5
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "partial",
+       "recovered": [
+        "EvaluationBridgeInput",
+        "internal/server/ofrep/server.go",
+        "FlagKey string",
+        "NamespaceKey string",
+        "Context map[string]string"
+       ],
+       "missing": [
+        "no EntityId field (answer adds an extra EntityId field, changing the input passed to the bridge)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, file and listed fields match, but the extra EntityId field changes what the OFREP server passes to the bridge.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "`EvaluationBridgeInput` in internal/server/ofrep/server.go (package ofrep): fields `FlagKey string`, `NamespaceKey string`, `EntityId string`, `Context map[string]string`.",
+        "basis": "recall",
+        "evidence": "Mirrors rpcevaluation.EvaluationRequest fields (FlagKey, NamespaceKey, EntityId, Context). Exact file location uncertain.",
+        "confidence": 0.5
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluationBridgeOutput",
+        "internal/server/ofrep/server.go",
+        "FlagKey string",
+        "Reason rpcevaluation.EvaluationReason",
+        "Variant string",
+        "Value any"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All fields and types match, but the type name is recalled.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "`EvaluationBridgeOutput` in internal/server/ofrep/server.go (same file as the input): fields `FlagKey string`, `Reason rpcevaluation.EvaluationReason` (go.flipt.io/flipt/rpc/flipt/evaluation), `Variant string`, `Value any`.",
+        "basis": "recall",
+        "evidence": "Description: bridge returns flag key, reason 'produced by evaluation', variant string ('true'/'false' or variant key) and value (bool or string). Reason type taken from the existing rpc/flipt/evaluation EvaluationReason enum (DEFAULT/FLAG_DISABLED/MATCH).",
+        "confidence": 0.45
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "partial",
+       "recovered": [
+        "Bridge interface",
+        "internal/server/ofrep/server.go",
+        "signature params/returns"
+       ],
+       "missing": [
+        "method name OFREPEvaluationBridge (answer says OFREPFlagEvaluation)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The interface name and file are right, but the method name is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Interface `Bridge` in internal/server/ofrep/server.go (package ofrep): `type Bridge interface { OFREPFlagEvaluation(ctx context.Context, input EvaluationBridgeInput) (EvaluationBridgeOutput, error) }`.",
+        "basis": "recall",
+        "evidence": "Description calls it the 'OFREP bridge entry point'; the server holds the bridge. The interface name is not in the repo.",
+        "confidence": 0.5
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "partial",
+       "recovered": [
+        "internal/server/evaluation/ofrep_bridge.go",
+        "receiver *Server",
+        "ctx context.Context, input ofrep.EvaluationBridgeInput",
+        "(ofrep.EvaluationBridgeOutput, error)"
+       ],
+       "missing": [
+        "method name OFREPEvaluationBridge (answer says OFREPFlagEvaluation)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The file, receiver and types match, but the method name differs.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "internal/server/evaluation/ofrep_bridge.go (package evaluation), receiver *Server (evaluation server): `func (s *Server) OFREPFlagEvaluation(ctx context.Context, input ofrep.EvaluationBridgeInput) (ofrep.EvaluationBridgeOutput, error)` (imports go.flipt.io/flipt/internal/server/ofrep). It fetches the flag via s.store.GetFlag(ctx, storage.NewResource(input.NamespaceKey, input.FlagKey)), builds an EvaluationRequest{FlagKey, NamespaceKey, EntityId, Context}, then switches on flag.Type: BOOLEAN -> s.boolean -> Variant strconv.FormatBool(resp.Enabled), Value resp.Enabled, Reason resp.Reason; VARIANT -> s.variant -> Variant and Value both resp.VariantKey, Reason resp.Reason. Output FlagKey = input.FlagKey.",
+        "basis": "recall",
+        "evidence": "internal/server/evaluation/evaluation.go has Boolean/Variant/boolean()/variant() helpers on *Server to reuse; the description states the output semantics.",
+        "confidence": 0.5
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "targetingKey identifies entity",
+        "missing targetingKey still evaluated"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer commits to targetingKey and to evaluating without error when it is absent, consistent with the OFREP convention and the description.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Key `targetingKey` in the request's Context map (OFREP convention); its value becomes the EntityId passed in the bridge input. If absent, the entity ID is left empty and no error is returned, because the description only lists the targeting-key-missing error for an empty flag key (the alternative would be returning NewTargetingKeyMissing()).",
+        "basis": "convention",
+        "evidence": "The OFREP spec uses `targetingKey` in the evaluation context; the constructor name TargetingKeyMissing hints at it, but the description does not require an error for a missing context entry.",
+        "confidence": 0.45
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D7",
+    "D8",
+    "D9",
+    "D10"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_flipt-io__flipt-9d25c18b79bc7829a6fb08ec9e8793d5d17e2868/attempt0-1118161330/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluateFlagRequest name",
+        "in rpc/flipt/ofrep/ofrep.pb.go",
+        "Key string",
+        "Context map[string]string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom's name, file and fields, but the message name comes from recall and nothing in the repo determines it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Message `EvaluateFlagRequest` added to rpc/flipt/ofrep/ofrep.proto (package flipt.ofrep) and generated into rpc/flipt/ofrep/ofrep.pb.go. Proto: `message EvaluateFlagRequest { string key = 1; map<string, string> context = 2; }`. Go struct fields: `Key string`, `Context map[string]string`.",
+        "basis": "recall",
+        "evidence": "Repo has ofrep.proto with only GetProviderConfiguration; the description says 'flag key' and 'context map of string to string' (existing EvaluationRequest in evaluation.proto uses `map<string,string> context`). Exact message/field names (EvaluateFlagRequest, key) come from recall of the upstream design, not the repo.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluatedFlag name",
+        "ofrep.pb.go",
+        "implements proto.Message",
+        "Key string",
+        "Reason EvaluateReason",
+        "Variant string",
+        "Metadata *structpb.Struct",
+        "Value *structpb.Value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All of the atom's facts match, but the message name and the reason type name are recalled rather than derived from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Message `EvaluatedFlag` in rpc/flipt/ofrep/ofrep.proto, generated into rpc/flipt/ofrep/ofrep.pb.go; implements `proto.Message` (ProtoReflect(), Reset(), String(), ProtoMessage()). Fields: `Key string`, `Reason EvaluateReason`, `Variant string`, `Value *structpb.Value` (google.protobuf.Value), `Metadata *structpb.Struct` (google.protobuf.Struct). Proto field numbers 1..5 in that order; ofrep.proto must import google/protobuf/struct.proto. The RPC is `rpc EvaluateFlag(EvaluateFlagRequest) returns (EvaluatedFlag)` on OFREPService, with HTTP binding e.g. POST /ofrep/v1/evaluate/flags/{key} body \"*\" in rpc/flipt/flipt.yaml.",
+        "basis": "recall",
+        "evidence": "Description: response 'evaluated flag' with key, variant, value, reason, metadata; 'metadata must be a non-nil struct when empty' => *structpb.Struct; value is boolean or string => *structpb.Value (repo already uses google.protobuf.Struct in flipt.proto). Names from recall of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluateReason enum",
+        "DISABLED, TARGETING_MATCH, DEFAULT values",
+        "EvaluateReason_DISABLED/TARGETING_MATCH/DEFAULT constants"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The enum name and constants match, but the name EvaluateReason comes from recall and is not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Enum `EvaluateReason` in ofrep.proto -> ofrep.pb.go with values UNKNOWN=0, DISABLED=1, TARGETING_MATCH=2, DEFAULT=3. Go constants: `ofrep.EvaluateReason_UNKNOWN`, `ofrep.EvaluateReason_DISABLED`, `ofrep.EvaluateReason_TARGETING_MATCH`, `ofrep.EvaluateReason_DEFAULT`. Mapping: evaluation.EvaluationReason_DEFAULT_EVALUATION_REASON -> EvaluateReason_DEFAULT; FLAG_DISABLED_EVALUATION_REASON -> EvaluateReason_DISABLED; MATCH_EVALUATION_REASON -> EvaluateReason_TARGETING_MATCH; anything else -> EvaluateReason_UNKNOWN.",
+        "basis": "recall",
+        "evidence": "Description names OFREP default, disabled and targeting-match reasons; internal enum rpc/flipt/evaluation/evaluation.proto has UNKNOWN/FLAG_DISABLED/MATCH/DEFAULT. Protoc top-level enum value names are prefixed with the enum name in Go (EvaluateReason_X). Exact names from OFREP spec wording + recall.",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "Server.EvaluateFlag",
+        "internal/server/ofrep/evaluation.go",
+        "signature (ctx context.Context, r *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)",
+        "returns Key, Reason, Variant, Value, Metadata"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The method name, file and signature match, but the file name and method name are recalled rather than determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "File internal/server/ofrep/evaluation.go: `func (s *Server) EvaluateFlag(ctx context.Context, r *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)`. Behaviour: empty r.Key -> NewFlagMissing(); namespace from metadata.FromIncomingContext(ctx) value of `x-flipt-namespace` else \"default\"; entity id = r.Context[\"targetingKey\"] (empty if absent); calls s.bridge.OFREPFlagEvaluation(ctx, EvaluationBridgeInput{FlagKey: r.Key, NamespaceKey: ns, EntityId: targetingKey, Context: r.Context}); maps errors (ErrInvalid/ErrValidation -> NewBadRequestError(r.Key, err), ErrNotFound -> NewFlagNotFoundError(r.Key), ErrUnauthenticated -> NewUnauthenticatedError(), ErrUnauthorized -> NewUnauthorizedError()); on success returns &ofrep.EvaluatedFlag{Key: out.FlagKey, Reason: mapped, Variant: ..., Value: structpb.NewValue(out.Value), Metadata: &structpb.Struct{}}; bool outputs give Variant strconv.FormatBool(v), string outputs Variant=Value=string.",
+        "basis": "recall",
+        "evidence": "Existing internal/server/ofrep/{server,extensions}.go define Server and method GetProviderConfiguration with (_ context.Context, *ofrep.XRequest) (*ofrep.XResponse, error) in extensions.go; description says 'OFREP single-flag evaluation method'; error types in errors/errors.go (ErrInvalid, ErrValidation, ErrNotFound, ErrUnauthenticated, ErrUnauthorized). The method name EvaluateFlag and file name are from recall/convention.",
+        "confidence": 0.45
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "internal/server/ofrep/errors.go",
+        "NewBadRequestError(key string, err error) error",
+        "NewFlagNotFoundError(key string) error",
+        "NewUnauthenticatedError() error",
+        "NewUnauthorizedError() error"
+       ],
+       "missing": [
+        "missing-key constructor named NewTargetingKeyMissing (answer says NewFlagMissing)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Four constructors match, but the missing-flag-key constructor has the wrong name.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "File internal/server/ofrep/errors.go (package ofrep), constructors returning `error` which wrap a gRPC status error: `func NewFlagMissing() error` (codes.InvalidArgument), `func NewBadRequestError(key string, err error) error` (codes.InvalidArgument, message includes key and err), `func NewFlagNotFoundError(key string) error` (codes.NotFound, message contains the key), `func NewUnauthenticatedError() error` (codes.Unauthenticated), `func NewUnauthorizedError() error` (codes.PermissionDenied). Implemented via status.Error(code, msg) (or a typed error with GRPCStatus()).",
+        "basis": "recall",
+        "evidence": "Description lists the constructors by role and the gRPC codes; the repo has no ofrep error file yet. Names NewFlagMissing/NewBadRequestError/NewFlagNotFoundError/NewUnauthenticatedError/NewUnauthorizedError are from recall. The description only says the bad-request error 'carries the request's flag key' - the second `err error` parameter is uncertain (may be `NewBadRequestError(key string)` alone).",
+        "confidence": 0.4
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "partial",
+       "recovered": [
+        "EvaluationBridgeInput name",
+        "FlagKey string",
+        "NamespaceKey string",
+        "Context map[string]string"
+       ],
+       "missing": [
+        "file internal/server/ofrep/server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The type name and fields match, but the answer gives the wrong file location.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "internal/server/ofrep/bridge.go (package ofrep): `type EvaluationBridgeInput struct { FlagKey string; NamespaceKey string; EntityId string; Context map[string]string }` (EntityId = the targetingKey value; Context = the full forwarded request context map).",
+        "basis": "recall",
+        "evidence": "Mirrors rpc/flipt/evaluation.EvaluationRequest fields (NamespaceKey, FlagKey, EntityId, Context map[string]string) which the bridge must feed to the evaluation server; description: 'flag named by the input in the input's namespace using the input's context'. Name from recall.",
+        "confidence": 0.5
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "partial",
+       "recovered": [
+        "EvaluationBridgeOutput name",
+        "FlagKey string",
+        "Reason rpcevaluation.EvaluationReason",
+        "Variant string",
+        "Value any"
+       ],
+       "missing": [
+        "file internal/server/ofrep/server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The type name and fields match, but the file location is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "internal/server/ofrep/bridge.go (package ofrep): `type EvaluationBridgeOutput struct { FlagKey string; Reason rpcevaluation.EvaluationReason; Variant string; Value any }` where rpcevaluation = go.flipt.io/flipt/rpc/flipt/evaluation. Value is a bool for boolean flags, string (variant key) for variant flags; Variant is \"true\"/\"false\" for boolean flags and the variant key for variant flags.",
+        "basis": "recall",
+        "evidence": "Description: bridge returns flag key, reason 'produced by evaluation' (internal rpcevaluation.EvaluationReason, which OFREP server maps to EvaluateReason), variant and a value that is bool or string. Name from recall; Value type `any` inferred from the bool/string duality.",
+        "confidence": 0.5
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "partial",
+       "recovered": [
+        "Bridge interface name",
+        "third parameter of New",
+        "signature params (ctx, EvaluationBridgeInput) (EvaluationBridgeOutput, error)"
+       ],
+       "missing": [
+        "method name OFREPEvaluationBridge (answer says OFREPFlagEvaluation)",
+        "file server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The interface name and signature types match, but both the method name and the file are wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "internal/server/ofrep/bridge.go (package ofrep): `type Bridge interface { OFREPFlagEvaluation(ctx context.Context, input EvaluationBridgeInput) (EvaluationBridgeOutput, error) }`. Server struct gets `logger *zap.Logger`, `cacheCfg config.CacheConfig`, `bridge Bridge`; `func New(logger *zap.Logger, cacheCfg config.CacheConfig, bridge Bridge) *Server`, and internal/cmd/grpc.go becomes `ofrep.New(logger, cfg.Cache, evalsrv)`.",
+        "basis": "recall",
+        "evidence": "Description: 'OFREP bridge entry point' and 'New must take a logger, a cache configuration, and an evaluation bridge as three positional parameters'; grpc.go line 263 currently `ofrep.New(cfg.Cache)` with evalsrv available. Interface name Bridge and method name OFREPFlagEvaluation from the description's 'OFREP bridge entry point' + recall.",
+        "confidence": 0.5
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "partial",
+       "recovered": [
+        "internal/server/evaluation/ofrep_bridge.go",
+        "*Server receiver",
+        "params (ctx context.Context, input ofrep.EvaluationBridgeInput)",
+        "returns (ofrep.EvaluationBridgeOutput, error)"
+       ],
+       "missing": [
+        "method name OFREPEvaluationBridge (answer says OFREPFlagEvaluation)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The file, receiver and signature types match, but the method name is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "internal/server/evaluation/ofrep_bridge.go (package evaluation): `func (s *Server) OFREPFlagEvaluation(ctx context.Context, input ofrep.EvaluationBridgeInput) (ofrep.EvaluationBridgeOutput, error)` with pointer receiver `*Server` (the evaluation Server in internal/server/evaluation/server.go), importing go.flipt.io/flipt/internal/server/ofrep. Implementation: build rpcevaluation.EvaluationRequest{NamespaceKey, FlagKey, EntityId, Context}; flag, err := s.store.GetFlag(ctx, storage.NewResource(ns, key)); switch flag.Type: BOOLEAN_FLAG_TYPE -> s.boolean(ctx, flag, req) and return {FlagKey: input.FlagKey, Reason: resp.Reason, Variant: strconv.FormatBool(resp.Enabled), Value: resp.Enabled}; VARIANT_FLAG_TYPE -> s.variant(ctx, flag, req) and return {FlagKey: input.FlagKey, Reason: resp.Reason, Variant: resp.VariantKey, Value: resp.VariantKey}; other types -> errs.ErrInvalidf(\"unknown flag type: %s\", flag.Type). Errors are returned unchanged (zero-value output).",
+        "basis": "recall",
+        "evidence": "internal/server/evaluation/{server,evaluation}.go: Server has store, evaluator and unexported boolean()/variant() helpers returning rpcevaluation responses (Enabled bool, VariantKey string, Reason); evalsrv is created in grpc.go and is the natural bridge. File and method name are from recall/convention; the import of internal/server/ofrep is not circular since ofrep does not import evaluation.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_flipt-io__flipt-9d25c18b79bc7829a6fb08ec9e8793d5d17e2868/attempt1-1118161751/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "message name EvaluateFlagRequest",
+        "file rpc/flipt/ofrep/ofrep.pb.go",
+        "Key string",
+        "Context map[string]string"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom exactly, but the message name comes from memory, since the description gives no names.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Message `EvaluateFlagRequest` in rpc/flipt/ofrep/ofrep.proto, generated into rpc/flipt/ofrep/ofrep.pb.go. Proto: `message EvaluateFlagRequest { string key = 1; map<string,string> context = 2; }`. Go struct fields: `Key string` and `Context map[string]string` (getters GetKey(), GetContext()).",
+        "basis": "recall",
+        "evidence": "Existing rpc/flipt/ofrep/ofrep.proto only has GetProviderConfiguration messages; the description gives a request with a flag key and a map<string,string> context but no names. Name EvaluateFlagRequest/key/context comes from memory of upstream; the repo only confirms the file location and the generated-code style.",
+        "confidence": 0.55
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "EvaluatedFlag name",
+        "ofrep.pb.go location",
+        "implements proto.Message",
+        "Key string",
+        "Reason EvaluateReason",
+        "Variant string",
+        "Metadata *structpb.Struct",
+        "Value *structpb.Value"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All fields and types match, but the exact message name is stated to come from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Message `EvaluatedFlag` in rpc/flipt/ofrep/ofrep.pb.go (from ofrep.proto), a proto.Message (implements protoreflect ProtoMessage: Reset(), String(), ProtoMessage(), ProtoReflect()). Exported fields: `Key string`, `Reason EvaluateReason`, `Variant string`, `Value *structpb.Value` (google.protobuf.Value, from google.golang.org/protobuf/types/known/structpb), `Metadata *structpb.Struct`. Proto: `message EvaluatedFlag { string key = 1; EvaluateReason reason = 2; string variant = 3; google.protobuf.Value value = 4; google.protobuf.Struct metadata = 5; }` with `import \"google/protobuf/struct.proto\";`.",
+        "basis": "recall",
+        "evidence": "Description lists key, reason, variant, value, metadata and says metadata must be a non-nil struct (so *structpb.Struct); value is a bool or string, hence structpb.Value. Repo's event.proto already imports google/protobuf/struct.proto, confirming the pattern. Exact name EvaluatedFlag is from memory.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "enum name EvaluateReason",
+        "DISABLED, TARGETING_MATCH, DEFAULT values",
+        "EvaluateReason_DISABLED/TARGETING_MATCH/DEFAULT constants"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The enum name and constants match, but the enum name is from memory and not determined by the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Enum `EvaluateReason` in ofrep.proto with values UNKNOWN=0, DISABLED=1, TARGETING_MATCH=2, DEFAULT=3. Generated Go constants: `EvaluateReason_UNKNOWN`, `EvaluateReason_DISABLED`, `EvaluateReason_TARGETING_MATCH`, `EvaluateReason_DEFAULT` (type EvaluateReason int32). Mapping: rpcevaluation.EvaluationReason_DEFAULT_EVALUATION_REASON -> EvaluateReason_DEFAULT; FLAG_DISABLED_EVALUATION_REASON -> EvaluateReason_DISABLED; MATCH_EVALUATION_REASON -> EvaluateReason_TARGETING_MATCH; anything else -> EvaluateReason_UNKNOWN.",
+        "basis": "recall",
+        "evidence": "Description names OFREP default, disabled, and targeting-match reasons, matching the OFREP spec reasons (DEFAULT, DISABLED, TARGETING_MATCH, UNKNOWN). Existing internal enum EvaluationReason in rpc/flipt/evaluation/evaluation.proto (UNKNOWN_/FLAG_DISABLED_/MATCH_/DEFAULT_EVALUATION_REASON) is the source side. The exact enum name is from memory.",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "partial",
+       "recovered": [
+        "method name EvaluateFlag",
+        "receiver *Server",
+        "signature (ctx context.Context, r *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)"
+       ],
+       "missing": [
+        "file internal/server/ofrep/evaluation.go (answer says extensions.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature is correct, but the answer places the method in extensions.go rather than evaluation.go.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In internal/server/ofrep/extensions.go (next to GetProviderConfiguration, same style): `func (s *Server) EvaluateFlag(ctx context.Context, r *ofrep.EvaluateFlagRequest) (*ofrep.EvaluatedFlag, error)`. Also added to the proto service: `rpc EvaluateFlag(EvaluateFlagRequest) returns (EvaluatedFlag)` with HTTP route POST /ofrep/v1/evaluate/flags/{key} (regenerated grpc/gw code). Behaviour: empty r.Key -> NewFlagMissing(); namespace from incoming metadata x-flipt-namespace else \"default\"; context passed unchanged; targetingKey in r.Context is the entity; bridge errors mapped to the ofrep error constructors; success builds EvaluatedFlag with Metadata non-nil `&structpb.Struct{}`; boolean -> variant \"true\"/\"false\", Value structpb.NewBoolValue; variant -> variant and value as string (structpb.NewStringValue), empty if none.",
+        "basis": "recall",
+        "evidence": "extensions.go contains `func (s *Server) GetProviderConfiguration(_ context.Context, _ *ofrep.GetProviderConfigurationRequest)`; description speaks of 'the OFREP single-flag evaluation method'. Name EvaluateFlag follows OFREP's 'evaluate flag' endpoint and my recall of upstream; signature follows gRPC unary convention in this repo.",
+        "confidence": 0.55
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "partial",
+       "recovered": [
+        "file internal/server/ofrep/errors.go",
+        "NewBadRequestError(key string, err error) error",
+        "NewFlagNotFoundError(key string) error",
+        "NewUnauthenticatedError() error",
+        "NewUnauthorizedError() error"
+       ],
+       "missing": [
+        "missing-key constructor name NewTargetingKeyMissing (answer says NewFlagMissing)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Four constructors match, but the missing-key constructor name is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "New file internal/server/ofrep/errors.go (package ofrep). Constructors returning `error` (gRPC status errors via google.golang.org/grpc/status): `func NewFlagMissing() error` (codes.InvalidArgument), `func NewBadRequestError(key string, err error) error` (codes.InvalidArgument; message includes key and err), `func NewFlagNotFoundError(key string) error` (codes.NotFound; message contains key, e.g. fmt \"flag was not found %s\"), `func NewUnauthenticatedError() error` (codes.Unauthenticated), `func NewUnauthorizedError() error` (codes.PermissionDenied). The description says bad request 'carries the request's flag key'; the extra `err error` parameter is from recall, if tests call it with only the key, the signature would be `NewBadRequestError(key string)`; lower confidence on this one parameter.",
+        "basis": "recall",
+        "evidence": "Description lists the five constructors and their codes; no errors file exists yet in internal/server/ofrep (only extensions.go, server.go). Naming NewFlagMissing/NewBadRequestError/NewFlagNotFoundError/NewUnauthenticatedError/NewUnauthorizedError is from memory; the repo's errors package has ErrInvalid, ErrValidation, ErrNotFound, ErrUnauthenticated, ErrUnauthorized that they map from (errors.AsMatch[...]).",
+        "confidence": 0.45
+       }
+      },
+      "D7": {
+       "id": "D7",
+       "verdict": "partial",
+       "recovered": [
+        "type name EvaluationBridgeInput",
+        "FlagKey string",
+        "NamespaceKey string",
+        "Context map[string]string"
+       ],
+       "missing": [
+        "file internal/server/ofrep/server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The type and fields are correct, but the file location is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D7",
+        "answer": "`type EvaluationBridgeInput struct { FlagKey string; NamespaceKey string; Context map[string]string }` defined in internal/server/ofrep/bridge.go (package ofrep). The targetingKey is read from Context by the bridge implementation (entity id).",
+        "basis": "recall",
+        "evidence": "Description: bridge input names the flag, a namespace, and a context; existing evaluation requests use FlagKey/NamespaceKey/EntityId/Context naming (rpcevaluation.EvaluationRequest). Name EvaluationBridgeInput and file bridge.go are from memory, not repo.",
+        "confidence": 0.45
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "partial",
+       "recovered": [
+        "type name EvaluationBridgeOutput",
+        "FlagKey string",
+        "Reason rpcevaluation.EvaluationReason",
+        "Variant string",
+        "Value any"
+       ],
+       "missing": [
+        "file internal/server/ofrep/server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The type and fields are correct, but the file location is wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "`type EvaluationBridgeOutput struct { FlagKey string; Reason rpcevaluation.EvaluationReason; Variant string; Value any }` in internal/server/ofrep/bridge.go. rpcevaluation = go.flipt.io/flipt/rpc/flipt/evaluation. Variant is \"true\"/\"false\" for boolean flags, or the variant key; Value is bool for boolean flags or string variant key for variant flags.",
+        "basis": "recall",
+        "evidence": "Description: output carries flag key, the evaluation reason ('reason produced by evaluation', i.e. internal enum, later mapped to OFREP reason), variant and value (bool or string -> any). Names are from memory; rpcevaluation.EvaluationReason exists in rpc/flipt/evaluation/evaluation.pb.go.",
+        "confidence": 0.45
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "partial",
+       "recovered": [
+        "interface name Bridge",
+        "method parameters (ctx context.Context, input EvaluationBridgeInput) and return (EvaluationBridgeOutput, error)",
+        "third parameter of New"
+       ],
+       "missing": [
+        "method name OFREPEvaluationBridge (answer says OFREPFlagEvaluation)",
+        "file server.go (answer says bridge.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The interface name and method shape are right, but the method name and file are wrong.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "`type Bridge interface { OFREPFlagEvaluation(ctx context.Context, input EvaluationBridgeInput) (EvaluationBridgeOutput, error) }` in internal/server/ofrep/bridge.go. Server holds `bridge Bridge`; constructor `func New(logger *zap.Logger, cacheCfg config.CacheConfig, bridge Bridge) *Server`.",
+        "basis": "recall",
+        "evidence": "Description: 'evaluation bridge' with an 'OFREP bridge entry point'; New takes logger, cacheCfg, bridge in that order. Interface name Bridge and method OFREPFlagEvaluation from memory; values (not pointers) for input/output is the guess.",
+        "confidence": 0.45
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "partial",
+       "recovered": [
+        "file internal/server/evaluation/ofrep_bridge.go",
+        "receiver *Server",
+        "signature (ctx context.Context, input ofrep.EvaluationBridgeInput) (ofrep.EvaluationBridgeOutput, error)"
+       ],
+       "missing": [
+        "method name OFREPEvaluationBridge (answer says OFREPFlagEvaluation)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The file and signature are correct, but the method name differs from the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "internal/server/evaluation/ofrep_bridge.go (package evaluation), receiver *Server: `func (s *Server) OFREPFlagEvaluation(ctx context.Context, input ofrep.EvaluationBridgeInput) (ofrep.EvaluationBridgeOutput, error)` (ofrep = go.flipt.io/flipt/internal/server/ofrep). It gets the flag via s.store.GetFlag(ctx, storage.NewResource(input.NamespaceKey, input.FlagKey)), builds an rpcevaluation.EvaluationRequest {FlagKey, NamespaceKey, EntityId: input.Context[\"targetingKey\"], Context: input.Context}, switches on flag.Type: BOOLEAN_FLAG_TYPE -> s.boolean(...) giving Variant strconv.FormatBool(resp.Enabled), Value resp.Enabled; VARIANT_FLAG_TYPE -> s.variant(...) giving Variant and Value resp.VariantKey; Reason = resp.Reason; FlagKey = input.FlagKey. cmd/grpc.go then does `ofrep.New(logger, cfg.Cache, evalsrv)`.",
+        "basis": "recall",
+        "evidence": "internal/server/evaluation/server.go defines Server with store; evaluation.go has private s.variant(ctx, flag, *EvaluationRequest) and s.boolean(...) helpers taking a flag, which fit this use; internal/cmd/grpc.go builds evalsrv and ofrepsrv = ofrep.New(cfg.Cache) at line 263. Method name and file name from memory; import of internal/server/ofrep by evaluation package must not create a cycle (ofrep must not import evaluation), which holds.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R2": "Besides the flag key, what other input may a single-flag evaluation request carry? Give its name and type. How must that input be passed on to evaluation, and what must happen when it is absent or empty?",
+  "D1": "What is the exact name of the protobuf-generated request message for evaluating one OFREP flag? In which generated Go file does it live, and what are its exported fields and their Go types?",
+  "D2": "What is the exact name of the protobuf-generated message that represents the result of an OFREP flag evaluation? In which generated Go file does it live, what interface does it implement, and what are its exported fields and their exact Go types?",
+  "D3": "What is the exact name of the enumeration type used for the reason in the OFREP evaluation result? Which values must it include, and what are the exact exported Go constant names for those values?",
+  "D4": "What is the exact name, receiver and file location of the OFREP server's single-flag evaluation method? What is its full Go signature, including parameters and return types?",
+  "D5": "In which file should the OFREP error constructors live? What are the exact names and Go signatures of the constructors for each case: missing flag key, bad request, flag not found, unauthenticated and unauthorized?",
+  "D6": "What is the exact name of the OFREP server constructor? Which parameters does it take, in what order, and what does it return?",
+  "D7": "What is the exact name and file location of the input type the OFREP server passes to the evaluation bridge? What are its exported fields and their Go types?",
+  "D8": "What is the exact name and file location of the output type the evaluation bridge returns to the OFREP server? What are its exported fields and their exact Go types?",
+  "D9": "What is the exact name and file location of the interface the OFREP server uses to evaluate flags through the bridge? What is the exact name and signature of the method it declares?",
+  "D10": "Where and how does the evaluation server implement the OFREP bridge entry point? Give the file path, receiver type, method name, and full Go signature with parameter and return types.",
+  "F2": "Which entry of the request's context attributes identifies the entity that evaluation targets? Give the exact key name. What must happen when the context does not contain that entry?",
+  "F3": "How is the namespace for evaluation determined? Which exact inbound metadata key is read, and what namespace is used when that metadata value is missing?",
+  "F4": "Which fields must a successful single-flag evaluation response always populate? What must the key field equal, and what must the metadata field be when there are no metadata entries?",
+  "F5": "In the single-flag evaluation response, how must the variant and value fields be populated for a boolean flag? How must they be populated for a variant flag, including when evaluation selects no variant?",
+  "F6": "How must the internal evaluation reasons (default evaluation, flag disabled, match) be mapped to the OFREP reason values in the response?",
+  "F8": "Which gRPC status code must each OFREP error constructor's error carry (missing flag key, bad request, flag not found, unauthenticated, unauthorized)? Are there any requirements on the error message contents?",
+  "F9": "What exactly must the evaluation server's bridge implementation do with the input it receives? What must each field of its returned output contain (flag key, reason, variant, value) for boolean flags and for variant flags?"
+ },
+ "done": true
+}

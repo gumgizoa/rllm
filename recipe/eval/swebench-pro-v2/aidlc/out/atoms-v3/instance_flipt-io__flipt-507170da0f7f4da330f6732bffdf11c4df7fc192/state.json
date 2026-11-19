@@ -1,0 +1,453 @@
+{
+ "instance_id": "instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192",
+ "candidates": [
+  "R2",
+  "D1",
+  "F1",
+  "F3",
+  "D2"
+ ],
+ "hidden": [
+  "D1"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "R2",
+    "D1",
+    "F1",
+    "F3",
+    "D2"
+   ],
+   "derived": [
+    "F1",
+    "F3",
+    "D2"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192/attempt0-1118135259/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "token",
+        "oidc",
+        "kubernetes",
+        "k8s",
+        "github",
+        "jwt",
+        "cloud"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer lists exactly the seven labels, but the k8s alias and the exclusion of none are explicitly recalled from upstream rather than traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Exactly: \"token\", \"oidc\", \"kubernetes\", \"k8s\", \"github\", \"jwt\", \"cloud\". Lowercase, case-sensitive; \"k8s\" is an alias of \"kubernetes\". No label for METHOD_NONE (and no \"none\"). Labels are the lowercase suffix of the auth.Method enum names (as in internal/config/authentication.go methodName), plus the k8s alias.",
+        "basis": "recall",
+        "evidence": "rpc/flipt/auth/auth.proto enum Method has NONE,TOKEN,OIDC,KUBERNETES,GITHUB,JWT,CLOUD; config/authentication.go uses lowercase stripped names; the k8s alias and exclusion of none come from recollection of upstream, not visible in repo.",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name flipt.is_auth_method",
+        "two arguments: input object and string label",
+        "usage flipt.is_auth_method(input, \"<label>\")"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The registered name and two-argument shape match the atom, but the exact name comes from memory of upstream and no repository pattern leads to it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Registered as \"flipt.is_auth_method\" via rego.RegisterBuiltin2(&rego.Function{Name: \"flipt.is_auth_method\", Decl: types.NewFunction(types.Args(types.A, types.S), types.B)}, impl). Two arguments: (1) the authentication object (any; in policies `input.authentication`, whose `method` field is the integer enum code), (2) a string label of the auth method. Returns boolean. Policy usage: `allow if { flipt.is_auth_method(input.authentication, \"jwt\") ... }` (or the old-style `allow { flipt.is_auth_method(input.authentication, \"jwt\"); ... }`). Impl signature: func(_ rego.BuiltinContext, input, label *ast.Term) (*ast.Term, error): decode label string, look up code, read input.Get(ast.StringTerm(\"method\")) as a number, return ast.BooleanTerm(method == code).",
+        "basis": "recall",
+        "evidence": "Description says 'built-in' that compares input's authentication.method to the code of a 'string label' and F3 mentions 'second argument', implying first arg is the input authentication object. OPA v0.67.0 rego.RegisterBuiltin2 exists (opa/rego/rego.go:645). Existing policies in the repo use input.authentication.metadata. Exact name 'flipt.is_auth_method' is from memory of upstream.",
+        "confidence": 0.65
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "labels map to integer codes of the Method enum in auth.proto",
+        "k8s and kubernetes both resolve to METHOD_KUBERNETES"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The codes are taken from auth.proto as the atom requires, and aliases mapping to the same code is the natural rule, though the k8s alias itself is noted as recalled.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Codes come from the protobuf enum Method in rpc/flipt/auth/auth.proto (generated Go: auth.Method in rpc/flipt/auth/auth.pb.go, go.flipt.io/flipt/rpc/flipt/auth). Mapping: token->1 (METHOD_TOKEN), oidc->2 (METHOD_OIDC), kubernetes->3 (METHOD_KUBERNETES), k8s->3 (alias, same code as kubernetes), github->4 (METHOD_GITHUB), jwt->5 (METHOD_JWT), cloud->6 (METHOD_CLOUD). Implemented as a Go map[string]auth.Method label table; aliases simply map to the same enum value, so either label resolves to the same code and matches the same input.",
+        "basis": "existing_code",
+        "evidence": "auth.proto lines 54-62 and auth.pb.go lines 31-37 give the values; alias handling (k8s) is recalled/convention.",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "unsupported label yields no match/undefined",
+        "engines treat it as undefined rule result",
+        "IsAllowed returns false with nil error",
+        "no error propagated"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer gives the same observable behaviour (undefined result, so IsAllowed returns false with a nil error), which is supported by the engine code it cites, although the nil,nil implementation choice is recalled.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "For an unsupported (unknown) label the built-in does not panic and does not return true: it returns (nil, nil) from the Builtin2 impl, i.e. the call is undefined (OPA's no-result outcome). Undefined makes the enclosing rule body fail, so the allow rule is not satisfied; engines treat it like any non-matching rule. Consequently IsAllowed (both rego and bundle engines) returns (false, nil): decision false and NO Go error (rego engine: len(results)==0 -> false,nil; bundle: Result not bool -> false). Same for a non-string second argument if decoding fails in non-strict mode (OPA swallows builtin errors by default).",
+        "basis": "recall",
+        "evidence": "rego/engine.go IsAllowed returns false,nil when len(results)==0; bundle/engine.go returns allow,_ := dec.Result.(bool) so undefined -> false; OPA treats builtin errors as undefined unless strict-builtin-errors is on. Choice of nil,nil is upstream recollection.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "both rego and bundle engines",
+        "registered at init in a package both engines import",
+        "no caller registration step",
+        "no new public interfaces"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches every point of the atom, reasoned from the engine code and OPA's global registry; only the extra package name is recalled.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Both engines must resolve it: internal/server/authz/engine/rego (go.flipt.io/flipt/internal/server/authz/engine/rego, local/cloud backends) and internal/server/authz/engine/bundle (bundle/object backends, OPA sdk). Registration is global (rego.RegisterBuiltin2 mutates OPA's global ast builtins/topdown registry), done once at package init in a new shared package, e.g. internal/server/authz/engine/ext (extensions.go with func init(){ rego.RegisterBuiltin2(...) }), which both engine packages import (blank import `_ \"go.flipt.io/flipt/internal/server/authz/engine/ext\"` or direct import) so it is registered at program start before any policy compile/PrepareForEval or sdk.New. Callers need to do nothing: no explicit registration call, no new options in NewEngine. No new public Go API for callers is required; the only new user-facing interface is the Rego built-in flipt.is_auth_method (the helper package is internal and its function is unexported).",
+        "basis": "recall",
+        "evidence": "internal/server/authz/engine/{rego,bundle}/engine.go both construct OPA evaluators; OPA RegisterBuiltin* is global and must happen before compile; internal/cmd/grpc.go just calls NewEngine for each. Package name 'ext' is recalled upstream naming, uncertain.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192/attempt1-1118135942/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "token",
+        "oidc",
+        "kubernetes",
+        "k8s",
+        "github",
+        "jwt",
+        "cloud"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer includes all seven required labels, and the extra \"none\" label does not conflict with the atom; however, the \"k8s\" alias is a guess not shown in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Lower-case labels: \"none\", \"token\", \"oidc\", \"kubernetes\", \"k8s\" (alias of kubernetes), \"github\", \"jwt\", \"cloud\". Exactly one per auth.Method enum entry (minus the METHOD_ prefix, lowercased) plus the short alias \"k8s\". Anything else is unsupported.",
+        "basis": "existing_code",
+        "evidence": "rpc/flipt/auth/auth.proto lines 55-61 enum Method: NONE, TOKEN, OIDC, KUBERNETES, GITHUB, JWT, CLOUD. The alias \"k8s\" and the \"none\" entry are partly inferred from the question hint about labels referring to the same method; the exact casing/alias set is not visible in the repo.",
+        "confidence": 0.5
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "partial",
+       "recovered": [
+        "name flipt.is_auth_method",
+        "two arguments",
+        "second argument is a string label"
+       ],
+       "missing": [
+        "first argument is the whole input object (call is flipt.is_auth_method(input, label)), not input.authentication"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and arity match, but the answer takes input.authentication as the first argument instead of the full input object, and it draws the name from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Registered as \"flipt.is_auth_method\" (OPA rego.Function, Decl types.NewFunction(types.Args(types.A, types.S), types.B), registered with rego.RegisterBuiltin2). Two args: (1) the authentication object, i.e. input.authentication (any/object containing a numeric \"method\" field); (2) a string label naming the auth method. Returns boolean. Policy usage: `allow if { flipt.is_auth_method(input.authentication, \"jwt\") ... }`, replacing `input.authentication.method == 5`.",
+        "basis": "recall",
+        "evidence": "Repo only shows policies at internal/server/authz/engine/testdata/rbac.rego reading input.authentication.* and the description (built-in, second argument, authentication.method). The name flipt.is_auth_method and the (input.authentication, label) arg shape come from memory of upstream Flipt; the namespace follows the flipt.authz.v1 package naming.",
+        "confidence": 0.55
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "labels map to Method enum codes in auth.proto",
+        "k8s and kubernetes both resolve to METHOD_KUBERNETES"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer maps labels to the auth.proto Method enum codes and resolves k8s to the same code as kubernetes.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Codes come from the Method enum in rpc/flipt/auth/auth.proto (Go: go.flipt.io/flipt/rpc/flipt/auth, auth.pb.go Method constants): none=0 (METHOD_NONE), token=1, oidc=2, kubernetes=3, github=4, jwt=5, cloud=6. Alias \"k8s\" resolves to the same code as \"kubernetes\" (3). Implementation: a Go map[string]auth.Method label->enum, compare int(code) to the numeric input method (json.Number via ast.As / ast.JSON).",
+        "basis": "existing_code",
+        "evidence": "rpc/flipt/auth/auth.proto lines 55-61; rpc/flipt/auth/auth.pb.go lines 31-37. Alias handling is inferred.",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "built-in call fails with an error",
+        "engines treat the failure as undefined",
+        "IsAllowed returns false with a nil error",
+        "error does not propagate"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that the builtin errors, is treated as undefined without strict mode, and yields (false, nil), backed by the engine code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "The built-in function itself returns a Go error (e.g. fmt.Errorf(\"unsupported auth method %q\", label)) instead of a bool. OPA (without StrictBuiltinErrors, which neither engine sets) treats a builtin error as the call being undefined, so the rule body fails and the rule falls back to its default. Thus IsAllowed returns (false, nil): decision false and nil Go error, for a policy with `default allow = false` (and with no default, an undefined result also gives false, nil: rego engine len(results)==0 -> false,nil; bundle engine `allow, _ := dec.Result.(bool)` -> false).",
+        "basis": "existing_code",
+        "evidence": "internal/server/authz/engine/rego/engine.go IsAllowed: rego.New without rego.StrictBuiltinErrors; len(results)==0 -> false,nil. bundle/engine.go `allow, _ := dec.Result.(bool)`. OPA v0.67 default: builtin errors are non-halting unless strict. Policy default allow=false in testdata/rbac.rego.",
+        "confidence": 0.65
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "both rego and bundle engines",
+        "registered at init via an import so no caller step is needed",
+        "no new public interfaces"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer covers both engine packages, global registration at init imported by both engines, no caller registration, and no new public Go interfaces.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Both engines: go.flipt.io/flipt/internal/server/authz/engine/rego and go.flipt.io/flipt/internal/server/authz/engine/bundle. Implement in a new shared package (e.g. internal/server/authz/engine/ext) whose init() calls rego.RegisterBuiltin2 (global OPA registry, also used by sdk.OPA), and import that package from both engine packages (e.g. blank import) so it is registered at package init time, before any policy is compiled. Callers need no registration step. The only new public API is the Rego built-in flipt.is_auth_method (policy-level); no new exported Go identifiers are required.",
+        "basis": "recall",
+        "evidence": "Two engines exist under internal/server/authz/engine/{rego,bundle}; rego engine uses rego.New in updatePolicy and bundle uses sdk.New; no existing builtin registration in repo (grep found none). OPA RegisterBuiltin is global, so init() registration covers both. Package name ext is from memory of upstream.",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "R2",
+    "D1"
+   ],
+   "derived": [
+    "R2"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192/attempt0-1118153711/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "token",
+        "oidc",
+        "kubernetes",
+        "k8s",
+        "github",
+        "jwt",
+        "cloud"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer lists all seven required labels; the extra \"none\" does not contradict the atom. Lowercased enum names plus the \"k8s\" metadata-key convention and the description's two Kubernetes aliases make the set derivable, though the engineer says the alias spellings were partly recalled.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Exactly eight lowercase labels, mapped to auth.proto Method codes: \"none\"->0 (METHOD_NONE), \"token\"->1, \"oidc\"->2, \"kubernetes\"->3, \"k8s\"->3 (both METHOD_KUBERNETES), \"github\"->4, \"jwt\"->5, \"cloud\"->6. Matching is exact and case-sensitive; any other string (e.g. \"METHOD_TOKEN\", \"Token\", \"ldap\") is unsupported and makes the builtin return an error (undefined rule -> allowed=false, nil error).",
+        "basis": "recall",
+        "evidence": "rpc/flipt/auth/auth.proto enum Method (lines 54-62) defines NONE=0, TOKEN=1, OIDC=2, KUBERNETES=3, GITHUB=4, JWT=5, CLOUD=6. The description says 'the two Kubernetes aliases', implying two kubernetes labels; the repo's config key is 'kubernetes' and 'k8s' is the common short form (the repo's metadata keys use io.flipt.auth.k8s.*). The exact alias spellings and whether 'none' is included are not shown in the repo, so partly recalled/inferred.",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name flipt.is_auth_method",
+        "two arguments",
+        "first is input object",
+        "second is method label string",
+        "usage flipt.is_auth_method(input, \"<label>\")"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the exact name, the two-argument shape and the call form. However, the engineer explicitly says the name comes from memory of upstream Flipt and nothing in the repository determines it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Registered name: \"flipt.is_auth_method\". Two arguments: (1) the Rego `input` object (or any object with an `authentication.method` numeric field), type types.A (any/object); (2) the label string (types.S), one of the supported labels. Returns boolean (types.B): true iff input.authentication.method == the integer code for the label, false otherwise; unsupported label or non-string label -> returns an error, which Rego treats as undefined so the rule is not satisfied. Usage in a policy: `allow if { flipt.is_auth_method(input, \"token\") }` (replaces `input.authentication.method == 1`). Implementation: a Go func registered in an init() in package internal/server/authz/engine/rego (imported by both rego and bundle engines, e.g. a file rego/rego.go or the engine package) via rego.RegisterBuiltin2(&rego.Function{Name: \"flipt.is_auth_method\", Decl: types.NewFunction(types.Args(types.A, types.A), types.B)}, impl), so no extra caller registration is needed. Impl reads input[\"authentication\"][\"method\"] (number) and compares to the mapped code.",
+        "basis": "recall",
+        "evidence": "No existing builtin registration in the repo (grep for rego.Function/RegisterBuiltin found nothing); engines at internal/server/authz/engine/rego/engine.go and bundle/engine.go build queries with rego.New(...). Description requires registration at engine construction without extra step and that a 'built-in' take the input plus a second string argument ('when the second argument is not one of the supported labels'), and that it checks the input's authentication.method. The exact name 'flipt.is_auth_method' and the first-arg-is-input shape come from memory of upstream Flipt.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192/attempt1-1118154112/answers.json",
+     "grades": {
+      "R2": {
+       "id": "R2",
+       "verdict": "exact",
+       "recovered": [
+        "token",
+        "oidc",
+        "kubernetes",
+        "k8s",
+        "github",
+        "jwt",
+        "cloud"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer lists exactly the seven required labels; 'k8s' is admitted as recalled but is backed by the description's two-Kubernetes-aliases note and the repo's io.flipt.auth.k8s.* convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "R2",
+        "answer": "Exactly seven lowercase labels: \"token\"->1 (METHOD_TOKEN), \"oidc\"->2, \"kubernetes\"->3, \"k8s\"->3 (the two Kubernetes aliases both map to METHOD_KUBERNETES), \"github\"->4, \"jwt\"->5, \"cloud\"->6. Matching is exact/case-sensitive. \"none\" (METHOD_NONE=0) is not supported. Any other string (e.g. \"static\", \"TOKEN\", \"\") is unsupported and makes the builtin fail (returns an error, so the rule is undefined and allow stays false, with IsAllowed returning false, nil).",
+        "basis": "recall",
+        "evidence": "auth.proto defines METHOD_NONE=0, TOKEN=1, OIDC=2, KUBERNETES=3, GITHUB=4, JWT=5, CLOUD=6. The repo has lowercase-name conventions (internal/config/authentication.go methodName strips METHOD_ and lowercases). The description mentions two Kubernetes aliases but does not name them; the repo does not contain the alias. 'k8s' comes from recall (also loosely echoed by the repo's metadata keys io.flipt.auth.k8s.*).",
+        "confidence": 0.6
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name flipt.is_auth_method",
+        "two arguments",
+        "first argument is the input object",
+        "second argument is a string method label",
+        "usage flipt.is_auth_method(input, \"<label>\")"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, arity, argument meanings and call form all match, but the exact builtin name is admittedly recalled and does not appear in the repo or the description.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Registered as `flipt.is_auth_method` via a global rego.RegisterBuiltin2(&rego.Function{Name: \"flipt.is_auth_method\", Decl: types.NewFunction(types.Args(types.A, types.S), types.B)}, impl), done in an init() in a package imported by both the rego and bundle engines (e.g. internal/server/authz/engine/ext, imported from both engine.go files). Two arguments: (1) the input object (types.A, any; the policy passes `input`, a map with numeric `authentication.method`), (2) a string label (types.S) naming the method. Returns a boolean (types.B): true iff input.authentication.method equals the integer code for the label. Implementation reads input[\"authentication\"][\"method\"] as a number and compares to the code from the label map; an unsupported label returns an error (builtin failure -> undefined rule -> allow=false, nil error). Usage in a policy: `allow if { flipt.is_auth_method(input, \"token\") }`, replacing `input.authentication.method == 1`.",
+        "basis": "recall",
+        "evidence": "Description: 'through a built-in', 'evaluate to true when the authentication.method value in the input object equals the integer code mapped from the provided string label', 'second argument is not one of the supported labels', and registration must resolve when the rego and bundle engines are constructed with no extra registration step (so package-level init imported by both). The exact name and arg types are not in the repo (no existing rego builtins, no .rego usage); the name flipt.is_auth_method follows the flipt.authz.v1 namespace and is from recall.",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "D1"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192/attempt0-1118160908/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "builtin name flipt.is_auth_method",
+        "registered for the Rego policy engine",
+        "exactly two arguments",
+        "first argument is the input object",
+        "second argument is a string auth method label",
+        "usage form flipt.is_auth_method(input, \"<label>\")"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the exact name, the two-argument (input, string label) signature and the call form, but by its own account the name and signature come from memory of upstream Flipt rather than from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Register a Rego builtin named \"flipt.is_auth_method\" via rego.RegisterBuiltin2 (github.com/open-policy-agent/opa/rego) with rego.Function{Name: \"flipt.is_auth_method\", Decl: types.NewFunction(types.Args(types.A, types.S), types.B)}. It takes 2 arguments: (1) the input object (type any, i.e. the policy's `input`, from which input.authentication.method is read as an integer), (2) a string method label (\"token\",\"oidc\",\"kubernetes\",\"k8s\",\"github\",\"jwt\",\"cloud\"). Returns boolean: true iff input.authentication.method equals the auth.Method code for the label (token=1, oidc=2, kubernetes/k8s=3, github=4, jwt=5, cloud=6). Unknown label -> the implementation returns an error (builtin failure => undefined => allow not satisfied, IsAllowed returns false, nil). Registered in an init() in a package imported by engine/rego (and thus bundle), e.g. internal/server/authz/engine/rego (or a subpackage imported by both). Policy usage: `allow if { flipt.is_auth_method(input, \"jwt\") }` (replacing `input.authentication.method == 5`).",
+        "basis": "recall",
+        "evidence": "Repo has no existing builtin registrations (grep) and policies only use input.authentication.metadata; auth.pb.go defines Method codes 1-6. The description says the builtin checks 'authentication.method value in the input object' and that registration must happen in packages loaded by rego/bundle engines (init). Exact name and (input, label) signature come from memory of upstream Flipt, not the repo.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192/attempt1-1118161318/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name flipt.is_auth_method",
+        "two arguments: input object and string label",
+        "usage flipt.is_auth_method(input, \"<label>\")"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives the exact name, the two-argument signature (input object, string label) and the call form, but the engineer says the name comes from memory of upstream flipt and could not verify it in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Register a custom Rego built-in named \"flipt.is_auth_method\" (rego.Function2 / ast.Builtin with Name \"flipt.is_auth_method\", Decl types.NewFunction(types.Args(types.A, types.S), types.B)). It takes exactly 2 arguments: (1) the input object (any type, normally the whole `input`; the function reads authentication.method from it, as a number/int code), (2) a string label: one of \"token\"(1), \"oidc\"(2), \"kubernetes\"(3), \"k8s\"(3), \"github\"(4), \"jwt\"(5), \"cloud\"(6) mapped to the auth.proto Method enum codes. Returns boolean: true if input.authentication.method == mapped code, else false. An unsupported label (or non-string arg) returns an error from the builtin, so the call is undefined (non-strict builtin errors) and allow stays false with nil Go error. Usage in policy: `allow if { flipt.is_auth_method(input, \"jwt\") ... }`. Registration must be done in a package imported by both engine/rego and engine/bundle (e.g. a new internal/server/authz/engine/ext package with an init() or package-level rego.RegisterBuiltin/ast.RegisterBuiltin, imported by both engines) so it is available without caller registration.",
+        "basis": "recall",
+        "evidence": "Repo has no existing custom builtins (grep for rego.Function/ast.Register finds none); engines in internal/server/authz/engine/{rego,bundle} use rego.New. Description: 'auth-method built-in' for a given <label>, 'input object' authentication.method equals integer code; hence the two-arg (input, label) form. Names/signature from memory of upstream flipt (flipt.is_auth_method(input, \"jwt\")), not verifiable in repo. Codes from rpc/flipt/auth/auth.proto lines 55-61.",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "R2": "What is the exact, complete set of string labels that the new built-in's authentication-method argument must accept?",
+  "D1": "What is the exact name under which the new built-in must be registered for the Rego policy engine? How many arguments does it take, what is the type and meaning of each, and what does a call to it look like inside a policy?",
+  "F1": "Which integer code must each supported label map to, and which internal definition (enum and file) are those codes taken from? How should labels that refer to the same authentication method be resolved?",
+  "F3": "What must happen when the built-in is called with a second argument that is not a supported label? Specifically: what does the built-in call itself do, how do the engines treat that outcome, and what decision value and Go error must the engine's authorization-check method return for a policy whose decision rule depends on that call?",
+  "D2": "Which authorization engines (by package path) must be able to evaluate policies that call the new built-in? Where and when must the built-in be registered so it is resolvable in those engines, and must callers perform any registration step of their own? Does the change introduce any new public interfaces?"
+ },
+ "done": true
+}

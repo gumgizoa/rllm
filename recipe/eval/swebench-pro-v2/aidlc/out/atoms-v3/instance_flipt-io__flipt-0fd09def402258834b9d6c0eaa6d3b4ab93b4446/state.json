@@ -1,0 +1,237 @@
+{
+ "instance_id": "instance_flipt-io__flipt-0fd09def402258834b9d6c0eaa6d3b4ab93b4446",
+ "candidates": [
+  "D1",
+  "F1",
+  "F2",
+  "F6"
+ ],
+ "hidden": [
+  "F1"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F1",
+    "F2",
+    "F6"
+   ],
+   "derived": [
+    "F2",
+    "F6"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-0fd09def402258834b9d6c0eaa6d3b4ab93b4446/attempt0-1118130331/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "issuer_url = https://kubernetes.default.svc",
+        "service_account_token_path = /var/run/secrets/kubernetes.io/serviceaccount/token",
+        "set unconditionally in setDefaults when the method is enabled"
+       ],
+       "missing": [
+        "ca_path must end in .cert (/var/run/secrets/kubernetes.io/serviceaccount/ca.cert), answer gave ca.crt"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Two of the three defaults match, but ca_path uses the conventional .crt extension instead of the required .cert, and the values come from recall rather than the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "In AuthenticationMethodKubernetesConfig.setDefaults(m map[string]any) set m[\"issuer_url\"] = \"https://kubernetes.default.svc\", m[\"ca_path\"] = \"/var/run/secrets/kubernetes.io/serviceaccount/ca.crt\", m[\"service_account_token_path\"] = \"/var/run/secrets/kubernetes.io/serviceaccount/token\". They are set unconditionally inside setDefaults, but setDefaults is only invoked from AuthenticationConfig.setDefaults when viper reports authentication.methods.kubernetes.enabled is true (info.setDefaults(method) before the cleanup defaults). Disabled -> not called, so settings stay empty. Explicit values in the config file override these viper defaults.",
+        "basis": "recall",
+        "evidence": "The repo has no kubernetes code (grep). The structure in authentication.go setDefaults (per-method map, enabled check via v.GetBool(prefix+\".enabled\")) shows the hook point and condition. The values are the standard in-cluster Kubernetes API server address and the standard service account mount paths, which I recall from upstream Flipt. Nothing in the repo confirms the exact strings.",
+        "confidence": 0.65
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "Cleanup.Interval = 1h",
+        "Cleanup.GracePeriod = 30m",
+        "same default as other enabled methods"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is grounded in the existing setDefaults cleanup defaults in authentication.go.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Interval 1 hour (time.Hour) and grace period 30 minutes (30 * time.Minute). This is the same default used for every other enabled method, so the Kubernetes method gets Cleanup = &AuthenticationCleanupSchedule{Interval: time.Hour, GracePeriod: 30 * time.Minute}.",
+        "basis": "existing_code",
+        "evidence": "internal/config/authentication.go AuthenticationConfig.setDefaults: when the method is enabled, method[\"cleanup\"] = {\"interval\": time.Hour, \"grace_period\": 30 * time.Minute}. The description says the default cleanup schedule applies after info.setDefaults(method).",
+        "confidence": 0.93
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "AllMethods returns info for token, OIDC and Kubernetes"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer names AllMethods and has it return the token, OIDC and Kubernetes info entries, which follows naturally from extending the existing function.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "(a *AuthenticationMethods) AllMethods() in internal/config/authentication.go. It should return []StaticAuthenticationMethodInfo{a.Token.info(), a.OIDC.info(), a.Kubernetes.info()}, i.e. Token, OIDC and the new Kubernetes entry, in that order. AuthenticationMethods gets a new field Kubernetes AuthenticationMethod[AuthenticationMethodKubernetesConfig] with mapstructure tag \"kubernetes\" and json tag \"kubernetes,omitempty\". The generic wrapper AuthenticationMethod[C].Info() is renamed to unexported info() because the provider interface now uses info().",
+        "basis": "existing_code",
+        "evidence": "authentication.go AllMethods currently returns Token.Info() and OIDC.Info(). Callers are cleanup.go, public/server.go and the config validate/setDefaults loops. The description renames Info to info and requires Kubernetes to be a recognized method. The exact order is inferred by appending.",
+        "confidence": 0.8
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-0fd09def402258834b9d6c0eaa6d3b4ab93b4446/attempt1-1118130613/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "issuer_url = https://kubernetes.default.svc",
+        "service_account_token_path = /var/run/secrets/kubernetes.io/serviceaccount/token",
+        "values set unconditionally in setDefaults"
+       ],
+       "missing": [
+        "ca_path must be /var/run/secrets/kubernetes.io/serviceaccount/ca.cert (answer gave ca.crt)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The issuer URL and token path match, but the CA path uses the standard .crt extension instead of the required .cert, and the values come from general Kubernetes knowledge rather than anything in the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "In AuthenticationMethodKubernetesConfig.setDefaults(method map[string]any), unconditionally (the method is only invoked from AuthenticationConfig.setDefaults when authentication.methods.kubernetes.enabled is true, before the cleanup defaults are applied) set the standard in-cluster values as viper defaults, so explicit config values override them: method[\"issuer_url\"] = \"https://kubernetes.default.svc\"; method[\"ca_path\"] = \"/var/run/secrets/kubernetes.io/serviceaccount/ca.crt\"; method[\"service_account_token_path\"] = \"/var/run/secrets/kubernetes.io/serviceaccount/token\". When the method is disabled, setDefaults is not called, so the three fields stay empty.",
+        "basis": "convention",
+        "evidence": "internal/config/authentication.go: AuthenticationConfig.setDefaults builds a per-method map {enabled:false} and only adds cleanup defaults if v.GetBool(prefix+\".enabled\"); the description says to call info.setDefaults(method) there, before the cleanup defaults. The concrete values are not in the repo; they are the standard Kubernetes in-cluster service account issuer, CA and token locations, and no k8s code or values exist in the repo to check against.",
+        "confidence": 0.6
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "Cleanup.Interval 1h",
+        "Cleanup.GracePeriod 30m",
+        "same default as other enabled methods"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the existing default cleanup schedule of 1h and 30m, which it traces to setDefaults in the repository.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "The existing default cleanup schedule applies unchanged: interval of 1 hour (time.Hour) and grace period of 30 minutes (30 * time.Minute), i.e. Cleanup = &AuthenticationCleanupSchedule{Interval: time.Hour, GracePeriod: 30 * time.Minute}.",
+        "basis": "existing_code",
+        "evidence": "internal/config/authentication.go AuthenticationConfig.setDefaults sets method[\"cleanup\"] = {interval: time.Hour, grace_period: 30*time.Minute} for any enabled method; the description says setDefaults runs before applying this default cleanup schedule.",
+        "confidence": 0.93
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "AllMethods returns info of token, OIDC, and Kubernetes"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer identifies AllMethods and has it return the info of all three methods, following directly from the existing code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "AuthenticationMethods.AllMethods() in internal/config/authentication.go. After the change it returns []StaticAuthenticationMethodInfo{a.Token.info(), a.OIDC.info(), a.Kubernetes.info()}, in that order. The calls use the unexported info after the rename, and Kubernetes is the new third entry. A new field is added to the AuthenticationMethods struct: Kubernetes AuthenticationMethod[AuthenticationMethodKubernetesConfig] with tags json:\"kubernetes,omitempty\" mapstructure:\"kubernetes\".",
+        "basis": "existing_code",
+        "evidence": "internal/config/authentication.go currently has AllMethods returning []StaticAuthenticationMethodInfo{a.Token.Info(), a.OIDC.Info()}. It is used by ShouldRunCleanup, setDefaults and validate, so adding Kubernetes there gives defaults, validation and cleanup for the new method.",
+        "confidence": 0.85
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "F1"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-0fd09def402258834b9d6c0eaa6d3b4ab93b4446/attempt0-1118150939/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "partial",
+       "recovered": [
+        "issuer_url default https://kubernetes.default.svc",
+        "service_account_token_path default /var/run/secrets/kubernetes.io/serviceaccount/token",
+        "set unconditionally in method's setDefaults when enabled"
+       ],
+       "missing": [
+        "ca_path must be /var/run/secrets/kubernetes.io/serviceaccount/ca.cert (answer gave ca.crt)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gets the issuer URL and the token path right. Its ca_path ends in .crt instead of the intentional .cert, and all three values come from recall rather than from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Only when authentication.methods.kubernetes.enabled is true (setDefaults is called as info.setDefaults(method) inside the `if v.GetBool(prefix + \".enabled\")` branch of AuthenticationConfig.setDefaults, before the cleanup defaults are added), AuthenticationMethodKubernetesConfig.setDefaults(defaults map[string]any) sets: defaults[\"issuer_url\"] = \"https://kubernetes.default.svc\"; defaults[\"ca_path\"] = \"/var/run/secrets/kubernetes.io/serviceaccount/ca.crt\"; defaults[\"service_account_token_path\"] = \"/var/run/secrets/kubernetes.io/serviceaccount/token\". The map is the per-method map (which also gets enabled:false and, if enabled, cleanup interval 1h / grace 30m), so these keys are set unconditionally in the method's own setDefaults, but it is only invoked for enabled methods; disabled leaves them empty. Explicit values in the config file override them (e.g. advanced.yml).",
+        "basis": "recall",
+        "evidence": "Repo: internal/config/authentication.go setDefaults builds a per-method map with enabled/cleanup only when enabled; the description requires info.setDefaults(method) call there before the cleanup default, but gives no literal values. Values are the standard in-cluster Kubernetes service account paths/API server URL, recalled from upstream Flipt rather than found in the repo (no kubernetes references in the repo's code).",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-0fd09def402258834b9d6c0eaa6d3b4ab93b4446/attempt1-1118151112/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "issuer_url default https://kubernetes.default.svc",
+        "ca_path default /var/run/secrets/kubernetes.io/serviceaccount/ca.cert",
+        "service_account_token_path default /var/run/secrets/kubernetes.io/serviceaccount/token",
+        "unconditional population in setDefaults"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer claims setDefaults is a no-op with empty strings, which contradicts the atom's three specific default values.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "None of the three settings receives a default value: AuthenticationMethodKubernetesConfig.setDefaults(map[string]any) is a no-op (empty body, does not write issuer_url / ca_path / service_account_token_path into the map). So IssuerURL, CAPath and ServiceAccountTokenPath stay as empty strings \"\" when kubernetes is enabled without them (and likewise when disabled). setDefaults is still invoked, via info.setDefaults(method), only inside the `if v.GetBool(prefix + \".enabled\")` branch of AuthenticationConfig.setDefaults, before the default cleanup schedule (interval 1h, grace_period 30m) is set. Signature: func (a AuthenticationMethodKubernetesConfig) setDefaults(map[string]any) {}.",
+        "basis": "visible_spec",
+        "evidence": "Description: kubernetes.yml loads to a Config with Kubernetes Enabled true and only the default cleanup (1h/30m) expected; disabled method must have 'empty settings'; no default strings are listed anywhere in the requirements, and Token/OIDC get empty setDefaults. The call placement is from 'call info.setDefaults(method) before applying the default cleanup schedule' when enabled, matching internal/config/authentication.go setDefaults where the `v.GetBool(prefix+\".enabled\")` branch builds method[\"cleanup\"]. Existing test expectations in config_test.go compare whole structs, so any non-empty default would break the stated expectation.",
+        "confidence": 0.8
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F1": "When the Kubernetes authentication method is enabled but its issuer URL, certificate authority path and service account token path are not given, what exact default value should each of these three settings receive (as populated by its setDefaults method), and under which conditions are they set?",
+  "F2": "When the Kubernetes authentication method is enabled without an explicit cleanup schedule, what exact cleanup interval and grace period should the loaded configuration contain?",
+  "F6": "Which existing function that enumerates the authentication methods' info needs to change for Kubernetes support, what is its exact name, and what exactly should it return after this change?"
+ },
+ "leaked_in_spec": [
+  "D1"
+ ],
+ "done": true
+}

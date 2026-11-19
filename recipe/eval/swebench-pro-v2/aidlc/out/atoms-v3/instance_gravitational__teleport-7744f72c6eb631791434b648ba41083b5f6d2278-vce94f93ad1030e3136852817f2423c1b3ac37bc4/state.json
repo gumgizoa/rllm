@@ -1,0 +1,1530 @@
+{
+ "instance_id": "instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4",
+ "candidates": [
+  "D1",
+  "D3",
+  "F1",
+  "D6",
+  "D7",
+  "D8",
+  "D9",
+  "D10",
+  "F7",
+  "F8",
+  "F9",
+  "F10",
+  "F11",
+  "D18",
+  "F12",
+  "F13",
+  "F16",
+  "F17",
+  "F18",
+  "D19"
+ ],
+ "hidden": [
+  "D6",
+  "D8",
+  "D9",
+  "D10",
+  "F12",
+  "F13",
+  "F18",
+  "D19"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F1",
+    "D6",
+    "D8",
+    "D9",
+    "D10",
+    "F7",
+    "F8",
+    "F9",
+    "F10",
+    "F11",
+    "D18",
+    "F12",
+    "F13",
+    "F16",
+    "F18",
+    "D19"
+   ],
+   "derived": [
+    "F1",
+    "F7",
+    "F9",
+    "F10",
+    "F11",
+    "D18",
+    "F16"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4/attempt0-1118133008/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "Error() returns exactly 'auditd is disabled'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer gives the exact string, which follows naturally from the ErrAuditdDisabled name and the lowercase errors.New convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "\"auditd is disabled\"",
+        "basis": "recall",
+        "evidence": "Spec only names ErrAuditdDisabled; text follows lowercase errors.New convention.",
+        "confidence": 0.5
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "partial",
+       "recovered": [
+        "NetlinkConnector name",
+        "lib/auditd/common.go",
+        "Execute, Receive, Close signatures"
+       ],
+       "missing": [
+        "method set must be exactly three methods (answer adds Send)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer adds a Send method, which contradicts the atom's exactly-three-method interface.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "type NetlinkConnector interface in lib/auditd/common.go (no build tag, shared by linux and non-linux builds), methods: Execute(m netlink.Message) ([]netlink.Message, error); Send(m netlink.Message) (netlink.Message, error); Receive() ([]netlink.Message, error); Close() error. (*netlink.Conn satisfies it.)",
+        "basis": "recall",
+        "evidence": "No lib/auditd exists in repo; shape derived from mdlayher/netlink Conn API and need to inject a mock in tests.",
+        "confidence": 0.4
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "unexported string fields execName, hostname, systemUser, teleportUser, address, ttyName"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The field names match exactly, but they are specific choices that no repository evidence determines.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "Unexported string fields on Client: execName, hostname, systemUser, teleportUser, address, ttyName.",
+        "basis": "recall",
+        "evidence": "Derived from Message fields (system user, Teleport user, connection origin, TTY) plus exe and hostname resolved in NewClient.",
+        "confidence": 0.5
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "exact",
+       "recovered": [
+        "unexported field dial",
+        "signature func(family int, config *netlink.Config) (NetlinkConnector, error)",
+        "returns NetlinkConnector (Execute/Receive/Close)"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches, but the field name and interface return type rest on recall rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Unexported field `dial` on Client: dial func(family int, config *netlink.Config) (NetlinkConnector, error); returned value must implement NetlinkConnector. NewClient sets it to a wrapper around netlink.Dial returning *netlink.Conn as NetlinkConnector.",
+        "basis": "recall",
+        "evidence": "Matches netlink.Dial(family int, config *Config) (*Conn, error); interface return lets tests inject a mock.",
+        "confidence": 0.6
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "exact",
+       "recovered": [
+        "Client.SendMsg(event EventType, result ResultType) error",
+        "lib/auditd/auditd_linux.go"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature and file are correct, but the engineer admits the method name was guessed.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "func (c *Client) SendMsg(event EventType, result ResultType) error, defined in lib/auditd/auditd_linux.go (Linux-only file).",
+        "basis": "recall",
+        "evidence": "Spec calls it 'the client's send method' without a name; SendMsg guessed. EventType/ResultType are the 'event kind'/'result kind' of SendEvent.",
+        "confidence": 0.45
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "reuse conn if set",
+        "otherwise dial with NETLINK_AUDIT family",
+        "store on Client"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer matches the atom, and lazy connection reuse is the natural implementation given that Close clears the connection.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "If c.conn != nil reuse it; otherwise create a new one via c.dial(syscall.NETLINK_AUDIT, nil) (NETLINK_AUDIT family = 9) and store it in c.conn. A dial error is wrapped and returned.",
+        "basis": "recall",
+        "evidence": "Spec: Close() 'clears it from the client'; NewClient returns a client that is 'not connected yet'.",
+        "confidence": 0.7
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "header Type AuditGet",
+        "no payload",
+        "read reply via Receive"
+       ],
+       "missing": [
+        "status query must use Execute (answer uses Send)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer uses Send instead of the required Execute method for the status query.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Build netlink.Message{Header: {Type: netlink.HeaderType(AuditGet /*1000*/), Flags: Request|Acknowledge}, Data: nil (empty payload)}; call c.conn.Send(msg) first, then c.conn.Receive() to read the reply; no separate ack wait.",
+        "basis": "recall",
+        "evidence": "AUDIT_GET=1000 in spec; Send-then-Receive order implied by F11 'no separate acknowledgement awaited'. Uncertain vs Execute.",
+        "confidence": 0.45
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "Flags 0x5 (Request|Acknowledge) on both messages"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The flags value matches, and it is the standard netlink request+ack combination.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "syscall.NLM_F_REQUEST | syscall.NLM_F_ACK = 0x5 (netlink.Request|netlink.Acknowledge) for both the status query and the event message.",
+        "basis": "recall",
+        "evidence": "Standard netlink request flags used by libaudit userspace.",
+        "confidence": 0.7
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "only Type and Flags set",
+        "Length/Sequence/PID left zero for the library to fill"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is backed by the netlink library's behaviour.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Set only Header.Type (AuditGet for status; the event code AUDIT_USER_LOGIN/END/ERR for the event) and Header.Flags explicitly. Length, Sequence and PID are left zero so the netlink library fills them in on send.",
+        "basis": "convention",
+        "evidence": "mdlayher/netlink Conn.Send populates Length, Sequence, PID when zero.",
+        "confidence": 0.7
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "exact",
+       "recovered": [
+        "decode Data of first Receive message",
+        "native byte order",
+        "no type filtering",
+        "no separate ACK"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches every point of the atom and is reasoned from nlenc and kernel conventions.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F11",
+        "answer": "Take the first received message (resp[0]) from Receive(); its Data holds the status. Decode into auditStatus with encoding/binary.Read using native byte order (nlenc.NativeEndian()). Do not filter by message type; do not await a separate acknowledgement. Error if no messages returned.",
+        "basis": "recall",
+        "evidence": "D19 mentions nlenc subpackage, which provides NativeEndian; kernel structs are native byte order.",
+        "confidence": 0.55
+       }
+      },
+      "D18": {
+       "id": "D18",
+       "verdict": "exact",
+       "recovered": [
+        "auditStatus struct",
+        "fixed-size integer fields",
+        "Enabled uint32"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The struct mirrors the kernel's audit_status, giving the correct name, fixed-size layout and Enabled uint32 field.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D18",
+        "answer": "type auditStatus struct { Mask, Enabled, Failure, PID, RateLimit, BacklogLimit, Lost, Backlog, FeatureBitmap, BacklogWaitTime uint32 } - only fixed-size fields (uint32, no padding) matching kernel struct audit_status so binary.Read works. Enabled uint32 indicates whether the daemon is enabled.",
+        "basis": "recall",
+        "evidence": "Kernel struct audit_status in linux/audit.h.",
+        "confidence": 0.6
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "active when Enabled is non-zero"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer uses Enabled == 1, which contradicts the non-zero rule (e.g. a locked value of 2 would count as active).",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "status.Enabled == 1",
+        "basis": "recall",
+        "evidence": "Kernel: 0 disabled, 1 enabled, 2 locked; alternative would be != 0.",
+        "confidence": 0.5
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "message prefix 'failed to get auditd status: ' followed by underlying error",
+        "applies to connection, query and reply failures"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The format matches, but the exact string was guessed without repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "trace.Errorf(\"failed to get auditd status: %v\", err) - same message format for connection failure, status send failure and status receive/decode failure.",
+        "basis": "guess",
+        "evidence": "Teleport convention uses trace.Errorf/trace.Wrap; exact string guessed.",
+        "confidence": 0.35
+       }
+      },
+      "F16": {
+       "id": "F16",
+       "verdict": "exact",
+       "recovered": [
+        "non-error Execute return is success",
+        "returned messages not inspected"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer sends the event with Execute and ignores the returned messages, as the atom requires.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F16",
+        "answer": "Send the event with c.conn.Execute(msg); success if err == nil. The returned messages are ignored/discarded. On error return trace.Errorf(\"failed to send audit event: %v\", err) style error.",
+        "basis": "recall",
+        "evidence": "Execute validates replies/ack itself; spec says exactly one event is emitted.",
+        "confidence": 0.5
+       }
+      },
+      "F18": {
+       "id": "F18",
+       "verdict": "exact",
+       "recovered": [
+        "key order op, acct, exe, hostname, addr, terminal, optional teleportUser, res",
+        "acct and exe quoted",
+        "teleportUser omitted when empty",
+        "res success/failed"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The format matches exactly, but the key names come from recalled OpenSSH-style payloads rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F18",
+        "answer": "fmt.Sprintf(\"op=%s acct=%q exe=%q hostname=%s addr=%s terminal=%s teleportUser=%s res=%s\"). Key order: op, acct, exe, hostname, addr, terminal, [teleportUser], res. Only acct and exe quoted (%q); others plain; single-space separated. When Teleport user is empty the whole 'teleportUser=<x> ' pair with trailing space is omitted: 'op=login acct=\"root\" exe=\"/usr/bin/teleport\" hostname=h addr=1.2.3.4 terminal=teleport res=success'. op: login (AUDIT_USER_LOGIN), session_close (AUDIT_USER_END), invalid_user (AUDIT_USER_ERR). res: success / failed.",
+        "basis": "recall",
+        "evidence": "Spec gives quoting/separator/omission rules; key names and op strings from OpenSSH-style audit payloads.",
+        "confidence": 0.45
+       }
+      },
+      "D19": {
+       "id": "D19",
+       "verdict": "exact",
+       "recovered": [
+        "github.com/mdlayher/netlink v1.6.0",
+        "direct require in go.mod",
+        "nlenc importable"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The module, version and direct require are correct, but the engineer states the version came from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D19",
+        "answer": "github.com/mdlayher/netlink v1.6.0, declared as a direct requirement in the main require block of go.mod (no replace, no vendoring; go.sum not needed). Subpackages that must be importable: github.com/mdlayher/netlink/nlenc (NativeEndian) and github.com/mdlayher/netlink/nltest (test helpers).",
+        "basis": "recall",
+        "evidence": "go.mod has no netlink dependency currently (go 1.18); version from memory.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4/attempt1-1118133402/answers.json",
+     "grades": {
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "Error() returns exactly 'auditd is disabled'"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The string matches exactly, but it comes from upstream memory and nothing in the repository traces it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "\"auditd is disabled\" (ErrAuditdDisabled = errors.New(\"auditd is disabled\"))",
+        "basis": "recall",
+        "evidence": "No lib/auditd in repo; the name ErrAuditdDisabled comes from the spec; the text is from upstream memory and natural phrasing.",
+        "confidence": 0.6
+       }
+      },
+      "D6": {
+       "id": "D6",
+       "verdict": "exact",
+       "recovered": [
+        "NetlinkConnector name",
+        "lib/auditd/common.go",
+        "Execute/Receive/Close signatures"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, file and method set all match, but the interface name and file choice rest on recall rather than determining evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "type NetlinkConnector interface, in lib/auditd/common.go, with methods: Execute(m netlink.Message) ([]netlink.Message, error); Receive() ([]netlink.Message, error); Close() error (netlink = github.com/mdlayher/netlink). Satisfied by *netlink.Conn.",
+        "basis": "recall",
+        "evidence": "The spec needs a mockable netlink connection with close, send and receive; common.go is the shared non-OS-specific file; signatures match mdlayher/netlink Conn.",
+        "confidence": 0.6
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "unexported string fields execName, hostname, systemUser, teleportUser, address, ttyName"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All six field names match, but the exact names are not derivable from the cited evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "Unexported string fields on Client: execName, hostname, systemUser, teleportUser, address, ttyName (plus conn NetlinkConnector and dial). Message exported fields: SystemUser, TeleportUser, ConnAddress, TTYName.",
+        "basis": "recall",
+        "evidence": "Spec: Message holds system user, Teleport user, connection origin and TTY name; NewClient resolves the exe name and hostname.",
+        "confidence": 0.5
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "exact",
+       "recovered": [
+        "unexported field dial",
+        "signature func(family int, config *netlink.Config) (NetlinkConnector, error)",
+        "returned value implements the connector methods"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The field and signature match, but the field name and interface come from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Unexported field `dial func(family int, config *netlink.Config) (NetlinkConnector, error)` on Client. NewClient sets it to a wrapper around netlink.Dial that returns *netlink.Conn, which must implement NetlinkConnector. Tests override it.",
+        "basis": "recall",
+        "evidence": "netlink.Dial has signature func(family int, config *Config) (*Conn, error), so a wrapper is needed to return the interface.",
+        "confidence": 0.65
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "exact",
+       "recovered": [
+        "func (c *Client) SendMsg(event EventType, result ResultType) error",
+        "lib/auditd/auditd_linux.go"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The method signature and file match, and the engineer states the name comes from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "func (c *Client) SendMsg(event EventType, result ResultType) error, defined in lib/auditd/auditd_linux.go (Linux build). The non-Linux auditd.go has no client.",
+        "basis": "recall",
+        "evidence": "Spec refers to the client's send method and a Linux-only build file; the name is from upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "reuse conn if set",
+        "otherwise dial with the netlink audit family",
+        "store on Client"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The lazy dial-and-reuse behaviour matches and is the natural implementation.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "At the start of SendMsg: if c.conn == nil, create it via c.dial(syscall.NETLINK_AUDIT, nil) (family NETLINK_AUDIT=9, nil config) and store it in c.conn; if c.conn != nil, reuse it. A dial error is returned as 'failed to get auditd status: %v'. Close() sets c.conn=nil and resets the cached enabled state.",
+        "basis": "recall",
+        "evidence": "Spec: Close clears the connection and resets cached state so the client can be reused; netlink.Dial(family, cfg).",
+        "confidence": 0.7
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "Execute with Header.Type AuditGet",
+        "no payload",
+        "then Receive"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the Execute-then-Receive order is taken from upstream memory rather than the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Call conn.Execute with a status request message: Header.Type = netlink.HeaderType(AuditGet) (1000), empty/nil Data. Then call conn.Receive() to read the status reply. Order: Execute, then Receive. The status is cached after the first successful query.",
+        "basis": "recall",
+        "evidence": "Spec lists AUDIT_GET=1000 and cached status; the method order is from upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "Flags 0x5 = Request|Acknowledge on both messages"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The flags match, and a standard netlink request with ack makes this the natural choice.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Both messages: Flags = netlink.Request | netlink.Acknowledge (syscall.NLM_F_REQUEST|syscall.NLM_F_ACK = 0x1|0x4 = 0x5).",
+        "basis": "recall",
+        "evidence": "Standard netlink request with ack as used by audit clients.",
+        "confidence": 0.65
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "only Type and Flags set",
+        "Length/Sequence/PID left zero"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "This matches, and the library's auto-fill behaviour supports it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Set only Header.Type and Header.Flags (status request: AuditGet; event: the event kind code). Leave Length, Sequence and PID zero so mdlayher/netlink fills them in.",
+        "basis": "recall",
+        "evidence": "mdlayher netlink Conn.Send auto-fills Length, Sequence and PID when they are zero.",
+        "confidence": 0.6
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "partial",
+       "recovered": [
+        "decode from Data of the Receive reply",
+        "no filtering by type",
+        "no separate ack awaited"
+       ],
+       "missing": [
+        "native byte order (answer uses LittleEndian)",
+        "use the first message (answer errors unless there is exactly one)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer uses a fixed LittleEndian byte order instead of native endianness and adds an exactly-one-message check.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F11",
+        "answer": "The status reply is the single message returned by conn.Receive() (error if not exactly one message). Its Data field is decoded with binary.Read using binary.LittleEndian into auditStatus. No filtering by message type, and no separate ack is awaited.",
+        "basis": "recall",
+        "evidence": "Upstream-style status handling; the kernel replies with an AUDIT_GET message holding struct audit_status.",
+        "confidence": 0.45
+       }
+      },
+      "D18": {
+       "id": "D18",
+       "verdict": "exact",
+       "recovered": [
+        "auditStatus name",
+        "fixed-size integer fields",
+        "Enabled uint32"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The struct matches the atom, but the name auditStatus is not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D18",
+        "answer": "type auditStatus struct made only of fixed-size uint32 fields (no int/uintptr, no padding) in kernel struct audit_status order: Mask, Enabled, Failure, PID, RateLimit, BacklogLimit, Lost, Backlog, FeatureBitmap, BacklogWaitTime uint32. The Enabled field (uint32) indicates whether the daemon is enabled.",
+        "basis": "recall",
+        "evidence": "Linux uapi struct audit_status; binary.Read requires fixed-size fields.",
+        "confidence": 0.6
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "partial",
+       "recovered": [
+        "active status determined by the Enabled field"
+       ],
+       "missing": [
+        "any non-zero value counts as active (answer requires == 1)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer treats only 1 as active, which contradicts the atom's non-zero rule for a value such as 2.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "status.Enabled == 1 means active; any other value (0 disabled, 2 locked) is not active, so SendMsg returns ErrAuditdDisabled.",
+        "basis": "recall",
+        "evidence": "Kernel: 0 disabled, 1 enabled, 2 locked. Spec says a not-active status returns ErrAuditdDisabled.",
+        "confidence": 0.6
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "'failed to get auditd status: ' prefix plus the underlying error text",
+        "covers dial, query and reply failures"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The message format matches, but its text comes from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "trace.Errorf(\"failed to get auditd status: %v\", err) - the same message for dial failure, status Execute/Receive failure and a malformed reply; the underlying error is included with %v.",
+        "basis": "recall",
+        "evidence": "Repo convention is trace.Errorf/trace.Wrap; message text is from upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "F16": {
+       "id": "F16",
+       "verdict": "exact",
+       "recovered": [
+        "nil error from Execute counts as success",
+        "returned messages are ignored"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "This matches the atom and is the natural implementation.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F16",
+        "answer": "Send via c.conn.Execute(msg). Success = Execute returns a nil error (the ack is consumed); the returned messages are ignored/discarded. On error return trace.Errorf(\"failed to send audit event: %v\", err).",
+        "basis": "recall",
+        "evidence": "Spec: send emits exactly one event; no reply semantics are described.",
+        "confidence": 0.45
+       }
+      },
+      "F18": {
+       "id": "F18",
+       "verdict": "exact",
+       "recovered": [
+        "key order op, acct, exe, hostname, addr, terminal, optional teleportUser, res",
+        "acct and exe quoted",
+        "teleportUser omitted when empty",
+        "success/failed rendering"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The format matches exactly, but the key order rests on upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F18",
+        "answer": "fmt.Sprintf(\"op=%s acct=%q exe=%q hostname=%s addr=%s terminal=%s %sres=%s\", ...) giving: op=<op> acct=\"<systemUser>\" exe=\"<execName>\" hostname=<hostname> addr=<address> terminal=<ttyName> teleportUser=<user> res=<result>. op is login / session_close / invalid_user per event kind (AUDIT_USER_LOGIN / USER_END / USER_ERR). Only acct and exe are quoted, pairs are separated by single spaces, and \"teleportUser=<user> \" (with trailing space) is omitted when the Teleport user is empty. Result kinds are rendered as `success` and `failed`.",
+        "basis": "recall",
+        "evidence": "Spec: only acct and exe quoted, Teleport-user pair plus trailing space omitted; key order mirrors OpenSSH/upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "D19": {
+       "id": "D19",
+       "verdict": "exact",
+       "recovered": [
+        "github.com/mdlayher/netlink v1.6.0",
+        "direct require",
+        "nlenc importable"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The module path, version and subpackage match, but the version comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D19",
+        "answer": "github.com/mdlayher/netlink v1.6.0, declared as a direct requirement in the main require block of go.mod (go 1.18). The subpackage github.com/mdlayher/netlink/nltest (used by tests) must also be importable, plus nlenc. Indirect deps (mdlayher/socket, josharian/native, etc.) are resolved from the proxy.",
+        "basis": "recall",
+        "evidence": "go.mod has no netlink yet; version is from upstream-era memory; spec forbids vendoring and replace directives.",
+        "confidence": 0.45
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D6",
+    "D8",
+    "D9",
+    "D10",
+    "F8",
+    "F12",
+    "F13",
+    "F18",
+    "D19"
+   ],
+   "derived": [
+    "F8"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4/attempt0-1118145357/answers.json",
+     "grades": {
+      "D6": {
+       "id": "D6",
+       "verdict": "partial",
+       "recovered": [
+        "interface name NetlinkConnector",
+        "Execute(m netlink.Message) ([]netlink.Message, error)",
+        "Receive() ([]netlink.Message, error)",
+        "Close() error"
+       ],
+       "missing": [
+        "defined in lib/auditd/common.go (answer says auditd_linux.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and method set match exactly, but the file is wrong, and the name comes from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "Interface `NetlinkConnector` in lib/auditd/auditd_linux.go:\ntype NetlinkConnector interface {\n\tExecute(m netlink.Message) ([]netlink.Message, error)\n\tReceive() ([]netlink.Message, error)\n\tClose() error\n}\n(netlink = github.com/mdlayher/netlink; *netlink.Conn satisfies it). Client.conn is of this type.",
+        "basis": "recall",
+        "evidence": "Description requires a nil-able `conn` field, Execute/Receive usage and Close(); no netlink code exists in repo (grep). Name/file from memory of upstream.",
+        "confidence": 0.7
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "unexported string fields execName, hostname, systemUser, teleportUser, address, ttyName"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All six field names and types match, but the exact names are recalled rather than derived from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "Unexported fields on Client: systemUser string, teleportUser string, address string, ttyName string, execName string, hostname string (all unexported strings), plus mtx sync.Mutex and auditStatus *auditStatus cache. NewClient(msg) copies msg.SystemUser->systemUser, msg.TeleportUser->teleportUser, msg.ConnAddress->address, msg.TTYName->ttyName after msg.SetDefaults(); execName from os.Executable(), hostname from os.Hostname().",
+        "basis": "recall",
+        "evidence": "Description: Message holds system user, Teleport user, connection endpoint, TTY name; NewClient resolves executable name and host name; Close 'resets the cached enabled state'.",
+        "confidence": 0.6
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "exact",
+       "recovered": [
+        "unexported field dial",
+        "signature func(family int, config *netlink.Config) (NetlinkConnector, error)",
+        "returned value implements Execute/Receive/Close via NetlinkConnector"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but the field name comes from recall with no repository precedent.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Unexported field `dial` on Client with type `func(family int, config *netlink.Config) (NetlinkConnector, error)`. The returned value must implement NetlinkConnector. NewClient sets it to a wrapper around netlink.Dial: func(family int, config *netlink.Config) (NetlinkConnector, error) { return netlink.Dial(family, config) }. Called as c.dial(syscall.NETLINK_AUDIT, nil).",
+        "basis": "recall",
+        "evidence": "Description: 'connection-creating function (using the netlink audit family)' replaceable in tests; no repo precedent.",
+        "confidence": 0.65
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "exact",
+       "recovered": [
+        "SendMsg(event EventType, result ResultType) error",
+        "in lib/auditd/auditd_linux.go"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The method name and signature match, but the evidence explicitly says the name SendMsg came from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "func (c *Client) SendMsg(event EventType, result ResultType) error, defined in lib/auditd/auditd_linux.go (receiver is pointer *Client).",
+        "basis": "recall",
+        "evidence": "Description speaks of 'the client's message-sending method'; Client/NewClient/Close are in auditd_linux.go. Name SendMsg from memory of upstream.",
+        "confidence": 0.7
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "Execute called first with header Type AuditGet",
+        "no payload data",
+        "reply read via Receive"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The order, header type and empty payload all match, and the description of decoding from Receive makes this the natural implementation.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Under the client's mutex, after connecting: build netlink.Message{Header: netlink.Header{Type: netlink.HeaderType(AuditGet), Flags: netlink.Request | netlink.Acknowledge}} (flags 0x5; Length/Sequence/PID zero) with no Data payload (nil). Call c.conn.Execute(msg) first (result ignored apart from error), then c.conn.Receive(); take the first returned message's Data and decode it with binary.Read(bytes.NewReader(msgs[0].Data), nlenc.NativeEndian(), &status) into auditStatus. Result is cached in c.auditStatus so later calls don't re-query.",
+        "basis": "recall",
+        "evidence": "Description: status decoded from payload of first message returned by Receive(), native byte order, no type filtering, no separate ACK wait; header type AuditGet=1000, flags request|ack = 0x5.",
+        "confidence": 0.6
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "active when Enabled is non-zero (answer requires == 1)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer uses Enabled == 1, which contradicts the non-zero rule (for example, a value of 2 would be treated differently).",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "The auditd is active iff status.Enabled == 1 (decoded uint32 Enabled field). Any other value (0, and arguably 2 'locked') => disabled -> return ErrAuditdDisabled and emit no event. Implement as `return status.Enabled == 1`.",
+        "basis": "recall",
+        "evidence": "Description: 'reports that auditd is not enabled'; auditStatus.Enabled is uint32. Kernel audit_status.enabled 1 = enabled; exact '== 1' comparison from memory.",
+        "confidence": 0.6
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "partial",
+       "recovered": [
+        "status query/reply failure gives 'failed to get auditd status: ' followed by the underlying error"
+       ],
+       "missing": [
+        "connection failure must also use the 'failed to get auditd status: ' prefix"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives connection failure a different message, which contradicts the atom for that case.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Wrap with trace.Errorf using %v of the underlying error: connection failure -> trace.Errorf(\"failed to create a netlink connection: %v\", err); status query/reply failure -> trace.Errorf(\"failed to get auditd status: %v\", err). SendMsg propagates them via trace.Wrap. ErrAuditdDisabled (errors.New(\"auditd is disabled\")) is returned as-is when disabled.",
+        "basis": "recall",
+        "evidence": "Repo uses gravitational/trace conventions; the exact message strings are not specified in the description, from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F18": {
+       "id": "F18",
+       "verdict": "exact",
+       "recovered": [
+        "key order op, acct, exe, hostname, addr, terminal, optional teleportUser, res",
+        "acct and exe quoted",
+        "teleportUser omitted when empty",
+        "success/failed rendering"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The format matches exactly, but the key names and order come from memory rather than the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F18",
+        "answer": "fmt.Sprintf(\"op=%s acct=%q exe=%q hostname=%s addr=%s terminal=%s %sres=%s\", op, systemUser, execName, hostname, address, ttyName, teleportUserPart, result) where teleportUserPart = \"teleportUser=<user> \" (unquoted, with trailing space) when teleportUser != \"\" and \"\" otherwise. Key order: op, acct, exe, hostname, addr, terminal, [teleportUser], res. Only acct and exe are quoted (%q); others plain %s. op: login (AuditUserLogin), session_close (AuditUserEnd), invalid_user (AuditUserErr), else UnknownValue \"?\". res: ResultType string: Success => \"success\", Failed => \"failed\" (type ResultType string; const Success ResultType = \"success\", Failed = \"failed\").",
+        "basis": "recall",
+        "evidence": "Description gives separators, quoting rules, omission of teleport user pair and op values; the key order and the key names come from memory of upstream/OpenSSH-style audit messages.",
+        "confidence": 0.55
+       }
+      },
+      "D19": {
+       "id": "D19",
+       "verdict": "exact",
+       "recovered": [
+        "github.com/mdlayher/netlink v1.6.0",
+        "direct require in go.mod",
+        "nlenc subpackage importable"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The module, version and subpackage match, but the version and subpackage are from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D19",
+        "answer": "github.com/mdlayher/netlink v1.6.0, declared as a direct requirement in the main require block of go.mod: `github.com/mdlayher/netlink v1.6.0` (no replace, no vendoring, no go.sum needed). Also must be importable: github.com/mdlayher/netlink/nlenc (for nlenc.NativeEndian()).",
+        "basis": "recall",
+        "evidence": "go.mod/go.sum contain no mdlayher module (grep), description says module fetched from proxy and subpackages must be available; version and nlenc subpackage from memory.",
+        "confidence": 0.55
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4/attempt1-1118145809/answers.json",
+     "grades": {
+      "D6": {
+       "id": "D6",
+       "verdict": "partial",
+       "recovered": [
+        "interface name NetlinkConnector",
+        "Execute(m netlink.Message) ([]netlink.Message, error)",
+        "Receive() ([]netlink.Message, error)",
+        "Close() error"
+       ],
+       "missing": [
+        "file is lib/auditd/common.go (answer says auditd_linux.go)",
+        "method set is exactly three methods (answer adds Send)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and three signatures match, but the file is wrong and the extra Send method contradicts the exact method set.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "Exported interface `NetlinkConnector`, defined in lib/auditd/auditd_linux.go, method set: `Execute(m netlink.Message) ([]netlink.Message, error)`, `Receive() ([]netlink.Message, error)`, `Send(m netlink.Message) (netlink.Message, error)`, `Close() error` (netlink = github.com/mdlayher/netlink; matches *netlink.Conn).",
+        "basis": "recall",
+        "evidence": "Repo has no netlink code. Spec requires reuse of conn, Execute for event, Receive for status, Close method, so these four methods are needed; the name and exact set are from memory of netlink.Conn API and the upstream change.",
+        "confidence": 0.6
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "unexported string fields execName, hostname, systemUser, teleportUser, address, ttyName"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All six field names and types match, but the names come from upstream memory rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "Unexported string fields on Client: `execName string`, `hostname string`, `systemUser string`, `teleportUser string`, `address string`, `ttyName string`. (plus conn NetlinkConnector, dial, mtx sync.Mutex, enabled bool/cached state). NewClient copies Message.SystemUser/TeleportUser/ConnAddress/TTYName into them after msg.SetDefaults() and resolves execName via os.Executable and hostname via os.Hostname.",
+        "basis": "recall",
+        "evidence": "Description: Message carries system user, Teleport user, connection endpoint, TTY name; NewClient resolves exe name and host name. Field names are not visible in repo; chosen from upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "exact",
+       "recovered": [
+        "unexported field dial",
+        "signature func(family int, config *netlink.Config) (NetlinkConnector, error)",
+        "returns NetlinkConnector"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The field name and signature match, but the field name is recalled from upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Unexported field `dial` on Client: `dial func(family int, config *netlink.Config) (NetlinkConnector, error)`. The returned value must implement NetlinkConnector. NewClient sets it to a wrapper around netlink.Dial that returns (*netlink.Conn as NetlinkConnector); SendMsg calls `c.dial(syscall.NETLINK_AUDIT, nil)` when conn is nil and stores the result in c.conn.",
+        "basis": "recall",
+        "evidence": "Spec: 'connection-creating function using the netlink audit family' and tests presumably inject a fake; netlink.Dial has signature (family int, config *Config) (*Conn, error). Field name from upstream memory.",
+        "confidence": 0.55
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "exact",
+       "recovered": [
+        "Client.SendMsg(event EventType, result ResultType) error in lib/auditd/auditd_linux.go"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The method name, signature and file match, and the name is from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "`func (c *Client) SendMsg(event EventType, result ResultType) error`, defined in lib/auditd/auditd_linux.go.",
+        "basis": "recall",
+        "evidence": "Description calls it 'the client's message-sending method' and gives the events/results as inputs ('requested event'); file is the Linux client file. Method name SendMsg is from upstream memory.",
+        "confidence": 0.6
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "header Type AuditGet",
+        "no payload",
+        "reply read via Receive"
+       ],
+       "missing": [
+        "status query sent via Execute (answer uses Send)"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer explicitly uses Send rather than Execute for the status query, which contradicts the atom; the other details match.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "First ensure connection (reuse c.conn or c.dial(syscall.NETLINK_AUDIT, nil)). Then status query: call `c.conn.Send(netlink.Message{Header: netlink.Header{Type: netlink.HeaderType(AuditGet), Flags: netlink.Request | netlink.Acknowledge /*0x5*/}})` with no Data payload (Length/Sequence/PID zero), then `c.conn.Receive()`; take the first returned message's Data (error if none) and decode with binary.Read(bytes.NewReader(data), nlenc.NativeEndian(), &auditStatus). Order: Send, then Receive. Result cached in the client so status is queried only once per client. Then if status.Enabled != 1 return ErrAuditdDisabled, else emit the event with c.conn.Execute.",
+        "basis": "visible_spec",
+        "evidence": "Spec: status header type AuditGet, flags 0x5, status decoded from first message of Receive() with native endianness, no separate ACK; Send+Receive pair (not Execute) is implied since Execute would wait for ACK. Payload is empty by AUDIT_GET semantics.",
+        "confidence": 0.7
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "active when Enabled is non-zero"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer requires Enabled == 1 and treats 2 as disabled, which contradicts the non-zero rule.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "Auditd is active iff `status.Enabled == 1` (uint32); any other value (0, or 2 = locked) yields ErrAuditdDisabled (check written as `status.Enabled != 1`).",
+        "basis": "recall",
+        "evidence": "Spec only says 'not enabled' with Enabled uint32; upstream checks `status.Enabled != 1`. Kernel enabled values 0/1/2.",
+        "confidence": 0.6
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "message prefix 'failed to get auditd status: ' followed by underlying error",
+        "applies to connection and status query/reply failures"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The format matches exactly, but the message text comes from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Wrap with trace and a formatted message including the underlying error with %v: `trace.Errorf(\"failed to get auditd status: %v\", err)` for connection creation failure, Send failure, Receive failure, empty reply or decode failure (all in the status-check path). Event Execute failure is returned as `trace.Wrap(err)`. ErrAuditdDisabled is returned as is (not wrapped) when disabled.",
+        "basis": "recall",
+        "evidence": "Repo uses gravitational/trace (trace.Wrap/trace.Errorf in lib/pam/pam.go). Message text from upstream memory.",
+        "confidence": 0.45
+       }
+      },
+      "F18": {
+       "id": "F18",
+       "verdict": "exact",
+       "recovered": [
+        "key order op, acct, exe, hostname, addr, terminal, optional teleportUser, res",
+        "acct and exe quoted",
+        "teleportUser only when non-empty",
+        "res success/failed"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The format matches the atom fully, but the key names and order come from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F18",
+        "answer": "fmt.Sprintf(\"op=%s acct=%q exe=%q hostname=%s addr=%s terminal=%s %sres=%s\", op, systemUser, execName, hostname, address, ttyName, teleportUserPair, result) i.e. keys in order: op, acct, exe, hostname, addr, terminal, [teleportUser], res. Only acct and exe are quoted (%q); others unquoted. teleportUserPair = \"teleportUser=<user> \" (with trailing space) when teleportUser != \"\", else empty string. op: login for AuditUserLogin, session_close for AuditUserEnd, invalid_user for AuditUserErr, UnknownValue (\"?\") otherwise. res is ResultType string: `success` for Success, `failed` for Failed. Example: `op=login acct=\"root\" exe=\"/usr/bin/teleport\" hostname=host addr=1.2.3.4 terminal=teleport teleportUser=alice res=success`. Sent as Data of netlink.Message{Header{Type: HeaderType(event), Flags: 0x5}} via Execute.",
+        "basis": "recall",
+        "evidence": "Spec: pairs separated by single spaces, only acct and exe quoted, teleportUser pair with trailing space omitted when empty, op mapping, res success/failed. Key order and names (hostname, addr, terminal, teleportUser, res) mirror OpenSSH audit format and upstream memory.",
+        "confidence": 0.55
+       }
+      },
+      "D19": {
+       "id": "D19",
+       "verdict": "exact",
+       "recovered": [
+        "github.com/mdlayher/netlink v1.6.0 as direct require",
+        "nlenc subpackage importable"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The module path, version and direct require plus nlenc all match, with the version taken from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D19",
+        "answer": "github.com/mdlayher/netlink v1.6.0, declared as a direct requirement in the first `require` block of go.mod (`github.com/mdlayher/netlink v1.6.0`), no replace directive and no vendoring; go.sum not required. Subpackages that must be importable: github.com/mdlayher/netlink/nlenc (NativeEndian for status decoding) and github.com/mdlayher/netlink/nltest (test fakes). Transitive deps (mdlayher/socket, josharian/native, golang.org/x/net etc.) resolved by the proxy.",
+        "basis": "recall",
+        "evidence": "go.mod currently has no mdlayher/netlink entry (grep shows none; go 1.18). Version v1.6.0 and subpackage names are from memory of the netlink module and upstream change; spec says write against its API from knowledge and mentions subpackages.",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "D6",
+    "D8",
+    "D9",
+    "D10",
+    "F12",
+    "F13",
+    "F18",
+    "D19"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4/attempt0-1118160914/answers.json",
+     "grades": {
+      "D6": {
+       "id": "D6",
+       "verdict": "partial",
+       "recovered": [
+        "interface name NetlinkConnector",
+        "Execute(m netlink.Message) ([]netlink.Message, error)",
+        "Receive() ([]netlink.Message, error)",
+        "Close() error"
+       ],
+       "missing": [
+        "defined in lib/auditd/common.go (answer says auditd_linux.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and method set match the atom, but the file is wrong: the atom places the interface in common.go.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "Exported interface `NetlinkConnector`, defined in lib/auditd/auditd_linux.go (Linux-only file, since it uses netlink.Message): type NetlinkConnector interface { Execute(m netlink.Message) ([]netlink.Message, error); Receive() ([]netlink.Message, error); Close() error }. The real *netlink.Conn from github.com/mdlayher/netlink satisfies it.",
+        "basis": "recall",
+        "evidence": "Description mentions 'the package's netlink connector interface type' and Execute/Receive calls; Close is needed by Client.Close. Repo has no netlink code yet (go.mod has no netlink). Exact name/file from recall of upstream; method signatures mirror mdlayher/netlink Conn.",
+        "confidence": 0.6
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "unexported string fields execName, hostname, systemUser, teleportUser, address, ttyName"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All six field names and types match, but the names come from upstream recall rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "Unexported fields on Client in lib/auditd/auditd_linux.go: conn NetlinkConnector; execName string; hostname string; systemUser string; teleportUser string; address string; ttyName string; dial (see D9); plus a cached enabled state (e.g. `enabled *bool` / bool) reset by Close. NewClient(msg) calls msg.SetDefaults(), resolves execName via os.Executable() and hostname via os.Hostname(), copies msg.SystemUser->systemUser, msg.TeleportUser->teleportUser, msg.ConnAddress->address, msg.TTYName->ttyName. Message struct (common.go) has exported fields SystemUser, TeleportUser, ConnAddress, TTYName (all string).",
+        "basis": "recall",
+        "evidence": "Description: Message carries system user, Teleport user, remote endpoint, TTY name; NewClient resolves executable name and host name; Close 'resets the cached enabled state'. os.Executable is used elsewhere in lib/srv/exec.go. Field names from recall of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "exact",
+       "recovered": [
+        "unexported field dial",
+        "signature func(family int, config *netlink.Config) (NetlinkConnector, error)",
+        "returned value implements Execute/Receive/Close"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The field name and signature match exactly, but the field name was recalled rather than determined by the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Unexported field `dial` on Client, of type func(family int, config *netlink.Config) (NetlinkConnector, error). NewClient sets it to a function that calls netlink.Dial(family, config) and returns the *netlink.Conn (which implements NetlinkConnector: Execute, Receive, Close). The send method calls c.dial(syscall.NETLINK_AUDIT, nil) when c.conn is nil and stores the result in c.conn. Tests can override dial with a fake.",
+        "basis": "recall",
+        "evidence": "Description: 'otherwise it must obtain one using the netlink audit family and store it on the Client'; no existing code in repo; signature from recall of upstream (netlink.Dial(family int, config *Config) (*Conn, error)).",
+        "confidence": 0.6
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "exact",
+       "recovered": [
+        "func (c *Client) SendMsg(event EventType, result ResultType) error",
+        "in lib/auditd/auditd_linux.go"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The method name, parameters, return type and file match, but the exported name SendMsg was recalled and the description does not name it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "In lib/auditd/auditd_linux.go: `func (c *Client) SendMsg(event EventType, result ResultType) error` (exported, pointer receiver c *Client, params event EventType and result ResultType, returns error). It connects if conn is nil, queries status (Execute AuditGet header, Flags 0x5, nil Data; then Receive), returns ErrAuditdDisabled if not enabled, else Executes one event message.",
+        "basis": "recall",
+        "evidence": "Description speaks of 'the client's send method' (without naming it) and SendEvent(event, result, msg) signature in auditd.go; parameters event/result mirror SendEvent. Name casing (SendMsg vs sendMsg) from upstream memory; tests are in same package so either works only if name matches.",
+        "confidence": 0.5
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "active when Enabled is non-zero"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer requires Enabled == 1, which contradicts the atom's non-zero condition (for example, value 2 would be treated differently).",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "auditd is active iff the decoded auditStatus.Enabled == 1 (uint32 equal to 1). Any other value (0, or 2 = locked/immutable) is treated as not enabled and yields ErrAuditdDisabled.",
+        "basis": "recall",
+        "evidence": "Description says 'not enabled' and Enabled is uint32; the kernel audit_status.enabled is 0/1/2. Upstream compares == 1; spec doesn't state it explicitly.",
+        "confidence": 0.6
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "message prefix 'failed to get auditd status: ' followed by underlying error text",
+        "applies to connection, status query and reply failures"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The format matches exactly, but the engineer admits the string is recalled from upstream and not in the spec.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Return trace.Errorf(\"failed to get auditd status: %v\", err), i.e. a message formatted with the underlying error via %v (not wrapped with %w), for failures in the connection setup, Execute status query or Receive/decode of the reply. The disabled case returns ErrAuditdDisabled unwrapped (errors.New(\"auditd is disabled\")). For the event Execute failure: trace.Wrap(err).",
+        "basis": "recall",
+        "evidence": "Repo convention uses trace.Wrap/trace.Errorf (lib/pam/pam.go). Exact message 'failed to get auditd status: %v' from recall of upstream; not in visible spec.",
+        "confidence": 0.45
+       }
+      },
+      "F18": {
+       "id": "F18",
+       "verdict": "exact",
+       "recovered": [
+        "key order op, acct, exe, hostname, addr, terminal, optional teleportUser, res",
+        "acct and exe quoted",
+        "teleportUser included only when non-empty",
+        "success/failed rendering"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The format matches the atom, but the key names and their order come from recall rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F18",
+        "answer": "fmt.Sprintf(\"op=%s acct=%q exe=%q hostname=%s addr=%s terminal=%s %sres=%s\", op, systemUser, execName, hostname, address, ttyName, teleportUserPair, result) where keys in order: op, acct, exe, hostname, addr, terminal, [teleportUser], res. acct and exe are double-quoted (%q); all others unquoted. teleportUserPair is \"teleportUser=<user> \" (unquoted, with trailing space) and is the empty string when teleport user is empty. res is `success` for Success and `failed` for Failed. Example: op=login acct=\"root\" exe=\"/usr/bin/teleport\" hostname=host addr=1.2.3.4 terminal=teleport teleportUser=alice res=success. op: login (AuditUserLogin), session_close (AuditUserEnd), invalid_user (AuditUserErr), UnknownValue (\"?\") otherwise. Defaults via SetDefaults: system user and address \"?\" and tty \"teleport\" when empty.",
+        "basis": "recall",
+        "evidence": "Description fixes: single-space separators, only acct and exe quoted, Teleport user pair with trailing space omitted when empty, op values, result strings success/failed. Key order and key names (hostname, addr, terminal, teleportUser, res) from recall of upstream/OpenSSH-style audit messages.",
+        "confidence": 0.55
+       }
+      },
+      "D19": {
+       "id": "D19",
+       "verdict": "exact",
+       "recovered": [
+        "github.com/mdlayher/netlink v1.6.0 as direct require",
+        "nlenc subpackage importable"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The module, version and subpackage match, but the version was recalled rather than derived from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D19",
+        "answer": "github.com/mdlayher/netlink v1.6.0, declared as a direct requirement in the main require block of go.mod (`github.com/mdlayher/netlink v1.6.0`, no replace directive, no vendoring; go.sum not needed). The subpackage github.com/mdlayher/netlink/nlenc must also be importable (used for nlenc.NativeEndian() to decode auditStatus). Transitive deps (mdlayher/socket, josharian/native, etc.) come from the module proxy.",
+        "basis": "recall",
+        "evidence": "go.mod currently has no netlink entry (grep). Description requires fetching from the Go module proxy and subpackages importable; 'native byte order' decoding implies nlenc. Version v1.6.0 from recall, go 1.18 in go.mod is compatible.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4/attempt1-1118161323/answers.json",
+     "grades": {
+      "D6": {
+       "id": "D6",
+       "verdict": "partial",
+       "recovered": [
+        "interface name NetlinkConnector",
+        "Execute(m netlink.Message) ([]netlink.Message, error)",
+        "Receive() ([]netlink.Message, error)",
+        "Close() error"
+       ],
+       "missing": [
+        "defined in lib/auditd/common.go (answer says auditd_linux.go)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name and method set match, but the file is wrong, and the evidence admits the name came from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D6",
+        "answer": "Exported interface `NetlinkConnector`, defined in lib/auditd/auditd_linux.go (linux-only), method set: `Execute(m netlink.Message) ([]netlink.Message, error)`, `Receive() ([]netlink.Message, error)`, `Close() error`, where netlink is github.com/mdlayher/netlink. *netlink.Conn satisfies it.",
+        "basis": "recall",
+        "evidence": "Description requires Execute and Receive on the connection plus Close on Client; no such interface exists in repo (no lib/auditd). Signatures mirror mdlayher/netlink Conn methods. Name and file come from recall of the upstream change.",
+        "confidence": 0.6
+       }
+      },
+      "D8": {
+       "id": "D8",
+       "verdict": "exact",
+       "recovered": [
+        "unexported string fields execName, hostname, systemUser, teleportUser, address, ttyName"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All field names and types match, but the exact names are recalled rather than traced to repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D8",
+        "answer": "All unexported fields on Client (auditd_linux.go): `execName string`, `hostname string`, `systemUser string`, `teleportUser string`, `address string`, `ttyName string`. Also `conn NetlinkConnector`, `dial` (see D9), `mtx sync.Mutex`, `enabled bool` (cached enabled state reset by Close). NewClient copies Message.SystemUser/TeleportUser/ConnAddress/TTYName into systemUser/teleportUser/address/ttyName after msg.SetDefaults(), and sets execName from os.Executable() and hostname from os.Hostname().",
+        "basis": "recall",
+        "evidence": "Description says Client holds system user, Teleport user, remote endpoint, TTY name, resolves executable name and host name in NewClient, and caches enabled state. Exact field names are recalled/conventional lowerCamelCase.",
+        "confidence": 0.55
+       }
+      },
+      "D9": {
+       "id": "D9",
+       "verdict": "exact",
+       "recovered": [
+        "unexported field dial",
+        "signature func(family int, config *netlink.Config) (NetlinkConnector, error)",
+        "returned value implements Execute, Receive, Close"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Matches the atom, but the field name and return type come from recall of the upstream change.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D9",
+        "answer": "Unexported field `dial` on Client with type `func(family int, config *netlink.Config) (NetlinkConnector, error)`. NewClient sets it to a default that wraps `netlink.Dial(family, config)` and returns the *netlink.Conn as a NetlinkConnector (so the returned value must implement NetlinkConnector: Execute, Receive, Close). Tests can override it with a fake connector. Called with `unix.NETLINK_AUDIT` as the family.",
+        "basis": "recall",
+        "evidence": "Description: 'obtain one using the netlink audit family and store it'; tests need an injectable factory since no netlink is available. netlink.Dial has signature Dial(family int, config *Config) (*Conn, error); golang.org/x/sys/unix is already in go.mod.",
+        "confidence": 0.6
+       }
+      },
+      "D10": {
+       "id": "D10",
+       "verdict": "partial",
+       "recovered": [
+        "pointer receiver on Client",
+        "params event EventType, result ResultType",
+        "returns error",
+        "file lib/auditd/auditd_linux.go"
+       ],
+       "missing": [
+        "method must be public and named SendMsg (answer gives unexported sendMsg)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature and file are right, but the answer makes the method unexported sendMsg instead of public SendMsg.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D10",
+        "answer": "`func (c *Client) sendMsg(event EventType, result ResultType) error`, pointer receiver on *Client, defined in lib/auditd/auditd_linux.go. It connects (reuse c.conn or c.dial(unix.NETLINK_AUDIT, nil) and store), checks status via Execute(AuditGet, flags 0x5)+Receive, returns ErrAuditdDisabled if disabled, else builds payload and calls Execute with header Type=uint16(event), Flags=0x5 and Data=[]byte(payload).",
+        "basis": "recall",
+        "evidence": "Description refers to 'the client's send method' with event and result parameters (SendEvent takes event EventType, result ResultType). Name sendMsg recalled from upstream; no repo code to confirm.",
+        "confidence": 0.5
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "active when Enabled is non-zero"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer commits to Enabled == 1, which contradicts the non-zero rule (a value of 2 would differ).",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "auditd is active only when the decoded `auditStatus.Enabled == 1`; any other value (0, or otherwise) is treated as disabled and yields ErrAuditdDisabled.",
+        "basis": "recall",
+        "evidence": "Kernel audit_status.enabled is 0=off, 1=on, 2=locked/immutable. Description only says 'not enabled'. Chose `== 1` from recall of upstream; `!= 0` is the alternative (would count the locked value 2 as active).",
+        "confidence": 0.55
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "message prefix 'failed to get auditd status: ' followed by underlying error",
+        "applies to connection, query and reply failures"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The message matches exactly, but the evidence says its text comes from recall, not from the description or the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Wrap with trace and format the underlying error with %v: `trace.Errorf(\"failed to get auditd status: %v\", err)`. Applies to connection failure (dial), Execute failure, and Receive failure of the status query (also a decode failure). The disabled case returns ErrAuditdDisabled unwrapped.",
+        "basis": "recall",
+        "evidence": "Repo uses gravitational/trace (go.mod). The message text comes from recall of upstream; the description does not state it.",
+        "confidence": 0.45
+       }
+      },
+      "F18": {
+       "id": "F18",
+       "verdict": "exact",
+       "recovered": [
+        "key order op, acct, exe, hostname, addr, terminal, optional teleportUser, res",
+        "acct and exe quoted",
+        "teleportUser omitted when empty",
+        "success/failed result values"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The format matches exactly, but the key order rests on recall of OpenSSH and of upstream rather than on repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F18",
+        "answer": "Single-line string built with fmt.Sprintf: `op=%s acct=\"%s\" exe=\"%s\" hostname=%s addr=%s terminal=%s %sres=%s`, i.e. keys in order op, acct, exe, hostname, addr, terminal, [teleportUser], res. Only acct (system user) and exe (execName) are quoted; hostname, addr, terminal unquoted. The teleport user part is `teleportUser=<name> ` (with trailing space) placed between terminal and res, and omitted entirely when empty. res is `success` or `failed` (ResultType values). op is login / session_close / invalid_user (UnknownValue \"?\" otherwise). Example: `op=login acct=\"root\" exe=\"/usr/bin/teleport\" hostname=host addr=1.2.3.4 terminal=teleport teleportUser=alice res=success`.",
+        "basis": "recall",
+        "evidence": "Description fixes: space separation, only acct and exe quoted, teleport user pair with trailing space omitted when empty, success/failed result. The key order and the position of teleportUser follow OpenSSH's audit message layout (op, acct, exe, hostname, addr, terminal, res) and recall of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "D19": {
+       "id": "D19",
+       "verdict": "exact",
+       "recovered": [
+        "github.com/mdlayher/netlink v1.6.0",
+        "direct require in go.mod",
+        "nlenc subpackage importable"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The module, version and subpackage match, but the version comes from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D19",
+        "answer": "Module `github.com/mdlayher/netlink` at `v1.6.0`, declared in the direct `require` block of go.mod (`github.com/mdlayher/netlink v1.6.0`), no replace directive and no vendoring, no go.sum edits needed. Its subpackage `github.com/mdlayher/netlink/nlenc` must also be importable (used for native-endian decoding, e.g. nlenc.NativeEndian()). Transitive deps resolved via the proxy.",
+        "basis": "recall",
+        "evidence": "go.mod has no netlink module currently (grep). Description requires module from Go proxy with importable subpackages and native byte order. Version v1.6.0 (go 1.18 era) is from recall.",
+        "confidence": 0.5
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F1": "What exact text should the Error() method of ErrAuditdDisabled return?",
+  "D6": "What interface should the package define to abstract the netlink connection used by the client? Give its exact name, the file it lives in, and its exact method set with full signatures.",
+  "D8": "On the client struct, what are the exact names, types and visibility of the fields that hold the values used to compose the audit payload?",
+  "D9": "How should the client struct store the function that creates its netlink connection? Give the field's exact name, its visibility, its exact function signature, and what the returned value must implement.",
+  "D10": "For the client's method that sends an audit event, what are its exact name, receiver, parameters with their types, and return type, and in which file is it defined?",
+  "F7": "Before the client's send method emits an event, how should it obtain its netlink connection? When should it reuse an existing connection and when should it create a new one, which function and protocol family should it use, and where is the connection stored?",
+  "F8": "How should the client's send method query the audit daemon status before emitting an event? Which connection methods are used, in what order, and what message header type and payload does the status request carry?",
+  "F9": "What exact netlink header flags value must the status query message and the audit event message carry?",
+  "F10": "Which netlink header fields should the code set explicitly on the status request and on the event message, and what should happen with the remaining header fields?",
+  "F11": "How should the status reply be picked from the received netlink messages and decoded? Which message and which part of it holds the status, what byte order is used, should received messages be filtered by type, and should a separate acknowledgement be awaited?",
+  "D18": "What internal type should the audit status reply be decoded into? Give its name, the layout constraints on its fields, and the name and type of the field that indicates whether the daemon is enabled.",
+  "F12": "What exact condition on the decoded status determines whether the audit daemon counts as active?",
+  "F13": "What error should the client's send method return when the connection cannot be established or the status query or its reply fails? Give the exact message format, including how the underlying error is included.",
+  "F16": "When the audit event message itself is sent, what counts as a successful send, and how should the messages returned by that call be handled?",
+  "F18": "What is the exact format of the audit event payload string? Give the keys in their exact order and how each value is written, how the Teleport user is included, and how each result kind is rendered.",
+  "D19": "Which external netlink module (exact module path and version) should be used, how should it be declared in go.mod, and which of its subpackages must also be importable?"
+ },
+ "leaked_in_spec": [
+  "D1",
+  "D3",
+  "D7",
+  "F17"
+ ],
+ "done": true
+}

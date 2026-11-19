@@ -1,0 +1,844 @@
+{
+ "instance_id": "instance_NodeBB__NodeBB-be43cd25974681c9743d424238b7536c357dc8d3-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+ "candidates": [
+  "D1",
+  "F2",
+  "F3",
+  "F4",
+  "D2",
+  "F6",
+  "D3",
+  "F7",
+  "F8",
+  "R3",
+  "F9",
+  "F10"
+ ],
+ "hidden": [
+  "D1",
+  "D2",
+  "F6",
+  "D3",
+  "R3",
+  "F9"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "F2",
+    "F3",
+    "F4",
+    "D2",
+    "F6",
+    "D3",
+    "F7",
+    "F8",
+    "R3",
+    "F9",
+    "F10"
+   ],
+   "derived": [
+    "F2",
+    "F3",
+    "F4",
+    "F7",
+    "F8",
+    "F10"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_NodeBB__NodeBB-be43cd25974681c9743d424238b7536c357dc8d3-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e/attempt0-1118125849/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "name Topics.syncBacklinks",
+        "file src/topics/posts.js",
+        "postData input with pid, uid, tid, content",
+        "returns Promise<number> count"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name, file, input and return type all match, but the name 'backlink' is admittedly from upstream memory rather than the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Topics.syncBacklinks(postData) defined in src/topics/posts.js (inside the module.exports = function (Topics) wrapper), async; postData is a post object with at least pid, tid, content (uid optional/used for the event). Returns Promise<number>: the count of newly added references (0 when none).",
+        "basis": "recall",
+        "evidence": "Repo has no such method yet. src/topics/posts.js already extends Topics and requires posts/meta/db; the name 'backlink' is the upstream NodeBB naming, not visible in this repo. Description only says 'reference-synchronization method' returning a count.",
+        "confidence": 0.5
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "falsy/missing postData rejects",
+        "Error with message [[error:invalid-data]]"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Matches the atom and follows the repository's existing invalid-data error convention.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If postData is falsy (undefined/null) throw new Error('[[error:invalid-data]]').",
+        "basis": "convention",
+        "evidence": "src/topics/tools.js:33,123,207 and src/topics/tags.js:68 throw new Error('[[error:invalid-data]]') on missing/invalid input.",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "only missing/falsy argument is invalid",
+        "partial postData object is still valid and does not throw"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Equivalent rule, naturally derived from a simple falsy check on the argument.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Only a missing argument (null/undefined) is invalid and throws [[error:invalid-data]]. A post data object that is present but lacks identifying fields (pid/tid/uid) is not an error: the method still computes and stores the reference set / returns a count, but does not log an event unless the required fields are present (see F6). It must not throw.",
+        "basis": "guess",
+        "evidence": "Requirement text 'called without a usable argument' vs. F6 'what should occur when the others are absent' implies partial objects are tolerated rather than rejected.",
+        "confidence": 0.45
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "full forum URL /topic/ links recognized",
+        "/topic/ address with optional slug recognized",
+        "referenced tid taken from the number in the address"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The recognized formats and tid extraction match, and the repository's /topic/:topic_id/:slug? routes support this, though the exact regex comes from memory.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Links to topics of this forum, matched with a regex built from nconf.get('url') (escaped) or relative path: `<base url>/topic/<tid>` optionally followed by a slug segment (/topic/123/some-slug) or bare relative `/topic/123` preceded by whitespace/word boundary. The referenced tid is the first numeric capture group after /topic/ (parseInt). Regex like new RegExp(`(?:${escapedUrl}|\\b|\\s)\\/topic\\/(\\d+)(?:\\/\\w+)?`, 'g') over postData.content; unique tids only. Links to /post/<pid> are not recognized.",
+        "basis": "recall",
+        "evidence": "Routes in repo are /topic/:topic_id/:slug? (src/posts/topics.js:45 builds /topic/${slug}/${postIndex}; src/posts/queue.js:191 uses ${url}/topic/${tid}). Exact regex from upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "per-post key pid:${pid}:backlinks holding referenced tids"
+       ],
+       "missing": [
+        "data structure is a sorted set, not a plain set"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The key scheme matches, but the answer uses a plain set instead of a sorted set, and the key name comes from memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A Redis-style set (db.setAdd / db.getSetMembers / db.setRemove / db.delete) at key `pid:${pid}:backlinks`, holding the referenced tids of the source post.",
+        "basis": "recall",
+        "evidence": "Repo uses per-post keys like post:${pid}:diffs, post:${pid}:uploads (src/posts/diffs.js, uploads.js); exact upstream key `pid:${pid}:backlinks` is from memory. Sets are the natural structure for an unordered unique tid collection.",
+        "confidence": 0.5
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "partial",
+       "recovered": [
+        "backlink event logged on the referenced topic",
+        "uid optional"
+       ],
+       "missing": [
+        "event must still be recorded when tid is absent (answer says tid is required)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer makes tid a requirement for logging, which contradicts the atom's statement that the event happens even without tid.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Call Topics.events.log(referencedTid, { type: 'backlink', uid: postData.uid, href: `/post/${postData.pid}` }) for each newly referenced topic. Requires postData.pid (for href) and postData.tid (to know own topic, and skip self); uid is optional: if postData.uid is absent the uid field is omitted from the event. If pid is absent, no events are logged (nothing recorded).",
+        "basis": "recall",
+        "evidence": "src/topics/events.js Events.log(tid, payload) with payload {type, uid?}; doc comment says uid is optional. Required-field specifics are inferred.",
+        "confidence": 0.45
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "type backlink",
+        "uid included when available",
+        "href under /post/<pid>"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The event shape matches, but the type name comes from upstream recall rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Event stored via topics.events.log: { type: 'backlink', uid: <source post's uid, only included if postData.uid is set>, href: '/post/<pid>' } (relative URL to the source post). Register Events._types.backlink = { icon: 'fa-link', text: '[[topic:backlink]]' } so it survives the unknown-type filter in modifyEvent.",
+        "basis": "recall",
+        "evidence": "src/topics/events.js _types map and 'href' usage for post-queue ('/post-queue'); type name and icon are upstream recall.",
+        "confidence": 0.55
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "self-references to the post's own tid are ignored, with no event"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "Matches the atom, but it is a stated guess with no concrete evidence behind it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F7",
+        "answer": "References to the post's own topic (tid equal to postData.tid) are ignored: not stored in the set, no event logged, not counted.",
+        "basis": "guess",
+        "evidence": "A topic linking to itself leaves no useful trace; typical backlink semantics. Not specified in repo.",
+        "confidence": 0.7
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "removed tid deleted from the backlink collection",
+        "existing event left in place",
+        "resync returns count of only new additions (0)"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The behaviour matches, but keeping the event is a guess that the evidence does not determine.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Compute added = new - stored and removed = stored - new. Removed tids are deleted from the pid:${pid}:backlinks set (db.setRemove). The already-recorded 'backlink' trace event on that topic is left untouched (not purged). The method returns only added.length (removals not counted).",
+        "basis": "guess",
+        "evidence": "Requirement: 'report how many new references it added'. Whether events are purged is unspecified in repo; the least invasive reading keeps history (events are logs).",
+        "confidence": 0.4
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "setting named topicBacklinks"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The name is correct, but it comes from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "Yes: meta config setting `topicBacklinks` (meta.config.topicBacklinks), exposed in install/data/defaults.json and the admin settings (post settings).",
+        "basis": "recall",
+        "evidence": "install/data/defaults.json holds feature flags like enablePostHistory, guestsIncrementTopicViews (1/0 values) read via meta.config; the name topicBacklinks is from upstream memory.",
+        "confidence": 0.5
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "enabled by default (topicBacklinks: 1)"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Matches the atom, but rests on recall and loose inference.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Enabled by default: \"topicBacklinks\": 1 in install/data/defaults.json.",
+        "basis": "recall",
+        "evidence": "defaults.json uses 1/0 for flags; description says references 'leave a trace' as built-in behavior, and the title implies on by default.",
+        "confidence": 0.5
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "partial",
+       "recovered": [
+        "backlink events hidden on read when disabled",
+        "previously recorded events also hidden"
+       ],
+       "missing": [
+        "only the value 1 counts as enabled (answer treats any truthy value as enabled)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The filtering-on-read behaviour matches, but the enabled condition differs from the atom's 'any value other than 1' rule.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F10",
+        "answer": "In src/topics/events.js modifyEvent (used by Events.get and Events.log), if meta.config.topicBacklinks is falsy (0/undefined/'0'; truthy i.e. 1/true/'1' counts as enabled) filter out all events with type 'backlink'. Events already stored are kept in the DB but hidden on read, and reappear if the setting is re-enabled. Syncing/storing may continue regardless.",
+        "basis": "recall",
+        "evidence": "modifyEvent already filters events by type (events.filter(... Events._types ...)); setting read via meta.config like other flags. Which values count as enabled is inferred from the 1/0 convention in defaults.json.",
+        "confidence": 0.5
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_NodeBB__NodeBB-be43cd25974681c9743d424238b7536c357dc8d3-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e/attempt1-1118130206/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "Topics.syncBacklinks name",
+        "src/topics/posts.js location",
+        "postData with pid, uid, tid, content",
+        "returns Promise<number> count"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom on name, file, input and return, but these come from recalled upstream code with no repository pattern behind them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Topics.syncBacklinks = async (postData) => number, in src/topics/posts.js (exposed as topics.syncBacklinks). postData is a post object with fields pid, uid, tid, content. Returns Promise<number> (count of references).",
+        "basis": "recall",
+        "evidence": "No existing similar method; Topics.* helpers live in src/topics/*.js and are merged in src/topics/index.js. Name/location recalled from upstream NodeBB; file location less certain (could be src/topics/create.js or events.js).",
+        "confidence": 0.45
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "rejects on missing/falsy postData",
+        "Error with message [[error:invalid-data]]"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and '[[error:invalid-data]]' is the standard invalid-argument error used across the repo.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F2",
+        "answer": "If postData is falsy (undefined/null) throw new Error('[[error:invalid-data]]').",
+        "basis": "convention",
+        "evidence": "'[[error:invalid-data]]' is the standard error used across src.",
+        "confidence": 0.8
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "only missing/falsy argument causes rejection",
+        "postData lacking pid/uid/tid is still valid"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that only a falsy argument is invalid and partial objects are accepted, which is the natural reading of the validation rule.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Invalid = missing/falsy postData argument only -> throws [[error:invalid-data]]. A post object that is present but lacks some identifying fields (pid/uid/tid) is NOT an error: the method does not throw; with no matches it returns 0; with missing fields it just skips recording the events as described in F6.",
+        "basis": "guess",
+        "evidence": "Requirement 1 says a post with no references reports 0; the question hints at partial objects being tolerated.",
+        "confidence": 0.4
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "partial",
+       "recovered": [
+        "full forum URL /topic/<tid> with optional slug recognized",
+        "referenced topic is the numeric tid in the address"
+       ],
+       "missing": [
+        "relative /topic/ addresses (without base URL) must also be recognized"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer handles only absolute URLs prefixed with nconf url and omits plain /topic/ addresses, and its regex is a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F4",
+        "answer": "Absolute links of the form `${nconf.get('url')}/topic/<tid>` (optionally followed by /slug, /postIndex, query string and #fragment), matched globally in post content with a regex like new RegExp(`${escapedUrl}/topic/(\\d+)(?:/[\\w-]*)?(?:/\\d+)?(?:\\?[\\w=&]*)?(?:#\\d+)?`,'g'); referenced topic = the numeric tid captured after /topic/. Duplicates are de-duplicated and the topic must exist (Topics.exists) otherwise ignored.",
+        "basis": "recall",
+        "evidence": "Topic URLs in repo are /topic/<tid>/<slug>/<index> (src/posts/topics.js:45, src/posts/queue.js:191); nconf 'url' is the base URL. Exact regex is a guess.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "sorted set per post",
+        "key pid:<pid>:backlinks"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The key name matches but was recalled from upstream; the repository evidence does not determine the 'backlinks' suffix.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A sorted set per source post with key `pid:${pid}:backlinks`; members are referenced tids, score is the sync timestamp (Date.now()).",
+        "basis": "recall",
+        "evidence": "Repo uses per-entity sorted sets like `topic:${tid}:events`; name recalled from upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "partial",
+       "recovered": [
+        "backlink event logged on referenced topic",
+        "uid optional for the event"
+       ],
+       "missing": [
+        "event must still be recorded when tid is absent"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer says tid is required and that the event is skipped when fields are missing, which contradicts the atom's requirement to record the event without uid or tid.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "For each newly referenced existing topic call topics.events.log(referencedTid, { uid, type: 'backlink', href: `/post/${pid}` }). Required: pid (for the key/href) and tid (source topic, to detect self-references); uid is included in the event only when the post has one. If fields are absent the method does not throw and no event is recorded for them (just skips).",
+        "basis": "guess",
+        "evidence": "Events.log(tid, payload) in src/topics/events.js; uid optional in payload per its doc comment.",
+        "confidence": 0.4
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "type 'backlink'",
+        "uid when available",
+        "href under /post/<pid>"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The event shape matches the atom, but the specific names are recalled rather than derived from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Event payload: { type: 'backlink', uid: <post author uid, when available>, href: `/post/${pid}` }. Register type in Events._types: backlink: { icon: 'fa-link', text: '[[topic:backlink]]' }; href is the relative URL /post/<pid> of the source post.",
+        "basis": "recall",
+        "evidence": "Events._types in src/topics/events.js has icon/text/href entries; Events.log accepts uid optional. Specific names recalled.",
+        "confidence": 0.55
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "self-references to the post's own topic produce no backlink event"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer ignores self-references, as the atom requires, and this is the obvious sensible behaviour.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "References to the post's own topic (tid equal to postData.tid) are ignored: not stored, no event, not counted.",
+        "basis": "convention",
+        "evidence": "Self-links would produce meaningless trace events on the same topic.",
+        "confidence": 0.8
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "exact",
+       "recovered": [
+        "stale tid removed from backlink set",
+        "existing backlink events remain",
+        "resync reports 0 new"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer matches the atom, and the behaviour follows from the description's count of new references plus the absence of any event deletion by type.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Stale tids (previously in pid:<pid>:backlinks but no longer in content) are removed from the sorted set; existing 'backlink' events already logged on those topics are left untouched; the returned count is only the number of newly added references (0 if nothing new; already-existing references are not re-added or re-counted, so removal alone returns 0).",
+        "basis": "recall",
+        "evidence": "Requirement says method reports how many new references it added; no event deletion by type exists (Events.purge by id only).",
+        "confidence": 0.5
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "setting named topicBacklinks"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The setting name is correct but was explicitly recalled from upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "meta.config.topicBacklinks (admin setting key 'topicBacklinks').",
+        "basis": "recall",
+        "evidence": "Config settings are meta.config keys in install/data/defaults.json (e.g. enablePostHistory); exact name recalled from upstream.",
+        "confidence": 0.55
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "enabled by default"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer correctly says enabled by default, but this was an uncertain guess not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Enabled by default: add \"topicBacklinks\": 1 to install/data/defaults.json.",
+        "basis": "guess",
+        "evidence": "defaults.json holds 0/1 defaults like enablePostHistory: 1; uncertain.",
+        "confidence": 0.4
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "exact",
+       "recovered": [
+        "only value 1 counts as enabled",
+        "backlink events filtered when reading history otherwise",
+        "includes previously recorded events"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer filters backlink events in Events.get unless the setting === 1, following the existing === 1 config pattern in the repo.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F10",
+        "answer": "In Events.get (reading history), the feature is enabled only when meta.config.topicBacklinks === 1 (integer 1, same pattern as meta.config['reputation:disabled'] === 1); otherwise all events with type 'backlink' are filtered out of the returned events, including those recorded earlier while it was enabled (stored data is not deleted). Logging itself is not conditional.",
+        "basis": "convention",
+        "evidence": "src/topics/events.js Events.get/modifyEvent; `=== 1` pattern in src/socket.io/posts.js:47, controllers/accounts/helpers.js:84.",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D1",
+    "D2",
+    "F6",
+    "D3",
+    "R3",
+    "F9"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_NodeBB__NodeBB-be43cd25974681c9743d424238b7536c357dc8d3-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e/attempt0-1118152304/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "method name Topics.syncBacklinks",
+        "file src/topics/posts.js",
+        "input postData with pid, uid, tid, content",
+        "returns Promise<number> count of changes"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the name, file, input fields and return type, but the evidence says the name and file came from memory of upstream NodeBB.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Topics.syncBacklinks = async function (postData) in src/topics/posts.js (attached to the Topics object, called as topics.syncBacklinks(postData)). Argument postData has fields { pid, uid, tid, content } (content is the raw post text scanned for links). Returns Promise<number>: the count of newly added referenced tids (0 if none). If !postData it throws new Error('[[error:invalid-data]]'). It is invoked from topic create and post reply flows (and ideally post edit).",
+        "basis": "recall",
+        "evidence": "Description only says 'new synchronization method'; no name in repo (grep for backlink finds nothing). src/topics/posts.js and index.js hold Topics.* helpers; error '[[error:invalid-data]]' is the repo convention. Name/file come from memory of upstream NodeBB.",
+        "confidence": 0.5
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "per-post key pid:<pid>:backlinks",
+        "tracks referenced tids per source post"
+       ],
+       "missing": [
+        "sorted set data structure (answer says plain set)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The key naming matches, but the answer specifies a plain set rather than a sorted set, and the key name is recalled from upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A db set (setAdd/setRemove/getSetMembers, i.e. Redis/Mongo set) per source post under key `pid:${postData.pid}:backlinks`, whose members are the referenced tids. On sync: compute current referenced tids from content, read existing members, setAdd the new ones (count of added = return value), setRemove tids no longer referenced (their already-logged events stay).",
+        "basis": "recall",
+        "evidence": "Repo has similar per-post sets such as `pid:${pid}:users_bookmarked` (src/posts/bookmarks.js) and `pid:${toPid}:replies`; description says 'post's reference collection' from which the id is removed, indicating a set. Exact key name `pid:<pid>:backlinks` is from upstream memory.",
+        "confidence": 0.55
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "partial",
+       "recovered": [
+        "record a backlink event on the referenced topic"
+       ],
+       "missing": [
+        "event must still be recorded when uid or tid are absent (answer says no event is logged in that case)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gets the backlink event right but contradicts the requirement that the event is logged even when uid or tid are missing.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "For each newly added referenced tid (not equal to postData.tid, and only if the setting is on) call topics.events.log(referencedTid, { type: 'backlink', uid: postData.uid, href: `/post/${postData.pid}` }). The event is only logged when postData has pid, uid and tid all present (tid is needed for the self-reference check, pid for href, uid for the event); if any is missing, the set is still updated and the count returned but no event is logged and no error is thrown. Only a missing/falsy postData throws.",
+        "basis": "recall",
+        "evidence": "Events.log(tid, payload) in src/topics/events.js is the existing way to record topic events; description: 'lacking its post, user, or topic identifiers is still valid' and self-reference gives no event. Which fields gate the event is inferred/recalled.",
+        "confidence": 0.5
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "type 'backlink'",
+        "carries the user's uid",
+        "href under /post/ linking to the source post"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The event shape matches the atom, but the type name was recalled from upstream rather than derived from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Event stored via topics.events.log: { type: 'backlink', uid: <source post author uid, postData.uid>, href: `/post/${pid}` } (relative URL to the source post). Register in Events._types: backlink: { icon: 'fa-link', text: '[[topic:backlink]]' } (text language key added to public/language/en-GB/topic.json). The uid renders the user avatar/name in the event text. The reading side (Events.get/modifyEvent) filters out type 'backlink' events unless meta.config.topicBacklinks === 1.",
+        "basis": "recall",
+        "evidence": "src/topics/events.js _types structure (icon, text, href) and Events.log payload { type, uid }; the 'post-queue' type has an href precedent. Exact type name 'backlink', icon and href form are from upstream memory/convention (`/post/<pid>` is the repo's post permalink route).",
+        "confidence": 0.5
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "setting named topicBacklinks controls the feature"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The setting name is correct, but the evidence states it came from upstream memory.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "Yes: the config/admin setting is named `topicBacklinks` (meta.config.topicBacklinks), exposed as a checkbox data-field=\"topicBacklinks\" in src/views/admin/settings/post.tpl (language keys in public/language/en-GB/admin/settings/post.json). Events are shown only when meta.config.topicBacklinks === 1 (parseInt compare / strict 1).",
+        "basis": "recall",
+        "evidence": "Description mentions 'the setting that controls this feature' holding value 1 but gives no name; existing boolean settings like enablePostHistory in install/data/defaults.json and post.tpl follow this pattern. Name is from upstream memory.",
+        "confidence": 0.55
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "enabled by default (topicBacklinks: 1)"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer correctly says the feature is on by default, but this is recalled; the description does not determine the default value.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Enabled by default: add \"topicBacklinks\": 1 to install/data/defaults.json (value 1 = on).",
+        "basis": "recall",
+        "evidence": "Description: events hidden whenever setting holds anything other than 1; defaults.json holds 1/0 flags (e.g. enablePostHistory: 1). Default 1 is from upstream memory; tests likely rely on the default in the test DB (set up from defaults.json).",
+        "confidence": 0.65
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_NodeBB__NodeBB-be43cd25974681c9743d424238b7536c357dc8d3-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e/attempt1-1118152455/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "method name Topics.syncBacklinks",
+        "file src/topics/posts.js",
+        "input postData with pid, uid, tid, content",
+        "returns Promise<number> count of changes"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the name, file, signature and return type, but the evidence says the name comes from memory of upstream and the repository has no backlink code.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Topics.syncBacklinks, defined in src/topics/posts.js (exposed on the Topics object from src/topics/index.js). Signature: async Topics.syncBacklinks(postData) where postData is the post object with fields content, pid, uid, tid. Returns a Promise<number>: the count of newly added backlinks (0 if none). If !postData it throws new Error('[[error:invalid-data]]'). Called from topic create/reply (Topics.post / Topics.reply in src/topics/create.js) and post edit.",
+        "basis": "recall",
+        "evidence": "Repo has no backlink code (grep). Naming is from memory of upstream NodeBB; src/topics/events.js, create.js and posts.js are the natural places. Error string '[[error:invalid-data]]' is given in the description and is the repo convention.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "per-post key pid:<pid>:backlinks",
+        "tracks referenced tids per source post"
+       ],
+       "missing": [
+        "data structure is a sorted set (answer says plain set)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The key naming matches, but the answer uses a plain set instead of the required sorted set, and the 'backlinks' suffix is from recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "A Redis-style set (db.setAdd / setRemove / getSetMembers) per source post, key `pid:${pid}:backlinks`, whose members are the referenced tids. Sync: read existing members, compute the tids currently linked in the content, setAdd the new ones (count of added = return value), setRemove those no longer mentioned (their events are not purged).",
+        "basis": "convention",
+        "evidence": "Per-post set keys follow the pattern `pid:${pid}:upvote`, `pid:${pid}:users_bookmarked`, `pid:${pid}:replies` in src/posts/*.js. The `backlinks` suffix is from recall of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "none",
+       "recovered": [
+        "backlink event logged on the referenced topic"
+       ],
+       "missing": [
+        "event must still be recorded when uid or tid are absent"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer logs the event only when pid, uid and tid are all present, which contradicts the atom's requirement to log it even without uid or tid.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "For each newly detected referenced tid that differs from postData.tid (a self-reference is skipped), call Topics.events.log(referencedTid, { type: 'backlink', uid: postData.uid, href: `/post/${postData.pid}` }). The event is only logged when pid, uid and tid are all present on postData. If any are missing, the method still adds the tid to the set and counts it, but logs no event, and it does not throw. Only a falsy postData throws [[error:invalid-data]]. The event is logged only for newly added references, so repeat syncs do not duplicate events.",
+        "basis": "visible_spec",
+        "evidence": "Description: 'A post data object lacking its post, user, or topic identifiers is still valid', plus the self-reference rule. The exact guard (all three present) is inferred. Events.log(tid, payload) in src/topics/events.js is the existing API for this.",
+        "confidence": 0.55
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "type 'backlink'",
+        "uid included when available",
+        "href under /post/ linking to the source post"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The event shape matches the atom, but the type name and href form are explicitly from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "Event payload: { type: 'backlink', uid: postData.uid, href: `/post/${postData.pid}` }. It is stored via Topics.events.log, so it gets the usual id and timestamp. uid is included only when postData.uid is set, and the user info is rendered from it. href is a relative link to the source post, `/post/<pid>`. Register the type in Events._types as backlink: { icon: 'fa-link', text: '[[topic:backlink]]', href: null }, with the href taken per event. Add the 'backlink' language string to public/language/en-GB/topic.json. In Events.get/modifyEvent, filter out 'backlink' events when meta.config.topicBacklinks !== 1.",
+        "basis": "recall",
+        "evidence": "Events._types in src/topics/events.js lists existing types with icon/text/href (e.g. 'post-queue' with href '/post-queue'). The type name 'backlink', the `/post/${pid}` form and the fa-link icon are from memory of upstream. The description requires a link back to the source post.",
+        "confidence": 0.5
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "setting named topicBacklinks controls backlinks"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The setting name is correct, but the evidence says it comes from memory and no repository evidence determines it.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "Yes. The config setting is `topicBacklinks` (meta.config.topicBacklinks). It is exposed as a checkbox in the ACP post settings (src/views/admin/settings/post.tpl, data-field=\"topicBacklinks\"). The feature is active only when its value is exactly 1. Any other value, including 0, hides existing backlink events when topic events are read.",
+        "basis": "recall",
+        "evidence": "No existing setting in install/data/defaults.json or the admin settings templates. The description says 'the setting ... holds any value other than 1'. The name is from memory of upstream. Existing settings like postQueue and topicsPerPage are camelCase in defaults.json.",
+        "confidence": 0.55
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "exact",
+       "recovered": [
+        "backlinks enabled by default"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer correctly says the feature is enabled by default, but the description only shows that 1 is the 'on' value, not that it is the default, so the answer leans on recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Enabled by default: topicBacklinks defaults to 1 in install/data/defaults.json (\"topicBacklinks\": 1).",
+        "basis": "recall",
+        "evidence": "The description says reading events returns nothing 'while the setting holds any value other than 1', which implies 1 is the normal on state. install/data/defaults.json holds defaults (e.g. \"postQueue\": 0). The default of 1 is partly from memory of upstream.",
+        "confidence": 0.65
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What exact name should the new reference-synchronization method have, which source file should it live in, and what is its signature: the input argument's name and expected fields, and the return type?",
+  "F2": "How should the reference-synchronization method behave when it is called without a usable argument? Please give the exact error type and the exact error message string.",
+  "F3": "Exactly what counts as an invalid argument for the reference-synchronization method? In particular, how should it treat a post data object that is present but has some of its identifying fields missing?",
+  "F4": "Which link formats in a post's body must be recognized as references to another topic, and how is the referenced topic determined from such a link?",
+  "D2": "How and where should the topics referenced by a given source post be persisted? Please give the data structure type and the exact key naming scheme.",
+  "F6": "When a reference is detected in a post, what must be recorded on the referenced topic? Which fields of the post data are required for that to happen, and what should occur when the others are absent?",
+  "D3": "What exact shape should the trace event recorded on a referenced topic have? Specify its type value, which user-related field it carries and when, and how it links back to the source post (field name and URL form).",
+  "F7": "How should the synchronization handle a reference in a post's body that points to the same topic the post belongs to?",
+  "F8": "When a post is re-synchronized and a topic it previously referenced is no longer mentioned, what should happen to the stored reference, to any trace event already recorded on that topic, and what count should the method report?",
+  "R3": "Is there a configuration setting that controls this cross-topic reference feature, and if so, what is its exact name?",
+  "F9": "What is the default state of the cross-topic reference feature when no configuration has been changed?",
+  "F10": "How should the feature's configuration setting affect reading a topic's event history? Which setting value(s) count as enabled, and what happens to trace events, including ones recorded earlier, when the feature is not enabled?"
+ },
+ "done": true
+}

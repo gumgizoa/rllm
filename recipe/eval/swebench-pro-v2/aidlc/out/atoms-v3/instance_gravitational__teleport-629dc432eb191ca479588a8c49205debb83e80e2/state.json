@@ -1,0 +1,562 @@
+{
+ "instance_id": "instance_gravitational__teleport-629dc432eb191ca479588a8c49205debb83e80e2",
+ "candidates": [
+  "D1",
+  "D3",
+  "D4",
+  "D5",
+  "F1",
+  "F6"
+ ],
+ "hidden": [
+  "D4",
+  "D5"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "D3",
+    "D4",
+    "D5",
+    "F1",
+    "F6"
+   ],
+   "derived": [
+    "D1",
+    "D3",
+    "F6"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_gravitational__teleport-629dc432eb191ca479588a8c49205debb83e80e2/attempt0-1118130408/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "package lib/utils/concurrentqueue",
+        "file queue.go",
+        "package name concurrentqueue"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the path, file and package name exactly, and the choice follows the lib/utils subpackage convention it cites.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Package github.com/gravitational/teleport/lib/utils/concurrentqueue, file lib/utils/concurrentqueue/queue.go, Go package name `concurrentqueue`.",
+        "basis": "convention",
+        "evidence": "lib/utils holds small utility subpackages (workpool, interval, socks) each in its own directory with package name equal to directory name. No concurrentqueue dir exists yet. Name 'Queue' and the title 'concurrent queue' suggest queue.go.",
+        "confidence": 0.8
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "New(workfn func(interface{}) interface{}, opts ...Option) *Queue",
+        "functional options of type Option"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signature matches exactly and follows from Go 1.16 (no generics) plus the repo's functional-options pattern.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D3",
+        "answer": "func New(workfn func(interface{}) interface{}, opts ...Option) *Queue. Option is `type Option func(*config)` (unexported config struct with workers, capacity, inputBuf, outputBuf). Go 1.16 in go.mod so no generics; items are interface{}.",
+        "basis": "convention",
+        "evidence": "go.mod says go 1.16 (go version 1.16.15), so interface{} is required. Functional options style `type XOption func(*cfg)` is used across the repo (e.g. lib/auth/native KeygenOption, lib/services MarshalOption). Variadic options after the required function is the idiomatic form.",
+        "confidence": 0.7
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "Workers(w int) Option",
+        "Capacity(c int) Option",
+        "InputBuf(b int) Option",
+        "OutputBuf(b int) Option"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All four names and signatures match, but the engineer says the names come from recollection of upstream and the repo does not determine them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "All return Option: func Workers(w int) Option; func Capacity(c int) Option; func InputBuf(b int) Option; func OutputBuf(b int) Option. Defaults: workers 4, capacity 64, input buf 0, output buf 0 (non-positive values are replaced by defaults for workers/capacity).",
+        "basis": "recall",
+        "evidence": "Description gives only the semantics (workers, capacity, input buffer, output buffer) and the default capacity of 64. Exact names are not in the repo; they follow the repo's functional-option pattern and my recollection of the upstream package. Default of 4 workers is a guess.",
+        "confidence": 0.55
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "Push() chan<- interface{}",
+        "Pop() <-chan interface{}",
+        "Close() error"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signatures match, but the Push/Pop names are not traceable to the repo or description and rest on recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "func (q *Queue) Push() chan<- interface{} (submit items by sending on it); func (q *Queue) Pop() <-chan interface{} (receive results in submission order); func (q *Queue) Close() error (terminate; always returns nil); func (q *Queue) Done() <-chan struct{} (closed when the queue is terminated).",
+        "basis": "recall",
+        "evidence": "Description only specifies Done() <-chan struct{}, and the requirement that items are read from an input channel and emitted to an output channel. Names Push/Pop/Close are not in the repo; Close() error follows io.Closer convention.",
+        "confidence": 0.6
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "Close returns immediately without waiting for workers or in-progress work calls"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The non-blocking Close semantics match, but by the engineer's own account they come from upstream recollection rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Close() is non-blocking: it closes the done channel (guarded by sync.Once so repeated calls are safe) and returns nil immediately. It does NOT wait for worker goroutines to exit nor for in-progress work-function calls to finish; those finish in the background, and their results are discarded (all sends select on done). Workers/dispatcher exit once they observe done.",
+        "basis": "recall",
+        "evidence": "Nothing in the repo specifies this. The description only says Done() is 'closed when the queue is terminated'. A non-blocking Close is my recollection of upstream, and it is also consistent with Done() being a signal channel.",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "worker-input channel buffered to capacity",
+        "hand-off never blocks acceptance",
+        "capacity + InputBuf accepted when workers blocked"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "A work channel buffered to capacity matches the atom and follows directly from the description's capacity semantics.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "The dispatcher hands work to workers over a workCh channel with buffer size equal to capacity (make(chan entry, capacity)), where entry carries the item plus its per-item result slot (e.g. a chan interface{} of buffer 1). Since at most `capacity` items can hold a semaphore slot, sending to this channel can never block, so items waiting for a free worker do not stop the dispatcher from accepting more input up to capacity. The same entry is also appended to an order channel (buffer capacity) consumed by the emitter in order. The semaphore slot is acquired before reading from input and released only after the emitter sends the result to output.",
+        "basis": "visible_spec",
+        "evidence": "Description: 'Items that hold capacity but are still waiting for a free worker count toward this number', 'capacity + input buffer size' when all workers are blocked, so the hand-off must hold up to `capacity` items; a buffer of exactly capacity guarantees non-blocking sends.",
+        "confidence": 0.75
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_gravitational__teleport-629dc432eb191ca479588a8c49205debb83e80e2/attempt1-1118130801/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "package path lib/utils/concurrentqueue",
+        "file queue.go",
+        "package name concurrentqueue"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom's path, file and package name, and the lib/utils subpackage convention plus the 'concurrent queue' wording leads naturally to this name.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Import path github.com/gravitational/teleport/lib/utils/concurrentqueue, file lib/utils/concurrentqueue/queue.go, Go package name `concurrentqueue` (tests in queue_test.go, same package).",
+        "basis": "convention",
+        "evidence": "lib/utils already hosts per-utility subpackages (interval/, workpool/, proxy/) with package name equal to dir name; go.mod is go 1.16 so no generics.",
+        "confidence": 0.8
+       }
+      },
+      "D3": {
+       "id": "D3",
+       "verdict": "exact",
+       "recovered": [
+        "New(workfn func(interface{}) interface{}, opts ...Option) *Queue",
+        "Option functional option type"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signature matches exactly, but the evidence admits it comes from memory of upstream rather than repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D3",
+        "answer": "func New(workfn func(interface{}) interface{}, opts ...Option) *Queue  (opts type: `type Option func(*config)`). No error return.",
+        "basis": "recall",
+        "evidence": "Go 1.16 in go.mod (no generics), so interface{} in/out; functional-option style as elsewhere in repo (e.g. auth.ServerOption, KeygenOption). Exact signature from memory of upstream.",
+        "confidence": 0.65
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "Workers(w int) Option",
+        "Capacity(c int) Option",
+        "InputBuf(b int) Option",
+        "OutputBuf(b int) Option"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All four option names and signatures match, but the evidence states the names come from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "func Workers(w int) Option; func Capacity(c int) Option; func InputBuf(b int) Option; func OutputBuf(b int) Option. All return Option (type Option func(*config)). Defaults: Workers 4, Capacity 64, InputBuf 0, OutputBuf 0; non-positive values for workers/capacity fall back to defaults.",
+        "basis": "recall",
+        "evidence": "Description lists the four options and default capacity 64; names are from memory of upstream, not from repo.",
+        "confidence": 0.6
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "Push() chan<- interface{}",
+        "Pop() <-chan interface{}",
+        "Close() error"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The method signatures match, but the Push/Pop names are recalled from upstream rather than derived from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "func (q *Queue) Push() chan<- interface{}  (submit items); func (q *Queue) Pop() <-chan interface{}  (results in submission order); func (q *Queue) Close() error (terminate; returns nil); func (q *Queue) Done() <-chan struct{}.",
+        "basis": "recall",
+        "evidence": "Description gives Done() <-chan struct{}; others inferred from channel-based API and io.Closer convention; names from memory of upstream.",
+        "confidence": 0.65
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "Close returns immediately",
+        "does not wait for workers or in-progress work-function calls"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The non-blocking semantics match the atom, but they rest on recalled upstream documentation rather than repo evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Close is non-blocking with respect to workers: it closes the done channel exactly once (sync.Once), returns nil immediately, and does NOT wait for worker goroutines or in-progress work-function calls. Workers/dispatcher/collector observe Done and exit when they next can; in-flight workfn calls run to completion and their results are discarded. Repeated Close calls are safe and return nil.",
+        "basis": "recall",
+        "evidence": "No evidence in repo; the description says Done() is closed when the queue is terminated. Upstream behavior recalled as 'Close permanently terminates all background operations ... does not wait for in-progress work function calls'.",
+        "confidence": 0.55
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "worker-input channel buffered to capacity",
+        "hand-off never blocks acceptance of further input"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "A buffer of capacity on the worker channel matches the atom, and the answer's reasoning about at most capacity slot-holding items naturally determines it.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "The dispatcher sends items (carrying capacity slot) to the workers over a work channel that is buffered with size equal to capacity: make(chan itemWithID, cfg.Capacity). Since at most `capacity` items can hold a slot, the dispatcher's send never blocks even if all workers are blocked, so it can keep accepting input until the semaphore (capacity) is exhausted. Semaphore is acquired before reading from input, and released only after the item is emitted to output.",
+        "basis": "recall",
+        "evidence": "Requirement text: items waiting for a free worker count toward capacity+input buffer, so the hand-off must not block; a buffer of exactly capacity guarantees that. Buffer size from reasoning/memory of upstream.",
+        "confidence": 0.7
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D4",
+    "D5",
+    "F1"
+   ],
+   "derived": [
+    "F1"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_gravitational__teleport-629dc432eb191ca479588a8c49205debb83e80e2/attempt0-1118154127/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "Workers(w int) Option",
+        "Capacity(c int) Option",
+        "InputBuf(b int) Option",
+        "OutputBuf(b int) Option",
+        "return type Option"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All four names and signatures match the atom exactly, but the evidence admits the names come from memory of upstream code because the description names the options only descriptively.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "type Option func(*config); func Workers(w int) Option; func Capacity(c int) Option; func InputBuf(b int) Option; func OutputBuf(b int) Option. All return Option (functional option applied to an unexported config struct in New). Defaults: workers 4, capacity 64, input/output buffers 0.",
+        "basis": "recall",
+        "evidence": "Repo has functional-option conventions (e.g. type KeygenOption func(k *Keygen) in lib/auth/native) but no concurrentqueue package exists; the description names the options only descriptively (workers, capacity, input buffer size, output buffer size). Names come from memory of upstream Teleport.",
+        "confidence": 0.6
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "Push() chan<- interface{}",
+        "Pop() <-chan interface{}",
+        "Close() error"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signatures match exactly, but the names Push and Pop are not determined by the cited evidence, and the basis is recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "func (q *Queue) Push() chan<- interface{} (submission channel); func (q *Queue) Pop() <-chan interface{} (results in submission order); func (q *Queue) Close() error (terminates queue; always returns nil); plus func (q *Queue) Done() <-chan struct{}.",
+        "basis": "recall",
+        "evidence": "Description specifies only Done() <-chan struct{} and New. Methods Push/Pop/Close inferred from the description's 'input channel', 'output channel' and 'terminated', and from the Close() error convention in lib/utils (broadcaster.go CloseBroadcaster.Close() error).",
+        "confidence": 0.6
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "Close returns immediately",
+        "does not wait for workers",
+        "does not wait for in-progress work-function calls"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": true,
+       "reason": "The answer states non-blocking Close semantics matching the atom, and its reasoning from a work function that may block indefinitely makes this the natural design, although the basis is labelled recall.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Close() is non-blocking with respect to workers: it closes the internal done channel exactly once (guarded by sync.Once, safe to call repeatedly), and returns nil immediately. It does not wait for worker goroutines to exit nor for in-progress workfn calls to finish; in-flight workfn calls run to completion in the background and their results are discarded, and workers/the distributor/collector goroutines exit once they observe Done().",
+        "basis": "recall",
+        "evidence": "Description says Done() 'is closed when the queue is terminated' and gives no wait/WaitGroup semantics; repo has no analogous code. Non-blocking close is the simplest design consistent with a work function that may block indefinitely (blocked-worker tests in the description).",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_gravitational__teleport-629dc432eb191ca479588a8c49205debb83e80e2/attempt1-1118154514/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "Workers(w int) Option",
+        "Capacity(c int) Option",
+        "InputBuf(b int) Option",
+        "OutputBuf(b int) Option",
+        "return type Option"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer gives all four option names and signatures exactly, but it openly takes the names from memory of upstream code; the repository and description supply no such names.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "type Option func(*config). Functions: func Workers(w int) Option; func Capacity(c int) Option; func InputBuf(b int) Option; func OutputBuf(b int) Option. Each returns Option (functional option mutating unexported config). Defaults: workers 4, capacity 64, inputBuf 0, outputBuf 0.",
+        "basis": "recall",
+        "evidence": "Description mentions functional options `opts ...Option` and the four settings (workers, capacity, input buffer, output buffer) but no names; repo has no analogous names (repo uses `type XOption func(*cfg)` pattern, e.g. lib/auth/native KeygenOption). Names come from memory of upstream Teleport concurrentqueue package.",
+        "confidence": 0.6
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "Push() chan<- interface{}",
+        "Pop() <-chan interface{}",
+        "Close() error"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All three signatures match, but the Push/Pop names are recalled from upstream rather than derived from repository evidence; only Close() error follows a repo convention.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "func (q *Queue) Push() chan<- interface{} (submit items by sending on it); func (q *Queue) Pop() <-chan interface{} (receive results in submission order); func (q *Queue) Close() error (terminate); plus func (q *Queue) Done() <-chan struct{}.",
+        "basis": "recall",
+        "evidence": "Description gives only Done() <-chan struct{} and New(...) *Queue. Repo conventions: Close() error as io.Closer (lib/utils/broadcaster.go CloseBroadcaster.Close() error). Push/Pop names recalled from upstream.",
+        "confidence": 0.6
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "Close returns immediately",
+        "does not wait for workers or in-progress work-function calls"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer states non-blocking Close exactly as the atom does, but it relies on recalled upstream doc text; the cited broadcaster pattern does not determine whether Close should wait for workers.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "Close() closes the queue's done channel exactly once (sync.Once) and returns nil immediately, without waiting for workers or in-progress workfn calls. It is non-blocking: workers/goroutines exit on their own after the current workfn call finishes; in-progress work function calls are not interrupted, and their results are discarded. Done() is closed when Close is called.",
+        "basis": "recall",
+        "evidence": "No existing code in the concurrentqueue package; description only says Done returns a channel closed when the queue is terminated. Non-blocking Close matches CloseBroadcaster.Close pattern in lib/utils/broadcaster.go (close once, return nil), and recalled upstream doc 'Close permanently terminates all background operations. If q is not drained before Close is called, items may be lost. Close does not wait for workers to finish'.",
+        "confidence": 0.7
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "probed": [
+    "D4",
+    "D5"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_gravitational__teleport-629dc432eb191ca479588a8c49205debb83e80e2/attempt0-1118160912/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "Workers(w int) Option",
+        "Capacity(c int) Option",
+        "InputBuf(b int) Option",
+        "OutputBuf(b int) Option",
+        "return type Option"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All four names and signatures match exactly, but the engineer says the exact names come from memory of upstream code rather than from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In package concurrentqueue (queue.go): `type Option func(*config)` and option constructors `func Workers(w int) Option`, `func Capacity(c int) Option`, `func InputBuf(b int) Option`, `func OutputBuf(b int) Option`. Each returns Option (a functional option mutating the unexported config; defaults: workers 4, capacity 64, inputBuf 0, outputBuf 0; non-positive values ignored/defaulted).",
+        "basis": "recall",
+        "evidence": "Repo has no concurrentqueue package. Description only says New(workfn, opts ...Option) and lists the four options (workers, capacity, input buffer, output buffer). Functional-option style `type X func(*cfg)` matches repo convention (lib/auth/auth.go ServerOption func(*Server)). Exact names come from memory of upstream Teleport, not repo evidence.",
+        "confidence": 0.6
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "Push() chan<- interface{}",
+        "Pop() <-chan interface{}",
+        "Close() error"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The signatures match exactly, but the Push/Pop names are stated to come from upstream memory, and the description and repository do not determine them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "`func (q *Queue) Push() chan<- interface{}` (submit items by sending on it), `func (q *Queue) Pop() <-chan interface{}` (receive results in submission order), `func (q *Queue) Close() error` (non-blocking; closes the done channel via sync.Once and always returns nil). Plus `func (q *Queue) Done() <-chan struct{}`.",
+        "basis": "recall",
+        "evidence": "Description specifies Done() <-chan struct{}, input/output channels and that closing returns immediately. Method names Push/Pop/Close are from memory of upstream; Close() error follows io.Closer convention and workpool.Pool's Done() <-chan struct{} pattern in lib/utils/workpool/workpool.go.",
+        "confidence": 0.65
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r3/instance_gravitational__teleport-629dc432eb191ca479588a8c49205debb83e80e2/attempt1-1118161412/answers.json",
+     "grades": {
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "Workers(w int) Option",
+        "Capacity(c int) Option",
+        "InputBuf(b int) Option",
+        "OutputBuf(b int) Option",
+        "return type Option"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All four names and signatures match the atom, but the evidence says outright that the names were recalled from upstream Teleport, and nothing in the repository establishes them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D4",
+        "answer": "type Option func(*config); func Workers(w int) Option; func Capacity(c int) Option; func InputBuf(b int) Option; func OutputBuf(b int) Option. Each returns Option (functional option, func(*config)). Defaults: workers 4, capacity 64, input/output buffer 0.",
+        "basis": "recall",
+        "evidence": "Description mentions 'functional options' and New(workfn, opts ...Option) returning *Queue, but not option names. Repo has no concurrentqueue package; Option-type convention seen in lib (e.g. type ServerOption func(*Server)). Names Workers/Capacity/InputBuf/OutputBuf come from memory of upstream Teleport.",
+        "confidence": 0.6
+       }
+      },
+      "D5": {
+       "id": "D5",
+       "verdict": "exact",
+       "recovered": [
+        "Push() chan<- interface{}",
+        "Pop() <-chan interface{}",
+        "Close() error"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The three signatures match the atom exactly, but the evidence attributes the names Push/Pop to recall of upstream, and nothing in the description or repository fixes them.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D5",
+        "answer": "func (q *Queue) Push() chan<- interface{} (submit items); func (q *Queue) Pop() <-chan interface{} (receive results in submission order); func (q *Queue) Close() error (signals termination, returns immediately, always nil; idempotent via sync.Once closing the done channel); func (q *Queue) Done() <-chan struct{}.",
+        "basis": "recall",
+        "evidence": "Description only specifies Done() <-chan struct{} and that Close returns immediately; channel-based submission/results are implied by 'input channel'/'output channel'. Exact names Push/Pop/Close() error recalled from upstream Teleport's concurrentqueue.",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "In which package (full import path within the repo), in which file, and under what Go package name should the new concurrent queue utility be implemented?",
+  "D3": "How is a Queue constructed? Please give the exact constructor function name and full signature, including the parameter for the user-supplied work function (its exact function type) and the type used for passing configuration options.",
+  "D4": "What are the exact names and signatures of the configuration option functions for setting the number of workers, the capacity (max in-flight items), the input channel buffer size, and the output channel buffer size, and what type do they return?",
+  "D5": "Besides Done, which methods must Queue expose for submitting items, for receiving processed results in submission order, and for terminating the queue? Give their exact names and full signatures, including the channel directions and element types.",
+  "F1": "What are the exact blocking semantics of the method that terminates the queue? Specifically, at what point does it return relative to the worker goroutines and to any work-function calls still in progress?",
+  "F6": "How must the hand-off from the dispatcher to the worker pool be implemented for items that already hold a capacity slot but are still waiting for a free worker? In particular, what exact buffering is required for that hand-off so that it never blocks acceptance of further input when all workers are blocked?"
+ },
+ "done": true
+}

@@ -1,0 +1,642 @@
+{
+ "instance_id": "instance_protonmail__webclients-b9387af4cdf79c2cb2a221dea33d665ef789512e",
+ "candidates": [
+  "D1",
+  "D2",
+  "F1",
+  "F2",
+  "D4",
+  "F3",
+  "F4",
+  "F5",
+  "F6",
+  "F7"
+ ],
+ "hidden": [
+  "D1",
+  "D2",
+  "F2"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "D1",
+    "D2",
+    "F1",
+    "F2",
+    "D4",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "derived": [
+    "F1",
+    "D4",
+    "F3",
+    "F4",
+    "F5",
+    "F6",
+    "F7"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_protonmail__webclients-b9387af4cdf79c2cb2a221dea33d665ef789512e/attempt0-1118133029/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "partial",
+       "recovered": [
+        "counter property name drive_download_mechanism_success_rate_total",
+        "version 1",
+        "on shared metrics client"
+       ],
+       "missing": [
+        "registered metric name web_drive_download_mechanism_success_rate_total (answer omits web_ prefix)"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The property name and version match, but the answer registers it as 'drive_download_mechanism_success_rate_total' rather than the required 'web_drive_download_mechanism_success_rate_total'.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Counter property on the shared Metrics class: `drive_download_mechanism_success_rate_total` (used as `metrics.drive_download_mechanism_success_rate_total.increment({...})`). Registered in packages/metrics/Metrics.ts as `this.drive_download_mechanism_success_rate_total = new Counter<HttpsProtonMeDriveDownloadMechanismSuccessRateTotalV1SchemaJson>({ name: 'drive_download_mechanism_success_rate_total', version: 1 }, ...)`, with the generated type file packages/metrics/types/drive_download_mechanism_success_rate_total_v1.schema.d.ts.",
+        "basis": "convention",
+        "evidence": "Metrics.ts has drive_download_success_rate_total registered as { name: 'drive_download_success_rate_total', version: 1 } with type HttpsProtonMeDriveDownloadSuccessRateTotalV1SchemaJson from types/drive_download_success_rate_total_v1.schema; the new metric is the method-segmented sibling, new metrics start at version 1.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "status success/failure",
+        "retry \"true\"/\"false\"",
+        "mechanism memory/sw/memory_fallback",
+        "numeric value"
+       ],
+       "missing": [
+        "schema identifier web_drive_download_mechanism_success_rate_total_v1 (answer lacks web_ prefix)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The labels and values match, but the schema id lacks the web_ prefix, and the exact mechanism strings are not traced to any cited evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Schema id `https://proton.me/drive_download_mechanism_success_rate_total_v1.schema.json` (interface HttpsProtonMeDriveDownloadMechanismSuccessRateTotalV1SchemaJson). Labels: `status`: \"success\" | \"failure\"; `retry`: \"true\" | \"false\"; `mechanism`: \"memory\" | \"sw\" | \"memory_fallback\" (RAM buffer, service worker, RAM-buffer fallback). Value: number (integer counter, Value: number as in other counters).",
+        "basis": "convention",
+        "evidence": "drive_download_success_rate_total_v1.schema.d.ts has Labels status success|failure, retry \"true\"|\"false\", Value number. The description lists the three methods: RAM buffer, service worker, RAM-buffer fallback. The shareType label is not mentioned in the description so it is left out (uncertain).",
+        "confidence": 0.5
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "recorded in useDownloadMetrics hook",
+        "increments drive_download_mechanism_success_rate_total"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer places the recording in useDownloadMetrics via increment of the new counter.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In applications/drive/src/app/store/_downloads/DownloadProvider/useDownloadMetrics.ts (the useDownloadMetrics hook, used by useDownloadProvider via observe). Add a `logMechanismSuccessRate(state, retry, size)` helper that calls `metrics.drive_download_mechanism_success_rate_total.increment({ status, retry, mechanism: selectMechanismForDownload(size) })`, invoked from the stateful `observe` flow (not from `report`, which is for previews). selectMechanismForDownload is imported from ../fileSaver/fileSaver. (packages/drive-store has a duplicate copy of the hook; keep consistent if it is mirrored.)",
+        "basis": "existing_code",
+        "evidence": "useDownloadMetrics.ts already emits drive_download_success_rate_total in logSuccessRate for terminal states; observe() is the stateful flow, report() is for non-stateful Preview.",
+        "confidence": 0.7
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "size compared against MEMORY_DOWNLOAD_LIMIT",
+        "strict less-than",
+        "returns 'memory'",
+        "independent of SW availability"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This matches the atom's size-first rule, mirroring the existing saveAsFile logic.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F1",
+        "answer": "`if (size && size < MEMORY_DOWNLOAD_LIMIT) return 'memory';` -- size is compared against MEMORY_DOWNLOAD_LIMIT (from @proton/shared/lib/drive/constants) with strict less-than; a defined, non-zero size below the limit returns 'memory'. Service worker availability does not matter in this case (the check comes first, mirroring saveAsFile).",
+        "basis": "existing_code",
+        "evidence": "FileSaver.saveAsFile: `if (meta.size && meta.size < MEMORY_DOWNLOAD_LIMIT) return this.saveViaBuffer(...)` before saveViaDownload.",
+        "confidence": 0.8
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "checks service worker support",
+        "'memory_fallback' when unsupported",
+        "'sw' when supported"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The logic matches existing code, but the exact strings 'memory_fallback' and 'sw' are not traced to the cited evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Otherwise (size undefined/0 or >= MEMORY_DOWNLOAD_LIMIT) it checks service worker support via `isUnsupported()` from ./download: if unsupported return 'memory_fallback', else return 'sw'.",
+        "basis": "existing_code",
+        "evidence": "saveViaDownload uses blob fallback (saveViaBuffer) when useBlobFallback is set, which is set when initDownloadSW() fails, and initDownloadSW throws when isUnsupported() is true (download.ts). A standalone exported function has no instance state, so it uses isUnsupported() directly.",
+        "confidence": 0.6
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "'success' when Done, 'failure' otherwise"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This matches the existing logSuccessRate mapping.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "status = state === TransferState.Done ? 'success' : 'failure' (Error and NetworkError terminal states give 'failure'), same as the existing logSuccessRate.",
+        "basis": "existing_code",
+        "evidence": "logSuccessRate in useDownloadMetrics.ts: `status: state === TransferState.Done ? 'success' : 'failure'`.",
+        "confidence": 0.85
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "derived from download.retries",
+        "truthy => 'true', else 'false'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This matches the existing Boolean(download.retries) mapping.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "retry is derived from download.retries (Download.retries: number): `retry: Boolean(download.retries) ? 'true' : 'false'`, i.e. 'true' when retries > 0, otherwise 'false'.",
+        "basis": "existing_code",
+        "evidence": "observe() calls logDownloadMetrics(shareType, download.state, Boolean(download.retries), download.error); logSuccessRate maps retry ? 'true' : 'false'.",
+        "confidence": 0.85
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "download.meta.size passed to selectMechanismForDownload",
+        "threaded through observe into the metrics logging"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer threads meta.size from observe into the metrics recording code as the atom requires.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "The size is download.meta.size (Download.meta is TransferMeta with optional size). In observe(), read `download.meta.size` for each download and pass it as an extra argument down to the metrics-recording function (e.g. logDownloadMetrics(shareType, download.state, Boolean(download.retries), download.meta.size, download.error), which forwards it to the mechanism logger), where selectMechanismForDownload(size) is called.",
+        "basis": "existing_code",
+        "evidence": "interface.ts: Download.meta: TransferMeta; useDownloadProvider passes nextDownload.meta to FileSaver.saveAsFile, which uses meta.size to choose the method.",
+        "confidence": 0.75
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "download counted only once via processed set"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The existing processed-set guard ensures each download instance is counted once.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "At most once per download instance (per download id + retries count): the existing `processed` set keyed by `${download.id}-${download.retries || 0}` guards the call, so repeated observation of the same terminal state does not increment again. A retry (new retries value) is a new key and is counted again.",
+        "basis": "existing_code",
+        "evidence": "observe(): `if (!processed.has(key)) { logDownloadMetrics(...); setProcessed(...) }` with getKey(downloadId, retries).",
+        "confidence": 0.8
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "existing terminal-state metric emission preserved without regression"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states the existing emission stays unchanged when size is added.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "It must be preserved unchanged: drive_download_success_rate_total (plus the error and erroring-users metrics) is still emitted exactly once per terminal state with the same labels (status, retry, shareType); the size is only an additional parameter, and the new mechanism metric is emitted in addition, not instead. The non-stateful report() path (preview) keeps emitting the existing metrics and does not emit the mechanism metric.",
+        "basis": "visible_spec",
+        "evidence": "Description says to add a new metric; existing tests in useDownloadMetrics.test.ts assert drive_download_success_rate_total.increment called with {status, retry, shareType}.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_protonmail__webclients-b9387af4cdf79c2cb2a221dea33d665ef789512e/attempt1-1118135124/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "partial",
+       "recovered": [
+        "counter property name drive_download_mechanism_success_rate_total",
+        "version 1",
+        "added to shared metrics client"
+       ],
+       "missing": [
+        "registered metric name web_drive_download_mechanism_success_rate_total (answer registers it as drive_download_mechanism_success_rate_total, without the web_ prefix)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The client property name and version match, but the registered name lacks the required web_ prefix, and the engineer admits the 'mechanism' name is a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Counter property on the shared metrics client: `drive_download_mechanism_success_rate_total` (Counter<HttpsProtonMeDriveDownloadMechanismSuccessRateTotalV1SchemaJson>), registered in packages/metrics/Metrics.ts as `new Counter<...>({ name: 'drive_download_mechanism_success_rate_total', version: 1 }, this.requestService)`, with the type file packages/metrics/types/drive_download_mechanism_success_rate_total_v1.schema.d.ts and import added alphabetically next to drive_download_success_rate_total.",
+        "basis": "convention",
+        "evidence": "Metrics.ts registers drive_download_success_rate_total as { name: 'drive_download_success_rate_total', version: 1 } with a type from types/drive_download_success_rate_total_v1.schema.d.ts. The new metric follows the same naming pattern ('mechanism' for the method, '_success_rate_total' like the existing one). The exact name is my best guess.",
+        "confidence": 0.55
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "status labels success/failure",
+        "retry labels true/false",
+        "mechanism labels memory/sw/memory_fallback",
+        "numeric value"
+       ],
+       "missing": [
+        "schema identifier web_drive_download_mechanism_success_rate_total_v1"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "Labels and value type match exactly, but the schema identifier given differs from web_drive_download_mechanism_success_rate_total_v1, and the label key and values are admitted to come from memory or guesses.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Schema id: HttpsProtonMeDriveDownloadMechanismSuccessRateTotalV1SchemaJson (from drive_download_mechanism_success_rate_total_v1.schema). Labels: { status: 'success' | 'failure'; retry: 'true' | 'false'; mechanism: 'memory' | 'sw' | 'memory_fallback' }; Value: number. The status/retry labels are reused from the existing success-rate schema and 'mechanism' is added for the download method (RAM buffer, service worker, RAM-buffer fallback). There is no shareType label.",
+        "basis": "recall",
+        "evidence": "Sibling schema drive_download_success_rate_total_v1.schema.d.ts has Labels status/retry/shareType and Value: number. The description lists three methods (RAM buffer, service worker, RAM-buffer fallback). The exact label key 'mechanism' and the values 'memory'/'sw'/'memory_fallback' are not visible in the repo. They are my best guess and partly come from memory of upstream.",
+        "confidence": 0.45
+       }
+      },
+      "F1": {
+       "id": "F1",
+       "verdict": "exact",
+       "recovered": [
+        "size checked first",
+        "strict less-than MEMORY_DOWNLOAD_LIMIT",
+        "returns 'memory'",
+        "independent of SW availability"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The behavior matches and is grounded in saveAsFile, but the exact return string 'memory' is an untraced guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F1",
+        "answer": "In selectMechanismForDownload(size: number | undefined): if `size && size < MEMORY_DOWNLOAD_LIMIT` (strict less-than, MEMORY_DOWNLOAD_LIMIT from @proton/shared/lib/drive/constants) it returns 'memory'. Service-worker availability (useBlobFallback) is not checked in this case. A small file always uses the RAM buffer.",
+        "basis": "existing_code",
+        "evidence": "FileSaver.saveAsFile: `if (meta.size && meta.size < MEMORY_DOWNLOAD_LIMIT) return this.saveViaBuffer(...)`, which runs before the SW or fallback is considered. The function should mirror that. The string 'memory' is my naming guess.",
+        "confidence": 0.7
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "otherwise checks SW capability",
+        "'memory_fallback' when unsupported",
+        "'sw' when supported"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The branching matches the existing fallback code, but the exact strings are admitted guesses.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "Otherwise (size undefined/0 or >= MEMORY_DOWNLOAD_LIMIT) it checks the fileSaver's useBlobFallback flag, which is set when initDownloadSW failed. If the flag is true it returns 'memory_fallback'. If it is false it returns 'sw'. saveAsFile should use this function to choose the route, so the metric and the actual behavior stay consistent.",
+        "basis": "existing_code",
+        "evidence": "saveViaDownload: `if (this.useBlobFallback) { countActionWithTelemetry(Actions.DownloadFallback); return this.saveViaBuffer } else { Actions.DownloadUsingSW ... }`. The strings 'memory_fallback' and 'sw' are guessed, the branching is from code.",
+        "confidence": 0.6
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "recorded in useDownloadMetrics",
+        "increments drive_download_mechanism_success_rate_total"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer places the recording in useDownloadMetrics, incrementing the new counter alongside the existing success-rate logging.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "Record it in the existing hook applications/drive/src/app/store/_downloads/DownloadProvider/useDownloadMetrics.ts, inside the stateful `observe` path, via logDownloadMetrics -> a new `logMechanismSuccessRate(state, retry, size)` helper. The helper calls `metrics.drive_download_mechanism_success_rate_total.increment({ status, retry, mechanism: selectMechanismForDownload(size) })`.",
+        "basis": "existing_code",
+        "evidence": "useDownloadMetrics.ts already has logSuccessRate calling metrics.drive_download_success_rate_total.increment and handles terminal states in observe(). observe is used by useDownloadProvider with queue.downloads. The `report` function is for non-stateful preview downloads, which are excluded by the spec.",
+        "confidence": 0.7
+       }
+      },
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "'success' when Done",
+        "'failure' otherwise"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This mirrors the existing logSuccessRate rule shown in the repository.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "status = state === TransferState.Done ? 'success' : 'failure' (same rule as the existing logSuccessRate). So Done gives 'success', and Error and NetworkError give 'failure'. Skipped and cancelled never reach it, because observe only handles Done/Error/NetworkError and skips abort errors.",
+        "basis": "existing_code",
+        "evidence": "useDownloadMetrics.ts logSuccessRate: `status: state === TransferState.Done ? 'success' : 'failure'`; observe filters to Done/Error/NetworkError.",
+        "confidence": 0.85
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "derived from download.retries",
+        "truthy means 'true', else 'false'"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "This matches the existing Boolean(download.retries) mapping in observe and logSuccessRate.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "retry = Boolean(download.retries) ? 'true' : 'false'. It is derived from the Download.retries counter (number of retries on that download). 'true' if retries > 0, otherwise 'false'. This is the same value the existing success-rate metric already receives from observe.",
+        "basis": "existing_code",
+        "evidence": "observe passes `Boolean(download.retries)` into logDownloadMetrics, and logSuccessRate maps it with `retry ? 'true' : 'false'`. Download.retries is incremented in useDownloadQueue.ts.",
+        "confidence": 0.85
+       }
+      },
+      "F5": {
+       "id": "F5",
+       "verdict": "exact",
+       "recovered": [
+        "download.meta.size passed to selectMechanismForDownload",
+        "size threaded through useDownloadMetrics in the stateful flow"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer threads meta.size from observe through logDownloadMetrics to the mechanism helper, as required.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F5",
+        "answer": "Size comes from the download's meta: `download.meta.size` (TransferMeta.size, set via queue.updateWithData(id, ..., { size }) in useDownloadProvider onInit, the same value fileSaver.saveAsFile uses as meta.size). In observe() it is passed as an extra parameter: logDownloadMetrics(shareType, download.state, Boolean(download.retries), download.meta.size, download.error). It goes on into the mechanism logging helper, which calls selectMechanismForDownload(size). The size may be undefined.",
+        "basis": "existing_code",
+        "evidence": "Download interface has `meta: TransferMeta`. useDownloadProvider line ~125 updates the size and line ~105 reads `download.meta.size`. saveAsFile uses meta.size for its decision.",
+        "confidence": 0.7
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "each download instance processed and counted once via the processed set"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The existing dedupe on id and retries ensures a single count per instance.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Exactly once per download instance, per retry attempt. The existing dedupe is kept: the `processed` set keyed by `${download.id}-${retries}` (getKey) guards logDownloadMetrics, so seeing the same terminal download again does not increment the new counter again. A retry yields a new key and is counted once more, with retry='true'.",
+        "basis": "existing_code",
+        "evidence": "observe(): `if (!processed.has(key)) { logDownloadMetrics(...); setProcessed(...) }` with key = getKey(download.id, download.retries || 0).",
+        "confidence": 0.8
+       }
+      },
+      "F7": {
+       "id": "F7",
+       "verdict": "exact",
+       "recovered": [
+        "existing terminal-state metrics continue unchanged when size is supplied"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer keeps the existing emissions intact and only adds the new counter.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F7",
+        "answer": "The existing metric emission is kept unchanged. logDownloadMetrics gets the extra `size` argument, and the existing logSuccessRate (drive_download_success_rate_total), logDownloadError (drive_download_errors_total) and maybeLogUserError (drive_download_erroring_users_total) still fire exactly as before. The new mechanism counter is emitted in addition, in the same call. The non-stateful `report` (preview) path still calls logDownloadMetrics without a download size, so existing tests of those metrics keep passing. The size parameter must only feed the new counter.",
+        "basis": "visible_spec",
+        "evidence": "The description says the new metric is added for the stateful flow. It also requires the existing metrics to keep working: useDownloadMetrics.test.ts asserts drive_download_success_rate_total and drive_download_errors_total calls with unchanged labels. report() calls logDownloadMetrics(shareType, state, false, error), so its signature has to be updated or kept compatible.",
+        "confidence": 0.45
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "D1",
+    "D2",
+    "F2"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_protonmail__webclients-b9387af4cdf79c2cb2a221dea33d665ef789512e/attempt0-1118154427/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "partial",
+       "recovered": [
+        "client property name drive_download_mechanism_success_rate_total",
+        "version 1",
+        "added as Counter in Metrics.ts"
+       ],
+       "missing": [
+        "registered metric name web_drive_download_mechanism_success_rate_total (answer uses the name without the web_ prefix)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The property name and version match, but the registered name lacks the required web_ prefix, and the engineer says the word 'mechanism' was partly recalled.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Client property: metrics.drive_download_mechanism_success_rate_total (public drive_download_mechanism_success_rate_total: Counter<HttpsProtonMeDriveDownloadMechanismSuccessRateTotalV1SchemaJson> in packages/metrics/Metrics.ts, constructed with { name: 'drive_download_mechanism_success_rate_total', version: 1 }, this.requestService), with the type file packages/metrics/types/drive_download_mechanism_success_rate_total_v1.schema.d.ts and the matching import in Metrics.ts, placed alphabetically after drive_download_errors_total.",
+        "basis": "convention",
+        "evidence": "Existing sibling metrics in packages/metrics/Metrics.ts (drive_download_success_rate_total v1, drive_download_errors_total v2) follow <name>_v<N>.schema.d.ts naming; description says 'method/approach segmented' and the existing success-rate metric is the model. Exact word 'mechanism' follows the function name selectMechanismForDownload; partially recalled from upstream.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "status labels success/failure",
+        "retry labels true/false",
+        "mechanism labels memory/sw/memory_fallback",
+        "numeric value"
+       ],
+       "missing": [
+        "schema identifier web_drive_download_mechanism_success_rate_total_v1 (answer omits web_ prefix)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The label keys and values match, but the schema identifier lacks the web_ prefix, and the mechanism value strings are admittedly a guess or recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Schema id: https://proton.me/drive_download_mechanism_success_rate_total_v1.schema.json (interface HttpsProtonMeDriveDownloadMechanismSuccessRateTotalV1SchemaJson). Labels: status: \"success\" | \"failure\"; retry: \"true\" | \"false\"; mechanism: \"memory\" | \"sw\" | \"memory_fallback\". Value: number. Description: 'Measures successful or failed downloads segmented by download mechanism'. Emitted as increment({status: state === TransferState.Done ? 'success':'failure', retry: retry ? 'true':'false', mechanism: selectMechanismForDownload(size)}).",
+        "basis": "convention",
+        "evidence": "Mirrors drive_download_success_rate_total_v1.schema.d.ts (status success|failure, retry true|false, Value number) plus a new approach label; the three approaches (in-RAM buffer, service worker, in-RAM buffer fallback) listed in the description. The value strings memory/sw/memory_fallback are a best guess (partly recall).",
+        "confidence": 0.5
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "checks service-worker capability (useBlobFallback) when size does not decide",
+        "returns memory_fallback when SW unsupported",
+        "returns sw when supported"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The branching logic matches the atom and follows from saveAsFile, but the exact return strings rest on the guessed or recalled label values.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "After the size check (size && size < MEMORY_DOWNLOAD_LIMIT -> 'memory'), it checks the service-worker failure flag fileSaver.useBlobFallback: if true return 'memory_fallback', otherwise return 'sw'. Implemented as exported function selectMechanismForDownload(size: number | undefined) in fileSaver.ts, with saveAsFile using the same logic.",
+        "basis": "existing_code",
+        "evidence": "fileSaver.ts: saveAsFile uses meta.size && meta.size < MEMORY_DOWNLOAD_LIMIT -> saveViaBuffer; else saveViaDownload which branches on this.useBlobFallback (fallback to buffer) else service worker. String values follow the guessed label values.",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_protonmail__webclients-b9387af4cdf79c2cb2a221dea33d665ef789512e/attempt1-1118151502/answers.json",
+     "grades": {
+      "D1": {
+       "id": "D1",
+       "verdict": "partial",
+       "recovered": [
+        "counter property name `drive_download_mechanism_success_rate_total` on the shared metrics client",
+        "version 1"
+       ],
+       "missing": [
+        "registered metric name `web_drive_download_mechanism_success_rate_total` (the answer registers it as `drive_download_mechanism_success_rate_total`, without the `web_` prefix)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The property name and version match, but the registered name omits the required `web_` prefix, and the evidence partly cites recollection of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Counter property on the shared metrics client (packages/metrics/Metrics.ts): `drive_download_mechanism_success_rate_total`, typed `Counter<HttpsProtonMeDriveDownloadMechanismSuccessRateTotalV1SchemaJson>` (imported from './types/drive_download_mechanism_success_rate_total_v1.schema'), registered in the constructor as `new Counter<...>({ name: 'drive_download_mechanism_success_rate_total', version: 1 }, this.requestService)`. Used as metrics.drive_download_mechanism_success_rate_total.increment({...}).",
+        "basis": "convention",
+        "evidence": "Existing sibling metrics in packages/metrics/Metrics.ts: drive_download_success_rate_total (name, version 1) and drive_download_errors_total (v2); property name equals registered name; new metric starts at version 1. The 'mechanism' infix is inferred from the description's 'approach' wording and from the function name selectMechanismForDownload; also matches my recollection of upstream.",
+        "confidence": 0.6
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "partial",
+       "recovered": [
+        "label `status` with values success/failure",
+        "label `retry` with values true/false",
+        "label `mechanism` with values memory/sw/memory_fallback",
+        "numeric value"
+       ],
+       "missing": [
+        "schema identifier `web_drive_download_mechanism_success_rate_total_v1` (the answer gives an id without the `web_` prefix)"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The label keys, allowed values and value type are correct, but the schema identifier lacks the `web_` prefix, and the mechanism strings were admittedly partly recalled rather than traced to the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Schema id: https://proton.me/drive_download_mechanism_success_rate_total_v1.schema.json (generated interface HttpsProtonMeDriveDownloadMechanismSuccessRateTotalV1SchemaJson). Labels: `status`: \"success\" | \"failure\" (success when state === TransferState.Done, else failure); `retry`: \"true\" | \"false\" (Boolean(download.retries)); `mechanism`: \"memory\" | \"sw\" | \"memory_fallback\". Value: number (counter). Same shape as drive_download_success_rate_total_v1 but with `mechanism` instead of `shareType`.",
+        "basis": "convention",
+        "evidence": "types/drive_download_success_rate_total_v1.schema.d.ts has Labels status: 'success'|'failure', retry: 'true'|'false', Value: number; useDownloadMetrics.logSuccessRate emits exactly those values. Description's outcome / repeat-attempt / approach labels map to status / retry / mechanism. Approach values (memory, sw, memory_fallback) reflect the three approaches; exact strings are partly from recall of upstream; existing Actions.DownloadUsingSW / DownloadFallback in utils/telemetry.ts show the same three concepts.",
+        "confidence": 0.5
+       }
+      },
+      "F2": {
+       "id": "F2",
+       "verdict": "exact",
+       "recovered": [
+        "consults service-worker capability when size does not decide",
+        "returns 'memory_fallback' when the service worker is unsupported",
+        "returns 'sw' when it is supported"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The behaviour and the returned strings match the atom, but the exact strings are described as best guesses based partly on recall and are not traced to repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F2",
+        "answer": "After the size check (`if (size && size < MEMORY_DOWNLOAD_LIMIT) return 'memory'`), check service-worker availability, i.e. the FileSaver blob-fallback flag `useBlobFallback` (set when initDownloadSW() fails). If the SW is unavailable (useBlobFallback true) return 'memory_fallback'; otherwise return 'sw'. Exported function in fileSaver.ts: `export const selectMechanismForDownload = (size?: number) => { if (size && size < MEMORY_DOWNLOAD_LIMIT) return 'memory'; return fileSaver.useBlobFallback ? 'memory_fallback' : 'sw'; }`.",
+        "basis": "existing_code",
+        "evidence": "fileSaver.ts saveAsFile: `if (meta.size && meta.size < MEMORY_DOWNLOAD_LIMIT) return saveViaBuffer; return saveViaDownload`, and saveViaDownload: `if (this.useBlobFallback) { DownloadFallback; saveViaBuffer } else { DownloadUsingSW }`. The description says size is applied first, independent of SW availability, so the remaining condition is SW availability / blob fallback. The returned strings 'memory' / 'sw' / 'memory_fallback' are best guesses (partly recall).",
+        "confidence": 0.55
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "D1": "What exact name should the new method-segmented download counter have on the shared metrics client, and under what exact registered metric name and version should it be added to the metrics infrastructure?",
+  "D2": "What is the exact label schema for the new download-method metric: which schema identifier must it comply with, what are the label keys, what are the allowed values for each label, and what is the value type?",
+  "F1": "In selectMechanismForDownload, how does the file size affect the result: which threshold constant is it compared against, what is the exact comparison, what string is returned in that case, and does service-worker availability matter there?",
+  "F2": "When the size does not decide the result in selectMechanismForDownload (for example, the size is missing or too large), what other condition is checked, and what exact strings are returned for each outcome of that check?",
+  "D4": "In which existing hook or module should the new method-segmented download outcome be recorded, and how is the metric updated there?",
+  "F3": "How is the outcome/status label value of the new metric determined from the download's terminal state, and what exact values are emitted in each case?",
+  "F4": "How is the retry-related label of the new metric determined for a download, which download information is it derived from, and what exact values are emitted?",
+  "F5": "Where does the file size passed to selectMechanismForDownload come from for a download in the standard (stateful) flow, and how must that value reach the metrics recording code?",
+  "F6": "How many times may a single download instance be counted in the new metric if it is seen in a terminal state more than once?",
+  "F7": "What must happen to the existing terminal-state download metric emission once the file size is passed into the metrics recording code?"
+ },
+ "done": true
+}

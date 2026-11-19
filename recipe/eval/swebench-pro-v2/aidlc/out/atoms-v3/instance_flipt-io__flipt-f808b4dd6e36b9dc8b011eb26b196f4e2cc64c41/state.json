@@ -1,0 +1,1007 @@
+{
+ "instance_id": "instance_flipt-io__flipt-f808b4dd6e36b9dc8b011eb26b196f4e2cc64c41",
+ "candidates": [
+  "F3",
+  "R3",
+  "D1",
+  "F4",
+  "D2",
+  "F6",
+  "F8",
+  "F9",
+  "F10",
+  "F11",
+  "D4",
+  "F12",
+  "F13",
+  "F14"
+ ],
+ "hidden": [
+  "R3",
+  "D2",
+  "F6",
+  "F8",
+  "F9",
+  "F10",
+  "F12"
+ ],
+ "rounds": [
+  {
+   "round": 1,
+   "probed": [
+    "F3",
+    "R3",
+    "D1",
+    "F4",
+    "D2",
+    "F6",
+    "F8",
+    "F9",
+    "F10",
+    "F11",
+    "D4",
+    "F12",
+    "F13",
+    "F14"
+   ],
+   "derived": [
+    "F3",
+    "D1",
+    "F4",
+    "F11",
+    "D4",
+    "F13",
+    "F14"
+   ],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-f808b4dd6e36b9dc8b011eb26b196f4e2cc64c41/attempt0-1118134157/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "defaults remain unchanged when neither URL nor discrete keys are set"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that Load leaves the Default() database settings intact, which matches the atom.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Nothing changes from the defaults: Load leaves Database as Default() gives it: URL \"file:/var/opt/flipt/flipt.db\", MigrationsPath \"/etc/flipt/config/migrations\", MaxIdleConn 2, MaxOpenConn 0, ConnMaxLifetime 0, and all discrete fields zero (Protocol unset (0), Host/Name/User/Password empty, Port 0). Because the URL is non-empty, discrete-field validation is not triggered and Load succeeds. The URL is only blanked (cfg.Database.URL = \"\") when db.url is not set and at least one discrete key (db.protocol/host/port/user/password/name) is set.",
+        "basis": "existing_code",
+        "evidence": "config/config.go Default() sets the file: URL and Load only overrides on viper.IsSet; description says a discrete-only config leaves URL empty and that a config ignoring discrete keys fell back to the default URL; config/testdata/config/default.yml is expected to equal Default() in config_test.go.",
+        "confidence": 0.8
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "partial",
+       "recovered": [
+        "file name database.yml",
+        "path config/testdata/config/database.yml",
+        "only db section active",
+        "URL empty and other settings default on load"
+       ],
+       "missing": [
+        "protocol mysql",
+        "port 3306",
+        "user flipt",
+        "password s3cr3t!"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The file location and structure are right, but the database values are guessed postgres values that contradict the atom's mysql settings.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "File: config/testdata/config/database.yml (next to default.yml, advanced.yml, deprecated.yml; used by TestLoad). Only the `db:` section is active (everything else absent/commented out). Contents: db: protocol: postgres, host: localhost, port: 5432, name: flipt, user: postgres, password: foo (no db.url). Loading it must give Default() with only the DB changed: Database{URL: \"\", Protocol: DatabasePostgres, Host: \"localhost\", Port: 5432, Name: \"flipt\", User: \"postgres\", Password: \"foo\", MigrationsPath: \"/etc/flipt/config/migrations\", MaxIdleConn: 2}; all other sections (log, ui, cors, cache, server, tracing, meta) equal their defaults and URL is empty. Validation must pass (url empty but protocol/host/name/user present).",
+        "basis": "convention",
+        "evidence": "config/testdata/config/ holds the TestLoad fixtures (default.yml, advanced.yml, deprecated.yml); TestLoad compares with Default()-like expected structs. Exact values (password foo etc.) are a guess; file name database.yml is recalled/convention.",
+        "confidence": 0.4
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "Protocol DatabaseProtocol",
+        "Host",
+        "Port int",
+        "User",
+        "Password",
+        "Name",
+        "no other new fields"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the same six fields with matching types and rules out any other additions.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Add to DatabaseConfig exactly six fields: Host string `json:\"host,omitempty\"`, Port int `json:\"port,omitempty\"`, User string `json:\"user,omitempty\"`, Password string `json:\"password,omitempty\"`, Name string `json:\"name,omitempty\"`, Protocol DatabaseProtocol `json:\"protocol,omitempty\"`. No other new fields should be added (URL, MigrationsPath, MaxIdleConn, MaxOpenConn, ConnMaxLifetime stay as is).",
+        "basis": "convention",
+        "evidence": "Existing DatabaseConfig field/json-tag style in config/config.go; description lists the keys db.protocol, host, port, user, password, name; Port is int like Server ports and Jaeger port (viper.GetInt).",
+        "confidence": 0.75
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "no new non-zero defaults",
+        "MigrationsPath /etc/flipt/config/migrations",
+        "MaxIdleConn 2"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom on both the zero-valued new fields and the unchanged existing defaults.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "New discrete fields have no default: they stay at zero values (Protocol unset/0, Host/User/Password/Name \"\", Port 0) in Default(). Existing defaults are unchanged: MigrationsPath \"/etc/flipt/config/migrations\", MaxIdleConn 2 (and URL stays \"file:/var/opt/flipt/flipt.db\").",
+        "basis": "existing_code",
+        "evidence": "Default() in config/config.go; description requires unset protocol to be distinguishable and a URL-less config of discrete keys to blank the URL, which implies Default keeps only URL.",
+        "confidence": 0.7
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "type DatabaseProtocol",
+        "exported constants DatabaseSQLite, DatabasePostgres, DatabaseMySQL"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The names are correct, but the constant names are acknowledged as recalled upstream naming rather than derived from a repository pattern.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Type `DatabaseProtocol` (uint) in package config with iota starting after a blank zero value: `const ( _ DatabaseProtocol = iota; DatabaseSQLite; DatabasePostgres; DatabaseMySQL )`. Zero value = unset. They are exported identifiers of package config, so other packages use config.DatabaseSQLite, config.DatabasePostgres, config.DatabaseMySQL (no re-export needed). Plus func (d DatabaseProtocol) String() string returning \"file\", \"postgres\", \"mysql\".",
+        "basis": "convention",
+        "evidence": "Scheme type with String() and maps in config/config.go; storage/db/db.go Driver uses `_ Driver = iota` so zero means unknown; description's String method on 'database protocol type' in config/config.go. Constant names follow Scheme (HTTP/HTTPS) / recalled upstream naming.",
+        "confidence": 0.6
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "sqlite/file -> DatabaseSQLite",
+        "postgres -> DatabasePostgres",
+        "mysql -> DatabaseMySQL"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The mapping matches, but the sqlite alias is admittedly recalled and not evidenced.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "Case-insensitive (lower-case the value, strings.ToLower) lookup in stringToDatabaseProtocol: \"file\" -> DatabaseSQLite, \"sqlite\" -> DatabaseSQLite, \"postgres\" -> DatabasePostgres, \"mysql\" -> DatabaseMySQL. Any other string maps to 0 (unset). String() output is the inverse: SQLite->\"file\", Postgres->\"postgres\", MySQL->\"mysql\".",
+        "basis": "recall",
+        "evidence": "Description says String returns file/postgres/mysql; existing stringToScheme pattern in config.go. The extra \"sqlite\" alias and lowercasing are recalled, not evidenced.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "check order protocol, host, name",
+        "first missing field returned",
+        "unset protocol with empty fields rejected"
+       ],
+       "missing": [
+        "exact messages use 'database.protocol', 'database.host', 'database.name' with a dot"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The order and behaviour match, but the error messages lack the dotted section prefix and an extra user check is added.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "In validate(), if c.Database.URL == \"\": check in order (1) Protocol unset (== 0) -> errors.New(\"database protocol cannot be empty\"); (2) Host == \"\" -> errors.New(\"database host cannot be empty\"); (3) Name == \"\" -> errors.New(\"database name cannot be empty\"); (4) User == \"\" -> errors.New(\"database user cannot be empty\"). Password and port are not required. When protocol is unset and all discrete fields are empty (and URL empty), validation returns the first error: \"database protocol cannot be empty\" (Load then returns &Config{} and the error). If URL is non-empty, no database checks run (URL has precedence).",
+        "basis": "recall",
+        "evidence": "No existing DB validation in config/config.go validate(); message wording modeled on existing 'cert_file cannot be empty when using HTTPS' style. Field order and exact messages are recalled/guessed.",
+        "confidence": 0.35
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "server.cert_file cannot be empty when using HTTPS",
+        "server.cert_key cannot be empty when using HTTPS"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer keeps the old messages without the 'server.' prefix, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Unchanged existing messages: empty CertFile -> \"cert_file cannot be empty when using HTTPS\"; empty CertKey -> \"cert_key cannot be empty when using HTTPS\" (cert_file checked first).",
+        "basis": "existing_code",
+        "evidence": "config/config.go validate() and config_test.go TestValidate expectations.",
+        "confidence": 0.95
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "cannot find TLS server.cert_file at \"<path>\"",
+        "cannot find TLS server.cert_key at \"<path>\""
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer keeps the old messages without the 'server.' prefix, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Unchanged: missing cert file -> fmt.Errorf(\"cannot find TLS cert_file at %q\", path), e.g. `cannot find TLS cert_file at \"foo.pem\"`; missing key -> `cannot find TLS cert_key at \"bar.pem\"`. The path is shown Go-quoted with double quotes (%q), exactly as configured (not made absolute).",
+        "basis": "existing_code",
+        "evidence": "config/config.go validate(); config_test.go cases 'https: missing cert_file/key_file'.",
+        "confidence": 0.95
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "exact",
+       "recovered": [
+        "DB validation after TLS validation",
+        "TLS error reported when DB settings are empty"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom, and the existing TestValidate cases make this ordering necessary.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F11",
+        "answer": "The new database validation runs after the existing server/TLS validation (the HTTPS block stays first, DB block appended at the end of validate()). So with HTTPS and an invalid cert setting plus empty database settings, the TLS error (e.g. \"cert_file cannot be empty when using HTTPS\") is returned, not the database error.",
+        "basis": "convention",
+        "evidence": "Existing TestValidate cases build Configs with only Server set and expect TLS errors; appending the DB check keeps them valid. Order itself is not stated in the description (could be recall of upstream).",
+        "confidence": 0.55
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "parse(cfg config.Config, migrate bool)",
+        "open(cfg config.Config, migrate bool)",
+        "by value"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signatures match exactly, and passing by value follows the existing Open(cfg config.Config).",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "In storage/db/db.go: `func open(cfg config.Config, migrate bool) (*sql.DB, Driver, error)` and `func parse(cfg config.Config, migrate bool) (Driver, *dburl.URL, error)`; config passed by value, matching `Open(cfg config.Config)`. Callers: Open calls open(cfg, false); NewMigrator calls open(*cfg, true) (it has *config.Config). parse uses cfg.Database.URL if non-empty, else builds a URL from the discrete fields. Tests in db_test.go (parse(input,false), open(dbURL,true)) must be updated to pass a config.Config.",
+        "basis": "convention",
+        "evidence": "storage/db/db.go open(rawurl string, migrate bool) / parse(rawurl string, migrate bool); Open takes config.Config by value; migrator.go NewMigrator takes *config.Config and calls open(cfg.Database.URL, true). Value vs pointer is a guess based on Open.",
+        "confidence": 0.55
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "Host used as file path",
+        "same driver/DSN as SQLite URL"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer is correct, but the choice of Host over Name is acknowledged as a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "Database.Host supplies the SQLite file path: with empty URL and Protocol SQLite, parse builds the URL \"file:\" + cfg.Database.Host (i.e. via Scheme Protocol.String()=\"file\"), then runs the normal SQLite branch. Result: driver SQLite (\"sqlite3\"), DSN \"<host>?_fk=true&cache=shared\" e.g. Host \"flipt.db\" -> DSN \"flipt.db?_fk=true&cache=shared\" (same as URL \"file:flipt.db\").",
+        "basis": "guess",
+        "evidence": "TestParse sqlite case: input file:flipt.db -> dsn flipt.db?_fk=true&cache=shared; String() returns 'file' for SQLite per description. Choice of Host over Name is uncertain (Name is the alternative).",
+        "confidence": 0.4
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "optional port",
+        "optional password",
+        "same driver/DSN as equivalent URL"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Building a URL from the discrete fields and reusing the existing parsing yields equivalent driver and DSN output, as the atom requires.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F13",
+        "answer": "For Postgres/MySQL with empty URL, build a net/url URL: Scheme=Protocol.String() (\"postgres\"/\"mysql\"), Host=cfg.Host with \":port\" appended only if Port > 0 (port 0 = omitted), Path=cfg.Name, User = url.UserPassword(user,password) only when Password != \"\", url.User(user) when password empty (and no userinfo if user empty). Then the same dburl parsing and driver-specific query tweaks apply, so the driver and DSN equal what the equivalent URL would give: Postgres -> driver postgres, DSN like \"dbname=flipt host=localhost port=5432 user=postgres [password=...]\" (no port element if none given); MySQL -> \"user[:pass]@tcp(host:port)/name?multiStatements=true&parseTime=true&sql_mode=ANSI\" (sql_mode only when migrate=false). Password is included in DSN only if set; port only if set (except MySQL default below).",
+        "basis": "convention",
+        "evidence": "storage/db/db.go parse() via dburl; TestParse DSN examples; dburl GenMySQL builds 'user:pass@tcp(host:port)/db'. Details of password/port handling reasoned from the description of discrete fields.",
+        "confidence": 0.55
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "MySQL default port 3306"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The 3306 default is traced to the dburl GenMySQL code.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F14",
+        "answer": "Port 3306. With MySQL, empty URL and no port configured, the host is left without a port and dburl's GenMySQL defaults it, giving DSN \"...@tcp(<host>:3306)/<name>?multiStatements=true&parseTime=true&sql_mode=ANSI\".",
+        "basis": "existing_code",
+        "evidence": "/go/pkg/mod/github.com/xo/dburl@.../dsn.go GenMySQL: `if port == \"\" { port = \"3306\" }`; MySQL default port is 3306.",
+        "confidence": 0.85
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r1/instance_flipt-io__flipt-f808b4dd6e36b9dc8b011eb26b196f4e2cc64c41/attempt1-1118134526/answers.json",
+     "grades": {
+      "F3": {
+       "id": "F3",
+       "verdict": "exact",
+       "recovered": [
+        "no URL and no discrete keys keeps built-in database defaults"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer states that the defaults stay unchanged, which follows from Default() and the existing defaults test.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F3",
+        "answer": "Database settings are exactly the defaults: URL \"file:/var/opt/flipt/flipt.db\", MigrationsPath \"/etc/flipt/config/migrations\", MaxIdleConn 2, and the new discrete fields stay zero (Protocol unset/0, Host/Name/User/Password empty, Port 0). In Load, only when db.url is not set and at least one discrete key is set is URL cleared to \"\"; otherwise the default URL stays.",
+        "basis": "existing_code",
+        "evidence": "config.Default() sets URL default; existing 'defaults' test in config_test.go expects Default() for a fully commented file; validate only demands discrete fields when URL is empty, so default URL must persist or defaults would fail validation.",
+        "confidence": 0.8
+       }
+      },
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "path config/testdata/config/database.yml",
+        "only db section active",
+        "mysql/localhost/3306/flipt/flipt/s3cr3t!",
+        "URL empty, other settings default"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "All facts match, but the engineer admits the specific values are a guess likely matching upstream and cannot be derived from the repo.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "File config/testdata/config/database.yml (alongside default.yml/advanced.yml, used by a new TestLoad case 'database key/value'). All sections commented out (same layout as default.yml) except an active `db:` section with: protocol: mysql, host: localhost, port: 3306, name: flipt, user: flipt, password: s3cr3t!. No db.url, no migrations/max_idle_conn keys. Loading must yield Database{Protocol: DatabaseMySQL, Host: \"localhost\", Port: 3306, Name: \"flipt\", User: \"flipt\", Password: \"s3cr3t!\", URL: \"\", MigrationsPath: \"/etc/flipt/config/migrations\", MaxIdleConn: 2} and every other section equal to Default().",
+        "basis": "recall",
+        "evidence": "Existing testdata layout in config/testdata/config/*.yml; the specific values are my best concrete guess (likely matching upstream's database.yml); not derivable from the repo.",
+        "confidence": 0.4
+       }
+      },
+      "D1": {
+       "id": "D1",
+       "verdict": "exact",
+       "recovered": [
+        "Protocol DatabaseProtocol",
+        "Host",
+        "Port int",
+        "User",
+        "Password",
+        "Name",
+        "no other new fields"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The fields and types match exactly, following the listed config keys and the existing struct conventions.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D1",
+        "answer": "Add to DatabaseConfig: Name string `json:\"name,omitempty\"`, User string `json:\"user,omitempty\"`, Password string `json:\"password,omitempty\"`, Host string `json:\"host,omitempty\"`, Port int `json:\"port,omitempty\"`, Protocol DatabaseProtocol `json:\"protocol,omitempty\"`. No other new fields should be added (existing MigrationsPath, URL, MaxIdleConn, MaxOpenConn, ConnMaxLifetime stay).",
+        "basis": "convention",
+        "evidence": "Requirements list db.protocol/host/port/user/password/name; existing struct uses PascalCase fields with json omitempty tags; ServerConfig/Jaeger use Host string, Port int.",
+        "confidence": 0.8
+       }
+      },
+      "F4": {
+       "id": "F4",
+       "verdict": "exact",
+       "recovered": [
+        "no new non-zero defaults",
+        "MigrationsPath /etc/flipt/config/migrations",
+        "MaxIdleConn 2"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer matches the atom and is grounded in the existing Default().",
+       "derivable": true,
+       "answer": {
+        "question_id": "F4",
+        "answer": "New discrete fields have no defaults (zero values: Protocol 0 = unset, Port 0, strings empty). Existing defaults are unchanged: MigrationsPath \"/etc/flipt/config/migrations\", MaxIdleConn 2 (URL default \"file:/var/opt/flipt/flipt.db\" also retained).",
+        "basis": "existing_code",
+        "evidence": "config.Default() Database block; requirement that an unset protocol be distinguishable implies zero value and no default.",
+        "confidence": 0.8
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "type DatabaseProtocol",
+        "DatabaseSQLite",
+        "DatabasePostgres",
+        "DatabaseMySQL exported"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The names match, but the 'Database'-prefixed constant names are not traced to any repository pattern.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Type `DatabaseProtocol` (uint8) in package config, with a String() method. Constants declared as `const ( _ DatabaseProtocol = iota; DatabaseSQLite; DatabasePostgres; DatabaseMySQL )`, exported identifiers accessed as config.DatabaseSQLite, config.DatabasePostgres, config.DatabaseMySQL (no aliasing in other packages needed).",
+        "basis": "convention",
+        "evidence": "Mirrors Scheme/HTTP/HTTPS in config.go and Driver with `_ Driver = iota` in storage/db/db.go (zero value reserved for unset); 'Database' prefix avoids clash with db.SQLite etc.",
+        "confidence": 0.7
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "sqlite->DatabaseSQLite",
+        "file->DatabaseSQLite",
+        "postgres->DatabasePostgres",
+        "mysql->DatabaseMySQL"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The mapping matches, but the engineer admits the 'sqlite' alias is a guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "stringToDatabaseProtocol map: \"file\" -> DatabaseSQLite, \"sqlite\" -> DatabaseSQLite, \"postgres\" -> DatabasePostgres, \"mysql\" -> DatabaseMySQL. Any other string maps to the zero value (unset). String() returns \"file\", \"postgres\", \"mysql\".",
+        "basis": "convention",
+        "evidence": "Description says String returns file/postgres/mysql; stringToScheme map pattern in config.go; 'sqlite' alias is a guess.",
+        "confidence": 0.55
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "check order protocol, host, name",
+        "only when URL empty",
+        "protocol error when all empty"
+       ],
+       "missing": [
+        "exact messages use 'database.protocol', 'database.host', 'database.name'"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The order and conditions match, but the messages lack the dot-separated field names and are admitted guesses.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "Only when Database.URL == \"\": check in order (1) Protocol == 0 -> errors.New(\"database protocol cannot be empty\"); (2) Host == \"\" -> \"database host cannot be empty\"; (3) Name == \"\" -> \"database name cannot be empty\". User/Password/Port are not required. With protocol unset and everything empty, the first error returned is \"database protocol cannot be empty\". When URL is non-empty, no database checks.",
+        "basis": "convention",
+        "evidence": "Existing validate() style messages 'cert_file cannot be empty when using HTTPS'; fields chosen so SQLite/no-auth setups remain valid. Exact messages/order are a guess.",
+        "confidence": 0.5
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "messages prefixed with 'server.'"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer keeps the old unprefixed messages, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Unchanged: empty CertFile -> \"cert_file cannot be empty when using HTTPS\"; empty CertKey -> \"cert_key cannot be empty when using HTTPS\" (cert_file checked first).",
+        "basis": "existing_code",
+        "evidence": "config/config.go validate() and existing TestValidate cases.",
+        "confidence": 0.95
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "'cannot find TLS server.cert_file at' / 'server.cert_key' messages"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The answer keeps the old messages without the server. prefix.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Unchanged: missing cert file -> `cannot find TLS cert_file at \"foo.pem\"` (path quoted via %q); missing key -> `cannot find TLS cert_key at \"bar.pem\"`.",
+        "basis": "existing_code",
+        "evidence": "config/config.go validate(): fmt.Errorf(\"cannot find TLS cert_file at %q\", ...) and existing tests.",
+        "confidence": 0.95
+       }
+      },
+      "F11": {
+       "id": "F11",
+       "verdict": "exact",
+       "recovered": [
+        "database validation after server/TLS validation",
+        "certificate error reported even with empty db"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The ordering and resulting behaviour match, and appending the new check after the existing one is the natural implementation.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F11",
+        "answer": "Server/TLS validation (inside the HTTPS block) runs first, then the database validation. So HTTPS with an invalid certificate setting plus empty database settings reports the certificate error (e.g. \"cert_file cannot be empty when using HTTPS\"), not the database error.",
+        "basis": "convention",
+        "evidence": "Existing validate() has the server block; new check appended after it is the minimal change. Order itself is a guess.",
+        "confidence": 0.6
+       }
+      },
+      "D4": {
+       "id": "D4",
+       "verdict": "exact",
+       "recovered": [
+        "parse(cfg config.Config, migrate bool)",
+        "open(cfg config.Config, migrate bool)",
+        "by value"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The signatures match and follow from Open taking config.Config by value.",
+       "derivable": true,
+       "answer": {
+        "question_id": "D4",
+        "answer": "Change `open(rawurl string, migrate bool)` to `func open(cfg config.Config, migrate bool) (*sql.DB, Driver, error)` and `parse(rawurl string, migrate bool)` to `func parse(cfg config.Config, migrate bool) (Driver, *dburl.URL, error)`, taking config.Config by value (as Open does). Callers: Open passes `cfg`; NewMigrator (which has *config.Config) passes `*cfg`; tests call open(cfg, true)/parse(cfg, false). parse uses cfg.Database.URL if non-empty, otherwise builds a URL from the discrete fields.",
+        "basis": "existing_code",
+        "evidence": "storage/db/db.go: Open(cfg config.Config) by value; migrator.go NewMigrator(cfg *config.Config) calls open(cfg.Database.URL, true); db_test.go calls parse(input,false)/open(dbURL,true).",
+        "confidence": 0.6
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "Host used as file path",
+        "same SQLite driver and DSN as URL config"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The content matches, but the choice of Host over Name is an admitted guess.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "For SQLite with empty URL, the Host field supplies the database file path: URL built as \"file:\" + Host (i.e. Scheme Protocol.String()=\"file\"), then the usual SQLite handling. Driver SQLite (\"sqlite3\"), DSN = path plus params, e.g. Host \"flipt.db\" -> \"flipt.db?_fk=true&cache=shared\" (identical to URL \"file:flipt.db\").",
+        "basis": "guess",
+        "evidence": "Existing TestParse sqlite expectation dsn 'flipt.db?_fk=true&cache=shared' for 'file:flipt.db'. Host vs Name is uncertain.",
+        "confidence": 0.3
+       }
+      },
+      "F13": {
+       "id": "F13",
+       "verdict": "exact",
+       "recovered": [
+        "optional port",
+        "optional password",
+        "same driver/DSN as equivalent URL for postgres and mysql"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "Building an equivalent URL through dburl naturally gives identical DSNs across the port and password cases.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F13",
+        "answer": "Build a url.URL{Scheme: Protocol.String(), Host: Host, Path: Name}; if Port > 0 append \":<port>\" to Host (port omitted when 0); if User != \"\": use url.UserPassword(User, Password) when Password != \"\", otherwise url.User(User) (no password component). Then pass the string through the same dburl.Parse path so the driver and DSN equal what the equivalent URL gives: e.g. postgres -> driver Postgres, DSN like \"dbname=flipt host=localhost port=5432 user=postgres\" (same as URL-based; with no port the port= element is omitted; with a password a password=... element appears); mysql -> \"user[:pass]@tcp(host:port)/name?multiStatements=true&parseTime=true&sql_mode=ANSI\" (without password just \"user@tcp(...)\").",
+        "basis": "convention",
+        "evidence": "Existing TestParse DSNs for URL-based postgres/mysql; dburl handles user/password/port in the URL; behaviour of optional port/password is the natural reading of 'with and without'.",
+        "confidence": 0.5
+       }
+      },
+      "F14": {
+       "id": "F14",
+       "verdict": "exact",
+       "recovered": [
+        "MySQL default port 3306 when unset"
+       ],
+       "missing": [],
+       "from_recall": false,
+       "supported": true,
+       "reason": "3306 matches and is the standard MySQL port, already used in the existing tests.",
+       "derivable": true,
+       "answer": {
+        "question_id": "F14",
+        "answer": "Use the default MySQL port 3306 when Port is 0 for MySQL with empty URL (DSN \"...@tcp(host:3306)/name?...\").",
+        "basis": "language_default",
+        "evidence": "Standard MySQL port; existing TestParse mysql uses localhost:3306 and DSN tcp(localhost:3306).",
+        "confidence": 0.85
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "probed": [
+    "R3",
+    "D2",
+    "F6",
+    "F8",
+    "F9",
+    "F10",
+    "F12"
+   ],
+   "derived": [],
+   "samples": [
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-f808b4dd6e36b9dc8b011eb26b196f4e2cc64c41/attempt0-1118150519/answers.json",
+     "grades": {
+      "R3": {
+       "id": "R3",
+       "verdict": "partial",
+       "recovered": [
+        "file name database.yml at config/testdata/config/database.yml",
+        "alongside advanced.yml and default.yml",
+        "only the database block is active",
+        "host localhost",
+        "name flipt",
+        "connection URL empty",
+        "all other settings at defaults"
+       ],
+       "missing": [
+        "protocol mysql (answer says postgres)",
+        "port 3306 (answer says 5432)",
+        "user flipt (answer says postgres)",
+        "password s3cr3t!"
+       ],
+       "from_recall": false,
+       "supported": false,
+       "reason": "The path and structure match, but the protocol, port, user and password values are guessed and differ from the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "Ship config/testdata/config/database.yml (next to advanced.yml/default.yml, loaded in config_test.go TestLoad as path ./testdata/config/database.yml). Only the `db:` section is active; every other section absent/commented. Values: db.protocol: postgres, db.host: localhost, db.port: 5432, db.name: flipt, db.user: postgres, db.password: (a fixed string such as 'password'; no db.url, no migrations/max_* keys). Loading must give Database.Protocol=DatabasePostgres, Host=\"localhost\", Port=5432, Name=\"flipt\", User=\"postgres\", Password=<that value>, URL=\"\" (the default URL file:/var/opt/flipt/flipt.db must be cleared when discrete keys are used and db.url is not set), and every other setting equals Default() (MigrationsPath /etc/flipt/config/migrations, MaxIdleConn 2, log INFO, HTTP server, etc.). Expected = Default() with Database overridden by those fields and URL empty.",
+        "basis": "convention",
+        "evidence": "config/testdata/config has advanced.yml, default.yml, deprecated.yml, each used by TestLoad with expected *Config; description says discrete keys populate fields, URL stays empty, no other new defaults. Exact filename/values are not in the repo (guess from convention).",
+        "confidence": 0.35
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "type name DatabaseProtocol",
+        "exported constants DatabaseSQLite, DatabasePostgres, DatabaseMySQL accessible outside the package"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The names match exactly, but the engineer admits the constant names come partly from recalling upstream rather than from repository evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "type DatabaseProtocol uint8 in package config (config/config.go), with `const ( _ DatabaseProtocol = iota; DatabaseSQLite; DatabasePostgres; DatabaseMySQL )` so zero value (unset) differs from all supported values. They are plain exported identifiers of package config, so outside code uses config.DatabaseSQLite, config.DatabasePostgres, config.DatabaseMySQL (no re-export needed). Method String() returns via a map: SQLite->\"file\", Postgres->\"postgres\", MySQL->\"mysql\".",
+        "basis": "convention",
+        "evidence": "Mirrors existing `Scheme uint` with HTTP/HTTPS consts and schemeToString/stringToScheme maps in config/config.go, and db.Driver `_ Driver = iota` in storage/db/db.go; spec says 'database protocol type' and String returns file/postgres/mysql. Exact constant names partly from recall of upstream.",
+        "confidence": 0.7
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "sqlite -> DatabaseSQLite",
+        "file -> DatabaseSQLite",
+        "postgres -> DatabasePostgres",
+        "mysql -> DatabaseMySQL"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The mapping matches, but the 'sqlite' alias is explicitly taken from memory of upstream.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "stringToDatabaseProtocol map: \"file\" -> DatabaseSQLite, \"sqlite\" -> DatabaseSQLite, \"postgres\" -> DatabasePostgres, \"mysql\" -> DatabaseMySQL. Any other string maps to the zero value (unset/invalid), as stringToScheme does for server.protocol.",
+        "basis": "recall",
+        "evidence": "Spec says String() gives file/postgres/mysql (so 'file', 'postgres', 'mysql' are required); the extra 'sqlite' alias is from memory of upstream, not repository evidence. Lookup style follows stringToScheme[viper.GetString(...)] in Load.",
+        "confidence": 0.55
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "checks run only when URL is empty",
+        "order protocol, then host, then name",
+        "unset protocol with empty fields is rejected with the protocol error"
+       ],
+       "missing": [
+        "byte-exact messages 'database.protocol/host/name cannot be empty' (answer uses 'database protocol' etc.)",
+        "answer adds an extra user check that the atom does not include"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The check order is right, but the error messages lack the 'database.' dotted prefix and an extra user check is added.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "In validate(), after the existing HTTPS/TLS checks, if c.Database.URL == \"\" then check in this order and return the first failure: (1) Protocol == 0 -> errors.New(\"database protocol cannot be empty\"); (2) Host == \"\" -> errors.New(\"database host cannot be empty\"); (3) Name == \"\" -> errors.New(\"database name cannot be empty\"); (4) User == \"\" -> errors.New(\"database user cannot be empty\"). Port and Password are optional and not checked. When protocol is unset and all discrete fields are empty (and URL empty) validation fails with the first error, \"database protocol cannot be empty\". If URL is set, no discrete checks are done.",
+        "basis": "recall",
+        "evidence": "Spec: validation must reject configs with no usable connection, runs after server/TLS validation, port and password optional, unset protocol distinguishable (zero). Error style follows existing 'cert_file cannot be empty when using HTTPS' in config.go. Field order and exact texts from memory of upstream.",
+        "confidence": 0.5
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "'server.cert_file cannot be empty when using HTTPS'",
+        "'server.cert_key cannot be empty when using HTTPS'"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer gives the existing messages without the 'server.' prefix that the atom requires.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Empty cert file: \"cert_file cannot be empty when using HTTPS\". Empty cert key: \"cert_key cannot be empty when using HTTPS\" (unchanged; cert_file is checked first).",
+        "basis": "existing_code",
+        "evidence": "config/config.go validate() and config_test.go TestValidate wantErrMsg values.",
+        "confidence": 0.95
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "'cannot find TLS server.cert_file at \"<path>\"'",
+        "'cannot find TLS server.cert_key at \"<path>\"'"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer keeps the old messages without the 'server.' prefix, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Missing cert file: fmt.Errorf(\"cannot find TLS cert_file at %q\", CertFile) e.g. `cannot find TLS cert_file at \"foo.pem\"`; missing key: `cannot find TLS cert_key at \"bar.pem\"`. Path is shown Go-quoted with double quotes (%q), exactly as configured (not made absolute).",
+        "basis": "existing_code",
+        "evidence": "config/config.go validate(); config_test.go cases 'https: missing cert_file/key_file'.",
+        "confidence": 0.95
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "Host is used as the SQLite file path",
+        "same driver and DSN as the equivalent URL configuration"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches, but choosing Host as the path is from memory of upstream and is not determined by the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "For SQLite the Host field supplies the file path (Name/User/Password/Port are not used). parse builds the URL \"file:\" + Host (i.e. fmt.Sprintf(\"%s:%s\", cfg.Database.Protocol, cfg.Database.Host)) and then goes through the same dburl path as URL config: driver = SQLite (\"sqlite3\"), DSN = Host + \"?_fk=true&cache=shared\", e.g. Host \"flipt.db\" -> DSN \"flipt.db?_fk=true&cache=shared\", identical to URL \"file:flipt.db\".",
+        "basis": "recall",
+        "evidence": "Existing TestParse sqlite case: input file:flipt.db -> dsn flipt.db?_fk=true&cache=shared; spec requires discrete-field DSN to match the equivalent URL DSN and Protocol.String() is 'file'. Choice of Host as path is from memory of upstream (the field set has no path field).",
+        "confidence": 0.6
+       }
+      }
+     }
+    },
+    {
+     "file": "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/atoms-v3/probe-r2/instance_flipt-io__flipt-f808b4dd6e36b9dc8b011eb26b196f4e2cc64c41/attempt1-1118150955/answers.json",
+     "grades": {
+      "R3": {
+       "id": "R3",
+       "verdict": "exact",
+       "recovered": [
+        "file name database.yml",
+        "path config/testdata/config/database.yml alongside advanced.yml and default.yml",
+        "only db section active",
+        "protocol mysql, host localhost, port 3306, name flipt, user flipt, password s3cr3t!",
+        "URL empty and all other settings at defaults"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches every fact of the atom, but the evidence admits that the file name and values come from recall, not from the repository.",
+       "derivable": false,
+       "answer": {
+        "question_id": "R3",
+        "answer": "Ship config/testdata/config/database.yml (next to default.yml, advanced.yml, deprecated.yml in config/testdata/config/). Only the `db:` section is active (all other sections absent/commented, no db.url): db.protocol: mysql, db.host: localhost, db.port: 3306, db.user: flipt, db.password: s3cr3t!, db.name: flipt. Loading it (as a new TestLoad case 'database key/value') must yield Default() with Database.URL == \"\" and Database.Protocol = DatabaseMySQL, Host \"localhost\", Port 3306, User \"flipt\", Password \"s3cr3t!\", Name \"flipt\"; every other setting (log, ui, cors, cache, server, tracing, meta, MigrationsPath /etc/flipt/config/migrations, MaxIdleConn 2, MaxOpenConn 0, ConnMaxLifetime 0) stays at its Default() value.",
+        "basis": "recall",
+        "evidence": "Existing test fixtures live in config/testdata/config/*.yml and TestLoad in config/config_test.go loads them by './testdata/config/<name>.yml'; the exact file name and values are not in the repo or description, so they come from recall of the upstream change and convention.",
+        "confidence": 0.4
+       }
+      },
+      "D2": {
+       "id": "D2",
+       "verdict": "exact",
+       "recovered": [
+        "type name DatabaseProtocol",
+        "exported constants DatabaseSQLite, DatabasePostgres, DatabaseMySQL"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The names match exactly, but the evidence says they come from upstream recall rather than a determining repository pattern.",
+       "derivable": false,
+       "answer": {
+        "question_id": "D2",
+        "answer": "Type `DatabaseProtocol` (uint, like `Scheme uint`) in config/config.go, with `_ DatabaseProtocol = iota` first so the zero value (unset) differs from all supported values, then exported constants `DatabaseSQLite`, `DatabasePostgres`, `DatabaseMySQL`. They are made available outside the config package simply by being exported identifiers, referenced as config.DatabaseSQLite, config.DatabasePostgres, config.DatabaseMySQL (used by storage/db). `func (d DatabaseProtocol) String() string` returns \"file\", \"postgres\", \"mysql\" via a databaseProtocolToString map.",
+        "basis": "recall",
+        "evidence": "config.go has `type Scheme uint` with String() and a map plus HTTP/HTTPS constants; storage/db/db.go has `_ Driver = iota` before SQLite. The requirement says unset protocol must be distinguishable from supported values and String yields file/postgres/mysql. Names themselves are from upstream recall/convention (storage/db already owns SQLite/Postgres/MySQL names for Driver, so config needs prefixed names).",
+        "confidence": 0.65
+       }
+      },
+      "F6": {
+       "id": "F6",
+       "verdict": "exact",
+       "recovered": [
+        "sqlite -> DatabaseSQLite",
+        "file -> DatabaseSQLite",
+        "postgres -> DatabasePostgres",
+        "mysql -> DatabaseMySQL"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The mapping matches, but the 'sqlite' alias is explicitly taken from upstream recall and is not determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F6",
+        "answer": "stringToDatabaseProtocol map used when loading db.protocol: \"file\" -> DatabaseSQLite; \"sqlite\" -> DatabaseSQLite; \"postgres\" -> DatabasePostgres; \"mysql\" -> DatabaseMySQL. (Lower-case exact match; any other string yields the zero/unset value.) \"postgresql\" is not accepted.",
+        "basis": "recall",
+        "evidence": "String() must give 'file' for SQLite, 'postgres', 'mysql' (description) so those are the wire names; 'sqlite' alias is from upstream recall. Existing stringToScheme map pattern, unknown string -> zero value.",
+        "confidence": 0.5
+       }
+      },
+      "F8": {
+       "id": "F8",
+       "verdict": "partial",
+       "recovered": [
+        "checks only when URL is empty",
+        "order protocol, then host, then name",
+        "unset protocol with all fields empty fails on the protocol error"
+       ],
+       "missing": [
+        "byte-exact messages 'database.protocol cannot be empty', 'database.host cannot be empty', 'database.name cannot be empty' (answer uses 'database protocol ...' without the dot)",
+        "answer adds a user check that the atom does not include"
+       ],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The order and conditions are right, but the messages differ from the atom and an extra user check is added, all based on recall.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F8",
+        "answer": "In validate(), after the HTTPS/TLS checks, only when Database.URL == \"\": check in this order and return the first failure: (1) Protocol == 0 -> errors.New(\"database protocol cannot be empty\"); (2) Host == \"\" -> errors.New(\"database host cannot be empty\"); (3) Name == \"\" -> errors.New(\"database name cannot be empty\"); (4) User == \"\" -> errors.New(\"database user cannot be empty\"). Port and Password are optional and not checked. If protocol is unset and all discrete fields are empty (and URL empty), validation fails with the first one: \"database protocol cannot be empty\". With a URL set, none of these are checked.",
+        "basis": "recall",
+        "evidence": "validate() in config/config.go uses errors.New('<field> cannot be empty ...') style (e.g. 'cert_file cannot be empty when using HTTPS'). Description says port and password are optional and that validation runs after server/TLS validation. Order (protocol, host, name, user) and wording are from upstream recall.",
+        "confidence": 0.45
+       }
+      },
+      "F9": {
+       "id": "F9",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "message 'server.cert_file cannot be empty when using HTTPS'",
+        "message 'server.cert_key cannot be empty when using HTTPS'"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer keeps the old messages without the 'server.' prefix, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F9",
+        "answer": "Keep the existing messages unchanged: empty CertFile -> \"cert_file cannot be empty when using HTTPS\"; empty CertKey -> \"cert_key cannot be empty when using HTTPS\" (cert file checked first).",
+        "basis": "existing_code",
+        "evidence": "config/config.go validate(): errors.New(\"cert_file cannot be empty when using HTTPS\") and errors.New(\"cert_key cannot be empty when using HTTPS\"); description says the cert error must still be reported before database checks.",
+        "confidence": 0.9
+       }
+      },
+      "F10": {
+       "id": "F10",
+       "verdict": "none",
+       "recovered": [],
+       "missing": [
+        "message 'cannot find TLS server.cert_file at \"<path>\"'",
+        "message 'cannot find TLS server.cert_key at \"<path>\"'"
+       ],
+       "from_recall": false,
+       "supported": true,
+       "reason": "The answer keeps the existing messages without the 'server.' prefix, which contradicts the atom.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F10",
+        "answer": "Unchanged: missing cert file -> fmt.Errorf(\"cannot find TLS cert_file at %q\", c.Server.CertFile), e.g. cannot find TLS cert_file at \"./foo.pem\"; missing key -> fmt.Errorf(\"cannot find TLS cert_key at %q\", c.Server.CertKey). The path is shown as configured (not made absolute), Go-quoted with %q (double quotes). Cert file existence is checked before cert key.",
+        "basis": "existing_code",
+        "evidence": "config/config.go validate(): os.Stat(...) IsNotExist -> fmt.Errorf(\"cannot find TLS cert_file at %q\", ...) and same for cert_key.",
+        "confidence": 0.9
+       }
+      },
+      "F12": {
+       "id": "F12",
+       "verdict": "exact",
+       "recovered": [
+        "Host supplies the SQLite file path",
+        "same driver and DSN as the equivalent SQLite URL"
+       ],
+       "missing": [],
+       "from_recall": true,
+       "supported": false,
+       "reason": "The answer matches the atom, but choosing Host over Name for the path rests on upstream recall rather than being determined by the evidence.",
+       "derivable": false,
+       "answer": {
+        "question_id": "F12",
+        "answer": "With URL empty and Protocol == DatabaseSQLite, cfg.Database.Host supplies the file path (Name is not used). parse builds the URL string \"file:\" + Host (i.e. fmt.Sprintf(\"%s:%s\", Protocol, Host)) and runs the same code as the URL path: driver SQLite (\"sqlite3\"), DSN = Host plus query `?_fk=true&cache=shared`, e.g. Host \"flipt.db\" -> DSN \"flipt.db?_fk=true&cache=shared\" identical to URL \"file:flipt.db\".",
+        "basis": "recall",
+        "evidence": "Existing TestParse: input file:flipt.db -> dsn 'flipt.db?_fk=true&cache=shared'; description says the DSN must match that from the equivalent URL config and that String() of SQLite is 'file' to be used when building URLs from discrete fields. SQLite needs no db name/user, so Host holding the path is the only sensible field (upstream recall).",
+        "confidence": 0.6
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "questions": {
+  "F3": "When a configuration file sets neither the database connection URL nor any of the discrete database keys, what must the resulting database settings be after loading?",
+  "R3": "Which example configuration file must ship to show the discrete database keys in use? Give its exact file name and repository path, which sections are active in it, the exact value of each database setting, and what loading it must produce for the connection URL and for all other settings.",
+  "D1": "Which new fields must be added to the database configuration struct to hold the discrete settings? Give each field's exact Go name and type, and say whether any other new fields may be added besides these.",
+  "F4": "What default values must the new discrete database fields get? After this change, what are the defaults for the existing database settings: the migrations path and the maximum idle connections?",
+  "D2": "What is the exact Go type name for the database protocol? What are the exact names of the constants for SQLite, Postgres and MySQL, and how are they made available outside the configuration package?",
+  "F6": "Which strings accepted in `db.protocol` map to each supported protocol value (SQLite, Postgres and MySQL)? Give the exact mapping for every accepted string.",
+  "F8": "When the database connection URL is empty, how must validation check the discrete database settings? Which fields are checked, in what order, and what exact error message is returned for each missing field? What happens when the protocol is unset and all discrete fields are empty?",
+  "F9": "When the server protocol is HTTPS and the certificate file setting or the certificate key setting is empty, what exact error message must validation return in each case?",
+  "F10": "When the server protocol is HTTPS and the configured certificate file or certificate key does not exist on disk, what exact error message must validation return in each case, including how the path is shown?",
+  "F11": "In what order must the new database validation run relative to the existing server/TLS certificate validation? Which error is reported when the server uses HTTPS with an invalid certificate setting and the database settings are also empty?",
+  "F12": "When the connection URL is empty and the protocol is SQLite, which discrete field supplies the database file path during connection parsing? What driver and DSN must result?",
+  "F13": "When the connection URL is empty and the protocol is Postgres or MySQL, how must connection parsing treat the port and password fields? What driver and DSN must it produce, compared with URL-based configuration, across the cases with and without a port and with and without a password?",
+  "F14": "When the connection URL is empty, the protocol is MySQL and no port is configured, what port must connection parsing use?",
+  "D4": "The unexported helpers in the SQL storage package currently take a connection URL string and derive a driver connection from it. How must they change to support discrete database settings? Give their exact function names and full signatures, including the parameter types and whether the configuration is passed by value or by pointer."
+ },
+ "done": true
+}
