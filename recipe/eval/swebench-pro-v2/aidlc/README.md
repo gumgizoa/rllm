@@ -4,7 +4,7 @@ AI-DLC workflow를 따르는 coding agent(openhands-sdk)를 SWE-bench Pro V2의 
 
 - **C1**: 원래 spec, workflow 없음(일반 OpenHands).
 - **C2**: 원래 spec, AI-DLC workflow와 user-simulator.
-- **C6-L2**: 일부 정보(hidden atom)를 지운 spec, AI-DLC workflow와 user-simulator, 마지막에 UAT(숨은 테스트, 실패하면 L2 피드백).
+- **C6-L2**: 일부 정보(hidden atom)를 지운 spec, AI-DLC workflow와 user-simulator, 마지막에 UAT(숨은 테스트, 실패하면 L2 피드백). 최종 실행은 atoms-v2를 썼다. 저장소로 알아낼 수 없는 정보만 감춘 atoms-v3(106개 태스크)를 다음 실행에 쓴다.
 
 최종 실행 결과(2026-11-17): C1 94.8%, C2 80.0%, C6-L2 72.6%. AI-DLC 조건의 실패는 거의 모두 context 초과다. 자세한 내용은 `docs/results.md`.
 
@@ -27,12 +27,13 @@ AI-DLC workflow를 따르는 coding agent(openhands-sdk)를 SWE-bench Pro V2의 
 | `common.py` | 공용 경로와 로딩(태스크, HF 메타데이터, 조건별 판정 로그, `.env`) |
 | `feature_prefilter.py`, `feature_judge.py`, `judge_prompt.py` | subset 선정 1단계(새 컴포넌트 비율), 2단계(LLM 의도 분류) |
 | `subset-ids-feat.txt` | subset 135개 id |
-| `build_atoms.py` | spec 불완전화(atom 추출, 라벨, hidden 선택, agent spec 작성, 검증) |
+| `build_atoms.py` | spec 불완전화 atoms-v2(atom 추출, 라벨, hidden 선택, agent spec 작성, 검증). 결과 `out/atoms/` |
+| `build_atoms_v3.py` | hidden atom 재구성 atoms-v3: 태스크 컨테이너에서 Sonnet이 저장소를 보고 답할 수 있는지 probe, C6용 atom 작성. 결과 `out/atoms-v3/` |
 | `aidlc-swe-rules/` | agent가 따르는 AI-DLC SWE 규칙 |
 | `aidlc_exp/` | rLLM harness, sandbox runner, Gate Router, question file, user-simulator, UAT runner, 모델 proxy |
-| `config/` | 조건별 agent kwargs |
+| `config/` | 조건별 agent kwargs(`aidlc-c6-v3.yaml`은 atoms-v3를 쓰는 C6), atom probe(`atom-probe.yaml`), Claude용 LiteLLM proxy와 sampling |
 | `run_condition.sh`, `run_full.sh` | 조건 하나 / 세 조건 실행 |
-| `analyze.py`, `posthoc_overflow.py`, `context_breakdown.py`, `triage_failures.py`, `audit_simulator.py`, `atom_audit.py` | 집계와 사후 분석 |
+| `analyze.py`, `posthoc_overflow.py`, `context_breakdown.py`, `triage_failures.py`, `audit_simulator.py`, `atom_audit.py` | 집계와 사후 분석. rollout마다 `summary.json`의 `atoms_dir`로 그 rollout이 쓴 atom을 읽는다 |
 | `out/` | 산출물. subset 판정(`*.jsonl`), atom(`atoms/`), 실행별 요약(`runs/<run>/`). rollout 원본은 git에 넣지 않는다 |
 | `.env`, `.cache/` | Claude API key, HF 메타데이터와 저장소 clone (git 제외) |
 

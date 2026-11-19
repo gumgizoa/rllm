@@ -30,7 +30,7 @@ import re
 import tarfile
 from pathlib import Path
 
-from common import ATOMS_DIR, RUNS_DIR, condition_verdicts, load_env_file, read_jsonl
+from common import RUNS_DIR, condition_verdicts, load_env_file, read_jsonl, rollout_atoms_dir
 
 JUDGE_MODEL = "claude-opus-5-5"
 CAUSES = ["workflow_defect", "gate_router_defect", "simulator_defect", "hidden_spec_defect", "budget", "natural_model_failure"]
@@ -102,7 +102,7 @@ def dossier(roll: Path, iid: str, cond: str) -> str:
         f"gates approved: {s.get('approved')}; premature finishes: {s.get('premature_finishes')}; skipped gates: {s.get('skipped_gates')}",
         "routing: " + "; ".join(route_line(r) for r in routes)[:3000],
     ]
-    atoms = json.loads((ATOMS_DIR / iid / "atoms.json").read_text())["atoms"]
+    atoms = json.loads((rollout_atoms_dir(roll) / iid / "atoms.json").read_text())["atoms"]
     if cond.startswith("c6"):
         disclosed = {a for r in led for a in r.get("hidden_atom_ids") or []}
         hidden = [a for a in atoms if a["visibility"] == "hidden"]

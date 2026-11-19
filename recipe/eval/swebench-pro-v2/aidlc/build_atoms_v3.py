@@ -12,8 +12,8 @@ openhands-sdk through rLLM, in the task's own container at the base commit, no n
 the spec without the candidate atoms and one question per candidate, explores the repository and
 answers. An atom whose content it recovers exactly is derivable and stays visible; the rest are the
 hidden atoms. Because restoring the derivable atoms adds information, the remaining ones are probed
-again with that spec, until no further atom is recovered (a fixed point, at most MAX_ROUNDS rounds; the final probe spec is the
-agent spec C6 would get).
+again with that spec, until no further atom is recovered (a fixed point, at most MAX_ROUNDS rounds);
+the hidden atoms are then underivable from the last probe spec, which becomes C6's agent spec.
 
 Atoms, stage labels and test coupling come from atoms-v2 (``out/atoms/<id>/atoms.json``). Candidates:
 test-coupled, not the core purpose, not a harness instruction, not inferable from the other atoms.
@@ -39,7 +39,18 @@ Steps, per round r (output ``out/atoms-v3/<id>/``):
                       identifiers (reworded to neutral references, checked for preserved content).
   status              per task: candidates, derivable, hidden, rounds.
 
-    uv run --script recipe/eval/swebench-pro-v2/aidlc/build_atoms_v3.py prepare --round 1 --only <ids>
+Run (from the rllm repo root; A=recipe/eval/swebench-pro-v2/aidlc):
+
+    set -a; . $A/.env; set +a
+    (cd $A && nohup /workspace/rllm/.venv/bin/litellm --config config/litellm-claude.yaml \
+        --host 127.0.0.1 --port 18100 > out/logs/litellm.log 2>&1 &)
+    uv run --script $A/build_atoms_v3.py prepare --round 1      # prints the probe command for the round
+    <probe command>                                             # 2 samples per task, e.g. concurrency 16
+    uv run --script $A/build_atoms_v3.py grade --round 1
+    ... prepare / probe / grade --round 2, 3, ... until status shows every task done
+    uv run --script $A/build_atoms_v3.py finalize
+
+Every step is resumable per task. The 2026-11-18 run is documented in docs/results.md 2.8.
 """
 
 from __future__ import annotations

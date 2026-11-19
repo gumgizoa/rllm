@@ -29,7 +29,7 @@ import tarfile
 from collections import Counter
 from pathlib import Path
 
-from common import ATOMS_DIR, RUNS_DIR, condition_verdicts, read_jsonl
+from common import ATOMS_DIR, RUNS_DIR, condition_verdicts, read_jsonl, rollout_atoms_dir
 
 GATES = ["G1", "G3", "G4", "G5", "G6", "G7", "G8", "G9"]
 STAGES = ("requirements", "application_design", "functional_design")
@@ -160,7 +160,7 @@ def load_condition(cond_dir: Path) -> list[dict]:
             row["compliance_items"] = compliance(roll, s, events)
             row["compliance"] = st.mean(row["compliance_items"].values())
         if s["condition"] == "c6":
-            row["recovery"] = recovery(s["instance_id"], ledger, Path(s["atoms_dir"]) if s.get("atoms_dir") else ATOMS_DIR)
+            row["recovery"] = recovery(s["instance_id"], ledger, rollout_atoms_dir(roll))
             row["uat"] = [u["passed"] for u in s.get("uat_rounds") or []]
         rows.append(row)
     return rows

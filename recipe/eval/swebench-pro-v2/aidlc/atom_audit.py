@@ -30,7 +30,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from common import ATOMS_DIR, RUNS_DIR, condition_verdicts, load_env_file, task_dir
+from common import RUNS_DIR, condition_verdicts, load_env_file, rollout_atoms_dir, task_dir
 
 JUDGE_MODEL = "claude-opus-5-5"
 PATCH_CHARS = 40000
@@ -171,7 +171,8 @@ def cut(text: str, n: int) -> str:
 
 
 def dossier(att: Path, iid: str) -> tuple[dict, list[dict]]:
-    atoms = json.loads((ATOMS_DIR / iid / "atoms.json").read_text())["atoms"]
+    adir = rollout_atoms_dir(att) / iid
+    atoms = json.loads((adir / "atoms.json").read_text())["atoms"]
     hidden = [a for a in atoms if a["visibility"] == "hidden"]
     ledger = [json.loads(line) for line in open(att / "ledger.jsonl")]
     delivered, answers = {}, []
@@ -202,7 +203,7 @@ def dossier(att: Path, iid: str) -> tuple[dict, list[dict]]:
     uat = "\n\n".join(t for ch, t in segs if ch == "uat")
     up = task_dir(iid)
     final = (att / "final.patch").read_text(errors="replace") if (att / "final.patch").exists() else ""
-    spec = (ATOMS_DIR / iid / "agent_spec.md").read_text()
+    spec = (adir / "agent_spec.md").read_text()
     atoms_txt = "\n".join(f"- {a['id']} [{a['stage']}]: {a['text']}\n  (test coupling noted at build time: {a.get('coupling_evidence', '')})" for a in hidden)
     fields = {
         "agent_spec": spec,
@@ -234,7 +235,7 @@ def main() -> None:
         iid = s["instance_id"]
         if s["termination"] == "context_exceeded" or not (verdict.get(iid) or a.all):
             continue
-        if not any(x["visibility"] == "hidden" for x in json.loads((ATOMS_DIR / iid / "atoms.json").read_text())["atoms"]):
+        if not any(x["visibility"] == "hidden" for x in json.loads((rollout_atoms_dir(Path(summ).parent) / iid / "atoms.json").read_text())["atoms"]):
             continue
         jobs.append((Path(summ).parent, iid, bool(verdict.get(iid))))
     jobs = jobs[: a.limit] if a.limit else jobs

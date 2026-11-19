@@ -288,3 +288,24 @@
 - 공용 함수(`.env` 읽기, 조건별 판정 로그 읽기, 경로)를 `common.py`로 모았다. 스크립트마다 따로 있던 사본을 지웠다.
 - flipt-cd2f3 upstream 보고용 재실행(`out/claude-check`, `out/runs/claude-check-flipt`, `out/runs/pr132-check`)은 실험 산출물이 아니라서 `/workspace/contrib/replay/runs/`로 옮겼다.
 - rollout 원본(`out/runs/<run>/<label>/`)은 디스크에만 두고 git에서 뺐다. 실행별 요약과 조건별 판정 로그는 git에 넣었다.
+
+## hidden atom 재구성 atoms-v3 (2026-11-18 - 19)
+
+방식과 결과는 `results.md` 2.8절. 진행 기록:
+
+- 시범 1(NodeBB, ansible, flipt, navidrome)에서 고친 것:
+  - LiteLLM이 마지막 message(tool 결과)에 cache_control을 넣어 API가 거부했다. system 지점과 Anthropic 자동 caching으로 바꿨다.
+  - 질문이 답의 모양을 흘렸다("(nil)" 등). 후보 값, 예시, 예/아니오 형태를 금지했다.
+  - Sonnet이 upstream 코드를 기억해 답했다(navidrome의 기본 키 문자열 등). 기억 규칙과 recall 표시를 넣었다. 자기 표시가 일관되지 않아(ansible D1이 회차에 따라 visible_spec으로 표시됨) 채점자가 근거가 답을 정하는지(supported)를 따로 판정하게 했다.
+  - 같은 질문도 시도마다 답이 달랐다(flipt F5). 회차마다 2회 시도하고 하나라도 맞히면 인정한다.
+  - 답 파일이 저장되지 않았다(heredoc 명령과 finish를 한 응답에서 호출). 파일 편집 도구로 쓰게 하고, 없으면 harness가 다시 요청한다.
+- 시범 2(element-web, openlibrary, teleport, qutebrowser, vuls, webclients)는 새 문제 없이 통과했다(prompt 고정, 커밋 `15b7f3a7`).
+- 전체 회차 1 뒤: 자기 표시 recall 때문에 감춤이 된 364개 중 관례로 정해지는 것이 많아, 자기 표시는 무시하고 근거만으로 판정하도록 바꿨다(`d42e3935`). 실행 중이던 회차 2를 멈추고 회차 1부터 다시 채점했다. 멈춘 회차 2의 sandbox 16개는 권한 문제로 사용자가 지웠다.
+- 실수: 멈춘 회차 2의 rollout을 옮길 때 시각 패턴을 잘못 골라 새 회차 2의 rollout 10개까지 옮겨 실패시켰다. 그 10회를 다시 돌렸다.
+- 버그: 남은 atom이 spec 재작성 뒤에도 spec에 남아 감춤이 비는 태스크를 끝내지 않고 질문 없는 probe를 돌렸다(vuls-7eb77). 바로 끝내도록 고쳤다. 회차 3에서도 atom을 더 알아낸 6개 태스크를 위해 최대 회차를 5로 늘렸다.
+- `finalize` 시험에서: 다른 atom의 이름을 모두 중립 표현으로 바꾸니 atom 자신의 문자열(flipt F2의 오류 문구)과 위치(ansible D4)가 깨졌다. 단순 참조만 바꾸고 자기 내용에 포함된 이름은 의존 관계로 기록하게 했다. derivable 대조군의 이름은 바꾸지 않는다.
+
+## 결과물 정리 (2026-11-19)
+
+- 지웠다: 어떤 `state.json`도 참조하지 않는 probe rollout. recall 규칙 이전의 시범 1, 옛 채점 기준으로 돌린 시범 회차 2, 멈춘 회차 2.
+- 분석 스크립트(`analyze.py`, `triage_failures.py`, `audit_simulator.py`, `atom_audit.py`)는 rollout의 `summary.json`에 기록된 `atoms_dir`에서 atom을 읽는다(`common.rollout_atoms_dir`). 기록이 없는 옛 rollout은 atoms-v2.

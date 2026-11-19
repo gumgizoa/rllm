@@ -157,6 +157,16 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
     tmp.replace(path)
 
 
+def rollout_atoms_dir(rollout: Path) -> Path:
+    """Atoms directory a rollout used: summary.json names it (atoms-v3 runs on); older rollouts used atoms-v2."""
+    path = rollout / "summary.json"
+    if path.is_file():
+        value = json.loads(path.read_text()).get("atoms_dir")
+        if value:
+            return Path(value)
+    return ATOMS_DIR
+
+
 def load_env_file(path: Path = HERE / ".env") -> None:
     """Export KEY=VALUE lines of ``path`` (the Claude API key) unless the variable is already set."""
     if not path.is_file():

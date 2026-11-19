@@ -10,7 +10,7 @@
 | --- | --- |
 | `build_atoms.py` | spec 불완전화 파이프라인(설계 5장). 출력: `out/atoms/<id>/` |
 | `aidlc-swe-rules/` | AI-DLC SWE 규칙(v1.0.1을 수정). 변경 목록: `aidlc-swe-rules/CHANGES-FROM-V1.md` |
-| `aidlc_exp/harness.py` | rLLM harness. `openhands-sdk` harness를 상속하고 `run()`만 바꾼다(orchestrator) |
+| `aidlc_exp/harness.py` | rLLM harness. `openhands-sdk` harness를 상속하고 `run()`만 바꾼다(orchestrator). 조건 c1, c2, c6, probe(atoms-v3용, 읽기 전용 한 턴). c2/c6의 atom은 `atoms_dir`(기본 `out/atoms` = atoms-v2) |
 | `aidlc_exp/runner.py` | sandbox 안에서 대화를 턴 단위로 돌리는 runner. 턴이 끝날 때마다 host의 답을 기다린다 |
 | `aidlc_exp/router.py` | Gate Router(설계 7장 규칙 1~7) |
 | `aidlc_exp/qfile.py` | question file 파싱, 형식 검사, 답 쓰기 |
