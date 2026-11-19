@@ -1,0 +1,29 @@
+## Title: Chat privacy lacks explicit control over who can start a chat
+
+
+### Description
+Currently, there is no explicit way to define which accounts are allowed or blocked from starting a chat with a recipient, so controlling incoming chats relies on indirect settings and is hard to manage. An account should be able to keep an explicit allow list and deny list of senders, and these lists should be honored when `Messaging.canMessageUser` decides whether a sender may start a chat with a recipient, while administrators and moderators should still be able to reach any recipient.
+
+## Requirements
+- An account should be able to keep an allow list holding the identifiers of the accounts it permits to start a chat with it.
+
+- A deny list should be available to hold the identifiers of the accounts blocked from starting a chat with the recipient.
+
+- When `Messaging.canMessageUser` is consulted and both the allow list and the deny list are empty, a sender should be allowed to start the chat with the recipient.
+
+- Whenever the recipient keeps a non-empty allow list and the sender is not among its identifiers, the attempt should be refused with `[[error:chat-restricted]]`.
+
+- Presence of the sender in the recipient's deny list should refuse the attempt with `[[error:chat-restricted]]`, and this denial should take precedence so a sender listed on both ends up blocked.
+
+- Administrators and moderators should be treated as privileged senders that bypass these allow/deny restrictions entirely, so `Messaging.canMessageUser` always permits them to start a chat with the recipient.
+
+- Both lists are user settings persisted in `user:<uid>:settings` as JSON-encoded arrays (e.g. `User.setSetting(uid, <allow list setting name>, JSON.stringify([uid]))`) and exposed by `user.getSettings` as arrays of string uids.
+
+- "Moderator" includes category moderators: a sender for whom `user.isModeratorOfAnyCategory(uid)` is true (as well as admins and global moderators via `user.isAdminOrGlobalMod`) must bypass the allow/deny lists.
+
+- Do not remove or rename any existing `en-GB` language key (for example `restrict-chat` in `user.json` and `chat-restricted` in `error.json`); only add keys.
+
+- `user.saveSettings`/the `updateSettings` socket handler must tolerate a payload that omits the allow list and deny list settings (treat them as unchanged or empty) and must not throw.
+
+## New Interfaces
+No new interfaces are introduced.

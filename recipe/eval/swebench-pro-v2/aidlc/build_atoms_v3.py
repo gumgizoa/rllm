@@ -31,6 +31,12 @@ Steps, per round r (output ``out/atoms-v3/<id>/``):
                       evidence determines it (supported). An atom that any sample recovers exactly with
                       supporting evidence is derivable; an exact answer the evidence does not determine
                       (memory or luck) is not. Updates ``state.json``.
+  finalize            the C6 atoms of every task with a hidden atom (tasks without one are excluded):
+                      ``atoms.json`` (visibility, hidden_kind hidden / partial / derivable),
+                      ``agent_spec.md``, ``original_spec.md`` next to ``state.json``. hidden and partial
+                      atoms are the probe's; derivable is a control: DERIVABLE_RATE of the atoms-v2 hidden
+                      atoms that round 1 recovered. No atom text keeps another hidden atom's own
+                      identifiers (reworded to neutral references, checked for preserved content).
   status              per task: candidates, derivable, hidden, rounds.
 
     uv run --script recipe/eval/swebench-pro-v2/aidlc/build_atoms_v3.py prepare --round 1 --only <ids>
@@ -42,7 +48,9 @@ import argparse
 import asyncio
 import glob
 import json
+import math
 import os
+import random
 import sys
 from pathlib import Path
 
@@ -55,6 +63,7 @@ from common import ATOMS_DIR, HERE, OUT_DIR, RUNS_DIR, load_env_file, read_ids  
 V3_DIR = OUT_DIR / "atoms-v3"
 MAX_ROUNDS = 5
 SAMPLES = 2  # probe rollouts per task and round; an atom any of them recovers is derivable
+DERIVABLE_RATE = 0.3  # finalize: share of the atoms-v2 hidden atoms that round 1 found derivable, hidden as a control
 
 QUESTION_SYSTEM = (
     COMMON_DEFS
@@ -210,6 +219,70 @@ GRADE_SCHEMA = {
         }
     },
     "required": ["grades"],
+    "additionalProperties": False,
+}
+
+
+REFERENCE_SYSTEM = (
+    COMMON_DEFS
+    + """
+# Your job
+
+The atoms below are given to a user-simulator, which discloses a HIDDEN atom only when the engineer asks
+about it, quoting its text (identifiers and strings verbatim). Some atom texts contain the own
+identifiers or exact strings of ANOTHER hidden atom, so disclosing one atom (or a visible atom) would
+also reveal the other hidden atom without the engineer asking for it.
+
+For every atom listed under <atoms_to_reword>, decide for each listed foreign identifier:
+- reword: the identifier only REFERS to the other atom's thing (e.g. "raises `AnsibleRequiredOptionError`"
+  in a rule about when to fail). Replace it with a neutral description that names the thing without
+  giving it away ("raises the new exception class for missing required options").
+- keep: the identifier is part of this atom's OWN content, so removing it would lose this atom's
+  information: inside an exact string, message or value this atom specifies (an error message that quotes
+  a config key), or this atom's own location, type or signature that happens to coincide with the other
+  atom's (both are "available from `ansible.config.manager`"). Keep it verbatim and list it under kept.
+Return the new text (unchanged if everything is kept) and the kept identifiers. Do not add information;
+do not drop any of the atom's own facts.
+"""
+)
+
+REFERENCE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "rewrites": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"id": {"type": "string"}, "text": {"type": "string"}, "kept": {"type": "array", "items": {"type": "string"}}},
+                "required": ["id", "text", "kept"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["rewrites"],
+    "additionalProperties": False,
+}
+
+PRESERVE_SYSTEM = """\
+For each item, compare the ORIGINAL atom text with the REWORDED one. The rewording was allowed to replace
+the listed foreign identifiers with neutral descriptions and nothing else. Decide whether the reworded
+text still states all the other information of the original (same identifiers, values, strings, rules).
+"""
+
+PRESERVE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "results": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {"id": {"type": "string"}, "preserved": {"type": "boolean"}, "lost": {"type": "string"}},
+                "required": ["id", "preserved", "lost"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["results"],
     "additionalProperties": False,
 }
 
@@ -394,6 +467,131 @@ async def grade_one(iid: str, rnd: int, run: str, client, min_samples: int) -> s
     return f"derived {len(derived)}/{len(hidden)} ({len(samples)} samples)"
 
 
+def hidden_kind(state: dict, h: str) -> str:
+    """hidden: no probe sample recovered it with evidence; partial: the best sample recovered part of it."""
+    last = [r for r in state["rounds"] if h in r["probed"]][-1]
+    return "partial" if any(smp["grades"][h]["verdict"] == "partial" for smp in last["samples"]) else "hidden"
+
+
+def foreign_refs(atoms: list[dict], hidden: set[str]) -> dict[str, dict[str, list[str]]]:
+    """atom id -> {hidden atom id: its own identifiers that this atom's text contains}."""
+    out: dict[str, dict[str, list[str]]] = {}
+    for a in atoms:
+        for h in hidden - {a["id"]}:
+            hb = next(x for x in atoms if x["id"] == h)
+            if hits := identifier_hits(hb, a["text"]):
+                out.setdefault(a["id"], {})[h] = hits
+    return out
+
+
+async def finalize_one(iid: str, client) -> str:
+    """C6 atoms for one task: hidden (and partial) atoms of the probe, plus a derivable control share."""
+    state = load_state(iid)
+    out = V3_DIR / iid
+    if not state.get("done"):
+        raise RuntimeError(f"{iid}: probing is not finished")
+    if not state["hidden"]:
+        return "excluded (no hidden atom)"
+    if (out / "atoms.json").is_file():
+        return "exists"
+    spec, atoms = v2_atoms(iid)
+    v2 = {a["id"]: a for a in json.loads((ATOMS_DIR / iid / "atoms.json").read_text())["atoms"]}
+    logger = Logger(out / "log-finalize.jsonl")
+    kinds = {h: hidden_kind(state, h) for h in state["hidden"]}
+    # derivable control: atoms-v2 hidden atoms that round 1 recovered with all candidates removed, so they
+    # stay derivable whatever else is hidden; the probes need no re-run
+    pool = sorted(h for h in state["rounds"][0]["derived"] if v2.get(h, {}).get("selected_hidden"))
+    k = math.floor(DERIVABLE_RATE * len(pool) + 0.5)
+    derivable = sorted(random.Random(f"atoms-v3:{iid}").sample(pool, k)) if k else []
+    last = max(r["round"] for r in state["rounds"])
+    final_spec = (V3_DIR / f"round{last}" / iid / "probe_spec.md").read_text()
+    leaked: list[str] = []
+    if derivable:
+        # minimal-edit removal of the derivable atoms from the last probe spec (which already lacks the hidden ones)
+        rest = [a for a in atoms if a["id"] not in state["hidden"]]
+        final_spec, leaked = await probe_spec(client, final_spec, rest, derivable, logger, "finalize")
+        derivable = [d for d in derivable if d not in leaked]
+        by = {a["id"]: a for a in atoms}
+        back = [h for h in state["hidden"] if identifier_hits(by[h], final_spec)]
+        if back:
+            raise RuntimeError(f"{iid}: the rewrite brought back hidden identifiers of {back}")
+    for d in derivable:
+        kinds[d] = "derivable"
+    hidden = set(kinds)
+    # neutral references: no atom text may carry the own identifiers of another hidden or partial atom, except
+    # where they are part of the atom's own content (kept, recorded as a dependency). Derivable atoms are a
+    # control whose content the repository gives anyway; references to them stay.
+    protected = {h for h, x in kinds.items() if x != "derivable"}
+    texts = {a["id"]: a["text"] for a in atoms}
+    kept: dict[str, set[str]] = {}
+
+    def open_refs(trial: list[dict]) -> dict[str, dict[str, list[str]]]:
+        out = {}
+        for i, r in foreign_refs(trial, protected).items():
+            r = {h: [x for x in ids if x not in kept.get(i, set())] for h, ids in r.items()}
+            r = {h: ids for h, ids in r.items() if ids}
+            if r:
+                out[i] = r
+        return out
+
+    refs = open_refs(atoms)
+    feedback = ""
+    for attempt in range(3):
+        if not refs:
+            break
+        todo = [{"id": i, "text": texts[i], "foreign_hidden": [{"atom": h, "identifiers": ids} for h, ids in r.items()]} for i, r in refs.items()]
+        got = await claude_json(
+            client,
+            REFERENCE_SYSTEM,
+            f"<atoms_to_reword>\n{json.dumps(todo, ensure_ascii=False, indent=1)}\n</atoms_to_reword>{feedback}",
+            REFERENCE_SCHEMA,
+            f"references{attempt}",
+            logger,
+        )
+        new = {x["id"]: x["text"].strip() for x in got["rewrites"] if x["id"] in refs}
+        for x in got["rewrites"]:
+            if x["id"] in refs:
+                allowed = {i for ids in refs[x["id"]].values() for i in ids}
+                kept.setdefault(x["id"], set()).update(k for k in x["kept"] if k in allowed)
+        items = [{"id": i, "original": texts[i], "reworded": new[i], "replaced": sorted({x for ids in refs[i].values() for x in ids})} for i in new]
+        pres = await claude_json(client, PRESERVE_SYSTEM, json.dumps(items, ensure_ascii=False, indent=1), PRESERVE_SCHEMA, f"preserve{attempt}", logger)
+        ok = {r["id"] for r in pres["results"] if r["preserved"]}
+        lost = {r["id"]: r["lost"] for r in pres["results"] if not r["preserved"]}
+        for i in ok:
+            texts[i] = new[i]
+        trial = [{**a, "text": texts[a["id"]]} for a in atoms]
+        refs = open_refs(trial)
+        problems = [f"{i}: still contains {r}" for i, r in refs.items()] + [f"{i}: lost its own information: {m}" for i, m in lost.items()]
+        feedback = "\n\n<previous_attempt_problems>\n" + "\n".join(problems) + "\n</previous_attempt_problems>" if problems else ""
+    final_atoms = []
+    for a in atoms:
+        row = {**{k: v for k, v in a.items() if k != "text"}, "text": texts[a["id"]]}
+        if texts[a["id"]] != a["text"]:
+            row["original_text"] = a["text"]
+        row["visibility"] = "hidden" if a["id"] in hidden else "visible"
+        row["selected_hidden"] = a["id"] in hidden
+        if a["id"] in hidden:
+            row["hidden_kind"] = kinds[a["id"]]
+        final_atoms.append(row)
+    summary = {
+        "instance_id": iid,
+        "pipeline_version": "atoms-v3",
+        "hidden": sorted(hidden),
+        "by_kind": {kind: sorted(h for h, x in kinds.items() if x == kind) for kind in ("hidden", "partial", "derivable")},
+        "derivable_pool": pool,
+        "derivable_leaked_in_spec": leaked,
+        "unresolved_references": refs,
+        # disclosing the key atom also reveals these identifiers of the listed hidden atoms (counted as identifier leaks)
+        "dependencies": {i: {h: ids for h, ids in r.items()} for i, r in foreign_refs([{**a, "text": texts[a["id"]]} for a in atoms], protected).items()},
+        "rounds": last,
+    }
+    (out / "original_spec.md").write_text(spec, encoding="utf-8")
+    (out / "agent_spec.md").write_text(final_spec, encoding="utf-8")
+    (out / "atoms.json").write_text(json.dumps({"summary": summary, "atoms": final_atoms}, ensure_ascii=False, indent=1), encoding="utf-8")
+    n = summary["by_kind"]
+    return f"hidden {len(n['hidden'])}, partial {len(n['partial'])}, derivable {len(n['derivable'])}, unresolved refs {len(refs)}"
+
+
 def probe_cmd(rnd: int, run: str, iids: list[str], conc: int) -> str:
     idx = dataset_index()
     indices = ",".join(str(idx[i]) for i in sorted(iids, key=idx.get))
@@ -430,6 +628,8 @@ async def main_async(a) -> None:
         async with sem:
             if a.cmd == "prepare":
                 return await prepare_one(iid, a.round, client)
+            if a.cmd == "finalize":
+                return await finalize_one(iid, client)
             return await grade_one(iid, a.round, a.run, client, a.samples)
 
     results = await asyncio.gather(*(one(i) for i in ids), return_exceptions=True)
@@ -444,7 +644,7 @@ async def main_async(a) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("cmd", choices=["prepare", "grade", "status"])
+    p.add_argument("cmd", choices=["prepare", "grade", "finalize", "status"])
     p.add_argument("--round", type=int, default=1)
     p.add_argument("--run", default="atoms-v3", help="run name of the probe rollouts (out/runs/<run>/probe-r<round>/)")
     p.add_argument("--ids", default=str(HERE / "subset-ids-feat.txt"))

@@ -1,0 +1,19 @@
+## Title: Uploaded files remain on disk after their post is purged
+
+### Description
+Currently when a post is purged, its referenced uploads are left behind on disk as orphaned
+content that stays inaccessible to users yet keeps consuming storage indefinitely since nothing
+removes the items that are no longer associated with any remaining post and no automatic cleanup
+takes place during the purge.
+
+## Requirements
+- When a post is purged, its associated uploads should be removed from disk so orphaned content no longer lingers and keeps consuming storage.
+
+- Administrators should be able to enable a setting so that uploads stay on disk even after the post that referenced them is purged.
+
+- An upload still referenced by another post should remain on disk when one of the posts using it is purged.
+
+- The upload deletion entry point should accept either a single upload path (string) or several upload paths (array), and should remove the provided uploads from disk whether or not they are still referenced elsewhere.
+
+## New Interfaces
+- Description: Deletes upload files from disk. Accepts a string or array of file paths and deletes them.

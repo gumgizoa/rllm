@@ -1,0 +1,366 @@
+{
+ "summary": {
+  "instance_id": "instance_navidrome__navidrome-0130c6dc13438b48cf0fdfab08a89e357b5517c9",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D2",
+   "D3",
+   "D4"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D2",
+    "D4"
+   ],
+   "partial": [],
+   "derivable": [
+    "D3"
+   ]
+  },
+  "derivable_pool": [
+   "D3",
+   "D5",
+   "F2"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 4
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "refresher_test 'refreshAlbums' asserts saved.ImageFiles on the album fetched from ds.Album(ctx).Get(\"al-1\") equals the joined full image paths.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D1 and R4 already state that the album exposes a field holding its image paths, filled with the full paths during refresh.",
+   "text": "Navidrome's album model must record and expose the paths of image files detected during directory scans (currently scanning only indicates whether any image exists without keeping file names, and nothing is persisted), so that clients and applications can access alternate covers or high-resolution artwork associated with an album. The album model must expose a field that stores the full paths of all images associated with each album.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "Album",
+    "image_files"
+   ],
+   "own_identifiers": [
+    "Album",
+    "image_files"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test reads the Go field saved.ImageFiles on the Album struct, so the field name is directly accessed. The DB column name image_files is not observed, since the mock repo is used.",
+   "grep_hits": [
+    "Album"
+   ],
+   "inferable": false,
+   "inferable_reason": "The persisted field name `image_files` is not stated anywhere else.",
+   "text": "The album's image paths are stored in a field exposed on the `Album` struct and persisted in the database as the `image_files` field.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The second getImageFiles test calls songs.Dirs() on model.MediaFiles.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D2 and F1 define a `MediaFiles` method returning directory paths, which restates this capability.",
+   "text": "The collection of media files must be able to return the list of directory paths containing its files.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "interface",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "MediaFiles.Dirs",
+    "MediaFiles",
+    "model/mediafile.go",
+    "[]string"
+   ],
+   "own_identifiers": [
+    "MediaFiles.Dirs",
+    "MediaFiles",
+    "model/mediafile.go"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "songs.Dirs() is called with no args and its result is passed to getImageFiles([]string).",
+   "grep_hits": [
+    "MediaFiles",
+    "[]string"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name `Dirs`, its receiver and the file `model/mediafile.go` appear elsewhere only as references.",
+   "text": "New method `MediaFiles.Dirs` in `model/mediafile.go`, taking no input and returning `[]string`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "MediaFiles.Dirs"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test 'builds the paths from the sorted, de-duplicated directories' expects /music/a before /music/b and no duplicate from the 3 songs.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The sorted, deduplicated contract is not stated by any other atom.",
+   "text": "The new method on the album's media-file collection type that lists its directories returns the directory paths sorted and without duplicates.",
+   "original_text": "`MediaFiles.Dirs` returns the directory paths sorted and without duplicates.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "walk_dir_tree_test expects collected[baseDir] Images to ConsistOf(\"cover.jpg\").",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D3 and F2 already state that image file names are collected per directory into a list.",
+   "text": "The scan must collect the names of all image files present in each directory and store them in a list associated with that directory.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Images",
+    "[]string"
+   ],
+   "own_identifiers": [
+    "Images"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "walk_dir_tree_test uses the MatchFields key \"Images\" (replacing HasImages). refresher_test builds dirMap entries with Images: []string{...}.",
+   "grep_hits": [
+    "Images",
+    "[]string"
+   ],
+   "inferable": false,
+   "inferable_reason": "The field name `Images`, and the fact that it replaces the boolean indicator, appear elsewhere only as references.",
+   "text": "The per-folder statistics data structure must replace its previous boolean image indicator with an exported field named `Images` of type `[]string` holding the names of image files found in that directory.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Images"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "walk_dir_tree_test expects the base name \"cover.jpg\", not a full path, while the other counters (HasPlaylist, AudioFilesCount) stay unchanged.",
+   "grep_hits": [
+    "Images"
+   ],
+   "inferable": false,
+   "inferable_reason": "Storing base names only, appending in encounter order, and leaving a nil slice when there are no images are not forced by other atoms.",
+   "text": "As each directory is read, every detected image file name (base name only, not a full path) is appended to the `Images` slice in the order the entries are encountered; all other counters (audio file count, playlist presence) remain unchanged. When no images are present the `Images` field remains an empty/nil slice.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The refreshAlbums test checks that r.refreshAlbums(\"al-1\") persists an album with ImageFiles set.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D4 and F3 describe building concatenated full image paths while constructing the album during refresh.",
+   "text": "When albums are refreshed after scanning, the system must generate the concatenated full image paths for each album and assign them to the album before persisting it.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "getImageFiles",
+    "[]string",
+    "string"
+   ],
+   "own_identifiers": [
+    "getImageFiles"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests call r.getImageFiles([]string{dirA, dirB}) and compare the result to a string.",
+   "grep_hits": [
+    "getImageFiles",
+    "[]string",
+    "string"
+   ],
+   "inferable": false,
+   "inferable_reason": "The helper name `getImageFiles` and its signature appear elsewhere only as references.",
+   "text": "A helper method named `getImageFiles`, defined on the refresher, takes a single `[]string` of directory paths and returns a `string`; it builds the concatenated full image paths.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "Album",
+    "MediaFiles.Dirs",
+    "getImageFiles",
+    "Images",
+    "filepath.Join"
+   ],
+   "own_identifiers": [
+    "filepath.Join"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The first test expects the given dir order (dirA then dirB) and per-dir image order, with paths built by filepath.Join(dirA, \"cover.jpg\") etc.",
+   "grep_hits": [
+    "Album",
+    "getImageFiles",
+    "Images",
+    "filepath.Join"
+   ],
+   "inferable": false,
+   "inferable_reason": "Iterating directories in the given order and joining paths with `filepath.Join` are specific rules not stated elsewhere.",
+   "text": "When constructing an `Album`, the image file names are combined with the album's media directories, as returned by the new directory-listing method on the album's media-file collection type. The refresher's new helper that builds the image file paths iterates over the given directories in the exact order provided (without re-sorting). For each directory it appends one full path per image name, in the order those names appear in that directory's `Images` slice. Each path is formed by joining the directory path with the image name via `filepath.Join`. Directories with no recorded images contribute nothing.",
+   "original_text": "When constructing an `Album`, the image file names are combined with the album's media directories (`MediaFiles.Dirs()`). `getImageFiles` iterates over the given directories in the exact order provided (without re-sorting), and for each directory appends one full path per image name, in the order those names appear in that directory's `Images` slice, formed by joining the directory path with the image name via `filepath.Join`. Directories with no recorded images contribute nothing.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "filepath.ListSeparator"
+   ],
+   "own_identifiers": [
+    "filepath.ListSeparator"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The expected value is strings.Join(..., string(filepath.ListSeparator)).",
+   "grep_hits": [
+    "filepath.ListSeparator"
+   ],
+   "inferable": false,
+   "inferable_reason": "Using `filepath.ListSeparator` as the separator, and returning an empty string for empty input, are not given elsewhere.",
+   "text": "The resulting full paths are concatenated into a single string joined by the system list separator (`filepath.ListSeparator`); an empty input yields an empty string.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "dirMap",
+    "getImageFiles",
+    "Images"
+   ],
+   "own_identifiers": [
+    "dirMap"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests construct &refresher{dirMap: dirMap{dir: {Path:..., Images:...}}} and rely on getImageFiles looking up from that field.",
+   "grep_hits": [
+    "dirMap",
+    "getImageFiles",
+    "Images"
+   ],
+   "inferable": false,
+   "inferable_reason": "The field name `dirMap` and its population at construction time are not stated elsewhere.",
+   "text": "The refresher must hold the directory map in a field named `dirMap` (of type `dirMap`, keyed by cleaned directory path), populated when the refresher is constructed. The refresher's new helper that builds the image file paths looks up each directory's `Images` from this map.",
+   "original_text": "The refresher must hold the directory map in a field named `dirMap` (of type `dirMap`, keyed by cleaned directory path), populated when the refresher is constructed; `getImageFiles` looks up each directory's `Images` from this map.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

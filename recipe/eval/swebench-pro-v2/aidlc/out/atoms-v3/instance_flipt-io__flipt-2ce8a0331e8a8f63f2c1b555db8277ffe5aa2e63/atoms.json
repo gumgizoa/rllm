@@ -1,0 +1,333 @@
+{
+ "summary": {
+  "instance_id": "instance_flipt-io__flipt-2ce8a0331e8a8f63f2c1b555db8277ffe5aa2e63",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D4",
+   "F5"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "D4"
+   ],
+   "derivable": [
+    "F5"
+   ]
+  },
+  "derivable_pool": [
+   "D1",
+   "F5"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 3
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "x-flipt-accept-server-version"
+   ],
+   "own_identifiers": [
+    "x-flipt-accept-server-version"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestFliptAcceptServerVersionUnaryInterceptor sets metadata key \"x-flipt-accept-server-version\" in incoming context and expects the parsed version from it.",
+   "grep_hits": [
+    "x-flipt-accept-server-version"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact header name `x-flipt-accept-server-version` is this atom's own information; other atoms only reference it.",
+   "text": "The gRPC server must handle the `x-flipt-accept-server-version` header so that requests can carry a declared client version and the server knows which version the client supports. Parsing this header makes version information available during request handling.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The missing-header and \"invalid\" header cases assert FliptAcceptServerVersionFromContext(retrievedCtx) equals preFliptAcceptServerVersion.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F3 states the default `preFliptAcceptServerVersion` is returned when the header is missing or parsing fails, and F2 says the request proceeds unchanged.",
+   "text": "If the version header is missing or invalid, the server should assume a safe default version.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "FliptAcceptServerVersionUnaryInterceptor",
+    "internal/server/middleware/grpc/middleware.go",
+    "middleware.go",
+    "*zap.Logger",
+    "grpc.UnaryServerInterceptor",
+    "grpc.FliptAcceptServerVersionUnaryInterceptor"
+   ],
+   "own_identifiers": [
+    "FliptAcceptServerVersionUnaryInterceptor",
+    "grpc.FliptAcceptServerVersionUnaryInterceptor",
+    "internal/server/middleware/grpc/middleware.go",
+    "middleware.go"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test calls FliptAcceptServerVersionUnaryInterceptor(logger) with a zaptest logger inside package grpc and invokes the result as a unary interceptor: interceptor(ctx, nil, nil, spyHandler).",
+   "grep_hits": [
+    "FliptAcceptServerVersionUnaryInterceptor"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name, file location and signature are not defined by any other atom.",
+   "text": "`FliptAcceptServerVersionUnaryInterceptor` is a function in `internal/server/middleware/grpc/middleware.go` (package `grpc`) with input `logger: *zap.Logger` and output `grpc.UnaryServerInterceptor`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "FliptAcceptServerVersionFromContext",
+    "grpc.FliptAcceptServerVersionFromContext",
+    "internal/server/middleware/grpc/middleware.go",
+    "context.Context",
+    "semver.Version"
+   ],
+   "own_identifiers": [
+    "FliptAcceptServerVersionFromContext",
+    "grpc.FliptAcceptServerVersionFromContext"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test calls FliptAcceptServerVersionFromContext(retrievedCtx) and compares the result with semver.MustParse(...) (blang semver.Version) via assert.Equal.",
+   "grep_hits": [
+    "FliptAcceptServerVersionFromContext",
+    "context.Context"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact function name and signature are this atom's own identifiers.",
+   "text": "`FliptAcceptServerVersionFromContext` is a function in `internal/server/middleware/grpc/middleware.go` (package `grpc`) with input `ctx: context.Context` and output `semver.Version`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "WithFliptAcceptServerVersion",
+    "grpc.WithFliptAcceptServerVersion",
+    "internal/server/middleware/grpc/middleware.go",
+    "context.Context",
+    "semver.Version"
+   ],
+   "own_identifiers": [
+    "WithFliptAcceptServerVersion",
+    "grpc.WithFliptAcceptServerVersion"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "WithFliptAcceptServerVersion is never called in the test patch; only used internally.",
+   "grep_hits": [
+    "context.Context"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact function name and signature are this atom's own identifiers.",
+   "text": "`WithFliptAcceptServerVersion` is a function in `internal/server/middleware/grpc/middleware.go` (package `grpc`) with inputs `ctx: context.Context, version: semver.Version` and output `context.Context`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "semver.Version",
+    "preFliptAcceptServerVersion",
+    "x-flipt-accept-server-version"
+   ],
+   "own_identifiers": [
+    "preFliptAcceptServerVersion"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test references the package-level variable preFliptAcceptServerVersion directly: assert.Equal(t, preFliptAcceptServerVersion, v).",
+   "grep_hits": [
+    "preFliptAcceptServerVersion",
+    "x-flipt-accept-server-version"
+   ],
+   "inferable": false,
+   "inferable_reason": "The variable name `preFliptAcceptServerVersion` is defined only here; F3 merely references it.",
+   "text": "A package-level `semver.Version` variable named exactly `preFliptAcceptServerVersion` must be defined in the middleware package, representing the last server version that predates `x-flipt-accept-server-version` header support.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "FliptAcceptServerVersionUnaryInterceptor",
+    "x-flipt-accept-server-version",
+    "WithFliptAcceptServerVersion"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Valid-header cases assert the handler-received ctx yields semver.MustParse(\"1.0.0\") from FliptAcceptServerVersionFromContext, which requires reading the header, parsing it and storing it in the context.",
+   "grep_hits": [
+    "FliptAcceptServerVersionUnaryInterceptor",
+    "x-flipt-accept-server-version"
+   ],
+   "inferable": true,
+   "inferable_reason": "R1 (parse the header and make the version available), D1 (the interceptor), D3/F4 (storing in context) and F3 (retrieval) together force this flow.",
+   "text": "The interceptor returned by `FliptAcceptServerVersionUnaryInterceptor` reads the `x-flipt-accept-server-version` header from incoming gRPC metadata, parses it as a semantic version, stores it in the request context via `WithFliptAcceptServerVersion`, and then invokes the downstream handler.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Every case asserts assert.Equal(t, 1, called); the missing and invalid cases expect the default version, so the context must be left unchanged.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "R2 and F3 imply nothing is stored and the request proceeds with the default when the header is missing or invalid, so the handler runs with the original context.",
+   "text": "When no incoming metadata is present, when the header is absent, when its value is empty, or when parsing the header value fails, the interceptor must still invoke the downstream handler exactly once with the original context unchanged.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "FliptAcceptServerVersionFromContext",
+    "semver.Version",
+    "preFliptAcceptServerVersion"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "For no-header and invalid cases the test asserts FliptAcceptServerVersionFromContext returns preFliptAcceptServerVersion.",
+   "grep_hits": [
+    "FliptAcceptServerVersionFromContext",
+    "preFliptAcceptServerVersion"
+   ],
+   "inferable": true,
+   "inferable_reason": "D2 (retrieval signature), F4 (round-trip), R2 (safe default) and D4 (the pre-header version variable) force this behaviour.",
+   "text": "`FliptAcceptServerVersionFromContext` retrieves the parsed `semver.Version` previously stored in the context; when none has been stored (no version header provided, or header parsing failed) it returns the value held in the package-level variable for the pre-feature default accept-server version as the default.",
+   "original_text": "`FliptAcceptServerVersionFromContext` retrieves the parsed `semver.Version` previously stored in the context; when none has been stored (no version header provided, or header parsing failed) it returns the value held in `preFliptAcceptServerVersion` as the default.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "WithFliptAcceptServerVersion",
+    "semver.Version",
+    "FliptAcceptServerVersionFromContext"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "The round-trip of WithFliptAcceptServerVersion is not tested directly; only the interceptor's end-to-end behaviour (covered by F1) is observed.",
+   "grep_hits": [
+    "FliptAcceptServerVersionFromContext"
+   ],
+   "inferable": true,
+   "inferable_reason": "D3's signature combined with F3's retrieval semantics forces the round-trip contract.",
+   "text": "`WithFliptAcceptServerVersion` returns a new context derived from the input context with the provided `semver.Version` stored within it, such that a subsequent `FliptAcceptServerVersionFromContext` call on that context returns the same value.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "x-flipt-accept-server-version",
+    "v",
+    "v1.0.0",
+    "1.0.0"
+   ],
+   "own_identifiers": [
+    "v",
+    "v1.0.0",
+    "1.0.0"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The case \"contains valid x-flipt-accept-server-version header with v prefix\" passes \"v1.0.0\" and expects semver.MustParse(\"1.0.0\").",
+   "grep_hits": [
+    "x-flipt-accept-server-version",
+    "v1.0.0",
+    "1.0.0"
+   ],
+   "inferable": false,
+   "inferable_reason": "Tolerance of a leading `v` prefix is a specific parsing rule not stated elsewhere.",
+   "text": "Version strings in the `x-flipt-accept-server-version` header must be parsed tolerantly: a leading `v` prefix (e.g., `v1.0.0`) must be accepted and yield the same parsed result as the bare version string `1.0.0`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  }
+ ]
+}

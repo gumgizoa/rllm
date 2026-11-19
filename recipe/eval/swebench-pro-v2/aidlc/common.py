@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 CACHE_DIR = HERE / ".cache"
 OUT_DIR = HERE / "out"
 RUNS_DIR = OUT_DIR / "runs"
-ATOMS_DIR = OUT_DIR / "atoms"
+ATOMS_DIR = OUT_DIR / "atoms"  # atoms-v2; a rollout's summary.json names the atoms directory it used (atoms_dir)
 DATASET_NAME = "swebenchpro_v2_full"
 
 HF_ROWS_URL = "https://datasets-server.huggingface.co/rows?dataset=ScaleAI/SWE-bench_Pro&config=default&split=test&offset={offset}&length=100"

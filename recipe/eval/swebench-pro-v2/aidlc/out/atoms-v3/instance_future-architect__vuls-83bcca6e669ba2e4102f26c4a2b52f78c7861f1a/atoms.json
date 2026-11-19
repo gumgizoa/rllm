@@ -1,0 +1,679 @@
+{
+ "summary": {
+  "instance_id": "instance_future-architect__vuls-83bcca6e669ba2e4102f26c4a2b52f78c7861f1a",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D3",
+   "D4",
+   "D5",
+   "D6",
+   "F1",
+   "F3",
+   "F7"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D3",
+    "D4",
+    "D5",
+    "F3",
+    "F7"
+   ],
+   "partial": [],
+   "derivable": [
+    "D6",
+    "F1"
+   ]
+  },
+  "derivable_pool": [
+   "D6",
+   "F1",
+   "F10",
+   "F12",
+   "F5",
+   "F8"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 2
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "General purpose and motivation statement. No test asserts it beyond the specific behaviours covered by other atoms.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "R4, R6 and D1 together state the purpose: recording reachable addresses per listening port in order to assess exposure.",
+   "text": "Affected processes currently show listening ports without indicating which addresses are actually reachable from a scan. The change makes it possible to report which addresses each listening port was confirmed reachable on, so one can assess whether a vulnerable package is exposed through an accessible network service.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No graded test parses process or lsof output to check that several listening ports are retained. The tests only construct ListenPorts slices directly as fixtures.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D2 states that ListenPorts holds a collection of ListenPort entries, which implies all ports are retained.",
+   "text": "When a process exposes several listening ports, all of them should be retained (not just one).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "address:port"
+   ],
+   "own_identifiers": [
+    "address:port"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_detectScanDest compares the result of base.detectScanDest() against address:port strings such as \"127.0.0.1:22\".",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D3 states that the scanner gathers scan destinations as a list of address:port strings.",
+   "text": "The scanner gathers the listening destinations across all packages and returns them as a list of plain `address:port` texts (scan destinations).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "address:port"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_updatePortStatus and Test_matchListenPorts call updatePortStatus with address:port lists and assert PortScanSuccessOn on each endpoint.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D4, D1 and F5–F7 describe recording reachable addresses from a list of address:port texts.",
+   "text": "Given a list of reachable `address:port` texts, the scanner records on each listening endpoint the addresses on which that port was confirmed reachable.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "address:port"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_base_parseListenPorts parses address:port strings into models.ListenPort.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D5 and F9 describe parsing one address:port text into a ListenPort.",
+   "text": "The scanner can turn one `address:port` text into a structured listening endpoint.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R6",
+   "stage": "requirements",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPackage_HasPortScanSuccessOn checks the package-level reachability result.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D6 and F12 define a package-level check for reachable listening ports.",
+   "text": "A package can be checked for whether any of its affected processes has a listening port confirmed reachable by the port scan.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "models.ListenPort",
+    "ListenPort",
+    "/app/models/packages.go",
+    "Address",
+    "Port",
+    "PortScanSuccessOn"
+   ],
+   "own_identifiers": [
+    "models.ListenPort",
+    "ListenPort",
+    "/app/models/packages.go",
+    "Address",
+    "Port",
+    "PortScanSuccessOn"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests construct models.ListenPort{Address:..., Port:..., PortScanSuccessOn: []string{...}}. models/packages_test.go uses ListenPort unqualified, so the type must live in the models package.",
+   "grep_hits": [
+    "models.ListenPort",
+    "ListenPort",
+    "Address",
+    "Port",
+    "PortScanSuccessOn"
+   ],
+   "inferable": false,
+   "inferable_reason": "The type name, its file location and its field names are defined only here; other atoms merely reference them.",
+   "text": "A listening endpoint is described by the type `models.ListenPort` (class/struct) in `/app/models/packages.go`, carrying the fields `Address`, `Port`, and `PortScanSuccessOn`, where `PortScanSuccessOn` holds the IPs on which that port was confirmed reachable (successful port scan results).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "AffectedProcess.ListenPorts",
+    "ListenPort"
+   ],
+   "own_identifiers": [
+    "AffectedProcess.ListenPorts"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Fixtures use AffectedProcess{ListenPorts: []models.ListenPort{...}} in every scan test and in TestPackage_HasPortScanSuccessOn.",
+   "grep_hits": [
+    "ListenPort"
+   ],
+   "inferable": false,
+   "inferable_reason": "The field name AffectedProcess.ListenPorts and its collection type are not defined elsewhere.",
+   "text": "The existing `AffectedProcess.ListenPorts` field holds the listening ports as a collection of `ListenPort` entries.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "detectScanDest"
+   ],
+   "own_identifiers": [
+    "detectScanDest"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_detectScanDest calls tt.args.detectScanDest() on base and expects a []string.",
+   "grep_hits": [
+    "detectScanDest"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name detectScanDest is defined only here.",
+   "text": "The scan-destination gathering is exposed as an operation (method) on the scanner itself named `detectScanDest`, returning a list of `address:port` strings.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "updatePortStatus"
+   ],
+   "own_identifiers": [
+    "updatePortStatus"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_updatePortStatus and Test_matchListenPorts call l.updatePortStatus(listenIPPorts []string).",
+   "grep_hits": [
+    "updatePortStatus"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name updatePortStatus is defined only here.",
+   "text": "Recording reachable addresses is exposed as an operation (method) on the scanner itself named `updatePortStatus`, taking the list of reachable `address:port` texts.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "parseListenPorts",
+    "ListenPort"
+   ],
+   "own_identifiers": [
+    "parseListenPorts"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_base_parseListenPorts calls l.parseListenPorts(string) and compares the result with models.ListenPort.",
+   "grep_hits": [
+    "parseListenPorts",
+    "ListenPort"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name parseListenPorts is defined only here.",
+   "text": "Parsing one `address:port` text is exposed as an operation (method) on the scanner itself named `parseListenPorts`, returning a `ListenPort`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "models.Package.HasPortScanSuccessOn",
+    "/app/models/packages.go",
+    "bool"
+   ],
+   "own_identifiers": [
+    "models.Package.HasPortScanSuccessOn"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPackage_HasPortScanSuccessOn calls tt.pkg.HasPortScanSuccessOn() and compares it with a bool.",
+   "grep_hits": [
+    "bool"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name, its location and its signature are defined only here.",
+   "text": "New method `models.Package.HasPortScanSuccessOn` in `/app/models/packages.go`, taking no input and returning `bool`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "detectScanDest",
+    "Address",
+    "\"*\""
+   ],
+   "own_identifiers": [
+    "\"*\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_detectScanDest/asterisk: Address \"*\" with IPv4Addrs [127.0.0.1, 192.168.1.1] expects both 127.0.0.1:22 and 192.168.1.1:22.",
+   "grep_hits": [
+    "detectScanDest",
+    "Address",
+    "\"*\""
+   ],
+   "inferable": false,
+   "inferable_reason": "Expanding \"*\" into the server's IPv4 addresses is not stated elsewhere.",
+   "text": "In the scan-destination detection helper, a listening endpoint whose `Address` is `\"*\"` is expanded into the server's IPv4 addresses (one `address:port` per IPv4 address).",
+   "original_text": "In `detectScanDest`, a listening endpoint whose `Address` is `\"*\"` is expanded into the server's IPv4 addresses (one `address:port` per IPv4 address).",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "detectScanDest"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_detectScanDest/dup-addr expects a single 127.0.0.1:22 entry.",
+   "grep_hits": [
+    "detectScanDest"
+   ],
+   "inferable": false,
+   "inferable_reason": "Removing duplicate entries is an unstated rule.",
+   "text": "The scan-destination detection helper removes duplicate `address:port` entries from the returned list.",
+   "original_text": "`detectScanDest` removes duplicate `address:port` entries from the returned list.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "detectScanDest"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_detectScanDest/empty expects []string{} under reflect.DeepEqual, so a nil result would fail.",
+   "grep_hits": [
+    "detectScanDest"
+   ],
+   "inferable": false,
+   "inferable_reason": "Returning an empty non-nil list is an edge-case contract not stated elsewhere.",
+   "text": "The scan-destination detection helper returns an empty (non-nil) list when there are no listening endpoints.",
+   "original_text": "`detectScanDest` returns an empty (non-nil) list when there are no listening endpoints.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "updatePortStatus"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_updatePortStatus expects matches such as 127.0.0.1:22 based purely on the given list, with no real services listening; an implementation that probed the network would fail.",
+   "grep_hits": [
+    "updatePortStatus"
+   ],
+   "inferable": false,
+   "inferable_reason": "The 'no network access, plain text match' constraint is not stated elsewhere.",
+   "text": "The helper that updates port scan status on listening ports matches by plain text comparison with no network access.",
+   "original_text": "`updatePortStatus` matches by plain text comparison with no network access.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "updatePortStatus",
+    "ListenPort",
+    "Address",
+    "\"*\"",
+    "PortScanSuccessOn",
+    "Port"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_updatePortStatus/update_match_asterisk and Test_matchListenPorts/asterisk_match expect PortScanSuccessOn [127.0.0.1, 192.168.1.1] for *:22.",
+   "grep_hits": [
+    "updatePortStatus",
+    "ListenPort",
+    "Address",
+    "\"*\"",
+    "PortScanSuccessOn",
+    "Port"
+   ],
+   "inferable": false,
+   "inferable_reason": "The wildcard matching rule for updatePortStatus is not stated elsewhere.",
+   "text": "In the helper that updates port scan status on listening ports, a `ListenPort` whose `Address` is `\"*\"` gets in `PortScanSuccessOn` every reachable IP whose `Port` matches.",
+   "original_text": "In `updatePortStatus`, a `ListenPort` whose `Address` is `\"*\"` gets in `PortScanSuccessOn` every reachable IP whose `Port` matches.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "updatePortStatus",
+    "ListenPort",
+    "Address",
+    "Port"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "single_match, no_match_address and no_match_port in Test_matchListenPorts, plus update_match_multi_address, assert exact address and port matching.",
+   "grep_hits": [
+    "updatePortStatus",
+    "ListenPort",
+    "Address",
+    "Port"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact-match rule for specific addresses is a distinct rule not forced by other atoms.",
+   "text": "In the helper that updates port scan status on listening ports, a `ListenPort` with a specific address takes only the reachable entry whose `Address` and `Port` match exactly.",
+   "original_text": "In `updatePortStatus`, a `ListenPort` with a specific address takes only the reachable entry whose `Address` and `Port` match exactly.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "updatePortStatus",
+    "PortScanSuccessOn"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "update_multi_packages expects packa PortScanSuccessOn: []string{}, and Test_matchListenPorts no_match cases DeepEqual against []string{}, so nil would fail.",
+   "grep_hits": [
+    "updatePortStatus",
+    "PortScanSuccessOn"
+   ],
+   "inferable": false,
+   "inferable_reason": "Using an empty non-nil list for ports with no match is an unstated edge case.",
+   "text": "In the helper that updates port scan status on listening ports, a port that matches no reachable entry gets an empty (non-nil) `PortScanSuccessOn` list.",
+   "original_text": "In `updatePortStatus`, a port that matches no reachable entry gets an empty (non-nil) `PortScanSuccessOn` list.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "updatePortStatus"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_updatePortStatus/nil_affected_procs and nil_listen_ports expect the packages to be unchanged.",
+   "grep_hits": [
+    "updatePortStatus"
+   ],
+   "inferable": false,
+   "inferable_reason": "Leaving packages without endpoints untouched is not stated elsewhere.",
+   "text": "In the helper that updates port scan status on listening ports, any package or process without listening endpoints is left untouched.",
+   "original_text": "In `updatePortStatus`, any package or process without listening endpoints is left untouched.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "parseListenPorts",
+    "Port",
+    "Address",
+    "[::1]"
+   ],
+   "own_identifiers": [
+    "[::1]"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_base_parseListenPorts/normal and ipv6_loopback expect Address \"[::1]\" and Port \"22\".",
+   "grep_hits": [
+    "parseListenPorts",
+    "Port",
+    "Address",
+    "[::1]"
+   ],
+   "inferable": false,
+   "inferable_reason": "The split-at-final-colon rule and preserving IPv6 brackets are parsing details stated only here.",
+   "text": "The listen-port string parsing helper sets `Port` to the part after the final colon and `Address` to the rest, preserving IPv6 brackets such as `[::1]`.",
+   "original_text": "`parseListenPorts` sets `Port` to the part after the final colon and `Address` to the rest, preserving IPv6 brackets such as `[::1]`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "parseListenPorts",
+    "\"*\"",
+    "Address",
+    "PortScanSuccessOn"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_base_parseListenPorts/asterisk expects ListenPort{Address:\"*\", Port:\"22\"} with nil PortScanSuccessOn, compared via DeepEqual.",
+   "grep_hits": [
+    "parseListenPorts",
+    "\"*\"",
+    "Address",
+    "PortScanSuccessOn"
+   ],
+   "inferable": false,
+   "inferable_reason": "Keeping \"*\" without expansion during parsing is not stated elsewhere.",
+   "text": "The listen-port string parsing helper keeps `\"*\"` as the `Address` (no expansion) and leaves `PortScanSuccessOn` unset.",
+   "original_text": "`parseListenPorts` keeps `\"*\"` as the `Address` (no expansion) and leaves `PortScanSuccessOn` unset.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "parseListenPorts",
+    "Address",
+    "Port"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_base_parseListenPorts/empty expects an empty Address and Port.",
+   "grep_hits": [
+    "parseListenPorts",
+    "Address",
+    "Port"
+   ],
+   "inferable": false,
+   "inferable_reason": "Behaviour for empty input is an unstated edge case.",
+   "text": "The listen-port string parsing helper yields an empty `Address` and `Port` for empty input.",
+   "original_text": "`parseListenPorts` yields an empty `Address` and `Port` for empty input.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "HasPortScanSuccessOn",
+    "ListenPort",
+    "AffectedProcs",
+    "PortScanSuccessOn"
+   ],
+   "own_identifiers": [
+    "AffectedProcs"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPackage_HasPortScanSuccessOn cases no_affected_procs, all_empty_port_scan_success_on and one_non_empty_port_scan_success_on cover this rule.",
+   "grep_hits": [
+    "HasPortScanSuccessOn",
+    "ListenPort",
+    "AffectedProcs",
+    "PortScanSuccessOn"
+   ],
+   "inferable": false,
+   "inferable_reason": "The AffectedProcs field name and the exact non-empty-slice rule are not fully defined elsewhere.",
+   "text": "`HasPortScanSuccessOn` returns true if any `ListenPort` in the package's `AffectedProcs` has a non-empty `PortScanSuccessOn` slice, otherwise false.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

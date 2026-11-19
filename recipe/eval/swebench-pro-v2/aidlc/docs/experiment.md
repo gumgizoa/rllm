@@ -26,6 +26,7 @@
 | `context_breakdown.py` | 대화 context의 구성(토큰) 분석 |
 | `triage_failures.py` | 짝 비교에서 갈린 실패의 원인 분류(Opus judge) |
 | `audit_simulator.py` | simulator 감사(규칙 검사, Opus judge) |
+| `build_atoms_v3.py`, `config/atom-probe.yaml`, `config/litellm-claude.yaml` | hidden atom 재구성(atoms-v3): 태스크 컨테이너에서 Sonnet probe, 반복, C6용 atom 작성(`finalize`). C6는 `config/aidlc-c6-v3.yaml` |
 | `atom_audit.py` | hidden atom 감사: 전달 여부, patch 반영, 출처, 저장소에서 알아낼 수 있는지(Opus judge) |
 
 ## 2. 실행

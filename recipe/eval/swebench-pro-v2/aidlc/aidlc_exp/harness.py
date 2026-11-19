@@ -97,13 +97,16 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     run_dir: str = ""
     # probe condition: directory with <instance_id>/instruction.md (or env AIDLC_PROBE_DIR)
     probe_dir: str = ""
+    # atoms of c2/c6 (atoms.json, agent_spec.md, original_spec.md per task): out/atoms = atoms-v2 (the final
+    # run of 2026-11-16), out/atoms-v3 = probed atoms; relative to the aidlc directory (or env AIDLC_ATOMS_DIR)
+    atoms_dir: str = ""
 
     def configure(self, overrides: dict) -> dict:
         kwargs = dict(overrides.get("agent_kwargs") or {})
         mine = {}
         own_keys = (
             "condition", "sim_model", "sim_effort", "uat_level", "uat_rounds", "condenser_max_tokens",
-            "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay", "probe_dir",
+            "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir",
         )  # fmt: skip
         for key in own_keys:
             if key in kwargs:
@@ -114,7 +117,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.condition = str(mine["condition"]).lower()
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
-        for key in ("sim_model", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir"):
+        for key in ("sim_model", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
         for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds"):
@@ -134,6 +137,9 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.run_dir = os.environ.get("AIDLC_RUN_DIR", str(AIDLC_DIR / "out" / "runs"))
         if not self.probe_dir:
             self.probe_dir = os.environ.get("AIDLC_PROBE_DIR", "")
+        self.atoms_dir = self.atoms_dir or os.environ.get("AIDLC_ATOMS_DIR", "") or str(ATOMS_DIR)
+        if not Path(self.atoms_dir).is_absolute():
+            self.atoms_dir = str(AIDLC_DIR / self.atoms_dir)
         if self.condition == "probe" and not self.probe_dir:
             raise ValueError("condition probe needs probe_dir (or AIDLC_PROBE_DIR)")
         return leftovers
@@ -164,7 +170,7 @@ class Orchestrator:
         self.agent_seconds = 0.0
         self.sim: UserSimulator | None = None
         self.uat_rounds: list[dict] = []
-        self.summary: dict = {"instance_id": self.iid, "condition": self.cond, "uat_level": h.uat_level if self.cond == "c6" else None}
+        self.summary: dict = {"instance_id": self.iid, "condition": self.cond, "uat_level": h.uat_level if self.cond == "c6" else None, "atoms_dir": h.atoms_dir if self.workflow else None}
 
     # --------------------------------------------------------- sandbox helpers
 
@@ -203,7 +209,7 @@ class Orchestrator:
             return (Path(self.h.probe_dir) / self.iid / "instruction.md").read_text(encoding="utf-8")
         base = str(self.task.instruction).strip()
         if self.cond == "c6":
-            spec = (ATOMS_DIR / self.iid / "agent_spec.md").read_text(encoding="utf-8")
+            spec = (Path(self.h.atoms_dir) / self.iid / "agent_spec.md").read_text(encoding="utf-8")
             base = instruction_with_spec(base, spec)
         return (AIDLC_PREFIX + base) if self.workflow else base
 
@@ -307,7 +313,7 @@ class Orchestrator:
 
     def simulator(self) -> UserSimulator:
         if self.sim is None:
-            adir = ATOMS_DIR / self.iid
+            adir = Path(self.h.atoms_dir) / self.iid
             data = json.loads((adir / "atoms.json").read_text(encoding="utf-8"))
             atoms = data["atoms"]
             original = (adir / "original_spec.md").read_text(encoding="utf-8")

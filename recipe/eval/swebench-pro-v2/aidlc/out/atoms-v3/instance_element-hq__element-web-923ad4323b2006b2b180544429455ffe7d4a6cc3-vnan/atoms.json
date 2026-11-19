@@ -1,0 +1,305 @@
+{
+ "summary": {
+  "instance_id": "instance_element-hq__element-web-923ad4323b2006b2b180544429455ffe7d4a6cc3-vnan",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D1",
+   "D2",
+   "R2"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "R2"
+   ],
+   "partial": [],
+   "derivable": [
+    "D2"
+   ]
+  },
+  "derivable_pool": [
+   "D2",
+   "R3"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {
+   "F3": {
+    "R2": [
+     "Polls history"
+    ]
+   }
+  },
+  "rounds": 3
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "RoomSummaryCard"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The 'poll history' describe block in RoomSummaryCard-test.tsx renders RoomSummaryCard and expects the poll history entry point to be there.",
+   "grep_hits": [
+    "RoomSummaryCard"
+   ],
+   "inferable": true,
+   "inferable_reason": "R2 and R4 already say RoomSummaryCard has a poll history button that opens the dialog, which is this entry point.",
+   "text": "Provide an entry point in the room summary card (`RoomSummaryCard`) so users can access poll history for a room; currently there is no poll history button and no poll history dialog.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "RoomSummaryCard",
+    "Polls history"
+   ],
+   "own_identifiers": [
+    "Polls history"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'renders poll history option when feature is enabled' asserts getByText(\"Polls history\") is in the document.",
+   "grep_hits": [
+    "RoomSummaryCard",
+    "Polls history"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact button label is defined only here. Other atoms mention it only as a reference, and the dialog title in F3 is a separate decision.",
+   "text": "The `RoomSummaryCard` component must include a button labeled “Polls history”.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "feature_poll_history"
+   ],
+   "own_identifiers": [
+    "feature_poll_history"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "featureEnabledSpy.mockImplementation((feature) => feature === \"feature_poll_history\") is used in the enabled and click tests, so the exact flag name matters.",
+   "grep_hits": [
+    "feature_poll_history"
+   ],
+   "inferable": false,
+   "inferable_reason": "The flag name `feature_poll_history` and the fact that it is a labs flag are defined only here; F1 only references the flag.",
+   "text": "Poll history is gated behind a new experimental (labs) feature flag `feature_poll_history`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "feature_poll_history",
+    "Polls history"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'does not render poll history option when feature is disabled' expects queryByText(\"Polls history\") not in the document; the enabled test expects it to be present.",
+   "grep_hits": [
+    "feature_poll_history",
+    "Polls history"
+   ],
+   "inferable": true,
+   "inferable_reason": "Rendering the button only when the flag is enabled follows directly from the feature being gated behind the flag (R3).",
+   "text": "The new poll history button must only be rendered when the experimental feature flag `feature_poll_history` is enabled; otherwise it is not rendered.",
+   "original_text": "The “Polls history” button must only be rendered when the experimental feature flag `feature_poll_history` is enabled; otherwise it is not rendered.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "PollHistoryDialog",
+    "Polls history"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'opens poll history dialog on button click' asserts modalSpy toHaveBeenCalledWith(PollHistoryDialog, ...).",
+   "grep_hits": [
+    "PollHistoryDialog",
+    "Polls history"
+   ],
+   "inferable": true,
+   "inferable_reason": "The button is the entry point to poll history (R1) and the dialog for viewing poll history is defined in D1/D2, so clicking it opens that dialog.",
+   "text": "Clicking the new poll history button must open a `PollHistoryDialog`.",
+   "original_text": "Clicking the “Polls history” button must open a `PollHistoryDialog`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "PollHistoryDialog",
+    "roomId"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The click test asserts exact props { roomId } in modalSpy toHaveBeenCalledWith(PollHistoryDialog, { roomId }).",
+   "grep_hits": [
+    "PollHistoryDialog",
+    "roomId"
+   ],
+   "inferable": true,
+   "inferable_reason": "D2 gives the dialog a roomId prop and the button sits in the room's summary card, so it must pass the current room's ID.",
+   "text": "The opened `PollHistoryDialog` must be associated with the current room by receiving the current room's `roomId` as a prop.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "src/components/views/dialogs/polls/PollHistoryDialog.tsx",
+    "PollHistoryDialog.tsx"
+   ],
+   "own_identifiers": [
+    "src/components/views/dialogs/polls/PollHistoryDialog.tsx",
+    "PollHistoryDialog.tsx"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports from \"../../../../src/components/views/dialogs/polls/PollHistoryDialog\", so a wrong file location breaks the import.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The exact file path cannot be deduced from the other atoms.",
+   "text": "A new file `src/components/views/dialogs/polls/PollHistoryDialog.tsx` is the module containing the PollHistoryDialog component for displaying poll history in a room.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "PollHistoryDialog",
+    "onFinished",
+    "roomId",
+    "JSX.Element"
+   ],
+   "own_identifiers": [
+    "PollHistoryDialog",
+    "onFinished",
+    "roomId"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test passes the PollHistoryDialog component to Modal.createDialog with props { roomId }; the component name and roomId prop are relied on. onFinished is not observed.",
+   "grep_hits": [
+    "PollHistoryDialog",
+    "roomId"
+   ],
+   "inferable": false,
+   "inferable_reason": "The prop names and signature, especially onFinished, are not stated by any other atom.",
+   "text": "`PollHistoryDialog` is a React functional component taking props ({ onFinished: () => void, roomId: string }) and returning JSX.Element, rendering a dialog for viewing poll history in a room.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "PollHistoryDialog"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test uses a named import: import { PollHistoryDialog } from .../PollHistoryDialog.",
+   "grep_hits": [
+    "PollHistoryDialog"
+   ],
+   "inferable": false,
+   "inferable_reason": "Named versus default export is a separate decision that no other atom states.",
+   "text": "`PollHistoryDialog` must be exposed as a named export from its module (consumers use a named import `PollHistoryDialog`, not a default import).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "PollHistoryDialog",
+    "BaseDialog",
+    "Polls history"
+   ],
+   "own_identifiers": [
+    "BaseDialog"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Modal.createDialog is spied, but the dialog's contents and title are never rendered or asserted; the 'Polls history' text checks target the button.",
+   "grep_hits": [
+    "PollHistoryDialog",
+    "Polls history"
+   ],
+   "inferable": false,
+   "inferable_reason": "The use of BaseDialog and the dialog's exact title are not stated elsewhere.",
+   "text": "`PollHistoryDialog` wraps its content in a BaseDialog with the title \"Polls history\".",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

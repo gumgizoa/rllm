@@ -1,0 +1,210 @@
+{
+ "summary": {
+  "instance_id": "instance_internetarchive__openlibrary-8a5a63af6e0be406aa6c8c9b6d5f28b2f1b6af5a-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D1",
+   "D2",
+   "F3"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "D1",
+    "D2"
+   ],
+   "derivable": [
+    "F3"
+   ]
+  },
+  "derivable_pool": [
+   "F3",
+   "F4"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 2
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_limit_server asserts get_job is not None for allowed host and None for 'other-server', i.e. conditional registration behaviour.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D2 already describes an allowlist-based decorator that conditionally registers a job on the scheduler. That implies registering on a host match and skipping otherwise; the motivation adds no actionable detail.",
+   "text": "Background jobs (e.g., metrics collectors) should only run on a subset of application servers; currently the scheduler registers them unconditionally on every host, causing duplicated work and noisy metrics. A host-scoping mechanism must conditionally register a scheduled job based on the current server's hostname: if the host matches an allowlist the job is registered and behaves like any other scheduled job, otherwise registration is skipped.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "OlAsyncIOScheduler",
+    "scripts/monitoring/utils.py",
+    "utils.OlAsyncIOScheduler",
+    "scheduled_job",
+    "get_job"
+   ],
+   "own_identifiers": [
+    "OlAsyncIOScheduler",
+    "scripts/monitoring/utils.py",
+    "utils.OlAsyncIOScheduler"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test imports OlAsyncIOScheduler from scripts.monitoring.utils and calls scheduler.scheduled_job / get_job; import failure would break both test_bash_run and test_limit_server.",
+   "grep_hits": [
+    "OlAsyncIOScheduler"
+   ],
+   "inferable": false,
+   "inferable_reason": "The class name OlAsyncIOScheduler, its file location and its APScheduler asyncio base class are not stated anywhere else.",
+   "text": "The monitoring scheduler must be exposed as the class OlAsyncIOScheduler in `scripts/monitoring/utils.py` (utils.OlAsyncIOScheduler), taking no input and producing an OlAsyncIOScheduler instance; it must subclass an asyncio-based APScheduler scheduler, allowing jobs to be registered via .scheduled_job(...) and retrieved via get_job.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "limit_server",
+    "allowed_hosts",
+    "scheduler"
+   ],
+   "own_identifiers": [
+    "limit_server",
+    "allowed_hosts"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_limit_server imports limit_server and calls @limit_server([\"allowed-server\"], scheduler) with positional allowlist and scheduler.",
+   "grep_hits": [
+    "limit_server",
+    "scheduler"
+   ],
+   "inferable": false,
+   "inferable_reason": "The decorator name limit_server and its parameter signature are not defined by any other atom.",
+   "text": "The host-scoping mechanism is a decorator limit_server(allowed_hosts, scheduler) that takes an allowlist of host patterns and the scheduler on which to conditionally register the job.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "allowed-server",
+    "allowed-server*"
+   ],
+   "own_identifiers": [
+    "allowed-server",
+    "allowed-server*"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_limit_server: exact 'allowed-server' match and 'allowed-server*' pattern matching host 'allowed-server0' assert job registered.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The pattern syntax (exact names plus a trailing-asterisk prefix wildcard) is a specific design choice not stated elsewhere.",
+   "text": "Hostname matching must support exact names (e.g., \"allowed-server\") and prefix wildcards with a trailing asterisk (e.g., \"allowed-server*\").",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ol-web0",
+    "ol-web0.us.archive.org"
+   ],
+   "own_identifiers": [
+    "ol-web0",
+    "ol-web0.us.archive.org"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_limit_server patches host to 'ol-web0.us.archive.org' with allowlist ['ol-web0'] and asserts registration.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom states that a short pattern must match a fully qualified domain name.",
+   "text": "Hostname matching must match a short host pattern against a fully qualified domain name (e.g., \"ol-web0\" matches \"ol-web0.us.archive.org\").",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "os.environ.get"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_limit_server uses patch(\"os.environ.get\", return_value=...) to set hostname; socket-based lookup would ignore the patch and fail.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Reading the hostname from an environment variable rather than via socket lookups is not implied by any other atom.",
+   "text": "The host name used by the limiter must be read from the environment via os.environ.get(...), not via socket-based lookups, so it can be controlled by the environment when evaluating whether to register a job.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "scheduler.get_job"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_limit_server retrieves the job via scheduler.get_job(\"sample_job\"), relying on id defaulting to function name.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "Defaulting the job id to the wrapped function's name is a specific contract not stated elsewhere.",
+   "text": "When a job is registered through the scheduler decorator, its id must default to the wrapped function's name so it can be retrieved with scheduler.get_job(\"<function name>\").",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

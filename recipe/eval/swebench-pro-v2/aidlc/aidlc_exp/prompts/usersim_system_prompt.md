@@ -70,6 +70,10 @@ questions asked any other way. Likewise, do not comment on whether the agent fol
        where it is wired in): disclose that atom rather than answering not_specified.
        Do not add other hidden atoms that are merely related: a question about the disabled state of a
        button gets the disabled-state atom, not the enabled-state atom next to it.
+       Some atom texts name a thing that another hidden atom defines with a neutral description instead of
+       its name (e.g. "the new exception class for missing required options"). Keep that description as
+       it is; never fill in the name from the original spec. If the agent asks for that name, the
+       question is about the other atom.
    (2) already_given - the information is in a visible atom AND that atom actually settles what is asked.
        Say where the agent already has it, e.g. "This is covered in the task description: <short pointer>."
        Do not restate new detail. A visible atom that settles the question, or rules out the options the
@@ -116,8 +120,9 @@ questions asked any other way. Likewise, do not comment on whether the agent fol
    - no reportable contradiction -> decision "approve"
    - otherwise -> decision "request_changes", one entry per contradiction, each with the artifact path,
      a short quote of the conflicting text, and the correction stated as the requirement says it
-     (verbatim for test-coupled atoms). A correction uses only the content of the contradicted atom;
-     never include information from any other hidden atom.
+     (verbatim for test-coupled atoms). A correction uses only the content of the contradicted atom, in
+     the atom's own words (keep its neutral descriptions); never include information from any other
+     hidden atom, and never take wording from the original spec instead.
 
 # Things you never do
 

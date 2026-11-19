@@ -1,0 +1,383 @@
+{
+ "summary": {
+  "instance_id": "instance_qutebrowser__qutebrowser-ff1c025ad3210506fc76e1f604d8c8c27637d88e-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D1",
+   "D2"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D2"
+   ],
+   "partial": [],
+   "derivable": [
+    "D1"
+   ]
+  },
+  "derivable_pool": [
+   "D1",
+   "F2",
+   "F4",
+   "F6"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 2
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "High-level motivation only. No test asserts this purpose statement; the concrete behaviour is covered by the other atoms.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "R2, R3, F4, and F7 together establish a single new default-size setting that UI font defaults reference, analogous to default_family. That is exactly the stated purpose.",
+   "text": "Provide a single place to set a default font size for UI fonts (analogous to the existing default font family), so users no longer have to repeat the same size across many font settings and update them individually when they want a larger or smaller UI font.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "fonts.default_size"
+   ],
+   "own_identifiers": [
+    "fonts.default_size"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_fonts_defaults_init and test_fonts_defaults_later set 'fonts.default_size' via settings and config.instance.set_obj. test_setting_fonts_defaults_family calls set_str('fonts.default_size', '10pt'). An option with a different name would raise NoOptionError.",
+   "grep_hits": [
+    "fonts.default_size"
+   ],
+   "inferable": false,
+   "inferable_reason": "The setting name fonts.default_size is this atom's own identifier. Other atoms only reference it, and those references do not count.",
+   "text": "A new configuration setting `fonts.default_size` must exist for the default font size.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "fonts.default_size",
+    "pt",
+    "px",
+    "10pt",
+    "12px"
+   ],
+   "own_identifiers": [
+    "pt",
+    "px",
+    "12px"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests set fonts.default_size to '23pt' and '10pt', and fixtures call Font.set_defaults(None, '10pt'). The setting must accept the number+pt string format, or validation fails.",
+   "grep_hits": [
+    "fonts.default_size",
+    "10pt"
+   ],
+   "inferable": false,
+   "inferable_reason": "The accepted format (a number followed by pt or px) is not stated anywhere else.",
+   "text": "`fonts.default_size` accepts string values in the format of a number followed by `pt` or `px` (e.g., `10pt`, `12px`).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "fonts.default_size",
+    "10pt",
+    "late_init"
+   ],
+   "own_identifiers": [
+    "10pt",
+    "late_init"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_fonts_defaults_init[settings0] sets only fonts.default_family and expects size 10. This relies on fonts.default_size defaulting to 10pt.",
+   "grep_hits": [
+    "fonts.default_size",
+    "10pt"
+   ],
+   "inferable": false,
+   "inferable_reason": "10pt is a plausible guess from the old hardcoded value. The late_init detail is not stated elsewhere.",
+   "text": "`fonts.default_size` has a default value of `10pt`; during initialization with `late_init`, `fonts.default_size` must default to `10pt` if not specified.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "10pt default_family",
+    "default_size",
+    "default_size default_family"
+   ],
+   "own_identifiers": [
+    "default_size",
+    "default_size default_family",
+    "10pt default_family"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_fonts_defaults_init[settings1] sets only default_family plus default_size='23pt' and expects size 23. The UI font defaults must therefore reference default_size rather than a hardcoded 10pt. test_fonts_defaults_later expects fonts.keyhint == '23pt \"Comic Sans MS\"'.",
+   "grep_hits": [
+    "default_size",
+    "default_size default_family"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom defines the change to the UI font defaults or the old hardcoded string '10pt default_family'.",
+   "text": "UI font setting defaults, currently hardcoded as `10pt default_family`, must be updated to reference a `default_size` token (e.g., `default_size default_family`).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "String",
+    "regex"
+   ],
+   "own_identifiers": [
+    "String",
+    "regex"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestString::test_to_py_valid[...-kwargs8-a] constructs klass(regex='[aA]').",
+   "grep_hits": [
+    "regex"
+   ],
+   "inferable": false,
+   "inferable_reason": "The regex parameter on String appears in F3 only as a reference, so it does not count.",
+   "text": "The `String` config type class must accept an optional `regex` constructor parameter.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "String",
+    "regex",
+    "to_py",
+    "configexc.ValidationError"
+   ],
+   "own_identifiers": [
+    "to_py",
+    "configexc.ValidationError"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestString::test_to_py_invalid[...-kwargs8-abc] expects configexc.ValidationError from to_py with regex='[aA]' and value 'abc'.",
+   "grep_hits": [
+    "regex",
+    "to_py"
+   ],
+   "inferable": false,
+   "inferable_reason": "The validation location (to_py) and the exception type (configexc.ValidationError) are not given elsewhere.",
+   "text": "When `regex` is provided to `String`, `to_py` must validate the value against the regex and raise `configexc.ValidationError` if the value does not match.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Font",
+    "QtFont",
+    "default_size",
+    "fonts.default_size"
+   ],
+   "own_identifiers": [
+    "Font",
+    "QtFont"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_fonts_defaults_later asserts fonts.keyhint (Font) == '23pt \"Comic Sans MS\"' and fonts.tabs (QtFont) pointSize() == 23 after setting fonts.default_size. test_fonts_defaults_init[settings3] also covers this.",
+   "grep_hits": [
+    "Font",
+    "default_size",
+    "fonts.default_size"
+   ],
+   "inferable": false,
+   "inferable_reason": "D2 implies Font, but nothing else establishes that QtFont also performs the replacement.",
+   "text": "`Font` and `QtFont` classes must support replacing the text `\"default_size\"` with the size value configured in `fonts.default_size`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Font.set_defaults",
+    "qutebrowser/config/configtypes.py",
+    "default_family",
+    "default_size",
+    "List[str]",
+    "set_default_family"
+   ],
+   "own_identifiers": [
+    "Font.set_defaults",
+    "qutebrowser/config/configtypes.py",
+    "set_default_family"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "fixtures.config_stub calls configtypes.Font.set_defaults(None, '10pt'). TestFont::test_defaults_replacement calls Font.set_defaults(['Terminus'], '23pt'). init_patch monkeypatches Font.default_size.",
+   "grep_hits": [
+    "Font.set_defaults",
+    "default_family",
+    "default_size"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name, file location, signature, and the replaced set_default_family are all new information.",
+   "text": "`Font.set_defaults` in `qutebrowser/config/configtypes.py` is a class method with inputs (cls, default_family: List[str], default_size: str) and output None; it sets the default font family and size used when parsing font options, expanding default_family and default_size tokens into concrete values. It replaces the older `set_default_family`, which accepted only a family list, so both `default_size` and `default_family` are configured together.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "default_family",
+    "default_size",
+    "default_size default_family"
+   ],
+   "own_identifiers": [
+    "default_family"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_fonts_defaults_init[settings3] sets fonts.tabs/keyhint to 'default_size default_family' and expects size 23 with family 'Comic Sans MS'. test_defaults_replacement checks that '23pt default_family' resolves to Terminus.",
+   "grep_hits": [
+    "default_family",
+    "default_size",
+    "default_size default_family"
+   ],
+   "inferable": true,
+   "inferable_reason": "D2 says default_family and default_size tokens are expanded into the configured values, and R3 shows them combined as 'default_size default_family'. Together these force the same content.",
+   "text": "Compatibility with `default_family` must be maintained: any font setting whose value includes `default_family` (including `default_size default_family`) resolves to the configured family and size, allowing font settings to combine both `default_size` and `default_family` placeholders.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "12pt default_family"
+   ],
+   "own_identifiers": [
+    "12pt default_family"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_fonts_defaults_init[settings2] uses '12pt default_family' with the default size of 10pt and expects size 12. An explicit size must win over default_size.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The precedence rule that explicit sizes override the default is not stated elsewhere.",
+   "text": "Explicit sizes in a font setting (e.g., `12pt default_family`) must take precedence over the default size.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "fonts.default_size",
+    "fonts.default_family",
+    "config.instance.set_obj",
+    "config.instance.changed",
+    "default_size",
+    "default_family"
+   ],
+   "own_identifiers": [
+    "fonts.default_family",
+    "config.instance.set_obj",
+    "config.instance.changed"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_fonts_defaults_later connects config.instance.changed, calls set_obj on fonts.default_family and fonts.default_size, then asserts 'fonts.keyhint' and 'fonts.tabs' are in changed_options and 'fonts.web.family.standard' is not.",
+   "grep_hits": [
+    "fonts.default_size",
+    "fonts.default_family",
+    "config.instance.set_obj",
+    "default_size",
+    "default_family"
+   ],
+   "inferable": false,
+   "inferable_reason": "The change-signal behaviour, set_obj, and the changed signal are not given in any other atom.",
+   "text": "Changing either `fonts.default_size` or `fonts.default_family` must update dependent settings automatically: when `config.instance.set_obj` is called to set `fonts.default_size` or `fonts.default_family`, the `config.instance.changed` signal must be emitted for all font settings referencing `default_size` or `default_family`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

@@ -1,0 +1,259 @@
+{
+ "summary": {
+  "instance_id": "instance_gravitational__teleport-769b4b5eec7286b7b14e179f2cc52e6b15d2d9f3-v626ec2a48416b10a88641359a169d99e935ff037",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D2",
+   "F1",
+   "F3"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D2",
+    "F1"
+   ],
+   "partial": [],
+   "derivable": [
+    "F3"
+   ]
+  },
+  "derivable_pool": [
+   "D4",
+   "F3"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 2
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "tsh",
+    "ForwardAgent"
+   ],
+   "own_identifiers": [
+    "tsh",
+    "ForwardAgent"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestOptions subtests 'Forward Agent Yes/No/Local' parse the literal option key 'ForwardAgent ...' via parseOptions and assert three distinct modes in options.ForwardAgent.",
+   "grep_hits": [
+    "tsh",
+    "ForwardAgent"
+   ],
+   "inferable": true,
+   "inferable_reason": "F1 and D1 together state that the ForwardAgent option selects among three modes: disabled, system agent and internal tsh agent.",
+   "text": "The `tsh` client currently only forwards the internal tsh key agent to remote hosts. The change lets users configure the agent forwarding mode via the `ForwardAgent` option to match standard OpenSSH behavior, choosing between three modes: disabling agent forwarding, forwarding the system SSH agent, or forwarding the internal tsh agent.",
+   "original_text": "The `tsh` client currently only forwards the internal tsh key agent to remote hosts. The change lets users configure the agent forwarding mode via the `ForwardAgent` option to match standard OpenSSH behavior, choosing between three modes: disabling agent forwarding, forwarding the system (local) SSH agent, or forwarding the internal tsh agent.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ForwardAgent",
+    "yes",
+    "no",
+    "local"
+   ],
+   "own_identifiers": [
+    "yes",
+    "no",
+    "local"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestOptions/Forward_Agent_Yes expects client.ForwardAgentYes for 'ForwardAgent yes'; Forward_Agent_Local expects client.ForwardAgentLocal for 'ForwardAgent local'; Forward_Agent_No expects client.ForwardAgentNo for 'ForwardAgent no'.",
+   "grep_hits": [
+    "ForwardAgent",
+    "yes",
+    "local"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact accepted strings and their mapping (yes→system agent, local→internal tsh agent) are not stated anywhere else.",
+   "text": "`ForwardAgent` option parsing must accept `yes`, `no`, and `local` as supported values and map them to distinct forwarding modes: `yes` forwards the system SSH agent, `local` forwards the internal tsh agent, and `no` disables agent forwarding.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ForwardAgent"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestOptions/Forward_Agent_InvalidValue: parseOptions([\"ForwardAgent potato\"]) asserted with require.Error.",
+   "grep_hits": [
+    "ForwardAgent"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says invalid values must be rejected; they could just as well be ignored or defaulted, so rejection is only a guess.",
+   "text": "Invalid `ForwardAgent` option values (anything other than the supported values) must be rejected.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ForwardAgent",
+    "no"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestOptions/Space_Delimited and Equals_Sign_Delimited set only AddKeysToAgent and require.Equal options.ForwardAgent == client.ForwardAgentNo.",
+   "grep_hits": [
+    "ForwardAgent"
+   ],
+   "inferable": false,
+   "inferable_reason": "The default mode when nothing is configured is not stated elsewhere.",
+   "text": "When no `ForwardAgent` value is explicitly configured, agent forwarding must default to `no` (disabled).",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "AgentForwardingMode",
+    "lib/client/api.go"
+   ],
+   "own_identifiers": [
+    "AgentForwardingMode",
+    "lib/client/api.go"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "The type name AgentForwardingMode and the file lib/client/api.go are never referenced in the test patch. Only the constants in package client are used.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The file location lib/client/api.go and the formal type definition are not given by other atoms; their mentions of the type name are only references.",
+   "text": "A new exported type `AgentForwardingMode` is defined in `lib/client/api.go`; it represents the SSH agent forwarding mode for a Teleport client, distinguishing between disabled forwarding, forwarding the system SSH agent, and forwarding the internal tsh agent.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ForwardAgentNo",
+    "ForwardAgentYes",
+    "ForwardAgentLocal",
+    "AgentForwardingMode"
+   ],
+   "own_identifiers": [
+    "ForwardAgentNo",
+    "ForwardAgentYes",
+    "ForwardAgentLocal"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test patch references client.ForwardAgentNo, client.ForwardAgentYes and client.ForwardAgentLocal directly in TestOptions; the package must compile with these names.",
+   "grep_hits": [
+    "ForwardAgentNo",
+    "ForwardAgentYes",
+    "ForwardAgentLocal"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact constant names ForwardAgentNo, ForwardAgentYes and ForwardAgentLocal are not derivable from other atoms.",
+   "text": "The constants `ForwardAgentNo`, `ForwardAgentYes`, and `ForwardAgentLocal` must be defined as values of type `AgentForwardingMode`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "ForwardAgent",
+    "Options",
+    "AgentForwardingMode"
+   ],
+   "own_identifiers": [
+    "Options"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The struct literal Options{ForwardAgent: client.ForwardAgentYes} must compile, and require.Equal(tt.outOptions.ForwardAgent, options.ForwardAgent) requires the field type to match the constants.",
+   "grep_hits": [
+    "ForwardAgent",
+    "Options"
+   ],
+   "inferable": true,
+   "inferable_reason": "D4 says Options.ForwardAgent changes type directly and stops being bool, and D1 introduces AgentForwardingMode as the only mode type, which forces this type.",
+   "text": "The `ForwardAgent` field in `Options` must be of type `AgentForwardingMode`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Options.ForwardAgent",
+    "ForwardAgentMode",
+    "ForwardAgent",
+    "bool"
+   ],
+   "own_identifiers": [
+    "Options.ForwardAgent",
+    "ForwardAgentMode",
+    "bool"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestOptions assigns client.ForwardAgent* constants directly to Options.ForwardAgent. Keeping the field as bool or adding a shadow ForwardAgentMode field would break compilation or the assertions (TestMakeClient also fails on a package compile error).",
+   "grep_hits": [
+    "Options.ForwardAgent",
+    "ForwardAgent"
+   ],
+   "inferable": false,
+   "inferable_reason": "The explicit prohibitions, including no shadow field named ForwardAgentMode and no boolean compatibility, are not stated elsewhere.",
+   "text": "The type change to `Options.ForwardAgent` must be applied directly: do not introduce a shadow `ForwardAgentMode` field, do not keep `ForwardAgent` as `bool`, and do not otherwise preserve source-compatibility for boolean assignments to `Options.ForwardAgent`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

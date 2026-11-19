@@ -1,0 +1,284 @@
+{
+ "summary": {
+  "instance_id": "instance_gravitational__teleport-a95b3ae0667f9e4b2404bf61f51113e6d83f01cd",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D2",
+   "F2"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D2"
+   ],
+   "partial": [],
+   "derivable": [
+    "F2"
+   ]
+  },
+  "derivable_pool": [
+   "F2",
+   "F3",
+   "F4"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 2
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Motivational/purpose statement; no test depends on its exact content beyond what D1/F1 capture.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D1 already states that tsh reads a Kubernetes cluster from an environment variable as a default. That is the core of this requirement.",
+   "text": "`tsh` should support selecting a default Kubernetes cluster through an environment variable, consistent with how it already reads other Teleport settings from the environment, so that users who regularly work with a specific cluster (e.g., contractors or representatives assigned to a specific cluster) have it selected automatically instead of selecting it manually after logging in.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "TELEPORT_KUBE_CLUSTER",
+    "KubernetesCluster"
+   ],
+   "own_identifiers": [
+    "TELEPORT_KUBE_CLUSTER",
+    "KubernetesCluster"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEnvFlags/kube_cluster_env/TELEPORT_KUBE_CLUSTER_set sets envMap[kubeClusterEnvVar] and asserts outCLIConf.KubernetesCluster equals the env value. Assigning it to a different field would fail.",
+   "grep_hits": [
+    "TELEPORT_KUBE_CLUSTER",
+    "KubernetesCluster"
+   ],
+   "inferable": false,
+   "inferable_reason": "The env var name TELEPORT_KUBE_CLUSTER and the field name KubernetesCluster appear elsewhere only as references. No other atom defines them.",
+   "text": "`tsh` must recognize the `TELEPORT_KUBE_CLUSTER` environment variable and assign its value to the `KubernetesCluster` field when no Kubernetes cluster is specified through the CLI.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "TELEPORT_KUBE_CLUSTER"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEnvFlags/kube_cluster_env/TELEPORT_KUBE_CLUSTER_and_CLI_flag_is_set,_prefer_CLI expects KubernetesCluster to stay \"e.example.com\" when the env value is \"g.example.com\".",
+   "grep_hits": [
+    "TELEPORT_KUBE_CLUSTER"
+   ],
+   "inferable": true,
+   "inferable_reason": "D1 says the env var is used only when no Kubernetes cluster is specified through the CLI. That forces CLI precedence.",
+   "text": "A Kubernetes cluster specified through the CLI must take precedence over `TELEPORT_KUBE_CLUSTER`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE",
+    "SiteName"
+   ],
+   "own_identifiers": [
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE",
+    "SiteName"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "cluster_env subtests: TELEPORT_SITE_set and TELEPORT_CLUSTER_set each set SiteName; TELEPORT_SITE_and_TELEPORT_CLUSTER_set,_prefer_TELEPORT_CLUSTER expects \"d.example.com\" (from clusterEnvVar).",
+   "grep_hits": [
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE",
+    "SiteName"
+   ],
+   "inferable": false,
+   "inferable_reason": "The env var names TELEPORT_CLUSTER and TELEPORT_SITE, the SiteName field, and the precedence between the two vars are not defined elsewhere.",
+   "text": "`tsh` must recognize both `TELEPORT_CLUSTER` and the legacy `TELEPORT_SITE` environment variable for setting `SiteName`. When both are set, `TELEPORT_CLUSTER` must take precedence.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "SiteName",
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "cluster_env/TELEPORT_SITE_and_TELEPORT_CLUSTER_and_CLI_flag_is_set,_prefer_CLI expects SiteName \"e.example.com\". cluster_env/CLI_flag_is_set keeps the CLI value.",
+   "grep_hits": [
+    "SiteName",
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom forces CLI over non-empty env precedence for SiteName. TELEPORT_HOME even uses the opposite rule.",
+   "text": "A `SiteName` specified through the CLI must take precedence over `TELEPORT_CLUSTER` and `TELEPORT_SITE`, whether either or both environment variables are set.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "TELEPORT_HOME",
+    "HomePath"
+   ],
+   "own_identifiers": [
+    "TELEPORT_HOME",
+    "HomePath"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "teleport_home_env/TELEPORT_HOME_overrides_distinct_CLI_HomePath_and_normalizes: CLI \"cli-data\" with env \"env-data/\" expects HomePath \"env-data\". Also the prefer_env subtest.",
+   "grep_hits": [
+    "TELEPORT_HOME",
+    "HomePath"
+   ],
+   "inferable": false,
+   "inferable_reason": "The TELEPORT_HOME name, the HomePath field, and the unusual rule that env overrides CLI are not stated elsewhere.",
+   "text": "When `TELEPORT_HOME` is set, its normalized value must be assigned to `HomePath`, overriding any value supplied through the CLI.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "TELEPORT_HOME",
+    "teleport-data/",
+    "teleport-data"
+   ],
+   "own_identifiers": [
+    "teleport-data/",
+    "teleport-data"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "teleport_home_env/TELEPORT_HOME_set: homeEnvVar \"teleport-data/\" is expected to yield HomePath \"teleport-data\".",
+   "grep_hits": [
+    "TELEPORT_HOME",
+    "teleport-data/",
+    "teleport-data"
+   ],
+   "inferable": false,
+   "inferable_reason": "The concrete normalization rule (removing trailing separators) is not specified by any other atom.",
+   "text": "Path normalization of the `TELEPORT_HOME` value must remove trailing separators; for example, `teleport-data/` must become `teleport-data`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "KubernetesCluster",
+    "SiteName",
+    "HomePath"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The nothing_set subtests expect an empty CLIConf. The CLI_flag_is_set subtests with an empty envMap expect CLI values preserved, compared via require.Equal on the full CLIConf.",
+   "grep_hits": [
+    "KubernetesCluster",
+    "SiteName",
+    "HomePath"
+   ],
+   "inferable": false,
+   "inferable_reason": "The rules for empty or unset env vars and the empty-default outcome are not forced by other atoms.",
+   "text": "Empty or unset environment variables must not overwrite existing CLI values. If no applicable CLI or environment value is provided, `KubernetesCluster`, `SiteName`, and `HomePath` must remain empty.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "setEnvFlags",
+    "*CLIConf",
+    "CLIConf",
+    "func(string) string",
+    "SiteName",
+    "KubernetesCluster",
+    "HomePath"
+   ],
+   "own_identifiers": [
+    "setEnvFlags",
+    "*CLIConf",
+    "CLIConf",
+    "func(string) string"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEnvFlags calls setEnvFlags(&tc.inCLIConf, func(envName string) string {...}) directly; the name and signature are required for compilation.",
+   "grep_hits": [
+    "setEnvFlags",
+    "CLIConf",
+    "SiteName",
+    "KubernetesCluster",
+    "HomePath"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name setEnvFlags and its signature with *CLIConf and a func(string) string lookup are not given elsewhere.",
+   "text": "A function named `setEnvFlags` must accept a `*CLIConf` and an environment lookup callback compatible with `func(string) string`; after it returns, `SiteName`, `KubernetesCluster`, and `HomePath` must reflect the precedence and normalization rules. No new public interfaces are introduced.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  }
+ ]
+}

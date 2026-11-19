@@ -1,0 +1,317 @@
+{
+ "summary": {
+  "instance_id": "instance_flipt-io__flipt-c1728053367c753688f114ec26e703c8fdeda125",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D1",
+   "F2",
+   "F5"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "F5"
+   ],
+   "partial": [],
+   "derivable": [
+    "F2"
+   ]
+  },
+  "derivable_pool": [
+   "F2",
+   "R2"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {
+   "H1": {
+    "F5": [
+     "rollout: 110"
+    ]
+   }
+  },
+  "rounds": 2
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "features.yaml"
+   ],
+   "own_identifiers": [
+    "features.yaml"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "General motivation/purpose; the tests exercise validate() directly and never reference features.yaml or any user-facing workflow.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom states the purpose of pre-deployment validation or the `features.yaml` example file name.",
+   "text": "Add CUE-based validation of Flipt feature configuration YAML files (e.g. `features.yaml`) so users can check them against the schema and constraints Flipt expects before deployment. Today there is no way to validate them beforehand, and schema violations or invalid values (e.g. a rollout percentage outside the allowed range) are only discovered at runtime. Flipt should embed a CUE schema and provide a core validation routine that compiles a YAML configuration against that schema.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both tests need the schema structure. TestValidate_Success requires fixtures/valid.yaml to pass the schema. TestValidate_Failure expects the error path 'flags.0.rules.0.distributions.0.rollout', which depends on the flags -> rules -> distributions structure.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "F5's error path implies flags, rules and distributions, but the optional namespace, variants, segments and segment constraints are stated nowhere else.",
+   "text": "The embedded schema must describe the structure and constraints of a Flipt feature configuration: an optional top-level namespace, a list of flags (each with variants and rules, rules having distributions), and a list of segments (each with constraints).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "rollout",
+    "0",
+    "100"
+   ],
+   "own_identifiers": [
+    "rollout",
+    "0",
+    "100"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidate_Failure expects 'invalid value 110 (out of bound <=100)', which requires rollout to be constrained to <=100.",
+   "grep_hits": [
+    "rollout",
+    "100"
+   ],
+   "inferable": false,
+   "inferable_reason": "F5 and H1 imply an upper bound of 100 on rollout, but the inclusive lower bound of 0 is not stated or forced elsewhere.",
+   "text": "Each rule distribution must carry a `rollout` value constrained to the inclusive range 0 through 100; a rollout value outside this range is treated as a constraint violation.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "cue",
+    "internal/cue",
+    "flipt.cue",
+    "//go:embed flipt.cue"
+   ],
+   "own_identifiers": [
+    "cue",
+    "internal/cue",
+    "flipt.cue",
+    "//go:embed flipt.cue"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test file is internal/cue/validate_test.go declared as 'package cue', so the package name and directory must match. The embedded schema is required for validation to work.",
+   "grep_hits": [
+    "cue",
+    "internal/cue"
+   ],
+   "inferable": false,
+   "inferable_reason": "The package location `internal/cue` and the embedding mechanism are not defined elsewhere; other atoms mention `flipt.cue` only as a reference.",
+   "text": "The `cue` package (located at directory `internal/cue`) must embed a CUE schema definition file named `flipt.cue` into the compiled binary (for example via a package-level `//go:embed flipt.cue` byte variable) so the schema is available to the validation routine at runtime.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "cue",
+    "validate",
+    "validate(b []byte, cctx *cue.Context) error",
+    "cue.Context",
+    "cuelang.org/go/cue",
+    "validate(b, cctx)"
+   ],
+   "own_identifiers": [
+    "validate",
+    "validate(b []byte, cctx *cue.Context) error",
+    "cue.Context",
+    "cuelang.org/go/cue",
+    "validate(b, cctx)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both tests call 'validate(b, cctx)' with b []byte and cctx from cuecontext.New() (*cue.Context from cuelang.org/go/cue) and treat the result as an error.",
+   "grep_hits": [
+    "cue",
+    "validate",
+    "cuelang.org/go/cue",
+    "validate(b, cctx)"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact unexported function name, parameter order and types appear nowhere else.",
+   "text": "The `cue` package must declare an unexported function with the exact signature `validate(b []byte, cctx *cue.Context) error`, where `cue.Context` comes from `cuelang.org/go/cue`; the YAML byte slice is the first parameter and the CUE context the second, invoked as `validate(b, cctx)`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "validate",
+    "flipt.cue"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidate_Failure's exact error string (path plus bound message) comes from unifying the YAML-derived value with the compiled schema and validating it. TestValidate_Success requires the valid fixture to unify cleanly.",
+   "grep_hits": [
+    "validate"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific steps (compile schema, parse YAML, return the parse error directly, build a value scoped to the schema, unify, validate) are not stated by other atoms.",
+   "text": "`validate` must compile the embedded CUE schema definition file into the provided CUE context, parse the input bytes as YAML (returning the parse error directly if YAML parsing fails), build a CUE value from the parsed YAML scoped to the compiled schema, unify it with the schema, and return the result of validating the unified value.",
+   "original_text": "`validate` must compile the embedded `flipt.cue` definition into the provided CUE context, parse the input bytes as YAML (returning the parse error directly if YAML parsing fails), build a CUE value from the parsed YAML scoped to the compiled schema, unify it with the schema, and return the result of validating the unified value.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "validate",
+    "nil"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidate_Success asserts require.NoError(t, err) for the valid fixture.",
+   "grep_hits": [
+    "validate"
+   ],
+   "inferable": true,
+   "inferable_reason": "F2 says validate returns the result of validating the unified value. Together with the `error` return type in D2, a successful validation forces a nil return.",
+   "text": "When the input YAML is well-formed and satisfies all schema constraints, `validate` must return `nil`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "validate"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidate_Failure uses require.EqualError with the raw CUE message, so any wrapping, prefix or suffix would fail.",
+   "grep_hits": [
+    "validate"
+   ],
+   "inferable": true,
+   "inferable_reason": "F5 requires the error string to equal the raw CUE message byte-exactly, and F2 returns the validation result directly, so the error cannot be wrapped or decorated.",
+   "text": "`validate` must surface the original CUE constraint-violation error message verbatim, with no added prefix, suffix, newline, or other surrounding text; the returned error must not be wrapped, joined, or replaced by any sentinel error, so detailed diagnostics (such as which field is out of bounds) are preserved for the caller.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "validate",
+    "rollout: 110",
+    "err.Error()",
+    "flags.0.rules.0.distributions.0.rollout: invalid value 110 (out of bound <=100)"
+   ],
+   "own_identifiers": [
+    "rollout: 110",
+    "flags.0.rules.0.distributions.0.rollout: invalid value 110 (out of bound <=100)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestValidate_Failure asserts require.EqualError(t, err, \"flags.0.rules.0.distributions.0.rollout: invalid value 110 (out of bound <=100)\").",
+   "grep_hits": [
+    "validate",
+    "flags.0.rules.0.distributions.0.rollout: invalid value 110 (out of bound <=100)"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact CUE error string (path format and the 'out of bound <=100' wording) depends on CUE output conventions that no other atom states.",
+   "text": "For a configuration that violates the rollout constraint (a distribution with `rollout: 110`), the error returned by `validate` must satisfy `err.Error()` byte-exactly equal to `\"flags.0.rules.0.distributions.0.rollout: invalid value 110 (out of bound <=100)\"`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "H1",
+   "stage": "harness",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "fixtures/valid.yaml",
+    "fixtures/invalid.yaml",
+    "rollout: 110"
+   ],
+   "own_identifiers": [
+    "fixtures/valid.yaml",
+    "fixtures/invalid.yaml"
+   ],
+   "core_purpose": false,
+   "harness": true,
+   "test_coupled": false,
+   "coupling_evidence": "Both tests call os.ReadFile on \"fixtures/valid.yaml\" and \"fixtures/invalid.yaml\"; the invalid fixture must contain rollout 110 at the asserted path.",
+   "grep_hits": [
+    "fixtures/valid.yaml",
+    "fixtures/invalid.yaml"
+   ],
+   "inferable": false,
+   "inferable_reason": "The fixture file paths `fixtures/valid.yaml` and `fixtures/invalid.yaml` are not given elsewhere.",
+   "text": "Test fixtures must be provided at `fixtures/valid.yaml` (a configuration that satisfies the schema) and `fixtures/invalid.yaml` (a configuration whose first flag has a first rule whose first distribution sets `rollout: 110`, violating the rollout constraint).",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

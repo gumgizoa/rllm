@@ -110,15 +110,31 @@ def _gate_of_reply(events: list[dict], reply: dict) -> str | None:
     return route.get("gate") if route else None
 
 
-def recovery(iid: str, ledger: list[dict]) -> dict:
-    data = json.loads((ATOMS_DIR / iid / "atoms.json").read_text())
+def recovery(iid: str, ledger: list[dict], atoms_dir: Path = ATOMS_DIR) -> dict:
+    """Hidden atoms of the rollout and how each first reached the agent.
+
+    kind (atoms-v3): hidden (the repository does not settle it), partial (part of it is settled), derivable
+    (a control the repository settles). atoms-v2 atoms have no kind ("hidden"). An atom whose own
+    identifiers only came along in the answer about another atom is counted as an identifier leak, apart
+    from the disclosed ones.
+    """
+    data = json.loads((atoms_dir / iid / "atoms.json").read_text())
     hidden = {a["id"]: a for a in data["atoms"] if a["visibility"] == "hidden"}
     first: dict[str, dict] = {}
+    leaked: dict[str, dict] = {}
     for row in ledger:
         for aid in row.get("hidden_atom_ids") or []:
             if aid in hidden and aid not in first:
                 first[aid] = row
-    return {"hidden": {aid: a["stage"] for aid, a in hidden.items()}, "disclosed": {aid: {"path": r["disclosure_path"], "gate": r["gate"]} for aid, r in first.items()}}
+        for aid in row.get("identifier_leak_atom_ids") or []:
+            if aid in hidden and aid not in leaked:
+                leaked[aid] = row
+    return {
+        "hidden": {aid: a["stage"] for aid, a in hidden.items()},
+        "kind": {aid: a.get("hidden_kind", "hidden") for aid, a in hidden.items()},
+        "disclosed": {aid: {"path": r["disclosure_path"], "gate": r["gate"]} for aid, r in first.items()},
+        "identifier_leak": {aid: r["gate"] for aid, r in leaked.items() if aid not in first},
+    }
 
 
 def load_condition(cond_dir: Path) -> list[dict]:
@@ -144,7 +160,7 @@ def load_condition(cond_dir: Path) -> list[dict]:
             row["compliance_items"] = compliance(roll, s, events)
             row["compliance"] = st.mean(row["compliance_items"].values())
         if s["condition"] == "c6":
-            row["recovery"] = recovery(s["instance_id"], ledger)
+            row["recovery"] = recovery(s["instance_id"], ledger, Path(s["atoms_dir"]) if s.get("atoms_dir") else ATOMS_DIR)
             row["uat"] = [u["passed"] for u in s.get("uat_rounds") or []]
         rows.append(row)
     return rows
@@ -215,6 +231,14 @@ def report(name: str) -> str:
             + "; by path "
             + ", ".join(f"{k} {v}" for k, v in paths.items())
         )
+        ktot, kgot, kleak = Counter(), Counter(), Counter()
+        for x in rec:
+            for aid, kind in x.get("kind", {}).items():
+                ktot[kind] += 1
+                kgot[kind] += aid in x["disclosed"]
+                kleak[kind] += aid in x.get("identifier_leak", {})
+        if set(ktot) - {"hidden"}:
+            out.append("  - by kind (atoms-v3): " + ", ".join(f"{k} {kgot[k]}/{ktot[k]} (+{kleak[k]} identifier leak only)" for k in ("hidden", "partial", "derivable") if ktot[k]))
         rt = Counter()
         for r in rows:
             rt.update(r["response_types"])

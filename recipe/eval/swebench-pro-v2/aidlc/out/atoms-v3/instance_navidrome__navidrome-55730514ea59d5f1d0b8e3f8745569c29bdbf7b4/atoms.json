@@ -1,0 +1,499 @@
+{
+ "summary": {
+  "instance_id": "instance_navidrome__navidrome-55730514ea59d5f1d0b8e3f8745569c29bdbf7b4",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D3",
+   "D5",
+   "D6",
+   "D7"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D3"
+   ],
+   "partial": [
+    "D5",
+    "D6"
+   ],
+   "derivable": [
+    "D7"
+   ]
+  },
+  "derivable_pool": [
+   "D7",
+   "F3",
+   "F6"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 3
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "General motivation narrative; no test depends on its exact content.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "The scope it states (native backup, restore and pruning of the SQLite database) is already given by R3 and the Backup/Restore/prune atoms; the rest is motivation only.",
+   "text": "Navidrome has no built-in way to back up its SQLite database or restore from a backup, so users rely on external tools or scripts, which risks data loss and limits recovery from errors or corruption. The change adds native manual backup, restore and backup pruning support for the Navidrome SQLite database.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "conf.Server.Backup.Path",
+    "conf.Server.Backup.Count"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Conceptual statement that backup path and count options exist. The exact field names the tests set (conf.Server.Backup.Path/Count) are captured by D1.",
+   "grep_hits": [
+    "conf.Server.Backup.Path",
+    "conf.Server.Backup.Count"
+   ],
+   "inferable": true,
+   "inferable_reason": "D1 defines both configuration options, the backup path and the backup count.",
+   "text": "Users can configure backup behavior through two options: the directory where backups are stored (backup path) and the number of backups to keep (backup count).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestDB exercises all three capabilities: Db().Backup(ctx), Db().Restore(ctx, path) and prune(ctx) in the 'backup and restore' and 'prune' tables.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D5, D6 and D4 define the backup, restore and prune capabilities.",
+   "text": "It must be possible to create a backup of the current database, restore the current database from a backup file, and prune old backup files.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "conf.Server.Backup.Path",
+    "conf.Server.Backup.Count",
+    "string",
+    "int"
+   ],
+   "own_identifiers": [
+    "conf.Server.Backup.Path",
+    "conf.Server.Backup.Count"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests assign conf.Server.Backup.Path = tempFolder and conf.Server.Backup.Count = count (int); different field names or types would not compile.",
+   "grep_hits": [
+    "conf.Server.Backup.Path",
+    "conf.Server.Backup.Count",
+    "int"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact config field names and their types are mentioned elsewhere only as references.",
+   "text": "The backup configuration options are `conf.Server.Backup.Path` of type `string` and `conf.Server.Backup.Count` of type `int`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "db/backup.go",
+    "backup.go",
+    "package db"
+   ],
+   "own_identifiers": [
+    "db/backup.go",
+    "backup.go"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "Only the package matters (backup_test.go is package db); the implementation file name is not observed by any test.",
+   "grep_hits": [
+    "package db"
+   ],
+   "inferable": false,
+   "inferable_reason": "The file location db/backup.go is not stated by any other atom.",
+   "text": "A new file `db/backup.go` (named `backup.go`) in `package db` contains the SQLite backup, restore, and pruning implementation.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "backupPath",
+    "backupPath(t time.Time) string",
+    "package db"
+   ],
+   "own_identifiers": [
+    "backupPath",
+    "backupPath(t time.Time) string"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The prune tests call backupPath(time) to create the fixture files and to os.Stat them; the signature must take a time.Time and return a string.",
+   "grep_hits": [
+    "backupPath",
+    "package db"
+   ],
+   "inferable": false,
+   "inferable_reason": "The helper's exact name and signature appear elsewhere only as references.",
+   "text": "A package-scope helper `backupPath(t time.Time) string` must exist in `package db`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "prune",
+    "prune(ctx context.Context)",
+    "(int, error)",
+    "package db"
+   ],
+   "own_identifiers": [
+    "prune",
+    "prune(ctx context.Context)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests call pruneCount, err := prune(ctx) and use pruneCount as an int.",
+   "grep_hits": [
+    "prune",
+    "package db"
+   ],
+   "inferable": false,
+   "inferable_reason": "The prune name and its (int, error) signature appear elsewhere only as references.",
+   "text": "A package-scope function `prune(ctx context.Context)` must be implemented in `package db` and must return `(int, error)`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "DB.Backup",
+    "db/db.go",
+    "ctx context.Context",
+    "(string, error)",
+    "conf.Server.Backup.Path"
+   ],
+   "own_identifiers": [
+    "DB.Backup"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests call path, err := Db().Backup(ctx) and then pass the returned path to sql.Open and to Restore.",
+   "grep_hits": [
+    "ctx context.Context",
+    "conf.Server.Backup.Path"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name DB.Backup, its location in db.go and its signature are not defined elsewhere.",
+   "text": "Method `DB.Backup` in `db/db.go` takes `ctx context.Context` and returns `(string, error)`; it creates a SQLite backup of the current database in `conf.Server.Backup.Path` and returns the path of the backup file created.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "DB.Restore",
+    "db/db.go",
+    "ctx context.Context, path string",
+    "error"
+   ],
+   "own_identifiers": [
+    "DB.Restore"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests call err = Db().Restore(ctx, path) and expect no error.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The method name DB.Restore and its signature are not defined elsewhere.",
+   "text": "Method `DB.Restore` in `db/db.go` takes `ctx context.Context, path string` and returns `error`; it restores the current database from the SQLite backup file at `path`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "isSchemaEmpty",
+    "isSchemaEmpty(*sql.DB)",
+    "Driver",
+    "package db"
+   ],
+   "own_identifiers": [
+    "isSchemaEmpty",
+    "isSchemaEmpty(*sql.DB)",
+    "Driver"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests call sql.Open(Driver, path) and isSchemaEmpty(backup) / isSchemaEmpty(Db().WriteDB()).",
+   "grep_hits": [
+    "isSchemaEmpty",
+    "Driver",
+    "package db"
+   ],
+   "inferable": false,
+   "inferable_reason": "The instruction to keep these existing symbols unchanged is not stated elsewhere; other atoms only reference them.",
+   "text": "Keep the existing unexported `isSchemaEmpty(*sql.DB)` function and `Driver` constant in `package db` unchanged.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "conf.Server.Backup.Path",
+    "backupPath"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The prune tests create files at backupPath(time) inside the temp dir set as conf.Server.Backup.Path. Prune can only find them if the path is rooted there and encodes the timestamp.",
+   "grep_hits": [
+    "conf.Server.Backup.Path",
+    "backupPath"
+   ],
+   "inferable": true,
+   "inferable_reason": "F2 says filenames encode the timestamp in the format produced by backupPath, D3 gives backupPath a time input returning a string path, and D5 places backups in conf.Server.Backup.Path.",
+   "text": "Backup files must be saved in `conf.Server.Backup.Path` with filenames encoding the backup timestamp; the new helper that computes a backup file path from a time `t` must return the full backup file path for the supplied time `t`, rooted under `conf.Server.Backup.Path`.",
+   "original_text": "Backup files must be saved in `conf.Server.Backup.Path` with filenames encoding the backup timestamp; `backupPath(t)` must return the full backup file path for the supplied time `t`, rooted under `conf.Server.Backup.Path`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "prune",
+    "conf.Server.Backup.Count",
+    "backupPath"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The prune DescribeTable creates the files in shuffled order and asserts that exactly the newest `count` files (by timestamp) remain while the rest give os.ErrNotExist.",
+   "grep_hits": [
+    "prune",
+    "conf.Server.Backup.Count",
+    "backupPath"
+   ],
+   "inferable": false,
+   "inferable_reason": "The rule to order by the timestamp parsed from the filename, never by modification time or size, is a specific choice not stated elsewhere.",
+   "text": "`prune` must delete backup files according to `conf.Server.Backup.Count`, pruning by descending timestamp; backups must be ordered by the timestamp parsed from each filename (the format produced by the backup-path helper), never by file modification time or size.",
+   "original_text": "`prune` must delete backup files according to `conf.Server.Backup.Count`, pruning by descending timestamp; backups must be ordered by the timestamp parsed from each filename (the format produced by `backupPath`), never by file modification time or size.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "conf.Server.Backup.Count",
+    "0",
+    "prune(ctx)",
+    "conf.Server.Backup.Path"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The 'delete all files' entry uses count 0 and expects 0 remaining, computed as len - pruneCount, so the return value must equal the number of files deleted.",
+   "grep_hits": [
+    "conf.Server.Backup.Count",
+    "prune(ctx)",
+    "conf.Server.Backup.Path"
+   ],
+   "inferable": false,
+   "inferable_reason": "The Count=0 edge-case behaviour (remove every backup and return the deleted count) is not stated elsewhere.",
+   "text": "When `conf.Server.Backup.Count` is `0`, calling `prune(ctx)` must remove every Navidrome backup file in `conf.Server.Backup.Path` and must return the number of files actually deleted.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "DB.Backup"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The backup tests run with the default Backup.Count. If Backup pruned, the new file could be deleted, and sql.Open/isSchemaEmpty on the returned path would then report an empty schema.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The separation of backup from pruning is not stated elsewhere.",
+   "text": "The new database backup method must only create the backup file and never prune; pruning is invoked separately (scheduler/CLI).",
+   "original_text": "`DB.Backup` must only create the backup file and never prune; pruning is invoked separately (scheduler/CLI).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "DB.Backup",
+    "sql.Open(Driver, path)",
+    "Driver",
+    "isSchemaEmpty"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'successfully backups the database' opens the returned path with sql.Open(Driver, path) and asserts isSchemaEmpty(backup) is false.",
+   "grep_hits": [
+    "sql.Open(Driver, path)",
+    "Driver",
+    "isSchemaEmpty"
+   ],
+   "inferable": false,
+   "inferable_reason": "The standalone-file contract (opens with sql.Open and has a non-empty schema) is not stated elsewhere.",
+   "text": "The new database backup method must write a standalone SQLite database file taken from the live, open database connection and return its path; the file must open with `sql.Open(Driver, path)` and `isSchemaEmpty` must report false on it.",
+   "original_text": "`DB.Backup` must write a standalone SQLite database file taken from the live, open database connection and return its path; the file must open with `sql.Open(Driver, path)` and `isSchemaEmpty` must report false on it.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "DB.Backup",
+    "conf.Server.DbPath",
+    "file::memory:?cache=shared&_foreign_keys=on"
+   ],
+   "own_identifiers": [
+    "conf.Server.DbPath",
+    "file::memory:?cache=shared&_foreign_keys=on"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "BeforeAll sets conf.Server.DbPath = \"file::memory:?cache=shared&_foreign_keys=on\" before calling Init and Backup.",
+   "grep_hits": [
+    "conf.Server.DbPath",
+    "file::memory:?cache=shared&_foreign_keys=on"
+   ],
+   "inferable": false,
+   "inferable_reason": "Support for an in-memory shared-cache DSN is a specific requirement not stated elsewhere.",
+   "text": "The new database backup method must also work when the configured `conf.Server.DbPath` is an in-memory shared-cache DSN such as `file::memory:?cache=shared&_foreign_keys=on`; copying or renaming the DbPath file is not acceptable.",
+   "original_text": "`DB.Backup` must also work when the configured `conf.Server.DbPath` is an in-memory shared-cache DSN such as `file::memory:?cache=shared&_foreign_keys=on`; copying or renaming the DbPath file is not acceptable.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "DB.Restore",
+    "Db().WriteDB()"
+   ],
+   "own_identifiers": [
+    "Db().WriteDB()"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The restore test drops the schema, calls Restore, then asserts isSchemaEmpty(Db().WriteDB()) is false on the same live connection.",
+   "grep_hits": [
+    "Db().WriteDB()"
+   ],
+   "inferable": false,
+   "inferable_reason": "The in-place restore into the live connection, visible through WriteDB, is not stated elsewhere.",
+   "text": "The new database restore method must load the backup into the currently open connection in place (backup API from the file into the live connection) so that `Db().WriteDB()` reflects the restored schema immediately without reopening or replacing the connection.",
+   "original_text": "`DB.Restore` must load the backup into the currently open connection in place (backup API from the file into the live connection) so that `Db().WriteDB()` reflects the restored schema immediately without reopening or replacing the connection.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

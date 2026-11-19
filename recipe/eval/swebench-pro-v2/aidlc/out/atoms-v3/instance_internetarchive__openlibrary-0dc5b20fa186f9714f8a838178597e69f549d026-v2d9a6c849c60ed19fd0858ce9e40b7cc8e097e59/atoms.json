@@ -1,0 +1,426 @@
+{
+ "summary": {
+  "instance_id": "instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D2",
+   "F1"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "F1"
+   ],
+   "derivable": [
+    "D2"
+   ]
+  },
+  "derivable_pool": [
+   "D2",
+   "F3",
+   "F5",
+   "R3"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 4
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "880",
+    "6",
+    "100"
+   ],
+   "own_identifiers": [
+    "880",
+    "6"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestAlternateNames::test_alternate_names reads 880_Nihon_no_chasho.mrc / 880_arabic_french_many_linkages.mrc via read_edition and asserts each author's alternate_names matches the 880-linked strings.",
+   "grep_hits": [
+    "880"
+   ],
+   "inferable": true,
+   "inferable_reason": "F6 states that subfield 6 resolves a linkage to the 880 field and that the alternate-script names are added to the author entry, which restates this requirement.",
+   "text": "Import alternate-script author names. Current MARC parsing only extracts names from field 100, so author names given in alternate scripts through MARC 880 fields linked by subfield 6 are lost. When MARC records include subfield 6 linkages to 880 fields, the parser should also capture the alternate-script names and include them in the author's data. Without this, important non-Latin renderings of author names are lost, which reduces searchability and metadata completeness.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "100",
+    "700",
+    "720"
+   ],
+   "own_identifiers": [
+    "100",
+    "700",
+    "720"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The Nihon_no_chasho case expects three authors to each carry alternate_names ([['林屋 辰三郎'], ['横井 清.'], ['楢林 忠男']]). This means added-entry (700) authors must also get 880 names, not only field 100.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The tags 100/700/720 appear elsewhere only as references (F5). Nothing else defines which MARC fields are parsed for authors.",
+   "text": "Author data must be parsed from MARC fields 100 (Main Entry – Personal Name, non-repeatable), 700 (Added Entry – Personal Name, repeatable), and 720 (Added Entry – Uncontrolled Name, repeatable), and author entries from all three should support alternate-script names.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "110",
+    "111"
+   ],
+   "own_identifiers": [
+    "110",
+    "111"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass TestParseMARCBinary::test_binary / TestParseMARCXML::test_xml compare full author output against unchanged expected JSON. Fixtures include organization authors, so altering 110/111 logic would break them.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom mentions organizations (110) or events (111), or says they are left unchanged.",
+   "text": "Parsing of organizations (110) and events (111) is unaffected; they must continue to use their existing logic without modification.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "name",
+    "personal_name",
+    "birth_date",
+    "death_date",
+    "entity_type",
+    "alternate_names"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass test_binary/test_xml compare full author dicts (name, personal_name, birth_date, death_date, entity_type), and test_read_author_person checks read_author_person output. The new tests only check alternate_names, so dropping the primary fields would fail the p2p tests.",
+   "grep_hits": [
+    "name",
+    "alternate_names"
+   ],
+   "inferable": true,
+   "inferable_reason": "F1, F3, F4, F5 and D3 together define name, personal_name, birth_date, death_date, entity_type and alternate_names on the author entry, which forces this combined output.",
+   "text": "The output author entry must retain the primary fields (name, personal_name, birth_date, death_date, entity_type) alongside the alternate_names array when alternate-script data is found.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "interface"
+   ],
+   "identifiers": [
+    "openlibrary/catalog/marc/parse.py",
+    "parse.name_from_list",
+    "name_from_list",
+    "name_parts: list[str]"
+   ],
+   "own_identifiers": [
+    "openlibrary/catalog/marc/parse.py",
+    "parse.name_from_list",
+    "name_from_list",
+    "name_parts: list[str]"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestNameFromList::test_name_from_list does `from openlibrary.catalog.marc.parse import name_from_list` and calls name_from_list(parts) with a list of strings, comparing to a string.",
+   "grep_hits": [
+    "name_from_list"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function's file location and signature (name_parts: list[str] -> str) are not stated elsewhere. Other atoms mention name_from_list only as a reference.",
+   "text": "Add a new function parse.name_from_list in openlibrary/catalog/marc/parse.py with input name_parts: list[str] and output str, which builds a normalized name string from a list of name parts.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "read_author_person",
+    "'100'"
+   ],
+   "own_identifiers": [
+    "read_author_person",
+    "'100'"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass TestParse::test_read_author_person calls the existing read_author_person without a tag argument. The new tag parameter therefore needs a default ('100') for that test to keep passing.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom says read_author_person takes a tag parameter or that its default is '100'.",
+   "text": "read_author_person must be adjusted to receive the field tag (used to resolve the 880 linkage); the default tag should be '100'.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "alternate_names"
+   ],
+   "own_identifiers": [
+    "alternate_names"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_alternate_names asserts `a.get('alternate_names')` on each author in edition['authors'].",
+   "grep_hits": [
+    "alternate_names"
+   ],
+   "inferable": false,
+   "inferable_reason": "Other atoms mention alternate_names only as a reference, so the field name itself is this atom's information.",
+   "text": "Alternate-script names are stored in an array field named alternate_names on the author entry.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "name",
+    "a",
+    "b",
+    "c",
+    "/",
+    ",",
+    ";",
+    ":",
+    "[",
+    "]",
+    "name_from_list"
+   ],
+   "own_identifiers": [
+    "name",
+    "a",
+    "b",
+    "c",
+    "/",
+    ",",
+    ";",
+    ":",
+    "[",
+    "]"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_name_from_list[separators_stripped]: name_from_list(['/Doe,', 'Jane;']) == 'Doe Jane'; passthrough case also checks the joining.",
+   "grep_hits": [
+    "name",
+    "name_from_list"
+   ],
+   "inferable": false,
+   "inferable_reason": "The use of subfields a, b, c and the exact set of separator characters to remove are not given anywhere else.",
+   "text": "Each author entry must include a name value constructed from the available subfields a, b, and c: subfield values are concatenated in order after trimming each part of leading/trailing whitespace and removing separator characters (/, ,, ;, :, [ and ]). name_from_list performs this trimming and separator removal on a list of name parts.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "name",
+    "name_from_list"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_name_from_list[single_char_trailing_dot_kept] expects '横井 清.'; [trailing_dot_removed] expects 'Smith, John' from 'Smith, John.'. test_alternate_names also expects '横井 清.' to be retained.",
+   "grep_hits": [
+    "name",
+    "name_from_list"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific trailing-period rule (keep the period when it follows a single character) is not stated elsewhere.",
+   "text": "When a constructed name (or a linked alternate-script name) ends in a period, it must be handled with the codebase's existing trailing-period normalization for constructed names (also applied by name_from_list): the period is removed only when it does not immediately follow a single character, so a trailing period after a lone character separated by a space (as with some single-character CJK names) is retained. Trailing periods must not be stripped unconditionally.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "personal_name",
+    "a"
+   ],
+   "own_identifiers": [
+    "personal_name"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass test_binary/test_xml expected JSON and test_read_author_person include personal_name values; a changed normalization would break them.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom says personal_name comes from subfield a.",
+   "text": "A personal_name value must be recorded when subfield a is present, normalized using the same trimming and stripping rules as name.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "d",
+    "birth_date",
+    "death_date"
+   ],
+   "own_identifiers": [
+    "d",
+    "birth_date",
+    "death_date"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass test_binary/test_xml/test_read_author_person expected outputs include birth_date/death_date parsed from subfield d.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "No other atom says subfield d supplies the dates or that trailing periods are removed from date values.",
+   "text": "Subfield d, when present, must be parsed for birth and/or death years, assigned to birth_date and death_date; any trailing period at the end of a date value should be removed.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "entity_type",
+    "\"person\"",
+    "100",
+    "700",
+    "720"
+   ],
+   "own_identifiers": [
+    "entity_type",
+    "\"person\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass expected author dicts in test_binary/test_xml include entity_type 'person'.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The value \"person\" for entity_type is not stated elsewhere.",
+   "text": "The field's entity_type must be set to \"person\" for all 100, 700, and 720 entries.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "6",
+    "880",
+    "alternate_names"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_alternate_names expects exact 880-derived strings (e.g. 'مودن، عبد الرحيم', '横井 清.') in alternate_names, which requires resolving the subfield 6 linkage and applying the same name construction.",
+   "grep_hits": [
+    "880",
+    "alternate_names"
+   ],
+   "inferable": true,
+   "inferable_reason": "R1 (subfield 6 links to 880 fields whose alternate-script names are captured into the author data) combined with D3 (stored in alternate_names) gives this rule.",
+   "text": "When subfield 6 is present, it must be used to resolve a linkage to the corresponding 880 field; the linked 880 field must be read using the same name construction rules, and the resulting string(s) added to the alternate_names array on the author entry.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "880",
+    "alternate_names"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The 880_arabic_french_many_linkages.mrc case expects exactly [['مودن، عبد الرحيم']]. The file name suggests multiple linkages, so duplicates would likely make the list comparison fail.",
+   "grep_hits": [
+    "880",
+    "alternate_names"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom states the requirement to include multiple 880 names without duplicates.",
+   "text": "If multiple alternate-script names are provided by linked 880 fields, all must be included in the alternate_names array without duplicates.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

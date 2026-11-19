@@ -1,0 +1,473 @@
+{
+ "summary": {
+  "instance_id": "instance_protonmail__webclients-b9387af4cdf79c2cb2a221dea33d665ef789512e",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D1",
+   "D2",
+   "D4",
+   "F2",
+   "F5"
+  ],
+  "by_kind": {
+   "hidden": [
+    "F2"
+   ],
+   "partial": [
+    "D1",
+    "D2"
+   ],
+   "derivable": [
+    "D4",
+    "F5"
+   ]
+  },
+  "derivable_pool": [
+   "D4",
+   "F3",
+   "F4",
+   "F5",
+   "F7"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {
+   "R1": {
+    "D2": [
+     "mechanism",
+     "success",
+     "memory"
+    ]
+   },
+   "R2": {
+    "D2": [
+     "mechanism"
+    ]
+   },
+   "D1": {
+    "D2": [
+     "mechanism",
+     "success"
+    ]
+   },
+   "D2": {
+    "D1": [
+     "drive_download_mechanism_success_rate_total",
+     "web_drive_download_mechanism_success_rate_total"
+    ]
+   },
+   "D3": {
+    "D2": [
+     "memory",
+     "memory_fallback"
+    ]
+   },
+   "F1": {
+    "D2": [
+     "memory"
+    ]
+   },
+   "F2": {
+    "D2": [
+     "memory",
+     "memory_fallback"
+    ]
+   },
+   "D4": {
+    "D2": [
+     "mechanism"
+    ]
+   },
+   "F3": {
+    "D2": [
+     "status",
+     "success",
+     "failure"
+    ]
+   },
+   "F4": {
+    "D2": [
+     "retry"
+    ]
+   },
+   "F5": {
+    "D2": [
+     "mechanism"
+    ]
+   }
+  },
+  "rounds": 2
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "All fail-to-pass tests mock and assert drive_download_mechanism_success_rate_total.increment with mechanism values 'memory', 'sw' and 'memory_fallback', so the metric and its tracked mechanism set are observed.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D1, D2 and D3 already define a mechanism-segmented download success-rate metric with the memory/sw/memory_fallback mechanisms, which is exactly R1's purpose and scope.",
+   "text": "The Drive web application needs a dedicated metric that records the success rate of download operations segmented by the download mechanism used (e.g. in-memory buffer versus service worker). Downloads can use different mechanisms depending on file size and environment capabilities. The metric improves observability, helps detect regressions tied to a specific mechanism and allows monitoring trends in download reliability. The mechanisms tracked are those used by the application: memory, service worker, and memory fallback.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests assert increment for both TransferState.Done (status 'success') and Error/NetworkError (status 'failure') downloads observed via useDownloadMetrics.observe.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "F3 (status based on the terminal state), F5 (the standard stateful flow threads size into the metrics hook) and F7 (terminal-state emission) together force an update on terminal states in the standard flow.",
+   "text": "The mechanism-segmented metric must be updated whenever a download reaches a terminal state in the standard (stateful) download flow.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "drive_download_mechanism_success_rate_total",
+    "web_drive_download_mechanism_success_rate_total",
+    "1"
+   ],
+   "own_identifiers": [
+    "drive_download_mechanism_success_rate_total",
+    "web_drive_download_mechanism_success_rate_total"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The jest.mock of '@proton/metrics' defines the drive_download_mechanism_success_rate_total key, and every new assertion calls metrics.drive_download_mechanism_success_rate_total.increment.",
+   "grep_hits": [
+    "drive_download_mechanism_success_rate_total"
+   ],
+   "inferable": false,
+   "inferable_reason": "The client metric key and the registered metric name with its version are new identifiers that no other atom defines.",
+   "text": "A new counter metric named `drive_download_mechanism_success_rate_total` must be added to the existing metrics infrastructure, registered under the metric name `web_drive_download_mechanism_success_rate_total` (version 1) so it is available through the shared metrics client.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "web_drive_download_mechanism_success_rate_total_v1",
+    "status",
+    "retry",
+    "mechanism",
+    "success",
+    "failure",
+    "true",
+    "false",
+    "memory",
+    "sw",
+    "memory_fallback"
+   ],
+   "own_identifiers": [
+    "web_drive_download_mechanism_success_rate_total_v1",
+    "status",
+    "retry",
+    "mechanism",
+    "success",
+    "failure",
+    "true",
+    "false",
+    "memory",
+    "sw",
+    "memory_fallback"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "toHaveBeenCalledWith({status: 'success'|'failure', retry: 'true'|'false', mechanism: 'memory'|'sw'|'memory_fallback'}) checks the exact label keys and values.",
+   "grep_hits": [
+    "status",
+    "retry",
+    "mechanism",
+    "success",
+    "failure",
+    "true",
+    "false",
+    "memory",
+    "memory_fallback"
+   ],
+   "inferable": false,
+   "inferable_reason": "The schema name and the label keys `status`, `retry` and `mechanism` are this atom's own identifiers; other atoms mention them only as references.",
+   "text": "The metric's label schema must comply with `web_drive_download_mechanism_success_rate_total_v1`, with label keys `status` (allowed values `\"success\"`, `\"failure\"`), `retry` (allowed values `\"true\"`, `\"false\"`), and `mechanism` (allowed values `\"memory\"`, `\"sw\"`, `\"memory_fallback\"`), and a numeric value.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "selectMechanismForDownload",
+    "applications/drive/src/app/store/_downloads/fileSaver/fileSaver.ts",
+    "size",
+    "memory",
+    "sw",
+    "memory_fallback"
+   ],
+   "own_identifiers": [
+    "selectMechanismForDownload",
+    "applications/drive/src/app/store/_downloads/fileSaver/fileSaver.ts",
+    "size"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test imports or calls selectMechanismForDownload or references fileSaver.ts. Tests only mock '../fileSaver/download' isUnsupported, so the helper's name and location are not observed.",
+   "grep_hits": [
+    "size",
+    "memory",
+    "memory_fallback"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name, file location and parameter are new identifiers that no other atom defines.",
+   "text": "A new function `selectMechanismForDownload` is added in `applications/drive/src/app/store/_downloads/fileSaver/fileSaver.ts`, taking input `size` (number | undefined) and returning `\"memory\" | \"sw\" | \"memory_fallback\"`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "selectMechanismForDownload",
+    "size",
+    "MEMORY_DOWNLOAD_LIMIT",
+    "memory"
+   ],
+   "own_identifiers": [
+    "MEMORY_DOWNLOAD_LIMIT"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests with meta.size 10 expect mechanism 'memory'. 'should record sw mechanism when size is large...' uses 500MB and expects 'sw', which depends on the threshold rule.",
+   "grep_hits": [
+    "size",
+    "memory"
+   ],
+   "inferable": false,
+   "inferable_reason": "The threshold constant name and the strict size-first rule are not stated elsewhere.",
+   "text": "`selectMechanismForDownload` applies the size constraint first: when a `size` is provided and it is strictly below the configured in-memory download threshold (`MEMORY_DOWNLOAD_LIMIT`), it returns `\"memory\"`, independent of service-worker availability.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "selectMechanismForDownload",
+    "memory_fallback",
+    "sw"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should record sw mechanism...' mocks isUnsupported false and expects 'sw'. 'should record memory_fallback mechanism when size is undefined...' mocks isUnsupported true with meta {} and expects 'memory_fallback'.",
+   "grep_hits": [
+    "memory_fallback"
+   ],
+   "inferable": false,
+   "inferable_reason": "The fallback logic based on service-worker support is a specific rule that no other atom states.",
+   "text": "Otherwise (no usable size, or a size at or above the threshold) `selectMechanismForDownload` consults service-worker capability, returning `\"memory_fallback\"` when the service-worker download path is unsupported and `\"sw\"` when it is supported.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "useDownloadMetrics",
+    "drive_download_mechanism_success_rate_total"
+   ],
+   "own_identifiers": [
+    "useDownloadMetrics"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests renderHook(() => useDownloadMetrics('download')) and expect the mechanism metric increment after observe().",
+   "grep_hits": [
+    "useDownloadMetrics",
+    "drive_download_mechanism_success_rate_total"
+   ],
+   "inferable": false,
+   "inferable_reason": "The hook name appears elsewhere only as a reference; it is not defined by any other atom.",
+   "text": "The recording of the mechanism-segmented download outcome is done in the `useDownloadMetrics` hook by incrementing the new mechanism-segmented download counter metric.",
+   "original_text": "The recording of the mechanism-segmented download outcome is done in the `useDownloadMetrics` hook by incrementing `drive_download_mechanism_success_rate_total`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "status",
+    "success",
+    "failure"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Done downloads are expected to emit status 'success'; Error and NetworkError downloads are expected to emit status 'failure' (failed downloads, different error states).",
+   "grep_hits": [
+    "status",
+    "success",
+    "failure"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact mapping (done means success, anything else means failure) is a specific rule that is not given elsewhere.",
+   "text": "The emitted `status` label is `\"success\"` when the terminal state is the completed/done state and `\"failure\"` otherwise.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "retry",
+    "true",
+    "false"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The retried-downloads test with retries: 1 expects retry 'true'; other tests expect retry 'false'.",
+   "grep_hits": [
+    "retry",
+    "true",
+    "false"
+   ],
+   "inferable": false,
+   "inferable_reason": "Deriving the retry label from a truthy retry count is not stated elsewhere.",
+   "text": "The emitted `retry` label is `\"true\"` or `\"false\"` reflecting whether the observed download was processed as a retry, derived from the download's retry information, where a truthy retry count means `\"true\"`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "mechanism",
+    "meta.size",
+    "selectMechanismForDownload",
+    "useDownloadMetrics"
+   ],
+   "own_identifiers": [
+    "meta.size"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test fixtures supply meta: {size: 10}, meta: {size: 500MB} and meta: {}, and the expected mechanism is derived from meta.size inside useDownloadMetrics.",
+   "grep_hits": [
+    "mechanism",
+    "useDownloadMetrics"
+   ],
+   "inferable": false,
+   "inferable_reason": "Using `meta.size` as the input and threading it through the hook is specific information not found in other atoms.",
+   "text": "The `mechanism` label is computed by passing the download's `meta.size` (the file size exposed by the standard download flow) to `selectMechanismForDownload`; the standard (stateful) download flow must thread the download's `meta.size` through `useDownloadMetrics` so the mechanism can be computed.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should not process the same download twice' expects drive_download_mechanism_success_rate_total.increment toHaveBeenCalledTimes(1). 'different error states' expects toHaveBeenCalledTimes(2).",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The deduplication constraint (count each download once) is not stated anywhere else.",
+   "text": "A given download instance must only be processed (and therefore counted) once.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "meta.size"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Existing assertions on drive_download_success_rate_total and drive_download_erroring_users_total remain in tests whose fixtures now include meta.size.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The non-regression requirement is a separate constraint that no other atom states.",
+   "text": "The existing terminal-state metric emission must continue to work without regressions when `meta.size` is supplied.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

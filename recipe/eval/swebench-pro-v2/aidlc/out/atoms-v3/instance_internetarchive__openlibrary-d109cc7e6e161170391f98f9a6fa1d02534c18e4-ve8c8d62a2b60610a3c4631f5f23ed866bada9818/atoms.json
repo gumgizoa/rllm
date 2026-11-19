@@ -1,0 +1,256 @@
+{
+ "summary": {
+  "instance_id": "instance_internetarchive__openlibrary-d109cc7e6e161170391f98f9a6fa1d02534c18e4-ve8c8d62a2b60610a3c4631f5f23ed866bada9818",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D1",
+   "D2"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D2"
+   ],
+   "partial": [],
+   "derivable": [
+    "D1"
+   ]
+  },
+  "derivable_pool": [
+   "D1",
+   "F2"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 3
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "Seed",
+    "Thing",
+    "key",
+    "value",
+    "type",
+    "subject/Politics and government",
+    "/works/OL1W"
+   ],
+   "own_identifiers": [
+    "Seed",
+    "Thing",
+    "key",
+    "value",
+    "type",
+    "subject/Politics and government"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_seed_with_nonstring builds a Seed straight from a JSON dict {\"key\": ...} through Seed.from_json, which is the capability R1 describes. test_seed_with_string uses \"subject/Politics and government\" and checks key/value/type.",
+   "grep_hits": [
+    "Seed",
+    "Thing",
+    "key",
+    "value",
+    "type",
+    "subject/Politics and government"
+   ],
+   "inferable": true,
+   "inferable_reason": "The overview restates what the other atoms define. D2 and F1 cover the from_json constructor for dict references, D1 covers the rename to a Thing-reference name, and F2 covers subject-string seeds with key/value/type.",
+   "text": "In Open Library a list is made up of seeds. A seed is either a subject string (e.g. \"subject/Politics and government\") or a reference to a `Thing` (work, edition, author). The `Seed` class in the list model wraps each so consuming code can ask for its `key`, `value` and `type`. Today a `Seed` can only be built from an already-resolved value. The change adds a first-class way to construct a `Seed` directly from a JSON seed reference dictionary (e.g. {\"key\": \"/works/OL1W\"}) without callers resolving it themselves, and aligns the seed-reference type name so it clearly communicates it is a reference to a `Thing`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "ThingReferenceDict",
+    "SeedDict",
+    "model.ThingReferenceDict",
+    "openlibrary/core/lists/model.py",
+    "TypedDict",
+    "Thing",
+    "key"
+   ],
+   "own_identifiers": [
+    "ThingReferenceDict",
+    "SeedDict",
+    "model.ThingReferenceDict",
+    "openlibrary/core/lists/model.py"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test file runs `from openlibrary.core.lists.model import List, Seed, ThingReferenceDict` and calls cast(ThingReferenceDict, {\"key\": ...}). Using any other name would break the import for every graded test.",
+   "grep_hits": [
+    "ThingReferenceDict",
+    "Thing",
+    "key"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact new name ThingReferenceDict and the former name SeedDict being replaced are defined only here. Other atoms only reference the name.",
+   "text": "The `TypedDict` describing a JSON reference to a `Thing` by its key must be named `ThingReferenceDict` (replacing the former `SeedDict` name), is a class in `openlibrary/core/lists/model.py` (`model.ThingReferenceDict`), must remain importable from the list model module, and exposes a single `key` field holding the thing's key.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Seed",
+    "Seed.from_json",
+    "from_json",
+    "openlibrary/core/lists/model.py",
+    "List",
+    "SeedSubjectString",
+    "ThingReferenceDict"
+   ],
+   "own_identifiers": [
+    "Seed.from_json",
+    "from_json",
+    "SeedSubjectString"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_seed_with_nonstring calls Seed.from_json(lst, not_a_string) and test_from_json_with_subject_string calls Seed.from_json(lst, \"subject:Cooking\"). Both rely on it being a static method that takes (list, seed_json) and accepts either a dict or a subject string.",
+   "grep_hits": [
+    "Seed",
+    "Seed.from_json",
+    "from_json",
+    "List",
+    "SeedSubjectString",
+    "ThingReferenceDict"
+   ],
+   "inferable": false,
+   "inferable_reason": "The static method name from_json, its parameter list and the SeedSubjectString type name are specified only here.",
+   "text": "The `Seed` class must provide a static method `Seed.from_json` in `openlibrary/core/lists/model.py` with input `list: List, seed_json: SeedSubjectString | ThingReferenceDict` and output `Seed`, constructing a `Seed` from a JSON-compatible seed representation.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Seed.from_json",
+    "ThingReferenceDict",
+    "Seed",
+    "key",
+    "_list",
+    "type",
+    "Thing",
+    "/works/OL1W"
+   ],
+   "own_identifiers": [
+    "/works/OL1W"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_seed_with_nonstring asserts seed._list == lst, seed.key == \"not_a_string.key\", and hasattr(seed, \"type\") is False.",
+   "grep_hits": [
+    "Seed.from_json",
+    "ThingReferenceDict",
+    "Seed",
+    "key",
+    "_list",
+    "type",
+    "Thing"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific behaviour (key taken from the dict, _list set, and no type attribute for Thing references) is not forced by any other atom.",
+   "text": "When the new alternate constructor (classmethod) on `Seed` is given a list and a `ThingReferenceDict` (a mapping containing a `key`) such as {\"key\": \"/works/OL1W\"}, the returned `Seed` references that thing: its `key` equals the dictionary's `key` value (the seed's key is derived from the dict's `key`), its `_list` is the supplied list, and since it is a reference to a `Thing` (not a subject) it does not expose a `type` attribute.",
+   "original_text": "When `Seed.from_json` is given a list and a `ThingReferenceDict` (a mapping containing a `key`) such as {\"key\": \"/works/OL1W\"}, the returned `Seed` references that thing: its `key` equals the dictionary's `key` value (the seed's key is derived from the dict's `key`), its `_list` is the supplied list, and since it is a reference to a `Thing` (not a subject) it does not expose a `type` attribute.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "Seed",
+    "List",
+    "_list"
+   ],
+   "own_identifiers": [
+    "List",
+    "_list"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_seed_with_string calls Seed(lst, \"subject/Politics and government\") with a List as the first argument and asserts seed._list == lst.",
+   "grep_hits": [
+    "Seed",
+    "List",
+    "_list"
+   ],
+   "inferable": false,
+   "inferable_reason": "The constructor argument order (List first, value second) and the retention of the list as _list are not stated elsewhere.",
+   "text": "The `Seed` constructor must accept the owning `List` object as its first argument and the seed value as its second argument; the supplied list is retained and accessible as the seed's `_list`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "Seed",
+    "value",
+    "key",
+    "type",
+    "subject"
+   ],
+   "own_identifiers": [
+    "subject"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_seed_with_string asserts seed.value == seed.key == the subject string and seed.type == \"subject\". test_from_json_with_subject_string asserts the same for \"subject:Cooking\".",
+   "grep_hits": [
+    "Seed",
+    "value",
+    "key",
+    "type",
+    "subject"
+   ],
+   "inferable": false,
+   "inferable_reason": "That subject seeds have value equal to key equal to the subject string, and type \"subject\", is a specific contract defined only here.",
+   "text": "Constructing a `Seed` directly with a subject string continues to work: the resulting seed's `value` and `key` both equal that subject string and its `type` is \"subject\".",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

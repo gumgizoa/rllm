@@ -1,0 +1,301 @@
+{
+ "summary": {
+  "instance_id": "instance_qutebrowser__qutebrowser-305e7c96d5e2fdb3b248b27dfb21042fb2b7e0b8-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "F1",
+   "F2",
+   "F3",
+   "R3"
+  ],
+  "by_kind": {
+   "hidden": [
+    "F3",
+    "R3"
+   ],
+   "partial": [
+    "F2"
+   ],
+   "derivable": [
+    "F1"
+   ]
+  },
+  "derivable_pool": [
+   "D1",
+   "F1"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 2
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    ":tab-focus",
+    "last",
+    "stack-next",
+    "stack-prev",
+    ":buffer",
+    ":other_buffer"
+   ],
+   "own_identifiers": [
+    ":tab-focus",
+    "last",
+    "stack-next",
+    "stack-prev"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_tab_focus_completion expects the model to contain the current window's tabs plus the keywords 'last', 'stack-next' and 'stack-prev'.",
+   "grep_hits": [
+    "last",
+    "stack-next",
+    "stack-prev"
+   ],
+   "inferable": true,
+   "inferable_reason": "R2 restates that the model covers current-window tabs, and R3 lists the keywords. The tab_focus function name in D1 points to the :tab-focus command.",
+   "text": "The `:tab-focus` command (which switches to a tab by index or by one of the keywords `last`, `stack-next` and `stack-prev`) currently has no completion, so targets must be typed from memory. Add a completion model for selecting valid `:tab-focus` targets, including the open tabs of the current window and the special keywords `last`, `stack-next`, and `stack-prev`. The existing `:buffer` and `:other_buffer` completion models list tabs of every open window and so do not fit this command.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "tab_focus",
+    "qutebrowser/completion/models/miscmodels.py",
+    "miscmodels",
+    "*, info",
+    "info",
+    "CompletionModel"
+   ],
+   "own_identifiers": [
+    "tab_focus",
+    "qutebrowser/completion/models/miscmodels.py",
+    "miscmodels",
+    "*, info",
+    "CompletionModel"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_tab_focus_completion calls miscmodels.tab_focus(info=info) and then model.set_pattern.",
+   "grep_hits": [
+    "tab_focus",
+    "miscmodels",
+    "info"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact function name, module path and keyword-only signature are not stated anywhere else.",
+   "text": "The completion model is provided by a new function `tab_focus` in `qutebrowser/completion/models/miscmodels.py` (called as `miscmodels.tab_focus(info)`), with keyword-only input `*, info`, returning a `CompletionModel`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "requirements",
+    "interface",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "miscmodels",
+    "tab_focus",
+    "info.win_id"
+   ],
+   "own_identifiers": [
+    "info.win_id"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test sets info.win_id = 1 and expects only the tab from window 1 (ArchWiki); the tabs of window 0 must be absent from the _check_completions dict.",
+   "grep_hits": [
+    "miscmodels",
+    "tab_focus",
+    "info.win_id"
+   ],
+   "inferable": true,
+   "inferable_reason": "R1 says the model covers the open tabs of the current window and rejects the all-window models. F1 groups the entries under the current window id, which forces the same restriction.",
+   "text": "Tab completion entries returned by `miscmodels.tab_focus(info)` must include only tabs from the current window context (`info.win_id`); tabs from other windows must not appear in the model.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "str(info.win_id)",
+    "info.win_id",
+    ":buffer",
+    ":other_buffer"
+   ],
+   "own_identifiers": [
+    "str(info.win_id)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "_check_completions expects the category key '1', i.e. str(info.win_id).",
+   "grep_hits": [
+    "info.win_id"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact category label str(info.win_id) is not defined by any other atom.",
+   "text": "Each tab entry must be grouped under a category labeled `str(info.win_id)` (the current window id), using the same window-id category labeling as the `:buffer` and `:other_buffer` completion models.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "\"{win_id}/{tab_index}\"",
+    ":buffer"
+   ],
+   "own_identifiers": [
+    "\"{win_id}/{tab_index}\""
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test expects the row ('1/1', 'https://wiki.archlinux.org', 'ArchWiki'), which checks the index format and the column order.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "The entry column layout and the \"{win_id}/{tab_index}\" index format are not given elsewhere.",
+   "text": "Each tab entry must show in its first column the tab index in `\"{win_id}/{tab_index}\"` format (window id and 1-based position of the tab inside that window joined by a slash), with the tab URL in the second column and the tab title in the third column, matching the entry layout/index format used by `:buffer` completion entries.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Special",
+    "last",
+    "stack-next",
+    "stack-prev"
+   ],
+   "own_identifiers": [
+    "Special"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "_check_completions expects a 'Special' category containing last, stack-next and stack-prev.",
+   "grep_hits": [
+    "Special",
+    "last",
+    "stack-next",
+    "stack-prev"
+   ],
+   "inferable": false,
+   "inferable_reason": "The category name 'Special' appears in F3 and F4 only as a reference.",
+   "text": "The completion model must include a `Special` category containing the entries `last`, `stack-next`, and `stack-prev` to allow keyboard-based tab switching.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "Special",
+    "Focus the last-focused tab",
+    "Go forward through a stack of focused tabs",
+    "Go backward through a stack of focused tabs",
+    "last",
+    "stack-next",
+    "stack-prev"
+   ],
+   "own_identifiers": [
+    "Focus the last-focused tab",
+    "Go forward through a stack of focused tabs",
+    "Go backward through a stack of focused tabs"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test asserts the exact description strings 'Focus the last-focused tab', 'Go forward through a stack of focused tabs' and 'Go backward through a stack of focused tabs'.",
+   "grep_hits": [
+    "Special",
+    "Focus the last-focused tab",
+    "Go forward through a stack of focused tabs",
+    "Go backward through a stack of focused tabs",
+    "last",
+    "stack-next",
+    "stack-prev"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact description strings cannot be deduced from the other atoms.",
+   "text": "Each entry in the new completion category for the special tab-focus keywords must use these exact description labels: `Focus the last-focused tab` for `last`, `Go forward through a stack of focused tabs` for `stack-next`, and `Go backward through a stack of focused tabs` for `stack-prev`.",
+   "original_text": "Each entry in the `Special` category must use these exact description labels: `Focus the last-focused tab` for `last`, `Go forward through a stack of focused tabs` for `stack-next`, and `Go backward through a stack of focused tabs` for `stack-prev`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "Special",
+    "None",
+    "ListCategory",
+    "''"
+   ],
+   "own_identifiers": [
+    "ListCategory",
+    "None",
+    "''"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The Special rows are expected with None as the third column, e.g. (\"last\", ..., None); an empty string '' would fail the comparison.",
+   "grep_hits": [
+    "Special",
+    "None"
+   ],
+   "inferable": false,
+   "inferable_reason": "The two-element data detail and the None-versus-'' behaviour of ListCategory are not stated elsewhere.",
+   "text": "For each row of the new completion category for the special tab-focus keywords, the completion model must present only two populated columns (the keyword and its description); the third column must read as `None`, not as an empty string. Supplying an explicit third value, even `None`, to `ListCategory` causes it to appear as `''`, so each entry in that category must be a two-element data item.",
+   "original_text": "For each `Special` category row, the completion model must present only two populated columns (the keyword and its description); the third column must read as `None`, not as an empty string. Supplying an explicit third value, even `None`, to `ListCategory` causes it to appear as `''`, so each Special entry must be a two-element data item.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

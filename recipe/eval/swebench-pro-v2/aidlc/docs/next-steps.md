@@ -5,6 +5,8 @@
 
 ## 1. hidden atom 재구성 (atoms-v3)
 
+**상태(2026-11-19): 완료.** `build_atoms_v3.py`, 결과는 `out/atoms-v3/`. 방식과 결과는 `results.md` 2.8절. 아래는 시작할 때의 배경과 계획이다(5번 C3 probe는 atom마다 probe하는 방식으로 대신했고, 6번은 하지 않기로 했다).
+
 배경(`results.md` 2.6절): context 안에서 끝나 해결된 C6-L2 rollout의 hidden atom 364개 중 저장소와 보이는 spec만으로 알아낼 수 없는 것은 68개(19%)뿐이다. 98개 rollout 중 51개는 그런 atom이 없어 사실상 C2와 같은 조건이었다.
 
 원인(`build_atoms.py`):

@@ -1,0 +1,687 @@
+{
+ "summary": {
+  "instance_id": "instance_gravitational__teleport-1330415d33a27594c948a36d9d7701f496229e9f",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D2",
+   "D6",
+   "D7",
+   "D8",
+   "F8"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D7"
+   ],
+   "partial": [
+    "D2",
+    "D8"
+   ],
+   "derivable": [
+    "D6",
+    "F8"
+   ]
+  },
+  "derivable_pool": [
+   "D6",
+   "F1",
+   "F11",
+   "F5",
+   "F8",
+   "F9"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 2
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "lib/utils/parse"
+   ],
+   "own_identifiers": [
+    "lib/utils/parse"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test file lib/utils/parse/parse_test.go is in package parse. It calls Match and uses unexported matcher types, so the feature must live in this package.",
+   "grep_hits": [
+    "lib/utils/parse"
+   ],
+   "inferable": true,
+   "inferable_reason": "D1/D2 place the new Matcher and Match in lib/utils/parse/parse.go. R2 and F1-F3 give the matcher kinds. Together they restate R1's purpose and package.",
+   "text": "Add support in the `lib/utils/parse` package for parsing matcher expressions that evaluate whether an input string matches a configured criterion: a plain literal, a wildcard pattern, a raw regular expression, or a regexp-based template. Today the package only parses expression templates that interpolate variables and apply transformations, so every call site that needs such a check has to build the comparison by hand.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "{{regexp.match(\"<pattern>\")}}",
+    "{{regexp.not_match(\"<pattern>\")}}",
+    "regexp.match",
+    "regexp.not_match"
+   ],
+   "own_identifiers": [
+    "{{regexp.match(\"<pattern>\")}}",
+    "{{regexp.not_match(\"<pattern>\")}}",
+    "regexp.match",
+    "regexp.not_match"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch cases 'regexp.match call' and 'regexp.not_match call' parse `foo-{{regexp.match(\"bar\")}}-baz` and `{{regexp.not_match(...)}}`. The string literal, wildcard and raw regexp cases are tested too.",
+   "grep_hits": [
+    "regexp.match",
+    "regexp.not_match"
+   ],
+   "inferable": false,
+   "inferable_reason": "The exact template syntax names regexp.match / regexp.not_match are this atom's own information. Other atoms only reference them in behaviour rules.",
+   "text": "Matcher parsing must support plain string literals, wildcard patterns, raw regular expressions, and the templated regexp matcher calls `{{regexp.match(\"<pattern>\")}}` and `{{regexp.not_match(\"<pattern>\")}}`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Matcher",
+    "Match(in string) bool",
+    "lib/utils/parse/parse.go"
+   ],
+   "own_identifiers": [
+    "Matcher",
+    "Match(in string) bool",
+    "lib/utils/parse/parse.go"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch declares `out Matcher`. TestMatchers declares `matcher Matcher` and calls `tt.matcher.Match(tt.in)`, which returns a bool.",
+   "grep_hits": [
+    "Matcher"
+   ],
+   "inferable": false,
+   "inferable_reason": "The interface name Matcher and its file location are only referenced elsewhere. No other atom defines the interface itself.",
+   "text": "Add a public interface `Matcher` in `lib/utils/parse/parse.go` that declares a single method `Match(in string) bool`, which reports whether the given input string satisfies the matcher's criterion.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "Match(value string) (Matcher, error)",
+    "Matcher",
+    "lib/utils/parse/parse.go"
+   ],
+   "own_identifiers": [
+    "Match(value string) (Matcher, error)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch calls `matcher, err := Match(tt.in)` and compares the result against a Matcher.",
+   "grep_hits": [
+    "Matcher"
+   ],
+   "inferable": false,
+   "inferable_reason": "The function name and signature Match(value string) (Matcher, error) appear in other atoms only as references.",
+   "text": "Add a public function `Match(value string) (Matcher, error)` in `lib/utils/parse/parse.go` that parses a matcher expression and returns a value implementing `Matcher`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "regexpMatcher",
+    "re",
+    "*regexp.Regexp",
+    "Match(in string) bool"
+   ],
+   "own_identifiers": [
+    "regexpMatcher",
+    "re",
+    "*regexp.Regexp"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch and TestMatchers construct `regexpMatcher{re: regexp.MustCompile(...)}`. cmp.AllowUnexported(regexpMatcher{}) compares the fields.",
+   "grep_hits": [
+    "regexpMatcher"
+   ],
+   "inferable": true,
+   "inferable_reason": "D7 defines `&regexpMatcher{re: ...}`, giving the type and field names. The field holding a compiled Go regexp is forced to be *regexp.Regexp.",
+   "text": "Implement matching with an unexported regexp-backed matcher type named `regexpMatcher` that holds exactly one field, named `re`, of type `*regexp.Regexp`. Its `Match` method reports whether `re` matches the input.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "notMatcher",
+    "m",
+    "Matcher"
+   ],
+   "own_identifiers": [
+    "notMatcher",
+    "m"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use `notMatcher{&regexpMatcher{...}}` and `notMatcher{regexpMatcher{...}}` positional literals, which require a single field. TestMatchers 'not matcher' expects the inverse result.",
+   "grep_hits": [
+    "notMatcher",
+    "Matcher"
+   ],
+   "inferable": true,
+   "inferable_reason": "D8 defines `notMatcher{&regexpMatcher{...}}` and the field notMatcher.m. F6 gives the inversion semantics.",
+   "text": "Implement negation with an unexported matcher type named `notMatcher` that wraps a single inner `Matcher` in a field named `m`. Its `Match` method returns the inverse of the wrapped matcher's result.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "prefixSuffixMatcher",
+    "prefix",
+    "suffix",
+    "prefixSuffixMatcher.m",
+    "Matcher"
+   ],
+   "own_identifiers": [
+    "prefixSuffixMatcher",
+    "prefix",
+    "suffix",
+    "prefixSuffixMatcher.m"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests construct `prefixSuffixMatcher{prefix: \"foo-\", suffix: \"-baz\", m: ...}`.",
+   "grep_hits": [
+    "prefixSuffixMatcher",
+    "prefix",
+    "suffix",
+    "Matcher"
+   ],
+   "inferable": false,
+   "inferable_reason": "The names prefixSuffixMatcher, prefix, suffix and m appear elsewhere only as references. No other atom defines them.",
+   "text": "Implement prefix/suffix handling with an unexported matcher type named `prefixSuffixMatcher` that has exactly the fields `prefix` (string), `suffix` (string) and `m` (a `Matcher`).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "func (m regexpMatcher) Match(in string) bool",
+    "regexpMatcher",
+    "notMatcher",
+    "prefixSuffixMatcher",
+    "Matcher"
+   ],
+   "own_identifiers": [
+    "func (m regexpMatcher) Match(in string) bool"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatchers assigns value literals `regexpMatcher{...}`, `notMatcher{...}` and `prefixSuffixMatcher{...}` to the `matcher Matcher` field. This only compiles with value receivers.",
+   "grep_hits": [
+    "regexpMatcher",
+    "notMatcher",
+    "prefixSuffixMatcher",
+    "Matcher"
+   ],
+   "inferable": false,
+   "inferable_reason": "Value receivers might be forced for notMatcher and prefixSuffixMatcher by D8. A value receiver for regexpMatcher is not forced, since it is always used as a pointer.",
+   "text": "Each of the `Match(in string) bool` methods on `regexpMatcher`, `notMatcher` and `prefixSuffixMatcher` must be declared on a value receiver (e.g. `func (m regexpMatcher) Match(in string) bool`). This lets a value literal of any of the three types (`regexpMatcher{...}`, `notMatcher{...}`, `prefixSuffixMatcher{...}`) satisfy `Matcher` directly and be assigned to a field of type `Matcher`.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "*regexpMatcher",
+    "&regexpMatcher{re: ...}",
+    "regexpMatcher",
+    "Match(value string) (Matcher, error)"
+   ],
+   "own_identifiers": [
+    "&regexpMatcher{re: ...}"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch string literal, wildcard and raw regexp cases expect `&regexpMatcher{...}` pointers via cmp.Diff.",
+   "grep_hits": [
+    "regexpMatcher"
+   ],
+   "inferable": false,
+   "inferable_reason": "Nothing else states that literal, wildcard and raw-regexp results are returned as a *regexpMatcher pointer.",
+   "text": "Construction of literal, wildcard and raw-regexp matchers must always produce a `*regexpMatcher` pointer via `&regexpMatcher{re: ...}`, never a `regexpMatcher` value literal. `Match(value string)` returns a `*regexpMatcher` for literal, wildcard and raw-regexp inputs.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "prefixSuffixMatcher",
+    "prefix",
+    "suffix",
+    "prefixSuffixMatcher.m",
+    "notMatcher.m",
+    "notMatcher{&regexpMatcher{re: ...}}",
+    "*regexpMatcher",
+    "&regexpMatcher{re: ...}",
+    "notMatcher",
+    "regexp.match",
+    "regexp.not_match",
+    "Match(value string) (Matcher, error)"
+   ],
+   "own_identifiers": [
+    "notMatcher{&regexpMatcher{re: ...}}",
+    "notMatcher.m"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch regexp.match and regexp.not_match cases expect a `prefixSuffixMatcher{...}` value whose m is `&regexpMatcher{...}` or `notMatcher{&regexpMatcher{...}}`.",
+   "grep_hits": [
+    "prefixSuffixMatcher",
+    "prefix",
+    "suffix",
+    "notMatcher",
+    "regexp.match",
+    "regexp.not_match"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific value-vs-pointer shapes for templated results are not stated elsewhere.",
+   "text": "For templated `regexp.match` / `regexp.not_match` expressions, `Match(value string)` returns a `prefixSuffixMatcher` value, not a pointer. Its `prefix` and `suffix` are set to the surrounding static text. Its `m` field holds the pointer form of the inner matcher: a `*regexpMatcher` (a pointer to the regexp matcher struct holding the compiled regexp) for `{{regexp.match(...)}}`, and a `notMatcher` value wrapping a `*regexpMatcher` (a `notMatcher` value literal whose inner matcher is that pointer form) for `{{regexp.not_match(...)}}`. Neither `prefixSuffixMatcher.m` nor `notMatcher.m` may ever hold a `regexpMatcher` value literal.",
+   "original_text": "For templated `regexp.match` / `regexp.not_match` expressions, `Match(value string)` returns a `prefixSuffixMatcher` value, not a pointer. Its `prefix` and `suffix` are set to the surrounding static text. Its `m` field holds the pointer form of the inner matcher: a `*regexpMatcher` (`&regexpMatcher{re: ...}`) for `{{regexp.match(...)}}`, and a `notMatcher` value wrapping a `*regexpMatcher` (`notMatcher{&regexpMatcher{re: ...}}`) for `{{regexp.not_match(...)}}`. Neither `prefixSuffixMatcher.m` nor `notMatcher.m` may ever hold a `regexpMatcher` value literal.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "^foo$"
+   ],
+   "own_identifiers": [
+    "^foo$"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch 'string literal' expects regexp `^foo$` for input `foo`.",
+   "grep_hits": [
+    "^foo$"
+   ],
+   "inferable": false,
+   "inferable_reason": "Exact anchoring of a literal without escaping, giving ^foo$, is not derivable from other atoms.",
+   "text": "A plain string matcher expression with no template brackets must be matched against the whole input by anchoring, so the matcher reports a match only for an input equal to that string. The literal is anchored verbatim with `^` at the start and `$` at the end, e.g. parsing `foo` produces the underlying regular expression `^foo$`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "^foo(.*)$"
+   ],
+   "own_identifiers": [
+    "^foo(.*)$"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch 'wildcard' expects `^foo(.*)$` for input `foo*`.",
+   "grep_hits": [
+    "^foo(.*)$"
+   ],
+   "inferable": false,
+   "inferable_reason": "The specific glob conversion to ^foo(.*)$ is not stated elsewhere.",
+   "text": "A matcher expression containing the glob wildcard `*` must match the whole input, with `*` treated as a wildcard. It is converted to a full-string regular expression anchored with `^` and `$`, using the glob-to-regular-expression conversion the repository already applies to wildcard patterns elsewhere; `*` maps to a regexp wildcard, e.g. `foo*` becomes `^foo(.*)$`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "^foo.*$"
+   ],
+   "own_identifiers": [
+    "^foo.*$"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch 'raw regexp' expects `^foo.*$` unchanged.",
+   "grep_hits": [
+    "^foo.*$"
+   ],
+   "inferable": false,
+   "inferable_reason": "The detection rule (starts with ^, ends with $) and compiling it as-is are not given elsewhere.",
+   "text": "A matcher expression that is already a full raw regular expression (beginning with `^` and ending with `$`) must be compiled as it stands: not escaped as a literal and with no further anchoring added. For example, `^foo.*$` compiles to exactly `^foo.*$`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "trace.BadParameter"
+   ],
+   "own_identifiers": [
+    "trace.BadParameter"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch 'no curly bracket prefix' and 'no curly bracket suffix' expect a trace.BadParameter type.",
+   "grep_hits": [
+    "trace.BadParameter"
+   ],
+   "inferable": false,
+   "inferable_reason": "The error for malformed brackets is not covered by other atoms.",
+   "text": "A matcher expression with template brackets that do not form a complete `{{...}}` expression (e.g. missing `{{` or missing `}}`) must return a `trace.BadParameter` error.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "{{regexp.match(\"<pattern>\")}}",
+    "{{regexp.not_match(\"<pattern>\")}}"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch regexp.match and regexp.not_match cases expect the inner regexp to be exactly `bar`, without anchors.",
+   "grep_hits": [],
+   "inferable": false,
+   "inferable_reason": "That the inner pattern is compiled unanchored is not forced by other atoms.",
+   "text": "In `{{regexp.match(\"<pattern>\")}}` and `{{regexp.not_match(\"<pattern>\")}}`, the inner `<pattern>` is compiled as a raw regular expression without adding any `^` or `$` anchoring. It is matched against the relevant portion of the input.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "{{regexp.not_match(\"<pattern>\")}}",
+    "{{regexp.match(\"<pattern>\")}}"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatchers 'not matcher' expects true for a non-matching inner regexp. TestMatch 'regexp.not_match call' expects a notMatcher wrapper.",
+   "grep_hits": [],
+   "inferable": true,
+   "inferable_reason": "D8 says not_match wraps the regexp matcher in notMatcher. D4 says notMatcher returns the inverse result.",
+   "text": "`{{regexp.not_match(\"<pattern>\")}}` produces the inverted match result: for the same `<pattern>`, it returns the inverse of the result of the matcher produced by `{{regexp.match(\"<pattern>\")}}`.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "foo-{{regexp.match(\"bar\")}}-baz",
+    "foo-",
+    "-baz",
+    "prefix",
+    "suffix"
+   ],
+   "own_identifiers": [
+    "foo-{{regexp.match(\"bar\")}}-baz",
+    "foo-",
+    "-baz"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch expects prefix \"foo-\" and suffix \"-baz\". TestMatchers prefix/suffix positive and negative cases check the middle substring matching.",
+   "grep_hits": [
+    "foo-{{regexp.match(\"bar\")}}-baz",
+    "foo-",
+    "-baz",
+    "prefix",
+    "suffix"
+   ],
+   "inferable": true,
+   "inferable_reason": "D8 sets prefix and suffix to the surrounding static text, with inner matcher m. D5 gives the fields. Together these imply the prefix/suffix check with the inner match applied to the remainder.",
+   "text": "Matcher templates may include static text before and/or after the `{{...}}` expression. The resulting matcher requires that text as an exact prefix and suffix of the input, i.e. the input must start with `prefix` and end with `suffix`. It then applies the inner matcher to the substring that remains once the prefix and suffix are removed. For example, `foo-{{regexp.match(\"bar\")}}-baz` requires the prefix `foo-` and the suffix `-baz` and applies the inner regexp matcher to the middle.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "{{external.email}}",
+    "{{email.local(external.email)}}",
+    "trace.BadParameter"
+   ],
+   "own_identifiers": [
+    "{{external.email}}",
+    "{{email.local(external.email)}}"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch 'unsupported namespace' `{{email.local(external.email)}}` and 'unsupported variable syntax' `{{external.email}}` expect BadParameter.",
+   "grep_hits": [
+    "{{external.email}}",
+    "{{email.local(external.email)}}",
+    "trace.BadParameter"
+   ],
+   "inferable": false,
+   "inferable_reason": "Rejecting variables and transformations with BadParameter is not stated elsewhere.",
+   "text": "Matcher expressions must not interpolate variables or apply transformations. A template holding a variable, a variable part, or a transformation call (e.g. `{{external.email}}` or `{{email.local(external.email)}}`) must return a `trace.BadParameter` error.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "regexp.surprise(...)",
+    "regexp.match",
+    "regexp.not_match",
+    "trace.BadParameter"
+   ],
+   "own_identifiers": [
+    "regexp.surprise(...)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch 'unknown function' `{{regexp.surprise(\".*\")}}` expects BadParameter.",
+   "grep_hits": [
+    "regexp.match",
+    "regexp.not_match",
+    "trace.BadParameter"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom says other regexp-namespace functions are rejected, or with which error.",
+   "text": "Function calls in matcher expressions are limited to `regexp.match` and `regexp.not_match`. Calling any other function in the `regexp` namespace, such as `regexp.surprise(...)`, must return a `trace.BadParameter` error.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "surprise.match(...)",
+    "trace.BadParameter"
+   ],
+   "own_identifiers": [
+    "surprise.match(...)"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch 'unknown namespace' `{{surprise.match(\".*\")}}` expects BadParameter.",
+   "grep_hits": [
+    "trace.BadParameter"
+   ],
+   "inferable": false,
+   "inferable_reason": "No other atom covers rejecting other namespaces with BadParameter.",
+   "text": "A matcher template that calls a function in a namespace other than `regexp`, such as `surprise.match(...)`, must return a `trace.BadParameter` error.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "regexp.match",
+    "regexp.not_match",
+    "trace.BadParameter"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch 'bad regexp' `{{regexp.match(\"+foo\")}}` expects BadParameter.",
+   "grep_hits": [
+    "regexp.match",
+    "regexp.not_match",
+    "trace.BadParameter"
+   ],
+   "inferable": false,
+   "inferable_reason": "The error type for an invalid inner regexp is not stated elsewhere.",
+   "text": "A `<pattern>` given to `regexp.match` or `regexp.not_match` that is not a valid regular expression must return a `trace.BadParameter` error.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "sources": [
+    "problem_statement",
+    "requirements"
+   ],
+   "identifiers": [
+    "Variable(variable string)",
+    "{{regexp.match(\".*\")}}",
+    "trace.BadParameter"
+   ],
+   "own_identifiers": [
+    "Variable(variable string)",
+    "{{regexp.match(\".*\")}}"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestVariable 'regexp function call not allowed' with `{{regexp.match(\".*\")}}` expects trace.BadParameter.",
+   "grep_hits": [
+    "{{regexp.match(\".*\")}}",
+    "trace.BadParameter"
+   ],
+   "inferable": false,
+   "inferable_reason": "The change to Variable() is not mentioned anywhere else.",
+   "text": "`Variable(variable string)` must reject an input whose template is a matcher function call, such as `{{regexp.match(\".*\")}}`, with a `trace.BadParameter` error. Currently it accepts such an input as a valid variable expression, as though it named a trait.",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

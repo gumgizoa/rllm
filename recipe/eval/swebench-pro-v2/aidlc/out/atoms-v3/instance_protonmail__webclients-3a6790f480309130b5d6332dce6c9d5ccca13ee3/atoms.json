@@ -1,0 +1,128 @@
+{
+ "summary": {
+  "instance_id": "instance_protonmail__webclients-3a6790f480309130b5d6332dce6c9d5ccca13ee3",
+  "pipeline_version": "atoms-v3",
+  "hidden": [
+   "D1"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "D1"
+   ],
+   "derivable": []
+  },
+  "derivable_pool": [
+   "F2"
+  ],
+  "derivable_leaked_in_spec": [],
+  "unresolved_references": {},
+  "dependencies": {},
+  "rounds": 2
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "sources": [
+    "problem_statement"
+   ],
+   "identifiers": [
+    "useLinksListing"
+   ],
+   "own_identifiers": [
+    "useLinksListing"
+   ],
+   "core_purpose": true,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test file useLinksListing.test.tsx exercises the useLinksListing hook. In 'can count link's children', it fetches a page of children and asserts that the cached count equals 5. The test only passes if the capability to read the cached child count exists and is accurate.",
+   "grep_hits": [
+    "useLinksListing"
+   ],
+   "inferable": false,
+   "inferable_reason": "The other atoms mention `useLinksListing` only as a reference. Nothing they define themselves fixes the module location or the bug context.",
+   "text": "Provide a reliable way to obtain, from the cache in the `useLinksListing` module, the number of child links associated with a specific parent link, so features/components depending on how many children are cached for a parent get accurate, up-to-date information (currently the value may be incorrect after children are fetched and cached, causing inconsistencies with the actual cached data).",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "sources": [
+    "requirements",
+    "interface"
+   ],
+   "identifiers": [
+    "getCachedChildrenCount",
+    "useLinksListing"
+   ],
+   "own_identifiers": [
+    "getCachedChildrenCount"
+   ],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test calls hook.current.getCachedChildrenCount('shareId','parentLinkId') by name, so a different method name or location would fail.",
+   "grep_hits": [
+    "getCachedChildrenCount",
+    "useLinksListing"
+   ],
+   "inferable": false,
+   "inferable_reason": "The method name `getCachedChildrenCount` appears elsewhere only as a reference. That it is an existing method and that no new interface is added is stated nowhere else.",
+   "text": "The count is exposed via the existing `getCachedChildrenCount` method in `useLinksListing`; no new interfaces are introduced.",
+   "visibility": "hidden",
+   "selected_hidden": true,
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "sources": [
+    "requirements",
+    "problem_statement"
+   ],
+   "identifiers": [
+    "getCachedChildrenCount"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test asserts getCachedChildrenCount(...) toBe(PAGE_LENGTH) after five links are loaded. The return value must be the exact cached count.",
+   "grep_hits": [
+    "getCachedChildrenCount"
+   ],
+   "inferable": true,
+   "inferable_reason": "F2 already states that the count must equal the number of child links cached for the parent. That is the same contract F1 gives.",
+   "text": "The new function that returns the cached children count must return the exact number of child links stored in the cache for the specified parent link; once child links are loaded and present in the cache for that parent, it should always return that precise number.",
+   "original_text": "`getCachedChildrenCount` must return the exact number of child links stored in the cache for the specified parent link; once child links are loaded and present in the cache for that parent, it should always return that precise number.",
+   "visibility": "visible",
+   "selected_hidden": false
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "sources": [
+    "requirements"
+   ],
+   "identifiers": [
+    "getCachedChildrenCount"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "harness": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test calls fetchChildrenNextPage(abortSignal,'shareId','parentLinkId') and then getCachedChildrenCount('shareId','parentLinkId'). The lookup must be keyed by share ID and parent link ID and must match what the fetch cached.",
+   "grep_hits": [
+    "getCachedChildrenCount"
+   ],
+   "inferable": false,
+   "inferable_reason": "F1 does not say the cache lookup is keyed by share ID together with parent link ID.",
+   "text": "The count returned by the new cached-children-count function should match the number of child links loaded and cached during the fetch operation for a given parent link and share ID (i.e. the cache lookup is keyed by share ID and parent link ID).",
+   "original_text": "The count returned by `getCachedChildrenCount` should match the number of child links loaded and cached during the fetch operation for a given parent link and share ID (i.e. the cache lookup is keyed by share ID and parent link ID).",
+   "visibility": "visible",
+   "selected_hidden": false
+  }
+ ]
+}

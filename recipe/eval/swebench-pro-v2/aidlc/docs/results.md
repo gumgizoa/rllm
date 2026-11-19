@@ -146,6 +146,16 @@ gate에서 finish하는 경우(22%)는 Gate Router가 gate 제시로 처리하�
 - AI-DLC는 step 약 3배, 시간 약 2.7배를 쓴다.
 - simulator 입력 토큰은 대부분 prompt cache 읽기다.
 
+### 2.8 hidden atom 재구성 (atoms-v3, 2026-11-18 - 19)
+
+2.6절의 감사에 따라 hidden atom을 다시 골랐다(`build_atoms_v3.py`, 결과 `out/atoms-v3/`).
+
+- 방식: 후보(테스트와 관련 있고, 핵심 목적, harness 지시, 다른 atom으로 추론 가능한 것이 아닌 atom) 1214개마다 그 정보를 묻는 열린 질문을 만든다(Opus). Claude Sonnet 5.5가 rLLM openhands-sdk로 태스크 컨테이너(base commit, 네트워크 없음, 숨은 테스트 없음)에서 후보를 모두 지운 spec과 질문을 받고 저장소를 읽어 답한다(회차마다 2회). Opus가 답을 atom과 비교해 정확한가, 근거(저장소, spec, 관례, 언어 기본 동작)가 그 답을 정하는가를 판정한다. 한 번이라도 정확하고 근거가 있으면 알아낼 수 있는 atom으로 spec에 되돌리고, 남은 atom을 다시 probe한다. 새로 알아내는 것이 없을 때까지(최대 5회차) 반복하므로, 남은 atom은 마지막 spec과 저장소로 알아낼 수 없다.
+- 시범 검수에서 고친 것: 답의 모양을 흘리는 질문, 원래 프로젝트를 기억해서 낸 답(근거가 답을 정하지 않으면 인정하지 않고, 근거가 정하면 기억 여부와 상관없이 인정), 시도마다 다른 답(2회), 답 파일 누락(다시 요청).
+- 결과: 알아낼 수 있음 785, hidden 339(태스크당 중앙값 2), hidden이 없는 태스크 29개(C6에서 뺀다; spec의 테스트 관련 정보가 모두 기존 기능의 패턴, 관례, 언어 동작으로 정해진다. NodeBB 6, flipt 6 등). 회차: 1회차 24, 2회차 80, 3회차 25, 4-5회차 6개 태스크.
+- C6용 atom(`finalize`, 106개 태스크, `config/aidlc-c6-v3.yaml`): hidden 215, partial 124(일부는 저장소로 알 수 있음), derivable 105(대조군: atoms-v2 hidden 중 1회차에서 알아낸 atom의 30%. 1회차는 후보를 모두 지운 spec이라 무엇을 함께 감춰도 알아낼 수 있다). 회수율은 세 갈래로 따로 집계한다(`analyze.py`).
+- 이름 누출: hidden atom 문장에 다른 hidden atom의 고유 식별자가 단순 참조로 들어 있으면 중립 표현으로 바꿨다(369개 문장, 내용 보존 검사). 그 atom 자신의 문자열, 값, 위치에 포함된 경우(145건)는 그대로 두고 의존 관계로 기록했다. simulator에는 중립 표현을 원래 spec의 이름으로 채우지 말라는 규칙을 더했다.
+
 ## 3. overflow 재실행 (`preserve_thinking: false`)
 
 사전 결정(2026-11-14): 반복 실행은 모델 기본 chat template(지난 reasoning 유지, 초과는 실패)으로 하고, 반복 뒤 iteration 2 이후의 C2/C6-L2 초과 rollout을 지난 reasoning을 빼는 template으로 다시 돌린다. 동결 설정, 62개(C2 22, C6-L2 40). 재실행 스크립트(`rerun_overflow.py`)와 sampling 설정은 일회성이라 지웠고, 커밋 `738d28e1`에 있다.
