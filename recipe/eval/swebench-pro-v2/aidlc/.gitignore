@@ -10,3 +10,6 @@ out/logs/
 !out/runs/*/*.log
 # raw model calls of the atoms-v3 steps (state.json keeps the questions, answers and grades)
 out/atoms-v3/instance_*/log-*.jsonl
+# archived runs of earlier workflow rules: same layout as out/runs
+out/archive/*/runs/*/*/
+!out/archive/*/runs/*/*.log

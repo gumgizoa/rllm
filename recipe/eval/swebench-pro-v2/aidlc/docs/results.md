@@ -6,7 +6,7 @@
   - **C2**: 원래 spec, AI-DLC workflow와 simulator.
   - **C6-L2**: 일부 정보를 감춘 spec(hidden atom), AI-DLC workflow와 simulator, UAT L2 피드백.
 - 설정: 250 step, FinishTool만, condenser 끔, context 초과(262K)는 실패, agent 시간 budget 14400초. 반복(iteration 1-10c)으로 설정을 다듬어 동결한 뒤 전체 135개를 한 번 돌렸다(최종 실행).
-- 구현과 실행 방법은 `experiment.md`, 반복 과정은 `iterations.md`, 최종 실행의 자동 집계는 `out/runs/final/report.md`에 있다. 경로는 `aidlc/` 기준이다.
+- 구현과 실행 방법은 `experiment.md`, 반복 과정은 `iterations.md`, 최종 실행의 자동 집계는 `out/archive/workflow-2026-11-17/runs/final/report.md`에 있다. 경로는 `aidlc/` 기준이다.
 
 ## 1. 요약
 
@@ -111,7 +111,7 @@ gate에서 finish하는 경우(22%)는 Gate Router가 gate 제시로 처리하�
 
 #### hidden atom 감사 (`atom_audit.py`, Opus judge, 2026-11-18)
 
-회수율이 낮은 rollout도 풀린 이유를 보려고, context 안에서 끝난 C6-L2 rollout 98개의 hidden atom 367개를 판정했다. 입력은 agent spec, 최종 patch, gold patch, test patch, simulator 답, atom 식별자가 대화에 처음 나온 곳(저장소 출력, agent 자신, aidlc-docs, simulator 메시지, UAT)의 발췌다. 비용 약 $10(입력 2.09M, 출력 74K 토큰). 결과: `out/runs/final/atom_audit.json`. 아래는 해결된 97개 rollout의 364개다.
+회수율이 낮은 rollout도 풀린 이유를 보려고, context 안에서 끝난 C6-L2 rollout 98개의 hidden atom 367개를 판정했다. 입력은 agent spec, 최종 patch, gold patch, test patch, simulator 답, atom 식별자가 대화에 처음 나온 곳(저장소 출력, agent 자신, aidlc-docs, simulator 메시지, UAT)의 발췌다. 비용 약 $10(입력 2.09M, 출력 74K 토큰). 결과: `out/archive/workflow-2026-11-17/runs/final/atom_audit.json`. 아래는 해결된 97개 rollout의 364개다.
 
 | 판정 | 전달됨 294 | 전달 안 됨 70 |
 | --- | --- | --- |
@@ -234,7 +234,7 @@ iteration 10c에서 새 결함이 없어 설정을 동결했다.
 
 ## 7. 결과물
 
-- `out/runs/final/`: 조건별 로그(`c1.log`, `c2.log`, `c6-L2.log`, 판정 원본), `report.md`, `triage.json/md`, `simulator_audit.json`, `context_breakdown.json`, `atom_audit.json`, `posthoc.log`, `rllm-<label>.json`. git에 들어 있다.
+- `out/archive/workflow-2026-11-17/runs/final/`: 조건별 로그(`c1.log`, `c2.log`, `c6-L2.log`, 판정 원본), `report.md`, `triage.json/md`, `simulator_audit.json`, `context_breakdown.json`, `atom_audit.json`, `posthoc.log`, `rllm-<label>.json`. git에 들어 있다.
 - rollout별 디렉터리(대화, events, ledger, aidlc-docs, patch, UAT)는 용량 때문에 디스크에만 있다(`out/runs/<run>/<label>/`, git 제외).
-- `out/runs/overflow-rerun/`: overflow 재실행. `out/runs/iter1` - `iter10c`: 반복 실행(같은 구성).
-- 다시 만드는 방법: `experiment.md` 2절.
+- `out/archive/workflow-2026-11-17/runs/overflow-rerun/`: overflow 재실행. `out/archive/workflow-2026-11-17/runs/iter1` - `iter10c`: 반복 실행(같은 구성).
+- 2026-11-20에 workflow 규칙을 바꾸면서 이 실행들은 `out/archive/workflow-2026-11-17/`로 옮겼다(그곳의 `README.md`). 다시 만들거나 다시 집계하려면 커밋 `67d6924a`의 규칙과 스크립트를 쓴다(`experiment.md` 2절).

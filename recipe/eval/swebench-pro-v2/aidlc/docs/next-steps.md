@@ -28,6 +28,8 @@
 
 ## 2. context 초과 줄이기 (workflow 간소화)
 
+**상태(2026-11-20): 규칙 변경 완료, 실행 검증 전.** RE는 `codebase-analysis.md` 하나(고정 절 10개, Package Diagram 포함), Workflow Planning은 AD/FD 깊이와 패키지 변경 순서만, Application Design은 `application-design.md` 하나로 바꿨고 Functional Design은 앞 산출물을 반복하지 않는다(`aidlc-swe-rules/CHANGES-FROM-V1.md`). 시작 때 읽는 common 규칙 4개는 그대로다. 아래는 시작할 때의 분석과 방안이다.
+
 배경: AI-DLC 실패 64건 중 59건이 context 초과다(`results.md` 2.3절). 마지막 prompt 중앙값은 약 207K 토큰으로 C1(82K)의 2.5배다.
 
 지금까지의 분석(2026-11-18, 최종 실행의 대화 기록. 분석 스크립트는 세션 임시 공간에 있다가 지워져, 실행 전에 저장소에 다시 만든다):
@@ -54,6 +56,8 @@
 5. 바꾼 뒤 단계별 context를 다시 재서 목표 여유(30-40K)를 확인한다.
 
 ## 3. gate의 정적 형식 검사
+
+**상태(2026-11-20): G1 완료.** `router.check_reverse_engineering`이 `codebase-analysis.md`의 절이 모두 있는지, 필수 5개 절이 비었거나 템플릿 그대로인지 본다. 경로 존재와 테스트 명령은 오탐 위험 때문에 보지 않는다. WP의 깊이 값 검사(아래 2번)는 하지 않았다.
 
 배경: G1(RE)은 필수 파일 7개가 있고 40자 이상인지만 본다(`router.check_reverse_engineering`). 설계(`design/experiment-design-v0.md` 7장)는 "required files and sections"였다. 최종 실행에서 G1 반려는 270개 중 1건뿐이다.
 

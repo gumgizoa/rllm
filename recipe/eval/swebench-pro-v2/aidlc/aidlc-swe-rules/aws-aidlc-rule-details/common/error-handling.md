@@ -2,6 +2,10 @@
 
 ## General Error Handling Principles
 
+Wherever this document says to ask or inform the user, do it in a question file (see
+`common/question-format-guide.md`) or in the stage's completion message, never in a chat message
+that ends your turn without a gate.
+
 ### When Errors Occur
 1. **Identify the error**: Clearly state what went wrong
 2. **Assess impact**: Determine if the error is blocking or can be worked around
@@ -134,8 +138,8 @@
 **Scenario**: `aidlc-state.md` is corrupted or inconsistent
 
 **Recovery Steps**:
-1. Create backup: `aidlc-state.md.backup`
-2. Ask user which stage they're actually on
+1. Create backup: `aidlc-state.backup-[YYYYMMDDTHHMMSSZ].md`
+2. Determine the current stage from the existing artifacts and the approvals logged in `audit.md`
 3. Regenerate state file from scratch
 4. Mark completed stages based on existing artifacts
 5. Resume from current stage
@@ -148,23 +152,21 @@
 1. Identify which artifacts are missing
 2. Determine if they can be regenerated
 3. If yes: Return to that stage, regenerate artifacts
-4. If no: Ask user to provide information manually
+4. If no: Ask the user for the information in a question file
 5. Document the gap in `audit.md`
 
-### User Wants to Restart Stage
+### User Requests Changes to a Stage
 
-**Scenario**: User is unhappy with stage results and wants to redo
+**Scenario**: The user's review starts with "Request Changes:"
 
-**Recovery Steps**:
-1. Confirm user wants to restart (data will be lost)
-2. Archive existing artifacts: `{artifact}.backup`
-3. Reset stage status in `aidlc-state.md`
-4. Clear stage checkboxes in plan files
-5. Re-execute stage from beginning
+**Recovery Steps**: Follow `common/workflow-changes.md`: apply the changes, keep the artifacts
+consistent, log them, and present the stage's completion message again.
 
 ## Escalation Guidelines
 
 ### When to Ask for User Help
+
+Ask in a question file (see `common/question-format-guide.md`), never in chat.
 
 **Immediately**:
 - Contradictory or ambiguous user input
@@ -177,22 +179,6 @@
 - Complex technical issues
 - Unusual project structures
 - Integration with external systems
-
-### When to Suggest Starting Over
-
-**Consider Fresh Start If**:
-- Multiple stages have errors
-- State file is severely corrupted
-- User requirements have changed significantly
-- User cannot provide missing information
-- Artifacts are inconsistent across phases
-
-**Before Starting Over**:
-1. Archive all existing work
-2. Document lessons learned
-3. Identify what to preserve
-4. Get user confirmation
-5. Restart from Requirements Analysis
 
 ## Session Resumption Errors
 
@@ -210,9 +196,9 @@
 **Error**: Artifact file exists but is empty or corrupted
 - **Cause**: Interrupted write, manual editing, file system issues
 - **Solution**:
-  1. Create backup of corrupted file
+  1. Create backup of corrupted file (`[name].backup-[YYYYMMDDTHHMMSSZ].md`)
   2. Attempt to regenerate from stage that creates it
-  3. If cannot regenerate: Ask user for information to recreate
+  3. If cannot regenerate: Ask the user for the information in a question file
 - **Recovery**: Re-execute the stage that creates the artifact
 
 ### Inconsistent State During Resumption

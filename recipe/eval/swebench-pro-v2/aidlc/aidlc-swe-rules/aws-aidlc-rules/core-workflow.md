@@ -112,7 +112,7 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
    - Map every top-level directory of the repository (one line each)
    - Identify the packages the request touches, and the ones considered and excluded
    - Analyze the related packages in depth: files, interfaces, dependencies, conventions, test commands
-   - Write `codebase-analysis.md` in the fixed section format of the rule file
+   - Write `codebase-analysis.md` in the fixed section format of the rule file, with a diagram of the related packages
 4. **Wait for Explicit Approval**: Present detailed completion message (see reverse-engineering.md for message format) - DO NOT PROCEED until user confirms
 5. **MANDATORY**: Log user's response in audit.md with complete raw input
 

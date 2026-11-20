@@ -26,7 +26,7 @@ parts the request touches:
 ### 1.3 Analyze the Related Packages (in depth)
 - Their source files and what each does
 - Entry points, configuration loading, public interfaces, method signatures and data models
-- How they depend on each other and on external libraries
+- How they depend on each other and on external libraries (drawn in the Package Diagram)
 - Conventions the change must follow: error types and error handling, validation, naming, logging,
   test style
 - Where their tests live, the test framework, and the exact commands that run them
@@ -74,6 +74,12 @@ them out. Write repository paths in backticks, relative to the repository root (
 - [external library] - [version] - [what the related packages use it for]
 [or: None - [reason]]
 
+## Package Diagram
+[A Mermaid flowchart of the related packages, how they depend on each other, and the entry points
+and external libraries they use; one node per package, labels in quotes]
+[Text alternative: one line describing the diagram]
+[or: None - [reason], e.g. None - only one package changes and it has no related dependencies]
+
 ## Conventions
 - **Errors**: [error types and how errors are returned or raised]
 - **Validation**: [where and how inputs are validated]
@@ -89,7 +95,8 @@ them out. Write repository paths in backticks, relative to the repository root (
   - `[exact command that runs the tests of the related packages]`
 ```
 
-Keep it compact: one line per item, no diagrams.
+Keep it compact: one line per item. The Package Diagram is the only diagram; validate it according to
+`common/content-validation.md` and keep it to the related packages.
 
 ## Step 3: Create Timestamp File
 

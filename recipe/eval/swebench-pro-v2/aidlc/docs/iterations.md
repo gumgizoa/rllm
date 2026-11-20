@@ -309,3 +309,8 @@
 
 - 지웠다: 어떤 `state.json`도 참조하지 않는 probe rollout. recall 규칙 이전의 시범 1, 옛 채점 기준으로 돌린 시범 회차 2, 멈춘 회차 2.
 - 분석 스크립트(`analyze.py`, `triage_failures.py`, `audit_simulator.py`, `atom_audit.py`)는 rollout의 `summary.json`에 기록된 `atoms_dir`에서 atom을 읽는다(`common.rollout_atoms_dir`). 기록이 없는 옛 rollout은 atoms-v2.
+
+## workflow 간소화 검토와 정리 (2026-11-20)
+
+- 사용자가 workflow 간소화(RE 한 문서, WP 축소, AD 한 문서, FD 중복 제거, G1 절 검사)를 머지한 뒤 전체를 검토했다. 고친 것: G1 절 매칭이 다른 절의 하위 제목을 그 절로 잡던 문제(상위 제목 우선), RE에 Package Diagram 절 추가(다이어그램은 AI-DLC의 일부로 유지; AD의 data flow 다이어그램도 유지), `workflow-changes.md`와 `error-handling.md`를 현재 구조에 맞춤(채팅 확인 대신 질문 파일, 깊이가 기록되는 위치, `.md` 백업).
+- 수정 전 규칙으로 돌린 실행(iter1 - iter10c, final, overflow-rerun)을 `out/archive/workflow-2026-11-17/runs/`로 옮겼다. atoms-v3 probe 실행은 workflow 실행이 아니라 `out/runs/`에 둔다.

@@ -70,6 +70,7 @@ RE_SECTIONS = {
     "Existing Files": (True, "the source and test files of the related packages, with their purposes"),
     "Interfaces and Data Models": (False, "signatures and data models of the related packages, or None with a reason"),
     "Dependencies": (False, "dependencies of the related packages, or None with a reason"),
+    "Package Diagram": (False, "a Mermaid diagram of the related packages and their dependencies, or None with a reason"),
     "Conventions": (False, "error handling, validation, naming and test conventions, or None with a reason"),
     "Build and Test": (True, "the test framework and the exact commands that build and test the related packages"),
 }
@@ -309,7 +310,9 @@ def re_sections(text: str) -> dict[str, str]:
 
     A heading of level 2-4 matches a section when it holds all the section's significant words (so
     "## 2. Build & Test" or "### Existing Files Inventory" match); the body runs to the next heading of
-    the same or a higher level. Headings inside fenced code are ignored.
+    the same or a higher level. Headings inside fenced code are ignored. When several headings match, the
+    highest level wins (then the first): a sub-heading such as "### Build and test helpers" inside
+    another section does not stand in for the "## Build and Test" section.
     """
     lines = text.splitlines()
     heads = []  # (line index, level, words)
@@ -324,11 +327,12 @@ def re_sections(text: str) -> dict[str, str]:
     out: dict[str, str] = {}
     for name in RE_SECTIONS:
         want = _words(name)
-        for k, (i, level, words) in enumerate(heads):
-            if want <= words:
-                end = next((j for j, lv, _ in heads[k + 1 :] if lv <= level), len(lines))
-                out[name] = "\n".join(lines[i + 1 : end])
-                break
+        matches = [(level, k) for k, (_, level, words) in enumerate(heads) if want <= words]
+        if matches:
+            level, k = min(matches)
+            i = heads[k][0]
+            end = next((j for j, lv, _ in heads[k + 1 :] if lv <= level), len(lines))
+            out[name] = "\n".join(lines[i + 1 : end])
     return out
 
 

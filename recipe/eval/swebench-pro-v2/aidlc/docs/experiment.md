@@ -67,7 +67,7 @@ uv run --script atom_audit.py final --all
 2. runner가 첫 user message(지시문)를 보내고 agent 턴을 돌린다. 턴이 끝나면(도구 호출 없는 답, FinishTool, step 상한, stuck, error) `turn-<n>.json`을 쓰고 답을 기다린다.
 3. host의 Gate Router가 턴 끝을 분류하고 답을 만든다.
    - QUESTION: question file 형식 검사를 통과하면 simulator가 `answer_question`으로 답한다. 답은 host가 파일의 `[Answer]:` 줄에 쓰고, agent에게는 "I've filled in the answers in ..."를 보낸다.
-   - APPROVAL: G1(Reverse Engineering)은 스크립트가 필수 파일을 검사한다. 나머지는 simulator가 `submit_review`로 검토한다. G8, G9에는 코드 diff가 함께 간다.
+   - APPROVAL: G1(Reverse Engineering)은 스크립트가 `codebase-analysis.md`의 절을 검사한다(2026-11-20부터; 그 전에는 필수 파일 7개의 존재). 나머지는 simulator가 `submit_review`로 검토한다. G8, G9에는 코드 diff가 함께 간다.
    - VIOLATION: 고정 문구로 돌려보낸다(채팅 질문, 형식 오류, agent가 채운 답 칸, 이른 finish 1회).
    - UNKNOWN: 메시지에 검토 경로가 있으면 그 gate의 APPROVAL로 본다. 없으면 Claude 분류기가 정한다.
    - UAT(C6): Build & Test 승인 뒤 finish하면 UAT runner가 깨끗한 컨테이너에서 v2 `test.sh`를 돌린다. 실패하면 피드백을 보내고 G8, G9 승인을 되돌린다(Code Generation으로 복귀).
