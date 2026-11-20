@@ -26,16 +26,11 @@ This stage ALWAYS executes.
 - Use the depth set for Application Design in `aidlc-docs/inception/plans/execution-plan.md`
 
 ### 2. Create Application Design Plan
-- Generate plan with checkboxes [] for application design
-- Focus on components, responsibilities, methods, business rules, and services
-- Each step and sub-step should have a checkbox []
+- Generate a short plan with checkboxes [] followed by the questions (Step 4)
 
-### 3. Include Mandatory Design Artifacts in Plan
-- **ALWAYS** include these mandatory artifacts in the design plan:
-  - [ ] Generate components.md with component definitions and high-level responsibilities
-  - [ ] Generate component-methods.md with method signatures (business rules detailed later in Functional Design)
-  - [ ] Generate services.md with service definitions and orchestration patterns
-  - [ ] Generate component-dependency.md with dependency relationships and communication patterns
+### 3. Include the Design Steps in the Plan
+- **ALWAYS** include these steps in the design plan:
+  - [ ] Write `application-design.md`: Components, Component Methods, Services, Component Dependencies
   - [ ] Validate design completeness and consistency
 
 ### 4. Generate Context-Appropriate Questions
@@ -86,26 +81,28 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
   - "You indicated 'not sure' - what additional information would help you decide?"
   - "You mentioned 'depends on complexity' - how do you define complexity levels?"
 
-### 10. Generate Application Design Artifacts
-- Execute the approved plan to generate design artifacts
-- Create `aidlc-docs/inception/application-design/components.md` with:
-  - Component name and purpose
-  - Component responsibilities
-  - Component interfaces
-- Create `aidlc-docs/inception/application-design/component-methods.md` with:
-  - Method signatures for each component
-  - High-level purpose of each method
-  - Input/output types
-  - Note: Detailed business rules will be defined in Functional Design (CONSTRUCTION phase)
-- Create `aidlc-docs/inception/application-design/services.md` with:
-  - Service definitions
-  - Service responsibilities
-  - Service interactions and orchestration
-- Create `aidlc-docs/inception/application-design/component-dependency.md` with:
-  - Dependency matrix showing relationships
-  - Communication patterns between components
-  - Data flow diagrams
-- Create `aidlc-docs/inception/application-design/application-design.md` that consolidates the multiple design docs created above in a single doc.
+### 10. Generate Application Design Artifact
+- Execute the approved plan to generate the design artifact
+- Create `aidlc-docs/inception/application-design/application-design.md` with these `##` sections,
+  in this order:
+  - `## Components`:
+    - Component name and purpose
+    - Component responsibilities
+    - Component interfaces
+  - `## Component Methods`:
+    - Method signatures for each component
+    - High-level purpose of each method
+    - Input/output types
+    - Note: Detailed business rules will be defined in Functional Design (CONSTRUCTION phase)
+  - `## Services`:
+    - Service definitions
+    - Service responsibilities
+    - Service interactions and orchestration
+  - `## Component Dependencies` (only the dependencies the change adds or changes; existing ones are
+    in the Dependencies section of `codebase-analysis.md`):
+    - Dependency matrix showing relationships
+    - Communication patterns between components
+    - Data flow diagrams
 
 ### 11. Log Approval
 - Log approval prompt with timestamp in `aidlc-docs/audit.md`
@@ -120,7 +117,7 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
 [AI-generated summary of application design artifacts created in bullet points]
 
 > **📋 <u>**REVIEW REQUIRED:**</u>**  
-> Please examine the application design artifacts at: `aidlc-docs/inception/application-design/`
+> Please examine the application design at: `aidlc-docs/inception/application-design/application-design.md`
 
 > **🚀 <u>**WHAT'S NEXT?**</u>**
 >

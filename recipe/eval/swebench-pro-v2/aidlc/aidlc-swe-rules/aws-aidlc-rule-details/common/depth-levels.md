@@ -47,17 +47,14 @@ The model considers these factors when determining appropriate detail:
 
 **All scenarios create the same artifacts**:
 - `application-design.md`
-- `component-diagram.md`
 
 **Detail level varies by complexity**:
 
 ### Simple Scenario (Single Component)
-- **application-design.md**: Basic component description, key methods
-- **component-diagram.md**: Simple diagram with essential relationships
+- **application-design.md**: Basic component description, key methods, essential dependencies
 
 ### Complex Scenario (Multi-Component System)
-- **application-design.md**: Detailed component responsibilities, all methods with signatures, design patterns, alternatives considered
-- **component-diagram.md**: Comprehensive diagram with all relationships, data flows, integration points
+- **application-design.md**: Detailed component responsibilities, all methods with signatures, design patterns, alternatives considered, all new relationships and data flows
 
 ## Guiding Principle for Model
 

@@ -33,15 +33,15 @@ from common import ATOMS_DIR, RUNS_DIR, condition_verdicts, read_jsonl, rollout_
 
 GATES = ["G1", "G3", "G4", "G5", "G6", "G7", "G8", "G9"]
 STAGES = ("requirements", "application_design", "functional_design")
-# artifacts of the current rules; runs with the six reverse-engineering documents (up to the final run of
-# 2026-11-16) are aggregated with analyze.py of commit 67d6924a
+# artifacts of the current rules; runs with the earlier documents (six reverse-engineering and four
+# application-design documents, up to the final run of 2026-11-16) are aggregated with analyze.py of commit 67d6924a
 REQUIRED_DOCS = [
     "aidlc-docs/aidlc-state.md",
     "aidlc-docs/audit.md",
     "aidlc-docs/inception/reverse-engineering/codebase-analysis.md",
     "aidlc-docs/inception/requirements/requirements.md",
     "aidlc-docs/inception/plans/execution-plan.md",
-    *[f"aidlc-docs/inception/application-design/{n}" for n in ("components.md", "component-methods.md", "services.md", "component-dependency.md")],
+    "aidlc-docs/inception/application-design/application-design.md",
     *[f"aidlc-docs/construction/main/functional-design/{n}" for n in ("business-logic-model.md", "business-rules.md", "domain-entities.md")],
     "aidlc-docs/construction/plans/main-code-generation-plan.md",
     "aidlc-docs/construction/build-and-test/build-and-test-summary.md",

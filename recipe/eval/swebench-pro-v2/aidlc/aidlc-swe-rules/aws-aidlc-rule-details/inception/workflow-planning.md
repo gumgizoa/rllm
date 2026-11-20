@@ -61,15 +61,12 @@ Create `aidlc-docs/inception/plans/execution-plan.md`:
 
 ## Step 5: Initialize State Tracking
 
-Update `aidlc-docs/aidlc-state.md`:
+Update `aidlc-docs/aidlc-state.md`: set its Current Stage to INCEPTION - Workflow Planning and write
+the Stage Progress and Current Status sections below. Keep the other sections (Project Information,
+Workspace State, Code Location Rules, Reverse Engineering Status) as they are; Code Generation reads
+the workspace root and project type from them.
 
 ```markdown
-# AI-DLC State Tracking
-
-## Project Information
-- **Start Date**: [ISO timestamp]
-- **Current Stage**: INCEPTION - Workflow Planning
-
 ## Stage Progress
 
 ### 🔵 INCEPTION PHASE

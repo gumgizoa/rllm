@@ -23,7 +23,7 @@ Design detailed business logic for the unit, technology-agnostic and focused pur
 
 ### Step 1: Analyze Unit Context
 - Read `aidlc-docs/inception/requirements/requirements.md`
-- Read the Application Design artifacts in `aidlc-docs/inception/application-design/`
+- Read `aidlc-docs/inception/application-design/application-design.md`
 - Use the depth set for Functional Design in `aidlc-docs/inception/plans/execution-plan.md`
 - Understand the unit's responsibilities and boundaries (the whole change)
 
@@ -65,6 +65,11 @@ Design detailed business logic for the unit, technology-agnostic and focused pur
 - **Do not proceed until ALL ambiguities are resolved**
 
 ### Step 6: Generate Functional Design Artifacts
+Add the detail this stage settles; do not repeat what earlier artifacts already record. Refer to them
+instead: the component responsibilities, method signatures, services and dependencies in
+`application-design.md`, the existing interfaces and data models in `codebase-analysis.md`, and the
+requirements in `requirements.md`.
+
 - Create `aidlc-docs/construction/main/functional-design/business-logic-model.md`
 - Create `aidlc-docs/construction/main/functional-design/business-rules.md`
 - Create `aidlc-docs/construction/main/functional-design/domain-entities.md`

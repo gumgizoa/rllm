@@ -141,7 +141,7 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
 
 1. **MANDATORY**: Log any user input during this stage in audit.md
 2. Load all steps from `inception/workflow-planning.md`
-3. Load `requirements.md` and the reverse engineering component inventory and dependencies
+3. Load `requirements.md` and `codebase-analysis.md`
 4. Execute workflow planning:
    - Set the depth of Application Design and Functional Design
    - Create the package change sequence (only if several packages change)

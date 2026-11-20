@@ -108,7 +108,7 @@ Documents with checkboxes and questions that guide execution.
 ### Artifacts
 Generated outputs from executing plans.
 - Located in various `aidlc-docs/` subdirectories
-- Examples: `requirements.md`, `components.md`, `business-rules.md`
+- Examples: `requirements.md`, `application-design.md`, `business-rules.md`
 
 ### State Files
 Files tracking workflow progress and status.

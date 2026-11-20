@@ -18,7 +18,7 @@ Determine, for the files you changed:
 - **Existing tests of the modules you changed**: the test files that cover those packages/modules
   (regression check)
 
-Use the project's own test runner and configuration (see the reverse engineering technology stack).
+Use the project's own test runner and configuration (see the Build and Test section of `codebase-analysis.md`).
 
 ---
 

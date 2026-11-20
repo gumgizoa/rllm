@@ -28,13 +28,13 @@ B) Review a previous stage ([Show available stages])
 3. **MANDATORY: Load Previous Stage Artifacts** - Before resuming any stage, automatically read all relevant artifacts from previous stages:
    - **Reverse Engineering**: Read codebase-analysis.md
    - **Requirements Analysis**: Read requirements.md, requirement-verification-questions.md
-   - **Application Design**: Read application-design artifacts (components.md, component-methods.md, services.md)
+   - **Application Design**: Read application-design.md
    - **Functional Design**: Read the artifacts in `aidlc-docs/construction/main/functional-design/`
    - **Code Stages**: Read all code files, plans, AND all previous artifacts
 4. **Smart Context Loading by Stage**:
    - **Early Stages (Workspace Detection, Reverse Engineering)**: Load workspace analysis
    - **Requirements Analysis**: Load reverse engineering + requirements artifacts
-   - **Design Stages**: Load requirements + architecture + design artifacts
+   - **Design Stages**: Load requirements + codebase analysis + design artifacts
    - **Code Stages**: Load ALL artifacts + existing code files
 5. **Adapt options** based on the current stage
 6. **Show specific next steps** rather than generic descriptions
