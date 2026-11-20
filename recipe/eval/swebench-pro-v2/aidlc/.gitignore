@@ -13,3 +13,6 @@ out/atoms-v3/instance_*/log-*.jsonl
 # archived runs of earlier workflow rules: same layout as out/runs
 out/archive/*/runs/*/*/
 !out/archive/*/runs/*/*.log
+# probe rollouts of atoms-v3 (build_atoms_v3.py reads answers.json from them): same layout as out/runs
+out/atoms-v3/runs/*/*/
+!out/atoms-v3/runs/*/*.log

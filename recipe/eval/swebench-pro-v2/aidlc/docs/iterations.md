@@ -313,4 +313,5 @@
 ## workflow 간소화 검토와 정리 (2026-11-20)
 
 - 사용자가 workflow 간소화(RE 한 문서, WP 축소, AD 한 문서, FD 중복 제거, G1 절 검사)를 머지한 뒤 전체를 검토했다. 고친 것: G1 절 매칭이 다른 절의 하위 제목을 그 절로 잡던 문제(상위 제목 우선), RE에 Package Diagram 절 추가(다이어그램은 AI-DLC의 일부로 유지; AD의 data flow 다이어그램도 유지), `workflow-changes.md`와 `error-handling.md`를 현재 구조에 맞춤(채팅 확인 대신 질문 파일, 깊이가 기록되는 위치, `.md` 백업).
-- 수정 전 규칙으로 돌린 실행(iter1 - iter10c, final, overflow-rerun)을 `out/archive/workflow-2026-11-17/runs/`로 옮겼다. atoms-v3 probe 실행은 workflow 실행이 아니라 `out/runs/`에 둔다.
+- 수정 전 규칙으로 돌린 실행(iter1 - iter10c, final, overflow-rerun)을 `out/archive/workflow-2026-11-17/runs/`로 옮겼다. atoms-v3 probe 실행은 뒤에 `out/atoms-v3/runs/`로 옮겼다(아래).
+- 새 실험 준비: c2/c6의 기본 atom을 atoms-v3로 바꾸고 `config/aidlc-c6-v3.yaml`을 지웠다(`aidlc-c6.yaml`에 `atoms_dir: out/atoms`를 주면 atoms-v2). `run_full.sh`는 세 조건 모두 atoms-v3의 106개 태스크로 돌린다(106개의 `original_spec.md`는 v2와 같아 C1, C2도 그대로 비교된다). probe 실행(`probe`, 시범 `pilot`, `pilot2`)은 `out/atoms-v3/runs/`로 옮겨 `out/runs/`에는 새 실험만 남긴다(`run_condition.sh`의 `AIDLC_RUNS_ROOT`, `build_atoms_v3.py --run` 기본 `probe`).

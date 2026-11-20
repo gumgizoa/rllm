@@ -28,11 +28,11 @@ AI-DLC workflow를 따르는 coding agent(openhands-sdk)를 SWE-bench Pro V2의 
 | `feature_prefilter.py`, `feature_judge.py`, `judge_prompt.py` | subset 선정 1단계(새 컴포넌트 비율), 2단계(LLM 의도 분류) |
 | `subset-ids-feat.txt` | subset 135개 id |
 | `build_atoms.py` | spec 불완전화 atoms-v2(atom 추출, 라벨, hidden 선택, agent spec 작성, 검증). 결과 `out/atoms/` |
-| `build_atoms_v3.py` | hidden atom 재구성 atoms-v3: 태스크 컨테이너에서 Sonnet이 저장소를 보고 답할 수 있는지 probe, C6용 atom 작성. 결과 `out/atoms-v3/` |
+| `build_atoms_v3.py` | hidden atom 재구성 atoms-v3: 태스크 컨테이너에서 Sonnet이 저장소를 보고 답할 수 있는지 probe, C6용 atom 작성. 결과 `out/atoms-v3/`, probe 실행은 `out/atoms-v3/runs/` |
 | `aidlc-swe-rules/` | agent가 따르는 AI-DLC SWE 규칙 |
 | `aidlc_exp/` | rLLM harness, sandbox runner, Gate Router, question file, user-simulator, UAT runner, 모델 proxy |
-| `config/` | 조건별 agent kwargs(`aidlc-c6-v3.yaml`은 atoms-v3를 쓰는 C6), atom probe(`atom-probe.yaml`), Claude용 LiteLLM proxy와 sampling |
-| `run_condition.sh`, `run_full.sh` | 조건 하나 / 세 조건 실행 |
+| `config/` | 조건별 agent kwargs(c2/c6는 기본으로 atoms-v3를 쓴다), atom probe(`atom-probe.yaml`), Claude용 LiteLLM proxy와 sampling |
+| `run_condition.sh`, `run_full.sh` | 조건 하나 / 세 조건 실행(`run_full.sh`는 atoms-v3의 106개 태스크) |
 | `analyze.py`, `posthoc_overflow.py`, `context_breakdown.py`, `triage_failures.py`, `audit_simulator.py`, `atom_audit.py` | 집계와 사후 분석. rollout마다 `summary.json`의 `atoms_dir`로 그 rollout이 쓴 atom을 읽는다 |
 | `out/` | 산출물. subset 판정(`*.jsonl`), atom(`atoms/`), 실행별 요약(`runs/<run>/`). rollout 원본은 git에 넣지 않는다 |
 | `.env`, `.cache/` | Claude API key, HF 메타데이터와 저장소 clone (git 제외) |

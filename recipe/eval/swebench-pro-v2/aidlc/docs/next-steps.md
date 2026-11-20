@@ -72,4 +72,4 @@
 
 - flipt-cd2f3 태스크 결함: upstream에 issue #131, PR #132를 올렸다(`results.md` 4.2절).
 - agent 모델 proxy(`aidlc_exp/lb_proxy.py`, :18000)와 Claude용 LiteLLM proxy(`config/litellm-claude.yaml`, :18100)가 떠 있다. 다음 실행 전에 상태(`/lb/stats`, `/health/liveliness`)를 확인한다.
-- atoms-v3로 C6-L2를 10-20개 태스크에서 먼저 돌려, 질문과 리뷰로 회수하는 비율, 중립 표현이 지켜지는지, 의존 관계 145건의 이름 누출을 본다(`config/aidlc-c6-v3.yaml`, `out/atoms-v3/c6-task-indices.txt`).
+- atoms-v3로 C6-L2를 10-20개 태스크에서 먼저 돌려, 질문과 리뷰로 회수하는 비율, 중립 표현이 지켜지는지, 의존 관계 145건의 이름 누출을 본다(`config/aidlc-c6.yaml`, `run_full.sh`가 세 조건 모두 `out/atoms-v3/c6-task-indices.txt`의 106개로 돌린다).

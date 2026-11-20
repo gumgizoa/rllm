@@ -53,7 +53,7 @@ logger = logging.getLogger(__name__)
 HERE = Path(__file__).resolve().parent
 AIDLC_DIR = HERE.parent
 RULES_DIR = AIDLC_DIR / "aidlc-swe-rules"
-ATOMS_DIR = AIDLC_DIR / "out" / "atoms"
+ATOMS_DIR = AIDLC_DIR / "out" / "atoms-v3"
 
 ORCH = "/opt/aidlc-orch"
 IPC = f"{ORCH}/ipc"
@@ -97,8 +97,8 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     run_dir: str = ""
     # probe condition: directory with <instance_id>/instruction.md (or env AIDLC_PROBE_DIR)
     probe_dir: str = ""
-    # atoms of c2/c6 (atoms.json, agent_spec.md, original_spec.md per task): out/atoms = atoms-v2 (the final
-    # run of 2026-11-16), out/atoms-v3 = probed atoms; relative to the aidlc directory (or env AIDLC_ATOMS_DIR)
+    # atoms of c2/c6 (atoms.json, agent_spec.md, original_spec.md per task), relative to the aidlc directory
+    # (or env AIDLC_ATOMS_DIR); default out/atoms-v3 (106 tasks), out/atoms = atoms-v2 of the final run of 2026-11-16
     atoms_dir: str = ""
 
     def configure(self, overrides: dict) -> dict:

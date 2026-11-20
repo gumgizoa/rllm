@@ -23,7 +23,8 @@ Steps, per round r (output ``out/atoms-v3/<id>/``):
   prepare --round r   r = 1: one question per candidate (Claude Opus 5.5), the probe spec without all
                       candidates (minimal-edit rewrite, own-identifier leak check). r > 1: the probe spec
                       without the atoms still hidden after round r-1. Writes ``round<r>/instruction.md``.
-  (probe)             run_condition.sh probe ... with AIDLC_PROBE_DIR=out/atoms-v3/round<r>
+  (probe)             run_condition.sh probe ... with AIDLC_PROBE_DIR=out/atoms-v3/round<r>, rollouts in
+                      out/atoms-v3/runs/<run>/probe-r<r>/
                       (see ``probe_cmd``); every rollout saves ``answers.json``.
   grade --round r     For every probe sample (SAMPLES rollouts per task and round), Claude Opus 5.5
                       compares each answer with its atom: exact / partial / none, and whether it rests
@@ -69,9 +70,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import anthropic  # noqa: E402
 from build_atoms import COMMON_DEFS, COMMON_WORDS, REWRITE_SCHEMA, REWRITE_SYSTEM, Logger, atoms_for_prompt, claude_json  # noqa: E402
-from common import ATOMS_DIR, HERE, OUT_DIR, RUNS_DIR, load_env_file, read_ids  # noqa: E402
+from common import ATOMS_DIR, HERE, OUT_DIR, load_env_file, read_ids  # noqa: E402
 
 V3_DIR = OUT_DIR / "atoms-v3"
+PROBE_RUNS_DIR = V3_DIR / "runs"  # probe rollouts (run_condition.sh with AIDLC_RUNS_ROOT), apart from the experiment runs in out/runs
 MAX_ROUNDS = 5
 SAMPLES = 2  # probe rollouts per task and round; an atom any of them recovers is derivable
 DERIVABLE_RATE = 0.3  # finalize: share of the atoms-v2 hidden atoms that round 1 found derivable, hidden as a control
@@ -432,7 +434,7 @@ async def prepare_one(iid: str, rnd: int, client) -> str:
 
 def find_answers(run: str, rnd: int, iid: str) -> list[Path]:
     """Every probe sample of this task and round: one answers.json per rollout directory."""
-    return [Path(p) for p in sorted(glob.glob(str(RUNS_DIR / run / f"probe-r{rnd}" / iid / "attempt*" / "answers.json")))]
+    return [Path(p) for p in sorted(glob.glob(str(PROBE_RUNS_DIR / run / f"probe-r{rnd}" / iid / "attempt*" / "answers.json")))]
 
 
 async def grade_sample(iid: str, rnd: int, k: int, path: Path, hidden: list[str], state: dict, by_id: dict, client) -> dict:
@@ -610,7 +612,7 @@ def probe_cmd(rnd: int, run: str, iids: list[str], conc: int) -> str:
         f"AIDLC_CONFIG=$A/config/atom-probe.yaml AIDLC_SAMPLING=$A/config/sampling-claude.yaml "
         f"AIDLC_BASE_URL=http://127.0.0.1:18100/v1 AIDLC_MODEL=openai/claude-sonnet-5-5 "
         f"AIDLC_PROBE_DIR=$A/out/atoms-v3/round{rnd} AIDLC_LABEL=probe-r{rnd} "
-        f"AIDLC_ATTEMPTS={SAMPLES} $A/run_condition.sh probe {conc} {run} --task-indices {indices}"
+        f"AIDLC_ATTEMPTS={SAMPLES} AIDLC_RUNS_ROOT=$A/out/atoms-v3/runs $A/run_condition.sh probe {conc} {run} --task-indices {indices}"
     )
 
 
@@ -657,7 +659,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("cmd", choices=["prepare", "grade", "finalize", "status"])
     p.add_argument("--round", type=int, default=1)
-    p.add_argument("--run", default="atoms-v3", help="run name of the probe rollouts (out/runs/<run>/probe-r<round>/)")
+    p.add_argument("--run", default="probe", help="run name of the probe rollouts (out/atoms-v3/runs/<run>/probe-r<round>/)")
     p.add_argument("--ids", default=str(HERE / "subset-ids-feat.txt"))
     p.add_argument("--only", help="comma-separated instance ids or prefixes")
     p.add_argument("--concurrency", type=int, default=8)

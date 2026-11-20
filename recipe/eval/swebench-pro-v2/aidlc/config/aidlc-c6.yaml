@@ -15,3 +15,5 @@ uat_level: L2   # feedback level L0-L3 (override with --agent-kwargs uat_level=L
 uat_rounds: 3   # k: UAT feedback rounds after the first acceptance run
 sim_model: claude-sonnet-5-5
 sim_effort: high
+# atoms: the harness default out/atoms-v3 (run on its 106 tasks, out/atoms-v3/c6-task-indices.txt);
+# atoms_dir: out/atoms reproduces the atoms-v2 runs up to 2026-11-17

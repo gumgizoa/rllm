@@ -10,7 +10,7 @@
 | --- | --- |
 | `build_atoms.py` | spec 불완전화 파이프라인(설계 5장). 출력: `out/atoms/<id>/` |
 | `aidlc-swe-rules/` | AI-DLC SWE 규칙(v1.0.1을 수정). 변경 목록: `aidlc-swe-rules/CHANGES-FROM-V1.md` |
-| `aidlc_exp/harness.py` | rLLM harness. `openhands-sdk` harness를 상속하고 `run()`만 바꾼다(orchestrator). 조건 c1, c2, c6, probe(atoms-v3용, 읽기 전용 한 턴). c2/c6의 atom은 `atoms_dir`(기본 `out/atoms` = atoms-v2) |
+| `aidlc_exp/harness.py` | rLLM harness. `openhands-sdk` harness를 상속하고 `run()`만 바꾼다(orchestrator). 조건 c1, c2, c6, probe(atoms-v3용, 읽기 전용 한 턴). c2/c6의 atom은 `atoms_dir`(기본 `out/atoms-v3`, `out/atoms` = atoms-v2) |
 | `aidlc_exp/runner.py` | sandbox 안에서 대화를 턴 단위로 돌리는 runner. 턴이 끝날 때마다 host의 답을 기다린다 |
 | `aidlc_exp/router.py` | Gate Router(설계 7장 규칙 1~7) |
 | `aidlc_exp/qfile.py` | question file 파싱, 형식 검사, 답 쓰기 |
@@ -26,7 +26,7 @@
 | `context_breakdown.py` | 대화 context의 구성(토큰) 분석 |
 | `triage_failures.py` | 짝 비교에서 갈린 실패의 원인 분류(Opus judge) |
 | `audit_simulator.py` | simulator 감사(규칙 검사, Opus judge) |
-| `build_atoms_v3.py`, `config/atom-probe.yaml`, `config/litellm-claude.yaml` | hidden atom 재구성(atoms-v3): 태스크 컨테이너에서 Sonnet probe, 반복, C6용 atom 작성(`finalize`). C6는 `config/aidlc-c6-v3.yaml` |
+| `build_atoms_v3.py`, `config/atom-probe.yaml`, `config/litellm-claude.yaml` | hidden atom 재구성(atoms-v3): 태스크 컨테이너에서 Sonnet probe, 반복, C6용 atom 작성(`finalize`). probe 실행은 `out/atoms-v3/runs/`(`run_condition.sh`의 `AIDLC_RUNS_ROOT`) |
 | `atom_audit.py` | hidden atom 감사: 전달 여부, patch 반영, 출처, 저장소에서 알아낼 수 있는지(Opus judge) |
 
 ## 2. 실행
@@ -45,6 +45,7 @@ uv run --script $A/build_atoms.py --reconcile
     --upstream http://27.122.129.133:8007 --upstream http://27.122.129.133:8008 > out/logs/lb_proxy.log 2>&1 &)
 
 # 3) 세 조건을 같은 시간대에 함께 실행 (같은 부하를 받게 한다; 기본 동시성 C1 2 + C2 3 + C6-L2 3; 서버 KV cache에 긴 대화가 약 8개만 들어간다)
+#    태스크는 atoms-v3의 106개(out/atoms-v3/c6-task-indices.txt). AIDLC_TASK_INDICES로 바꾼다(빈 값 = 135개 전부)
 $A/run_full.sh final
 
 # 4) 집계와 사후 분석 (작업 디렉터리 $A)

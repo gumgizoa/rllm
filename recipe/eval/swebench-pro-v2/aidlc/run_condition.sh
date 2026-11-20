@@ -12,7 +12,8 @@
 # by side see the same load. AIDLC_CONFIG overrides the agent-kwargs file (default config/aidlc-<cond>.yaml).
 # AIDLC_SAMPLING overrides the sampling-params file (default recipe/eval/config/qwen3_8-flash-next.yaml),
 # AIDLC_ATTEMPTS the attempts per task (default 1), AIDLC_MODEL the model name (default Qwen3.8-Flash-Next). The hidden-atom probe (build_atoms_v3.py) runs
-# Claude through config/litellm-claude.yaml with these overrides and AIDLC_PROBE_DIR.
+# Claude through config/litellm-claude.yaml with these overrides, AIDLC_PROBE_DIR and AIDLC_RUNS_ROOT
+# (the directory of the run directories, default aidlc/out/runs).
 set -euo pipefail
 cond=${1:?condition}; conc=${2:?concurrency}; name=${3:?run-name}; shift 3
 here=$(cd "$(dirname "$0")" && pwd)
@@ -22,7 +23,8 @@ cd "$repo"
 export RLLM_HOME=${RLLM_HOME:-/data/MMI/eungizoa/rllm-home}
 set -a; . "$here/.env"; set +a
 export PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}"
-export AIDLC_RUN_DIR="$here/out/runs/$name"
+runs=${AIDLC_RUNS_ROOT:-$here/out/runs}
+export AIDLC_RUN_DIR="$runs/$name"
 mkdir -p "$AIDLC_RUN_DIR"
 # the harness enforces the agent budget itself (agent_budget_s in the config); the rollout budget only
 # has to leave room for it, the simulator, UAT rounds and the verifier
@@ -44,5 +46,5 @@ exec .venv/bin/rllm eval swebenchpro_v2_feat \
     --no-ui \
     --base-url "${AIDLC_BASE_URL:-http://127.0.0.1:18000/v1}" \
     --model "${AIDLC_MODEL:-Qwen3.8-Flash-Next}" \
-    --output "$here/out/runs/$name/rllm-${AIDLC_LABEL:-$cond}.json" \
+    --output "$runs/$name/rllm-${AIDLC_LABEL:-$cond}.json" \
     "$@"
