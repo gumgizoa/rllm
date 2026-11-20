@@ -1,6 +1,7 @@
 # Reverse Engineering
 
-**Purpose**: Analyze the parts of the existing codebase related to the request and generate design artifacts
+**Purpose**: Map the existing codebase and analyze in depth the parts related to the request, in one
+artifact that later stages build on
 
 **Execute when**: Brownfield project detected (existing code found in workspace)
 
@@ -8,184 +9,89 @@
 
 **Rerun behavior**: Rerun is controlled by workspace-detection.md. If existing reverse engineering artifacts are found and are still current, they are loaded and reverse engineering is skipped. If artifacts are stale (older than the codebase's last significant modification) or the user explicitly requests a rerun, reverse engineering executes again to ensure artifacts reflect current code state
 
-## Step 1: Request-Scoped Discovery
+## Step 1: Discovery
 
-Analyse in depth only the packages and modules related to the initial request (already
-logged in `aidlc-docs/audit.md`); summarise every other package in one line. Do not read the whole
-repository.
+The initial request is logged in `aidlc-docs/audit.md`. Work from the whole repository down to the
+parts the request touches:
 
-### 1.1 Scan Workspace
-- Top-level packages and modules (one line each)
-- The packages and modules the request touches, and their relationships via config and imports
+### 1.1 Map the Whole Repository (shallow)
+- Every top-level directory of the repository, with one line on what it contains
+- Languages, frameworks and the build system (go.mod, package.json, pyproject.toml, setup.py, Makefile, ...)
 
-### 1.2 Build System Discovery
-- Build systems and their config files (go.mod, package.json, pyproject.toml, setup.py, Makefile, ...)
-- How tests are run for the packages the request touches
+### 1.2 Identify the Related Packages
+- The packages and modules the request touches, and why
+- The packages you considered and excluded, and why (for example: stores the data, but the change
+  happens before storage)
 
-### 1.3 Service and Interface Discovery
-- Entry points, configuration loading, public APIs and data models of the packages the request touches
+### 1.3 Analyze the Related Packages (in depth)
+- Their source files and what each does
+- Entry points, configuration loading, public interfaces, method signatures and data models
+- How they depend on each other and on external libraries
+- Conventions the change must follow: error types and error handling, validation, naming, logging,
+  test style
+- Where their tests live, the test framework, and the exact commands that run them
 
-### 1.4 Code Quality Analysis
-- Programming languages and frameworks
-- Test locations and test frameworks of the packages the request touches
-- Linting configurations
+## Step 2: Write the Codebase Analysis
 
-## Step 3: Generate Architecture Documentation
-
-Create `aidlc-docs/inception/reverse-engineering/architecture.md`:
-
-```markdown
-# System Architecture
-
-## System Overview
-[High-level description of the system]
-
-## Architecture Diagram
-[Mermaid diagram showing all packages, services, data stores, relationships]
-
-## Component Descriptions
-### [Package/Component Name]
-- **Purpose**: [What it does]
-- **Responsibilities**: [Key responsibilities]
-- **Dependencies**: [What it depends on]
-- **Type**: [Application/Library/Model/Client/Test]
-
-## Data Flow
-[Short description or Mermaid diagram of the data flow through the packages the request touches]
-
-## Integration Points
-- **External APIs**: [List with purposes]
-- **Databases**: [List with purposes]
-- **Third-party Services**: [List with purposes]
-
-```
-
-## Step 4: Generate Code Structure Documentation
-
-Create `aidlc-docs/inception/reverse-engineering/code-structure.md`:
+Create `aidlc-docs/inception/reverse-engineering/codebase-analysis.md` with exactly these `##`
+sections, in this order. Package Map, Technology Stack, Related Packages, Existing Files and Build
+and Test always have content. The other sections may have nothing to record for this request; then
+write `None - [reason]` (for example `None - the change only edits configuration`) instead of leaving
+them out. Write repository paths in backticks, relative to the repository root (for example
+`` `internal/server/flags.go` ``).
 
 ```markdown
-# Code Structure
+# Codebase Analysis
 
-## Build System
-- **Type**: [Go modules/npm/pip/Maven/Gradle/...]
-- **Configuration**: [Key build files and settings]
+## Package Map
+- `[top-level directory]` - [what it contains]
+[one line for EVERY top-level directory of the repository]
 
-## Key Classes/Modules
-[Mermaid class diagram or module hierarchy]
+## Technology Stack
+- **Languages**: [language and version]
+- **Frameworks and key libraries**: [name - purpose]
+- **Build system**: [tool and its config files]
 
-### Existing Files Inventory
-[List the source files of the packages the request touches with their purposes - these are candidates for modification; summarise other packages in one line each]
+## Related Packages
+- `[path/to/package]` - [why the request touches it]
 
-**Example format**:
-- `[path/to/file]` - [Purpose/responsibility]
+## Considered and Excluded
+- `[path/to/package]` - [why it is not changed]
+[or: None - [reason]]
 
-## Design Patterns
-### [Pattern Name]
-- **Location**: [Where used]
-- **Purpose**: [Why used]
-- **Implementation**: [How implemented]
+## Existing Files
+- `[path/to/file]` - [purpose]
+[the source and test files of the related packages; these are candidates for modification]
 
-## Critical Dependencies
-### [Dependency Name]
-- **Version**: [Version number]
-- **Usage**: [How and where used]
-- **Purpose**: [Why needed]
+## Interfaces and Data Models
+### [Interface, class or type name] (`[path/to/file]`)
+- **Signatures**: [methods or functions with parameters and return types]
+- **Fields**: [for data models: fields, validation]
+[or: None - [reason]]
+
+## Dependencies
+- `[package A]` -> `[package B]` - [why]
+- [external library] - [version] - [what the related packages use it for]
+[or: None - [reason]]
+
+## Conventions
+- **Errors**: [error types and how errors are returned or raised]
+- **Validation**: [where and how inputs are validated]
+- **Naming and style**: [patterns to follow]
+- **Tests**: [test style, fixtures, helpers]
+[or: None - [reason]]
+
+## Build and Test
+- **Test framework**: [name]
+- **Tests of the related packages**: `[path/to/tests]`
+- **Commands**:
+  - `[exact command that builds or type-checks]`
+  - `[exact command that runs the tests of the related packages]`
 ```
 
-## Step 5: Generate API Documentation
+Keep it compact: one line per item, no diagrams.
 
-Create `aidlc-docs/inception/reverse-engineering/api-documentation.md`:
-
-```markdown
-# API Documentation
-
-## REST APIs
-### [Endpoint Name]
-- **Method**: [GET/POST/PUT/DELETE]
-- **Path**: [/api/path]
-- **Purpose**: [What it does]
-- **Request**: [Request format]
-- **Response**: [Response format]
-
-## Internal APIs
-### [Interface/Class Name]
-- **Methods**: [List with signatures]
-- **Parameters**: [Parameter descriptions]
-- **Return Types**: [Return type descriptions]
-
-## Data Models
-### [Model Name]
-- **Fields**: [Field descriptions]
-- **Relationships**: [Related models]
-- **Validation**: [Validation rules]
-```
-
-## Step 6: Generate Component Inventory
-
-Create `aidlc-docs/inception/reverse-engineering/component-inventory.md`:
-
-```markdown
-# Component Inventory
-
-## Application Packages
-- [Package name] - [Purpose]
-
-## Shared Packages
-- [Package name] - [Models/Utilities/Clients] - [Purpose]
-
-## Test Packages
-- [Package name] - [Integration/Load/Unit] - [Purpose]
-
-## Total Count
-- **Total Packages**: [Number]
-- **Application**: [Number]
-- **Shared**: [Number]
-- **Test**: [Number]
-```
-
-## Step 7: Generate Technology Stack Documentation
-
-Create `aidlc-docs/inception/reverse-engineering/technology-stack.md`:
-
-```markdown
-# Technology Stack
-
-## Programming Languages
-- [Language] - [Version] - [Usage]
-
-## Frameworks
-- [Framework] - [Version] - [Purpose]
-
-## Build Tools
-- [Tool] - [Version] - [Purpose]
-
-## Testing Tools
-- [Tool] - [Version] - [Purpose]
-```
-
-## Step 8: Generate Dependencies Documentation
-
-Create `aidlc-docs/inception/reverse-engineering/dependencies.md`:
-
-```markdown
-# Dependencies
-
-## Internal Dependencies
-[Mermaid diagram showing package dependencies]
-
-### [Package A] depends on [Package B]
-- **Type**: [Compile/Runtime/Test]
-- **Reason**: [Why dependency exists]
-
-## External Dependencies
-### [Dependency Name]
-- **Version**: [Version]
-- **Purpose**: [Why used]
-- **License**: [License type]
-```
-
-## Step 10: Create Timestamp File
+## Step 3: Create Timestamp File
 
 Create `aidlc-docs/inception/reverse-engineering/reverse-engineering-timestamp.md`:
 
@@ -193,20 +99,11 @@ Create `aidlc-docs/inception/reverse-engineering/reverse-engineering-timestamp.m
 # Reverse Engineering Metadata
 
 **Analysis Date**: [ISO timestamp]
-**Analyzer**: AI-DLC
 **Workspace**: [Workspace path]
-**Total Files Analyzed**: [Number]
-
-## Artifacts Generated
-- [x] architecture.md
-- [x] code-structure.md
-- [x] api-documentation.md
-- [x] component-inventory.md
-- [x] technology-stack.md
-- [x] dependencies.md
+**Artifacts**: codebase-analysis.md
 ```
 
-## Step 11: Update State Tracking
+## Step 4: Update State Tracking
 
 Update `aidlc-docs/aidlc-state.md`:
 
@@ -216,12 +113,13 @@ Update `aidlc-docs/aidlc-state.md`:
 - **Artifacts Location**: aidlc-docs/inception/reverse-engineering/
 ```
 
-## Step 12: Present Completion Message to User
+## Step 5: Present Completion Message to User
 
 ```markdown
 # 🔍 Reverse Engineering Complete
 
-[AI-generated summary of key findings from analysis in the form of bullet points]
+[Summary in bullet points: the related packages, the files most likely to change, the conventions
+to follow, and the test command]
 
 > **📋 <u>**REVIEW REQUIRED:**</u>**  
 > Please examine the reverse engineering artifacts at: `aidlc-docs/inception/reverse-engineering/`
@@ -234,7 +132,24 @@ Update `aidlc-docs/aidlc-state.md`:
 > ✅ **Approve & Continue** - Approve analysis and proceed to **Requirements Analysis**
 ```
 
-## Step 13: Wait for User Approval
+## Step 6: Wait for User Approval
 
 - **MANDATORY**: Do not proceed until user explicitly approves
 - **MANDATORY**: Log user's response in audit.md with complete raw input
+
+## Keeping the Analysis Current
+
+Later stages read `codebase-analysis.md`. When a later stage finds it wrong or incomplete (a related
+package or file was missed, a signature or convention is wrong), update the affected section, keep
+its format, and append the correction to `aidlc-docs/audit.md`:
+
+```markdown
+## Codebase Analysis Update
+**Timestamp**: [ISO timestamp]
+**Stage**: [the stage that found it, e.g. Functional Design]
+**Section**: [the section changed, e.g. Existing Files]
+**Change**: [what was wrong or missing, and what it says now]
+**Evidence**: [the file or code that showed it]
+
+---
+```

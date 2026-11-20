@@ -361,11 +361,12 @@ class Orchestrator:
         gate = d.gate
         rounds = self.state.review_rounds.get(gate, 0)
         if gate == "G1":
-            missing = router.check_reverse_engineering(self.read_text)
-            if missing:
+            problems = router.check_reverse_engineering(self.read_text(router.RE_ANALYSIS), self.read_text(router.RE_TIMESTAMP))
+            self.event(kind="re_check", gate=gate, round=rounds + 1, problems=problems)
+            if problems:
                 self.state.review_rounds[gate] = rounds + 1
                 if rounds + 1 < self.h.max_review_rounds:
-                    return "Request Changes:\n" + "\n".join(f"- aidlc-docs/inception/reverse-engineering/{m}: missing or empty" for m in missing)
+                    return "Request Changes:\n" + "\n".join(f"- {p}" for p in problems)
                 self.event(kind="auto_approve", gate=gate, reason="review round limit")
             self.approve(gate)
             return "Approve & Continue"

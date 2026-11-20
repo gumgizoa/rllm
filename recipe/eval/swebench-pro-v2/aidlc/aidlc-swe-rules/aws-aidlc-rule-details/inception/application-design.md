@@ -21,7 +21,7 @@ This stage ALWAYS executes.
 ## Step-by-Step Execution
 
 ### 1. Analyze Context
-- Read `aidlc-docs/inception/requirements/requirements.md` and the reverse engineering artifacts
+- Read `aidlc-docs/inception/requirements/requirements.md` and `aidlc-docs/inception/reverse-engineering/codebase-analysis.md`
 - Identify key business capabilities and functional areas
 - Use the depth set for Application Design in `aidlc-docs/inception/plans/execution-plan.md`
 

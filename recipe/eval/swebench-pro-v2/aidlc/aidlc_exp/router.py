@@ -57,15 +57,22 @@ GATE_ARTIFACTS = {
     "G8": ["aidlc-docs/construction/main/code/"],
     "G9": ["aidlc-docs/construction/build-and-test/"],
 }
-RE_REQUIRED = [
-    "architecture.md",
-    "code-structure.md",
-    "api-documentation.md",
-    "component-inventory.md",
-    "technology-stack.md",
-    "dependencies.md",
-    "reverse-engineering-timestamp.md",
-]
+RE_DIR = "aidlc-docs/inception/reverse-engineering"
+RE_ANALYSIS = f"{RE_DIR}/codebase-analysis.md"
+RE_TIMESTAMP = f"{RE_DIR}/reverse-engineering-timestamp.md"
+# the sections of codebase-analysis.md (inception/reverse-engineering.md, Step 2), in order:
+# name -> (must have content, what it holds; used in the change request)
+RE_SECTIONS = {
+    "Package Map": (True, "one line for every top-level directory of the repository"),
+    "Technology Stack": (True, "languages, frameworks and the build system"),
+    "Related Packages": (True, "the packages the request touches, and why"),
+    "Considered and Excluded": (False, "the packages considered and not changed, and why, or None with a reason"),
+    "Existing Files": (True, "the source and test files of the related packages, with their purposes"),
+    "Interfaces and Data Models": (False, "signatures and data models of the related packages, or None with a reason"),
+    "Dependencies": (False, "dependencies of the related packages, or None with a reason"),
+    "Conventions": (False, "error handling, validation, naming and test conventions, or None with a reason"),
+    "Build and Test": (True, "the test framework and the exact commands that build and test the related packages"),
+}
 REVIEW_MARK = re.compile(r"REVIEW\s+REQUIRED", re.I)
 NEXT_MARK = re.compile(r"WHAT.?S\s+NEXT", re.I)
 
@@ -282,11 +289,77 @@ def gate_artifacts(gate: str, all_doc_files: list[str]) -> list[str]:
     return [p for p in sorted(all_doc_files) if any(p == x or p.startswith(x) for x in prefixes)]
 
 
-def check_reverse_engineering(read_text) -> list[str]:
-    """G1 script check: the required reverse-engineering artifacts exist and are not empty."""
-    missing = []
-    for name in RE_REQUIRED:
-        text = read_text(f"aidlc-docs/inception/reverse-engineering/{name}")
-        if text is None or len(text.strip()) < 40:
-            missing.append(name)
-    return missing
+_HEADING = re.compile(r"^(#{2,4})\s+(.+?)\s*#*\s*$")
+_STOP = {"and", "the", "of", "but", "a", "an", "to", "for"}
+_SYNONYM = {
+    "tech": "technology", "deps": "dependencies", "dependency": "dependencies", "interface": "interfaces", "model": "models",
+    "file": "files", "package": "packages", "convention": "conventions", "tests": "test", "testing": "test",
+}  # fmt: skip
+
+
+def _words(heading: str) -> set[str]:
+    """Normalized significant words of a heading: case, numbering, markup, '&' and simple plurals ignored."""
+    h = re.sub(r"^[\d.)\s]+", "", heading.lower().replace("&", " and "))
+    words = re.findall(r"[a-z]+", h)
+    return {_SYNONYM.get(w, w) for w in words if w not in _STOP}
+
+
+def re_sections(text: str) -> dict[str, str]:
+    """Sections of codebase-analysis.md: expected section name -> body.
+
+    A heading of level 2-4 matches a section when it holds all the section's significant words (so
+    "## 2. Build & Test" or "### Existing Files Inventory" match); the body runs to the next heading of
+    the same or a higher level. Headings inside fenced code are ignored.
+    """
+    lines = text.splitlines()
+    heads = []  # (line index, level, words)
+    fence = False
+    for i, line in enumerate(lines):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        m = None if fence else _HEADING.match(line)
+        if m:
+            heads.append((i, len(m.group(1)), _words(m.group(2))))
+    out: dict[str, str] = {}
+    for name in RE_SECTIONS:
+        want = _words(name)
+        for k, (i, level, words) in enumerate(heads):
+            if want <= words:
+                end = next((j for j, lv, _ in heads[k + 1 :] if lv <= level), len(lines))
+                out[name] = "\n".join(lines[i + 1 : end])
+                break
+    return out
+
+
+def _placeholder(line: str) -> bool:
+    """A template line: nothing left after removing [placeholders], code marks, bold labels and bullets."""
+    rest = re.sub(r"\[[^\]]*\]", "", line)
+    rest = re.sub(r"\*\*[^*]*\*\*\s*:?", "", rest)
+    rest = re.sub(r"[`#*\-:()>,.\s]", "", rest)
+    return not rest or rest.lower() in ("todo", "tbd", "na", "n/a", "none")
+
+
+def _filled(body: str) -> bool:
+    return any(line.strip() and not line.lstrip().startswith("```") and not _placeholder(line) for line in body.splitlines())
+
+
+def check_reverse_engineering(analysis: str | None, timestamp: str | None) -> list[str]:
+    """G1 script check of codebase-analysis.md; returns change requests in the user's words (empty = pass).
+
+    Checks: the analysis and the timestamp file exist; every section is present (heading matched
+    loosely, see ``re_sections``); the sections that must have content are not empty or template-only.
+    The content of the optional sections is not checked.
+    """
+    if analysis is None or not analysis.strip():
+        return [f"I can't find the codebase analysis. Please write it to `{RE_ANALYSIS}`."]
+    problems = []
+    sections = re_sections(analysis)
+    for name, (required, holds) in RE_SECTIONS.items():
+        if name not in sections:
+            problems.append(f'`codebase-analysis.md` has no "{name}" section. Please add `## {name}` with {holds}.')
+        elif required and not _filled(sections[name]):
+            problems.append(f'The "{name}" section of `codebase-analysis.md` is empty or still the template. Please fill it with {holds}.')
+    if timestamp is None or not timestamp.strip():
+        problems.append(f"Please also create `{RE_TIMESTAMP}` with the analysis date.")
+    return problems

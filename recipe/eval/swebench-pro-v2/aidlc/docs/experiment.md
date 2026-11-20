@@ -80,7 +80,7 @@ uv run --script atom_audit.py final --all
 | simulator harness | Claude Code headless(`claude -p`) + MCP 서버 | Claude Messages API + client 쪽 tool loop. 세션 = 태스크별 message history | 사용자 지정(Claude API). 도구 검증과 ledger를 같은 프로세스에서 처리하고, 실험 중 CLI 프로세스와 MCP 서버 수백 개를 띄우지 않는다. read-only 도구는 sandbox에서 읽기 명령만 실행하므로 코드 수정이 구조적으로 불가능하다는 성질은 같다 |
 | simulator 모델 | top-tier(Claude 또는 GPT) | Claude Sonnet 5.5, adaptive thinking, effort high | 규칙 준수와 근거 대조 작업이고 모든 답이 도구 검증을 거친다. Opus보다 빠르고 저렴해 동시 실행에 유리하다. 품질은 ledger 자동 검사로 확인한다 |
 | C5 | 별도 조건 | 따로 돌리지 않는다(harness에도 없음). C6 rollout의 UAT 0회차(첫 finish 시점) 판정 = resolve@0 | 설계상 C6의 resolve@0은 C5와 같아야 한다. 같은 궤적을 두 번 돌리지 않는다 |
-| G1 검사 | 스크립트 형식 검사: 필수 파일과 절(section) | 필수 파일 7개가 있고 각각 40자 이상인지만 본다(`router.check_reverse_engineering`). 절은 검사하지 않는다 | 구현 누락. 최종 실행에서 G1 반려는 270개 중 1건이다. 다음 단계에서 절 검사를 넣는다(`next-steps.md`) |
+| G1 검사 | 스크립트 형식 검사: 필수 파일과 절(section) | 필수 파일 7개가 있고 각각 40자 이상인지만 본다(`router.check_reverse_engineering`). 절은 검사하지 않는다 | 구현 누락. 최종 실행에서 G1 반려는 270개 중 1건이다. 최종 실행 뒤(2026-11-20) RE 문서를 `codebase-analysis.md` 하나로 바꾸고 절 검사를 넣었다: 9개 절이 모두 있는가(제목은 대소문자, 번호, `&`, 복수형을 무시하고 느슨하게 맞춘다), 내용이 꼭 있어야 하는 5개 절이 비었거나 템플릿 그대로인가. 경로 존재, 상위 디렉터리, 테스트 명령, backtick은 오탐으로 turn을 낭비할 위험이 커서 검사하지 않는다 |
 | 추론 가능 여부(불완전화) | 보이는 atom만으로 추론 가능한가, 저장소는 보지 않음 | 설계대로 | 설계의 한계로 드러났다: hidden atom의 상당수를 저장소와 관례로 알아낼 수 있었다(`results.md` 2.6절) |
 | 검증 모델(불완전화) | 다른 계열 모델 | Qwen3.8-Flash-Next(agent 모델) | 사용 가능한 다른 계열 모델. leak 판정은 agent 모델이 직접 복원할 수 있는지를 묻는 셈이라 목적에도 맞다 |
 | 검증 실패 처리 | 계속 실패하면 태스크 제외 | 재작성 2회 후에도 새는 hidden atom은 visible로 되돌린다. rewrite에서 사라진 visible atom은 hidden(`lost_in_rewrite`)으로 표시한다. 회수율은 hiding rule이 고른 atom(`selected_hidden`)만 센다 | 태스크 수를 줄이지 않고 라벨을 실제 agent spec과 맞춘다 |

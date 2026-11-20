@@ -108,13 +108,11 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
 **Execution**:
 1. **MANDATORY**: Log start of reverse engineering in audit.md
 2. Load all steps from `inception/reverse-engineering.md`
-3. Execute reverse engineering, scoped to the request (see the rule file):
-   - Generate architecture documentation
-   - Generate code structure documentation (with the existing-file inventory)
-   - Generate API documentation
-   - Generate component inventory
-   - Generate technology stack documentation
-   - Generate dependencies documentation
+3. Execute reverse engineering (see the rule file):
+   - Map every top-level directory of the repository (one line each)
+   - Identify the packages the request touches, and the ones considered and excluded
+   - Analyze the related packages in depth: files, interfaces, dependencies, conventions, test commands
+   - Write `codebase-analysis.md` in the fixed section format of the rule file
 4. **Wait for Explicit Approval**: Present detailed completion message (see reverse-engineering.md for message format) - DO NOT PROCEED until user confirms
 5. **MANDATORY**: Log user's response in audit.md with complete raw input
 
@@ -230,6 +228,7 @@ If the user replies to your finish with "Request Changes: acceptance tests faile
 ## Key Principles
 
 - **Fixed Stages**: Every stage listed above executes; there are no other stages
+- **Current Codebase Analysis**: When a later stage finds `codebase-analysis.md` wrong or incomplete, update it (see reverse-engineering.md)
 - **Transparent Planning**: Always show execution plan before starting
 - **Progress Tracking**: Update aidlc-state.md as stages complete
 - **Complete Audit Trail**: Log ALL user inputs and AI responses in audit.md with timestamps

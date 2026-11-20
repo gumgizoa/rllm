@@ -6,13 +6,12 @@
 
 Every stage of the workflow executes in a fixed order; nothing is skipped. Workflow Planning records
 how deep Application Design and Functional Design go and in which order the packages change. Do not
-repeat the analysis already recorded in `requirements.md` and the reverse engineering artifacts;
+repeat the analysis already recorded in `requirements.md` and `codebase-analysis.md`;
 refer to them.
 
 ## Step 1: Load Prior Context
 - `aidlc-docs/inception/requirements/requirements.md` (intent analysis, scope and complexity estimates)
-- `aidlc-docs/inception/reverse-engineering/component-inventory.md`
-- `aidlc-docs/inception/reverse-engineering/dependencies.md`
+- `aidlc-docs/inception/reverse-engineering/codebase-analysis.md`
 
 ## Step 2: Set the Depth of the Design Stages
 
@@ -29,7 +28,7 @@ Every stage creates all its defined artifacts at any depth; the depth sets their
 ## Step 3: Change Sequence (only if several packages change)
 
 If the change touches several packages or modules, list the order in which they change, so that
-each package changes after the packages it depends on (see `dependencies.md`). Skip this step for a
+each package changes after the packages it depends on (see the Dependencies section of `codebase-analysis.md`). Skip this step for a
 change to a single package.
 
 ## Step 4: Create Execution Plan Document

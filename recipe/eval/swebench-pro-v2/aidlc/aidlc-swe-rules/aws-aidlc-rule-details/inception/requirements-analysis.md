@@ -15,10 +15,8 @@
 ### Step 1: Load Reverse Engineering Context (if available)
 
 **IF brownfield project**:
-- Load `aidlc-docs/inception/reverse-engineering/architecture.md`
-- Load `aidlc-docs/inception/reverse-engineering/component-inventory.md`
-- Load `aidlc-docs/inception/reverse-engineering/technology-stack.md`
-- Use these to understand existing system when analyzing request
+- Load `aidlc-docs/inception/reverse-engineering/codebase-analysis.md`
+- Use it to understand the existing system when analyzing the request
 
 ### Step 2: Analyze User Request (Intent Analysis)
 

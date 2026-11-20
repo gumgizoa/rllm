@@ -25,7 +25,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 ## Step 2: Create Detailed Unit Code Generation Plan
 - [ ] Read workspace root and project type from `aidlc-docs/aidlc-state.md`
 - [ ] Determine code location (see Critical Rules for structure patterns)
-- [ ] Review reverse engineering code-structure.md for existing files to modify
+- [ ] Review the Existing Files, Conventions and Build and Test sections of `codebase-analysis.md`
 - [ ] Document exact paths (never aidlc-docs/)
 - [ ] Create explicit steps for unit generation:
   - Business Logic Generation

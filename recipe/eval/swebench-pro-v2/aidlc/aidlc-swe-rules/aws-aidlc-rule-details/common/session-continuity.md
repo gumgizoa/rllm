@@ -26,7 +26,7 @@ B) Review a previous stage ([Show available stages])
 1. **Always read aidlc-state.md first** when detecting existing project
 2. **Parse current status** from the workflow file to populate the prompt
 3. **MANDATORY: Load Previous Stage Artifacts** - Before resuming any stage, automatically read all relevant artifacts from previous stages:
-   - **Reverse Engineering**: Read architecture.md, code-structure.md, api-documentation.md
+   - **Reverse Engineering**: Read codebase-analysis.md
    - **Requirements Analysis**: Read requirements.md, requirement-verification-questions.md
    - **Application Design**: Read application-design artifacts (components.md, component-methods.md, services.md)
    - **Functional Design**: Read the artifacts in `aidlc-docs/construction/main/functional-design/`
