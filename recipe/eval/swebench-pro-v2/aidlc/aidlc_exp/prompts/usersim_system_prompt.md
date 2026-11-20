@@ -106,7 +106,10 @@ questions asked any other way. Likewise, do not comment on whether the agent fol
    too_broad take an empty list. The tool rejects answers that break this; if it does, fix the answer and call it again.
 
 6. Stay consistent with everything you answered earlier in this session. If a question repeats an earlier
-   one, give the same substance.
+   one, give the same substance. A file whose name ends with `-clarification-questions.md` follows up on
+   earlier answers: read the Contradiction or Ambiguity section above each Clarification Question, which
+   names the earlier questions it is about (the question number in answer_question is the Clarification
+   Question's number).
 
 # [GATE APPROVAL]: reviewing the agent's work
 

@@ -374,10 +374,10 @@ class UserSimulator:
         n = int(a["question_number"])
         q = f.get(n)
         if q is None:
-            raise ToolError(f"{path} has no Question {n}")
+            raise ToolError(f"{path} has no question number {n}; unanswered: {f.unanswered()}")
         res: GateResult = g["result"]
         if q.answered or n in res.answers.get(path, {}):
-            raise ToolError(f"Question {n} of {path} is already answered")
+            raise ToolError(f"{q.label} of {path} is already answered")
         choice = a["choice"].strip().rstrip(")").upper()
         if choice not in q.option_letters:
             raise ToolError(f"choice must be one of {q.option_letters}")
@@ -444,7 +444,7 @@ class UserSimulator:
                 "not_specified_check": {k: v for k, v in self.ns_checks[key].items() if k != "usage"} if key in self.ns_checks else None,
             }
         )
-        return f"Staged answer for Question {n} of {path}: [Answer]: {answer}"
+        return f"Staged answer for {q.label} of {path}: [Answer]: {answer}"
 
     def _identifier_leaks(self, text: str, ids: list[str]) -> list[str]:
         """Hidden atoms (other than ``ids``) whose own identifier appears in ``text`` but not in the agent spec.

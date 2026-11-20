@@ -28,16 +28,18 @@ Design detailed business logic for the unit, technology-agnostic and focused pur
 - Understand the unit's responsibilities and boundaries (the whole change)
 
 ### Step 2: Create Functional Design Plan
-- Generate plan with checkboxes [] for functional design
+- Generate plan with checkboxes [] for functional design, then a `## Questions` section with the
+  questions (Step 3); the layout is in Step 4
 - Focus on business logic, domain models, business rules
 - Each step should have a checkbox []
 
 ### Step 3: Generate Context-Appropriate Questions
-**DIRECTIVE**: Thoroughly analyze the unit definition and functional design artifacts to identify ALL areas where clarification would improve the functional design. Be proactive in asking questions to ensure comprehensive understanding.
+**DIRECTIVE**: Thoroughly analyze the requirements and the application design to identify ALL areas where clarification would improve the functional design. Be proactive in asking questions to ensure comprehensive understanding.
 
 **CRITICAL**: Default to asking questions when there is ANY ambiguity or missing detail that could affect functional design quality. It's better to ask too many questions than to make incorrect assumptions.
 
-- EMBED questions using [Answer]: tag format
+- Write each question in the `## Questions` section of the plan as `### Question [N]`, in the format of
+  `common/question-format-guide.md` (options A, B, ..., "Other" last, one `[Answer]:` line)
 - Focus on ANY ambiguities, missing information, or areas needing clarification
 - Generate questions wherever user input would improve functional design decisions
 - **When in doubt, ask the question** - overconfidence leads to poor designs
@@ -53,15 +55,45 @@ Design detailed business logic for the unit, technology-agnostic and focused pur
 - **Frontend Components** (if applicable) - Ask about UI component structure, user interactions, state management, and form handling
 
 ### Step 4: Store Plan
-- Save as `aidlc-docs/construction/plans/main-functional-design-plan.md`
+- Save as `aidlc-docs/construction/plans/main-functional-design-plan.md` with this layout:
+
+```markdown
+# Functional Design Plan - main
+
+## Steps
+- [ ] Write `business-logic-model.md`
+- [ ] Write `business-rules.md`
+- [ ] Write `domain-entities.md`
+- [ ] [Only if the unit includes frontend/UI] Write `frontend-components.md`
+- [ ] Validate design completeness and consistency
+
+## Questions
+
+### Question 1
+[Clear, specific question text]
+
+A) [First meaningful option]
+
+B) [Second meaningful option]
+
+C) Other (please describe after [Answer]: tag below)
+
+[Answer]: 
+```
+
 - Include all [Answer]: tags for user input
+- Follow-up questions do not go into the plan (Step 5)
 
 ### Step 5: Collect and Analyze Answers
 - Wait for user to complete all [Answer]: tags
 - **MANDATORY**: Carefully review ALL responses for vague or ambiguous answers
 - **CRITICAL**: Add follow-up questions for ANY unclear responses - do not proceed with ambiguity
 - Look for responses like "depends", "maybe", "not sure", "mix of", "somewhere between"
-- Create clarification questions file if ANY ambiguities are detected
+- If ANY ambiguities are detected, write the follow-up questions to
+  `aidlc-docs/construction/plans/main-functional-design-clarification-questions.md`: one
+  `## Contradiction [N]: ...` or `## Ambiguity [N]: ...` section per issue, naming the plan questions it
+  is about, with `### Clarification Question [N]` inside (see `common/question-format-guide.md`,
+  Creating Clarification Questions). Do not add them to the plan
 - **Do not proceed until ALL ambiguities are resolved**
 
 ### Step 6: Generate Functional Design Artifacts

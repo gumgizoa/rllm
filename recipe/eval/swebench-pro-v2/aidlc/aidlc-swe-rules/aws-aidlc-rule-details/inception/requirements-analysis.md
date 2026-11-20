@@ -93,16 +93,22 @@ Analyze whatever the user has provided:
    - Ask questions about ANY missing, unclear, or ambiguous areas
    - Focus on functional requirements, non-functional requirements, user scenarios, and business context
    - Request user to fill in all [Answer]: tags directly in the questions document
-   - If presenting multiple-choice options for answers:
+   - Write each question as `## Question [N]` in the format of `common/question-format-guide.md`:
      - Label the options as A, B, C, D etc.
      - Ensure options are mutually exclusive and don't overlap
      - ALWAYS include option for custom response: "X) Other (please describe after [Answer]: tag below)"
+     - Exactly one `[Answer]:` line per question
    - Wait for user answers in the document
-   - **MANDATORY**: Analyze ALL answers for ambiguities and create follow-up questions if needed
+   - **MANDATORY**: Analyze ALL answers for ambiguities and create follow-up questions if needed: write
+     them to `aidlc-docs/inception/requirements/requirement-clarification-questions.md` as
+     `## Contradiction [N]: ...` or `## Ambiguity [N]: ...` sections with `### Clarification Question [N]`
+     inside (see `common/question-format-guide.md`, Creating Clarification Questions); do not add them to
+     `requirement-verification-questions.md`
    - **MANDATORY**: Keep asking questions until ALL ambiguities are resolved OR user explicitly asks to proceed
 
 ### ⛔ GATE: Await User Answers
-DO NOT proceed to Step 7 until all questions in requirement-verification-questions.md are answered and validated.
+DO NOT proceed to Step 7 until all questions in requirement-verification-questions.md (and in
+requirement-clarification-questions.md, if written) are answered and validated.
 Present the question file to the user and STOP.
 
 ### Step 7: Generate Requirements Document

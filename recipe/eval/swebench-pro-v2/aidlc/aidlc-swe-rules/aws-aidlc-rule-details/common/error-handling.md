@@ -53,7 +53,7 @@ that ends your turn without a gate.
 
 **Error**: User provides contradictory requirements
 - **Cause**: Unclear understanding, changing needs
-- **Solution**: Create follow-up questions to resolve contradictions
+- **Solution**: Write follow-up questions to the stage's clarification file (see `common/question-format-guide.md`)
 - **Do Not Proceed**: Until contradictions are resolved
 
 **Error**: Requirements document cannot be converted
@@ -70,7 +70,7 @@ that ends your turn without a gate.
 
 **Error**: Architectural decision is unclear or contradictory
 - **Cause**: Ambiguous answers, conflicting requirements
-- **Solution**: Add follow-up questions to clarify decision
+- **Solution**: Write follow-up questions to the stage's clarification file to clarify the decision
 - **Do Not Proceed**: Until decision is clear and documented
 
 ### Functional Design Errors
@@ -82,7 +82,7 @@ that ends your turn without a gate.
 
 **Error**: Cannot generate design artifacts
 - **Cause**: Unclear requirements or application design
-- **Solution**: Add follow-up questions, or return to Application Design
+- **Solution**: Ask in the stage's clarification file (or a new question in the plan), or return to Application Design
 - **Workaround**: Generate partial design, mark gaps
 
 ### Code Generation Planning Errors

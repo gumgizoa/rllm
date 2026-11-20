@@ -61,6 +61,9 @@ outside the repository; never copy rule files into the repository.
 **CRITICAL**: When asking questions at any stage, you MUST follow question format guidelines.
 
 **See `common/question-format-guide.md` for complete question formatting rules including**:
+- Where questions go: the stage's question file or plan, and follow-ups in a separate clarification file
+- Question headings: `## Question [N]` in a question file, `### Question [N]` in a plan's `## Questions`
+  section, `### Clarification Question [N]` in a clarification file
 - Multiple choice format (A, B, C, D, E options)
 - [Answer]: tag usage
 - Answer validation and ambiguity resolution

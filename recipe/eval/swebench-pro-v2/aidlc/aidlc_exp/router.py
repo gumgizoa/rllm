@@ -51,8 +51,16 @@ GATE_ARTIFACTS = {
     "G1": ["aidlc-docs/inception/reverse-engineering/"],
     "G3": ["aidlc-docs/inception/requirements/"],
     "G4": ["aidlc-docs/inception/plans/execution-plan.md"],
-    "G5": ["aidlc-docs/inception/application-design/", "aidlc-docs/inception/plans/application-design-plan.md"],
-    "G6": ["aidlc-docs/construction/main/functional-design/", "aidlc-docs/construction/plans/main-functional-design-plan.md"],
+    "G5": [
+        "aidlc-docs/inception/application-design/",
+        "aidlc-docs/inception/plans/application-design-plan.md",
+        "aidlc-docs/inception/plans/application-design-clarification-questions.md",
+    ],
+    "G6": [
+        "aidlc-docs/construction/main/functional-design/",
+        "aidlc-docs/construction/plans/main-functional-design-plan.md",
+        "aidlc-docs/construction/plans/main-functional-design-clarification-questions.md",
+    ],
     "G7": ["aidlc-docs/construction/plans/main-code-generation-plan.md"],
     "G8": ["aidlc-docs/construction/main/code/"],
     "G9": ["aidlc-docs/construction/build-and-test/"],

@@ -5,17 +5,42 @@
 ### Rule: Never Ask Questions in Chat
 **CRITICAL**: You must NEVER ask questions directly in the chat. ALL questions must be placed in dedicated question files.
 
-### Question File Format
+### Where Questions Go
 
-#### File Naming Convention
-- Use descriptive names: `{phase-name}-questions.md`
-- Examples:
-  - `classification-questions.md`
-  - `requirements-questions.md`
-  - `story-planning-questions.md`
-  - `design-questions.md`
+| Stage | Questions | Follow-up (clarification) questions |
+| --- | --- | --- |
+| Requirements Analysis | `aidlc-docs/inception/requirements/requirement-verification-questions.md` | `aidlc-docs/inception/requirements/requirement-clarification-questions.md` |
+| Application Design | the `## Questions` section of `aidlc-docs/inception/plans/application-design-plan.md` | `aidlc-docs/inception/plans/application-design-clarification-questions.md` |
+| Functional Design | the `## Questions` section of `aidlc-docs/construction/plans/main-functional-design-plan.md` | `aidlc-docs/construction/plans/main-functional-design-clarification-questions.md` |
 
-#### Question Structure
+- A file holds one kind of question: questions, or clarification questions. Never put a clarification
+  question into a question file or a plan, or a plain question into a clarification file.
+- A new question that does not follow up on an earlier answer is a plain question: add it to the
+  stage's question file or plan with the next number.
+- A stage that needs a question outside this table (for example a requirement or design gap found
+  later) writes a stand-alone question file in the same format as the Requirements Analysis one,
+  named `[stage-name]-questions.md`, next to that stage's artifacts.
+
+### Headings: One Level Below Their Section
+
+A question heading sits exactly one level below the heading that contains it:
+
+| File | Containing heading | Question heading |
+| --- | --- | --- |
+| Question file | `# [Title]` (the file title) | `## Question 1` |
+| Plan | `## Questions` | `### Question 1` |
+| Clarification file | `## Contradiction 1: [description]` or `## Ambiguity 1: [description]` | `### Clarification Question 1` |
+
+**CRITICAL**:
+- The heading text is exactly `Question [N]` (or `Clarification Question [N]` in a clarification
+  file), optionally followed by a title after a colon; no other words before it (not `Design Question 1`)
+- `[N]` is a whole number, unique within the file. Never number a follow-on question `2b` or `2.1`: give
+  it the next number and refer to the earlier question in its text ("If you chose A in Question 2, ...")
+- A question runs to the next heading of the same or a higher level; you may add lower-level headings
+  (for example `#### Context`) inside it
+- Each question has exactly ONE `[Answer]:` line, after its options
+
+### Question Structure
 Every question must include meaningful options plus "Other" as the last option:
 
 ```markdown
@@ -29,6 +54,23 @@ B) [Second meaningful option]
 [...additional options as needed...]
 
 X) Other (please describe after [Answer]: tag below)
+
+[Answer]: 
+```
+
+In a plan, the same structure is one level lower, inside the `## Questions` section:
+
+```markdown
+## Questions
+
+### Question 1
+[Clear, specific question text]
+
+A) [First meaningful option]
+
+B) [Second meaningful option]
+
+C) Other (please describe after [Answer]: tag below)
 
 [Answer]: 
 ```
@@ -101,6 +143,8 @@ C) Single Sign-On (SSO)
 
 D) Multi-factor authentication
 
+E) Other (please describe after [Answer]: tag below)
+
 [Answer]: C
 ```
 
@@ -163,12 +207,12 @@ C) Maybe
 
 #### Step 1: Create Question File
 ```markdown
-Create aidlc-docs/{phase-name}-questions.md with all questions
+Write the questions to the stage's file (see Where Questions Go)
 ```
 
 #### Step 2: Inform User
 ```
-"I've created {phase-name}-questions.md with [X] questions. 
+"I've created [file path] with [X] questions. 
 Please answer each question by filling in the letter choice after the [Answer]: tag. 
 If none of the options match your needs, choose the last option (Other) and describe your preference. Let me know when you're done."
 ```
@@ -178,7 +222,7 @@ Wait for user to say "done", "completed", "finished", or similar.
 
 #### Step 4: Read and Analyze
 ```
-Read aidlc-docs/{phase-name}-questions.md
+Read the question file
 Extract all answers
 Validate completeness
 Proceed with analysis
@@ -223,18 +267,25 @@ Look for unclear or borderline responses:
 - Answers that could fit multiple classifications
 - Responses that lack specificity
 - Conflicting indicators across multiple questions
+- Vague answers: "depends", "maybe", "not sure", "mix of", "somewhere between"
 
 #### Creating Clarification Questions
 If contradictions or ambiguities detected:
 
-1. **Create clarification file**: `{phase-name}-clarification-questions.md`
-2. **Explain the issue**: Clearly state what contradiction/ambiguity was detected
-3. **Ask targeted questions**: Use multiple choice format to resolve the issue
-4. **Reference original questions**: Show which questions had conflicting answers
+1. **Create clarification file**: the stage's clarification file (see Where Questions Go)
+2. **Explain the issue**: one `## Contradiction [N]: [description]` or `## Ambiguity [N]: [description]`
+   section per issue, stating what was detected
+3. **Reference original questions**: in that section, name the questions involved and the answers
+   given (for example `Q2:A` of `application-design-plan.md`)
+4. **Ask targeted questions**: one or more `### Clarification Question [N]` inside the section, in the
+   multiple choice format above, with "Other" as the last option
+
+Number the Contradiction and Ambiguity sections separately (Contradiction 1, 2, ...; Ambiguity 1, 2,
+...). Number the clarification questions through the whole file (1, 2, 3, ...), across sections.
 
 **Example**:
 ```markdown
-# [Phase Name] Clarification Questions
+# [Stage Name] Clarification Questions
 
 I detected contradictions in your responses that need clarification:
 
@@ -251,7 +302,7 @@ B) [Option that resolves toward second answer]
 
 C) [Option that provides middle ground]
 
-D) [Option that reframes the question]
+D) Other (please describe after [Answer]: tag below)
 
 [Answer]: 
 
@@ -267,7 +318,7 @@ B) [Clear option 2]
 
 C) [Clear option 3]
 
-D) [Clear option 4]
+D) Other (please describe after [Answer]: tag below)
 
 [Answer]: 
 ```
@@ -279,7 +330,9 @@ D) [Clear option 4]
 3. **Inform**: Tell user about the issues and clarification file
 4. **Wait**: Do not proceed until user provides clarifications
 5. **Re-validate**: After clarifications, check again for consistency
-6. **Proceed**: Only move forward when all contradictions are resolved
+6. **Next round**: If the clarification answers raise new issues, append new Contradiction or Ambiguity
+   sections to the same clarification file, continuing the numbering; keep the answered ones
+7. **Proceed**: Only move forward when all contradictions are resolved
 
 #### Example User Message
 ```
@@ -288,8 +341,8 @@ D) [Clear option 4]
 1. Bug fix scope vs. codebase impact (Q1 vs Q2)
 2. Low risk vs. breaking changes (Q7 vs Q4)
 
-I've created classification-clarification-questions.md with 2 questions to resolve these.
-Please answer these clarifying questions before I can proceed with classification."
+I've created requirement-clarification-questions.md with 2 questions to resolve these.
+Please answer these clarifying questions before I can proceed with the requirements."
 ```
 
 ### Best Practices
@@ -356,11 +409,12 @@ E) Other (please describe after [Answer]: tag below)
 - ✅ Always create question files
 - ✅ Always use multiple choice format
 - ✅ **Always include "Other" as the LAST option (MANDATORY)**
+- ✅ Question headings one level below their section, whole numbers, one `[Answer]:` line each
 - ✅ Only include meaningful options - don't make up options to fill slots
 - ✅ Always use [Answer]: tags
 - ✅ Always wait for user completion
 - ✅ Always validate responses for contradictions
-- ✅ Always create clarification files if needed
+- ✅ Always create clarification files if needed, separate from the question file or plan
 - ✅ Always resolve contradictions before proceeding
 - ❌ Never ask questions in chat
 - ❌ Never make up options just to have A, B, C, D

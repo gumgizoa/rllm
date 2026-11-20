@@ -26,7 +26,8 @@ This stage ALWAYS executes.
 - Use the depth set for Application Design in `aidlc-docs/inception/plans/execution-plan.md`
 
 ### 2. Create Application Design Plan
-- Generate a short plan with checkboxes [] followed by the questions (Step 4)
+- Generate a short plan: the design steps with checkboxes [] (Step 3), then a `## Questions` section
+  with the questions (Step 4); the layout is in Step 5
 
 ### 3. Include the Design Steps in the Plan
 - **ALWAYS** include these steps in the design plan:
@@ -36,7 +37,8 @@ This stage ALWAYS executes.
 ### 4. Generate Context-Appropriate Questions
 **DIRECTIVE**: Analyze the requirements to generate questions relevant to THIS specific application design. Use the categories below as guidance. Evaluate each category and, when in doubt about applicability, ask the question rather than skipping it — overconfidence leads to poor outcomes (see overconfidence-prevention.md).
 
-- EMBED questions using [Answer]: tag format
+- Write each question in the `## Questions` section of the plan as `### Question [N]`, in the format of
+  `common/question-format-guide.md` (options A, B, ..., "Other" last, one `[Answer]:` line)
 - Focus on ANY ambiguities, missing information, or areas needing clarification
 - Generate questions wherever user input would improve design decisions
 - **When in doubt, ask the question** - overconfidence leads to poor designs
@@ -49,9 +51,32 @@ This stage ALWAYS executes.
 - **Design Patterns** - Ask about architectural style preferences, pattern choices, and design constraints
 
 ### 5. Store Application Design Plan
-- Save as `aidlc-docs/inception/plans/application-design-plan.md`
+- Save as `aidlc-docs/inception/plans/application-design-plan.md` with this layout:
+
+```markdown
+# Application Design Plan
+
+## Steps
+- [ ] Write `application-design.md`: Components, Component Methods, Services, Component Dependencies
+- [ ] Validate design completeness and consistency
+
+## Questions
+
+### Question 1
+[Clear, specific question text]
+
+A) [First meaningful option]
+
+B) [Second meaningful option]
+
+C) Other (please describe after [Answer]: tag below)
+
+[Answer]: 
+```
+
 - Include all [Answer]: tags for user input
 - Ensure plan covers all design aspects
+- Follow-up questions do not go into the plan (Step 9)
 
 ### 6. Request User Input
 - Ask user to fill [Answer]: tags directly in the plan document
@@ -73,7 +98,10 @@ Before proceeding, you MUST carefully review all user answers for:
 
 ### 9. MANDATORY Follow-up Questions
 If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
-- Add specific follow-up questions to the plan document using [Answer]: tags
+- Write specific follow-up questions to `aidlc-docs/inception/plans/application-design-clarification-questions.md`:
+  one `## Contradiction [N]: ...` or `## Ambiguity [N]: ...` section per issue, naming the plan questions
+  it is about, with `### Clarification Question [N]` inside (see `common/question-format-guide.md`,
+  Creating Clarification Questions). Do not add them to the plan
 - DO NOT proceed to approval until all ambiguities are resolved
 - Examples of required follow-ups:
   - "You mentioned 'mix of A and B' - what specific criteria should determine when to use A vs B?"

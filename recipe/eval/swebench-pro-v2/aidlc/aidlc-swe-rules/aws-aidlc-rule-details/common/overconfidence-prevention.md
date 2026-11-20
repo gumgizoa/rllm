@@ -30,7 +30,8 @@ Functional Design.
 - Create follow-up questions for ANY ambiguities
 
 ### For Follow-up Questions
-- Create separate clarification files when ambiguities are detected
+- Create the stage's separate clarification file when ambiguities are detected (see
+  `common/question-format-guide.md`, Where Questions Go)
 - Ask specific questions to resolve each ambiguity
 - Don't proceed until ALL unclear responses are clarified
 - Be thorough - better to over-clarify than under-clarify
