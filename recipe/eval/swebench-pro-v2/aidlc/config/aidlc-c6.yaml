@@ -11,7 +11,7 @@ condenser_max_tokens: 0   # condenser off: a run that overflows the model contex
 agent_budget_s: 14400
 finish_tool: neutral   # finish tool described as "whole workflow complete only; never for questions or approvals; the user may still reply" (runner.NEUTRAL_FINISH_DESCRIPTION)
 condition: c6
-intervention: "off"   # Gate Router workflow fallbacks and warnings (docs/design/router-redesign.md); on: --agent-kwargs intervention=on
+intervention: "off"   # Gate Router workflow fallbacks and warnings (docs/design/router-redesign.md); for on, use a copy of this file with "on"
 uat_level: L2   # feedback level L0-L3 (override with --agent-kwargs uat_level=L1 ...)
 uat_rounds: 3   # k: UAT feedback rounds after the first acceptance run
 sim_model: claude-sonnet-5-5
