@@ -42,11 +42,14 @@ def write_json(path: str, data: dict) -> None:
     os.replace(tmp, path)
 
 
-NEUTRAL_FINISH_DESCRIPTION = """Signals that the task is complete and ends the conversation.
+NEUTRAL_FINISH_DESCRIPTION = """Signals that the whole task is complete.
 
-Use this tool only when the requested task is fully complete.
+Use this tool only when everything you were asked to do is complete. If your instructions define a
+workflow with approval steps, the task is complete only after its last step has been approved.
 Do not use it to ask questions, to request a review or an approval, or to wait for the user's reply:
 send a normal message without a tool call for that.
+The user may still reply after you call it, for example with acceptance feedback; if they do, continue
+the work as they ask.
 
 The message should summarise the actions taken and their results.
 """

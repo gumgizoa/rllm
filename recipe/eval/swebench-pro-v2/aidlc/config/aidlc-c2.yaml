@@ -9,7 +9,7 @@ include_default_tools: [FinishTool]
 strict_tool_calls: false
 condenser_max_tokens: 0   # condenser off: a run that overflows the model context ends and is scored as failed
 agent_budget_s: 14400
-finish_tool: neutral   # finish tool described as "task complete only; never for questions or approvals" (runner.NEUTRAL_FINISH_DESCRIPTION)
+finish_tool: neutral   # finish tool described as "whole workflow complete only; never for questions or approvals; the user may still reply" (runner.NEUTRAL_FINISH_DESCRIPTION)
 condition: c2
 sim_model: claude-sonnet-5-5
 sim_effort: high

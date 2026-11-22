@@ -38,7 +38,7 @@ outside the repository; never copy rule files into the repository.
 - Each approval covers exactly ONE stage. After "Approve & Continue", execute the next stage only and
   stop at its gate; never run several stages in one turn.
 - To wait at a gate, reply with the completion message (or the note that the question file is ready)
-  WITHOUT calling the finish tool. The finish tool ends the whole workflow (see Finish Rule).
+  WITHOUT calling the finish tool. The finish tool declares the whole workflow complete (see Finish Rule).
 - The user's answers and approvals arrive as user messages: answers are written into the question
   file's `[Answer]:` lines; approvals read "Approve & Continue"; change requests start with
   "Request Changes:".

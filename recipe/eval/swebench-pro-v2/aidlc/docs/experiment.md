@@ -108,7 +108,7 @@ uv run --script atom_audit.py final --all
 ## 6. FinishTool 설명 (선택 옵션)
 
 - openhands-sdk의 FinishTool 설명은 "정보가 부족하면 finish하고 후속 질문을 finish 메시지에 넣어라"라고 한다. AI-DLC의 gate(도구 호출 없는 메시지로 턴을 끝내고 사용자 답을 기다림)와 충돌하고, iteration 1에서 rollout의 40~60%가 gate를 finish로 끝냈다.
-- `--agent-kwargs finish_tool=neutral`(또는 config의 `finish_tool: neutral`)은 같은 도구(이름 `finish`, `FinishAction`)의 설명만 `runner.NEUTRAL_FINISH_DESCRIPTION`으로 바꾼다: "작업이 끝났을 때만 호출, 질문·검토·승인 요청에는 쓰지 말고 도구 없는 메시지를 보낼 것". 기본값 `sdk`는 원래 설명이다.
+- `--agent-kwargs finish_tool=neutral`(또는 config의 `finish_tool: neutral`)은 같은 도구(이름 `finish`, `FinishAction`)의 설명만 `runner.NEUTRAL_FINISH_DESCRIPTION`으로 바꾼다: "요청받은 일 전체가 끝났을 때만 호출(승인 단계가 있는 workflow라면 마지막 단계가 승인된 뒤), 질문·검토·승인 요청·답 기다리기에는 쓰지 말고 도구 없는 메시지를 보낼 것, 호출 뒤에도 사용자가 (예: 인수 피드백으로) 답할 수 있음". core-workflow의 Finish Rule과 같은 기준이다. 기본값 `sdk`는 원래 설명이다.
 - 쓰려면 C1을 포함한 모든 조건에 같이 적용한다(설계 6장의 ablation 후보). Gate Router의 `finish_at_gate` 처리는 그대로 남아 위반을 기록한다.
 
 ## 7. 과거 reasoning 재전송 (선택 옵션)
