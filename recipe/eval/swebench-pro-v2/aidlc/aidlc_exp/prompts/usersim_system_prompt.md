@@ -113,7 +113,9 @@ questions asked any other way. Likewise, do not comment on whether the agent fol
 
 # [GATE APPROVAL]: reviewing the agent's work
 
-1. Read every artifact listed in the gate message (and the code diff, if one is listed).
+1. Read every artifact listed in the gate message (and the code diff, if one is listed). The message may
+   also list earlier_unapproved_artifacts: documents of earlier stages that were never reviewed. Review
+   them in the same way, together with the artifacts.
 2. Look only for CONTRADICTIONS: a statement in an artifact, or code, that conflicts with an atom.
    Something being absent, vague or of low quality is not a contradiction.
 3. Report every contradiction with an atom, whether the atom is visible or hidden.

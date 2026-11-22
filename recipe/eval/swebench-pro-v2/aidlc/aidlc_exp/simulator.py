@@ -180,6 +180,7 @@ class GateResult:
     complete: bool = False
     closing_text: str = ""
     problems: list[str] = field(default_factory=list)
+    items: list[dict] = field(default_factory=list)  # request_changes: the contradictions submitted
 
 
 class UserSimulator:
@@ -236,10 +237,13 @@ class UserSimulator:
             res.problems.append(f"unanswered after retries: {missing}")
         return res
 
-    def approval_gate(self, gate: str, stage: str, artifacts: list[str], code_diff: str | None, agent_message: str) -> GateResult:
+    def approval_gate(self, gate: str, stage: str, artifacts: list[str], code_diff: str | None, agent_message: str, earlier_artifacts: list[str] | None = None) -> GateResult:
+        """``earlier_artifacts``: artifacts of earlier stages that were never approved; reviewed the same way."""
         res = GateResult()
         self._gate = {"kind": "approval", "gate": gate, "stage": stage, "result": res}
         lines = ["[GATE APPROVAL]", f"gate: {gate} ({stage})", "artifacts:"] + (artifacts or ["(none listed)"])
+        if earlier_artifacts:
+            lines += ["earlier_unapproved_artifacts:"] + earlier_artifacts
         lines += [f"code_diff: {code_diff or 'none'}", "agent_message:", "<<<", agent_message.strip(), ">>>"]
         self._turn("\n".join(lines))
         for _ in range(2):
@@ -485,6 +489,7 @@ class UserSimulator:
         else:
             msg = "Request Changes:\n" + "\n".join(f'- {c["artifact_path"]}: "{c["quote"].strip()}" - {c["correction"].strip()}' for c in items)
         res.decision, res.review_message = decision, msg
+        res.items = [dict(c) for c in items]
         for c in items:
             atom = self.atoms[c["atom_id"]]
             self._ledger(

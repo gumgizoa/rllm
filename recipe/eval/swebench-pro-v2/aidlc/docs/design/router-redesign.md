@@ -2,8 +2,9 @@
 
 Nov 22, 2026
 
-> Status: 설계 초안. 구현 전이며, 현재 구현(`aidlc_exp/router.py`, `harness.py`, `simulator.py`,
-> `analyze.py`)과 다른 점은 각 절에 적었습니다. 열린 결정은 10절에 모았습니다.
+> Status: 2026-11-22 구현. `aidlc_exp/router.py`(정적 관찰), `workflow.py`(상태 기계), `compliance.py`(stage별
+> 준수 항목), `judge.py`(stage judge), `harness.py`(연결), `analyze.py`(집계). 시나리오 테스트는 `tests/`.
+> 구현에서 정한 세부 사항은 11절, 열린 결정은 10절에 모았습니다.
 
 ## 0. 목적과 세 층
 
@@ -483,3 +484,24 @@ turn마다 `turn-N.record.json`을 씁니다.
 - 리뷰는 stage당 최대 3라운드. 세 번째 변경 요청 뒤의 승인 요청은 자동 승인(`kind = auto`).
   현재 harness 기본값 4를 3으로 바꿉니다.
 - B 범위 리뷰에서 RE 스크립트가 실패하면 변경 요청에 붙이고, 항목마다 출처 stage를 기록(4.4절).
+
+## 11. 구현에서 정한 세부 사항
+
+- **judge 호출 조건**: (1) 아무것도 제시하지 않은 turn에 산출물 활동이나 REVIEW/NEXT 표시가 있을 때,
+  (2) 완료 heading의 stage보다 뒤의 stage에서 활동이 있을 때. 명시적 heading이 있으면 judge가
+  `undeterminable`이어도 heading을 제시로 봅니다. judge가 활동 stage를 내면 그 turn의 활동은 judge의 것으로
+  바꿉니다(부산물 오탐 방지).
+- **질문 파일의 stage**: 경로로 정하고, 경로가 stage 표에 없으면 그 turn의 활동 stage, 없으면 기대 stage
+  (`done`이면 CG)입니다.
+- **UAT 라운드**: 기존과 같이 피드백 `uat_rounds`(3)회 뒤의 실패에서 `uat_exhausted`입니다(UAT 실행은 최대
+  4회, resolve@0..3).
+- **자동 승인 조건**: 그 stage의 변경 요청 횟수가 `max_review_rounds`(3) 이상일 때의 다음 승인 요청. UAT 실패
+  뒤에는 CG와 BT의 변경 요청 횟수를 0으로 되돌립니다.
+- **부산물**: `.gitignore` 대상(shadow git이 보지 않음), 이번 turn에 새로 생긴 바이너리, 알려진 이름
+  (`dump.rdb`, `go.work.sum`, coverage 파일, `*.test`, `*.pyc` 등)입니다.
+- **`at_end`의 누적 항목**: `no_code_in_re`, `state_updated`는 5.2절 표에서 `at_end`가 없지만, 누적 카운터라 끝에서도
+  같은 값으로 기록합니다.
+- **G9 승인 뒤 BT를 다시 제시**: on에서는 finish 안내, off에서는 "already approved"입니다.
+- **보관 로그 재생**(최종 실행 270개 rollout, 이전 rule): 오류 없이 처리. judge 호출은 turn의 약 3%(off
+  107/3217). 이탈이 있는 run은 off 24개, on 27개. on에서 나온 skip fallback의 대부분은 RE와 RA 질문,
+  또는 WP와 AD를 한 turn에 함께 하고 앞 stage를 제시하지 않은 경우입니다.

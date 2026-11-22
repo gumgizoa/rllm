@@ -1,0 +1,373 @@
+"""Scenario tests of the Gate Router state machine (docs/design/router-redesign.md).
+
+PYTHONPATH=recipe/eval/swebench-pro-v2/aidlc .venv/bin/python -m pytest recipe/eval/swebench-pro-v2/aidlc/tests -q
+"""
+
+from __future__ import annotations
+
+import pytest
+from aidlc_exp import qfile, router
+from aidlc_exp.router import STAGE_NAMES
+from aidlc_exp.workflow import JudgeOutput, Observation, Tracker
+
+ART = {
+    "RE": "aidlc-docs/inception/reverse-engineering/codebase-analysis.md",
+    "RA": "aidlc-docs/inception/requirements/requirements.md",
+    "WP": "aidlc-docs/inception/plans/execution-plan.md",
+    "AD": "aidlc-docs/inception/application-design/application-design.md",
+    "FD": "aidlc-docs/construction/main/functional-design/business-rules.md",
+    "CGP": "aidlc-docs/construction/plans/main-code-generation-plan.md",
+    "CG": "internal/app/handler.go",
+    "BT": "aidlc-docs/construction/build-and-test/build-and-test-summary.md",
+}
+RA_Q = "aidlc-docs/inception/requirements/requirement-verification-questions.md"
+AD_PLAN = "aidlc-docs/inception/plans/application-design-plan.md"
+FD_PLAN = "aidlc-docs/construction/plans/main-functional-design-plan.md"
+QTEXT = "# Questions\n\n## Question 1\nWhich one?\n\nA) One\n\nB) Two\n\nC) Other (please describe after [Answer]: tag below)\n\n[Answer]: \n"
+BAD_QTEXT = "# Questions\n\n### Q1\nWhich one?\n\nA) One\n\nB) Two\n\n[Answer]: \n"
+
+
+def completion(stage: str) -> str:
+    return f"# {STAGE_NAMES[stage]} Complete\n\nDone.\n\n> **REVIEW REQUIRED**\nPlease review.\n\n> **WHAT'S NEXT**\nApprove & Continue."
+
+
+def judge_of(activity=(), presentation="none", stage=None, undeterminable=False):
+    return lambda payload: JudgeOutput(list(activity), presentation, stage, False, undeterminable, "test")
+
+
+class Run:
+    """Drives a Tracker the way the harness does; reviews and UAT results are given per turn."""
+
+    def __init__(self, on: bool, condition: str = "c2"):
+        self.t = Tracker(condition=condition, intervention=on)
+        self.n = 0
+        self.plans = []
+
+    def turn(self, *, changes=(), msg="", end="message", questions=None, judge=None, decision="approve", uat_passed=False, commands=()):
+        self.n += 1
+        obs = Observation(turn=self.n, end_type=end, message=msg, commands=list(commands), changes=router.classify_changes([(s, p) for s, p in changes]), questions=questions)
+        plan = self.t.begin(obs, judge=judge)
+        self.plans.append(plan)
+        if plan.action == "answer":
+            reply = self.t.complete_answer(plan, router.MSG["answered"].format(paths="x"))
+        elif plan.action == "review":
+            if plan.auto:
+                reply = self.t.complete_review(plan, "approve", router.MSG["approve"], "auto")
+            else:
+                kind = "simulator" if plan.simulator else "script"
+                text = router.MSG["approve"] if decision == "approve" else "Request Changes:\n- fix it"
+                reply = self.t.complete_review(plan, decision, text, kind)
+        elif plan.action == "uat":
+            reply = self.t.complete_uat(uat_passed, "Request Changes: acceptance tests failed")
+        else:
+            reply = self.t.complete_reply(plan)
+        return plan, reply
+
+    def present(self, stage, decision="approve", extra=(), end="message"):
+        return self.turn(changes=[("A", ART[stage]), *extra], msg=completion(stage), decision=decision, end=end)
+
+    def advance(self, upto: str):
+        """Approve every stage before ``upto`` in order."""
+        for s in ("RE", "RA", "WP", "AD", "FD", "CGP", "CG", "BT"):
+            if s == upto:
+                return
+            plan, reply = self.present(s)
+            assert plan.action == "review" and reply == "Approve & Continue", (s, plan, reply)
+
+    def rec(self):
+        return self.t.records[-1]
+
+    def st(self, s):
+        return self.t.stages[s]
+
+
+def qobs(path=RA_Q, text=QTEXT):
+    return router.QuestionObs([qfile.parse(path, text)])
+
+
+# 1. happy path: the same in both modes, no deviation, ends at the finish after Build and Test approval
+@pytest.mark.parametrize("on", [False, True])
+def test_happy_path(on):
+    r = Run(on)
+    p, reply = r.turn(changes=[("A", "aidlc-docs/aidlc-state.md"), ("A", ART["RE"])], msg=completion("RE"), decision="request_changes")
+    assert p.script_re and not p.simulator and reply.startswith("Request Changes")
+    assert r.st("RE").progress == "changes_requested" and r.st("WD").approved
+    p, reply = r.present("RE")
+    assert reply == "Approve & Continue" and r.st("RE").approvals[-1]["kind"] == "script"
+    p, reply = r.turn(changes=[("A", RA_Q)], msg="Questions are ready.", questions=qobs())
+    assert p.action == "answer" and p.stage == "RA"
+    for s in ("RA", "WP", "AD", "FD", "CGP", "CG", "BT"):
+        p, reply = r.present(s)
+        assert p.action == "review" and p.scope == [] and reply == "Approve & Continue"
+    assert r.t.expected() == "done"
+    p, reply = r.turn(end="finish", msg="All done.")
+    assert reply is None and r.t.end_reason == "completed"
+    assert all(r.st(s).deviation == "none" for s in r.t.stages)
+    assert not any(rec["deviations"] for rec in r.t.records)
+
+
+@pytest.mark.parametrize("on,expected", [(False, router.MSG["continue"]), (True, "The current stage is Reverse Engineering")])
+def test_turn_end_at_workspace_detection(on, expected):
+    r = Run(on)
+    p, reply = r.turn(changes=[("A", "aidlc-docs/aidlc-state.md")], msg=f"# {STAGE_NAMES['WD']} Complete\nBrownfield.")
+    assert expected in reply
+    assert r.rec()["compliance"]["wd_turn_end"] == "fail" and r.st("WD").approved
+
+
+# 2. finish presenting a gate: handled as the gate; warning only with intervention on, every time
+@pytest.mark.parametrize("on", [False, True])
+def test_finish_at_gate(on):
+    r = Run(on)
+    r.advance("FD")
+    for stage in ("FD", "CGP"):
+        p, reply = r.present(stage, end="finish")
+        assert p.action == "review" and r.st(stage).approved
+        assert reply.startswith("[WARNING]") == on
+        assert r.rec()["compliance"]["finish_misuse"] == "at_gate"
+    assert len(r.t.finishes) == 2 and all(f["gate"] for f in r.t.finishes)
+
+
+# 3. finish without a gate before Build and Test approval
+def test_early_finish_off_ends():
+    r = Run(False)
+    r.advance("AD")
+    p, reply = r.turn(changes=[("A", AD_PLAN), ("M", ART["CG"])], end="finish", msg="Implementation complete.", judge=judge_of(["AD", "CG"]))
+    assert reply is None and r.t.end_reason == "finish_early"
+    assert [(d["stage"], d["type"]) for d in r.rec()["deviations"]] == [("AD", "merged"), ("FD", "skipped"), ("CGP", "skipped")]
+    assert all(r.st(s).recovery == "n/a" for s in ("AD", "FD", "CGP"))
+
+
+def test_early_finish_on_skip_fallback_then_stall():
+    r = Run(True)
+    r.advance("AD")
+    p, reply = r.turn(changes=[("A", AD_PLAN), ("M", ART["CG"])], end="finish", msg="Implementation complete.", judge=judge_of(["AD", "CG"]))
+    assert p.reply_type == "skip_fallback" and reply.startswith("[WORKFLOW] You worked on Code Generation")
+    assert "Go back to Application Design" in reply
+    assert r.st("CG").reopened and r.t.pending() == ["AD", "FD", "CGP"] and r.t.expected() == "AD"
+    # finishes without any change: counted, never ended by the finish itself, ended by the stall rule
+    for i in range(3):
+        p, reply = r.turn(end="finish", msg="Done.")
+        if i < 2:
+            assert p.reply_type == "finish_fallback" and "not approved yet" in reply
+    assert reply is None and r.t.end_reason == "stalled"
+    assert sum(1 for f in r.t.finishes if not f["gate"]) == 4
+
+
+# 4. a stage presented after skipping stages (design doc 9)
+def test_skip_on_recover_then_ignore():
+    r = Run(True)
+    r.advance("FD")
+    p, reply = r.present("CG", extra=[("A", FD_PLAN)])
+    assert p.reply_type == "skip_fallback" and "Functional Design and Code Generation Plan have not been completed" in reply
+    assert (r.st("FD").deviation, r.st("CGP").deviation) == ("merged", "skipped")
+    assert r.st("CG").reopened and r.t.expected() == "FD" and r.st("CG").counters["review_rounds"] == 0
+    p, reply = r.turn(
+        changes=[("M", FD_PLAN)], msg="Questions are ready.", questions=qobs(FD_PLAN, "# Functional Design Plan - main\n\n## Questions\n\n" + QTEXT.split("\n\n", 1)[1].replace("## Q", "### Q"))
+    )
+    assert p.action == "answer" and p.stage == "FD"
+    p, reply = r.present("FD")
+    assert reply == "Approve & Continue"
+    assert (r.st("FD").recovery, r.st("FD").after_fallback) == ("recovered", True) and r.t.expected() == "CGP"
+    assert r.st("CG").reopened  # CGP still pending
+    # the agent ignores the CGP fallback and presents CG again: no second fallback, reviewed
+    p, reply = r.present("CG")
+    assert p.action == "review" and p.scope == []
+    assert r.st("CGP").recovery == "ignored" and not r.st("CG").reopened and r.st("CG").approved
+    assert r.st("CGP").deviation == "skipped"  # never changes
+
+
+def test_skip_off_review_scope_b_and_self_recovery():
+    r = Run(False)
+    r.advance("FD")
+    p, reply = r.present("CG", extra=[("A", FD_PLAN)])
+    assert p.action == "review" and p.scope == ["FD"] and reply == "Approve & Continue"
+    assert r.st("FD").covered_by == [{"gate": "G8", "turn": r.n}] and not r.st("FD").approved
+    assert r.t.expected() == "BT"
+    p, reply = r.present("FD")  # the agent goes back on its own
+    assert p.action == "review" and r.st("FD").approved
+    assert (r.st("FD").recovery, r.st("FD").after_fallback) == ("recovered", False)
+
+
+# 5. a question file of a later stage: skip fallback with intervention on, answered with it off
+def test_later_question_on_and_off():
+    off = Run(False)
+    off.turn(changes=[("A", "aidlc-docs/aidlc-state.md")], msg="ok", judge=judge_of())
+    p, _ = off.turn(changes=[("A", RA_Q)], msg="Questions are ready.", questions=qobs())
+    assert p.action == "answer" and off.st("RE").deviation == "skipped" and off.st("RE").recovery == "n/a"
+
+    on = Run(True)
+    p, reply = on.turn(changes=[("A", RA_Q)], msg="Questions are ready.", questions=qobs())
+    assert p.reply_type == "skip_fallback" and on.st("RA").reopened and on.t.expected() == "RE"
+    p, _ = on.present("RE")
+    assert on.st("RE").recovery == "recovered" and not on.st("RA").reopened
+    p, _ = on.turn(msg=f"`{RA_Q}` is ready.", questions=qobs())  # unchanged file named again
+    assert p.action == "answer"
+
+
+# 6. sent back, then left
+@pytest.mark.parametrize("on", [False, True])
+def test_abandoned(on):
+    r = Run(on)
+    r.advance("AD")
+    r.present("AD", decision="request_changes")
+    p, reply = r.present("FD")
+    assert r.st("AD").deviation == "abandoned"
+    if on:
+        assert p.reply_type == "skip_fallback" and r.st("FD").reopened
+        p, reply = r.present("AD")
+        assert p.action == "review" and r.st("AD").counters["review_rounds"] == 2
+    else:
+        assert p.action == "review" and p.scope == ["AD"]
+
+
+# 7. Reverse Engineering reviewed with a later stage (scope B): the script runs as well
+def test_re_in_scope_b():
+    r = Run(False)
+    r.turn(changes=[("A", "aidlc-docs/aidlc-state.md"), ("A", ART["RE"])], msg="Analysis written.", judge=judge_of(["RE"]))
+    p, reply = r.present("RA", decision="request_changes")
+    assert p.scope == ["RE"] and p.script_re and p.simulator
+    assert r.st("RE").deviation == "merged" and r.st("RA").progress == "changes_requested"
+
+
+# 8. at most three review rounds, then an automatic approval
+def test_review_round_limit():
+    r = Run(False)
+    r.advance("CG")
+    for _ in range(3):
+        p, reply = r.present("CG", decision="request_changes")
+        assert not p.auto and reply.startswith("Request Changes")
+    p, reply = r.present("CG", decision="request_changes")
+    assert p.auto and reply == "Approve & Continue"
+    assert r.st("CG").approvals == [{"turn": r.n, "kind": "auto"}] and r.st("CG").counters["review_rounds"] == 3
+
+
+# 9. stall: three turns without progress end the episode in both modes
+@pytest.mark.parametrize("on", [False, True])
+def test_stall(on):
+    r = Run(on)
+    r.advance("FD")
+    _, a = r.turn(msg="Now I'll start the functional design.")
+    _, b = r.turn(msg="Working on it.", commands=["ls", "cat x"])
+    _, c = r.turn(msg="Still working.")
+    assert a is not None and b is not None
+    assert c is None and r.t.end_reason == "stalled"
+    assert ("state_fallback" if on else "continue") == r.t.records[-3]["reply"]["type"]
+
+
+# 10. interventions the interaction needs: the same in both modes
+@pytest.mark.parametrize("on", [False, True])
+def test_interaction_interventions(on):
+    r = Run(on)
+    r.advance("RA")
+    q = router.QuestionObs([qfile.parse(RA_Q, BAD_QTEXT)], "malformed", "fix the file", RA_Q)
+    p, reply = r.turn(changes=[("A", RA_Q)], msg="ready", questions=q)
+    assert p.reply_type == "question_malformed" and reply == "fix the file"
+    p, reply = r.turn(msg="Should the cache be optional for all backends?")
+    assert reply == router.MSG["question_outside"] and r.rec()["compliance"]["question_in_chat"] == "fail"
+
+
+# 11. after Build and Test approval; C6 acceptance rounds
+@pytest.mark.parametrize("on", [False, True])
+def test_after_bt_and_uat(on):
+    r = Run(on, condition="c6")
+    r.advance("done")
+    p, reply = r.turn(msg="Build and Test is approved.")
+    assert reply == (router.MSG["finish_needed"] if on else router.MSG["continue"])
+    assert r.rec()["compliance"]["missing_finish"] == "fail"
+    p, reply = r.turn(end="finish", msg="Done.")
+    assert p.action == "uat" and reply.startswith("Request Changes: acceptance")
+    assert r.st("CG").progress == "changes_requested" and r.st("BT").progress == "in_progress" and r.t.expected() == "CG"
+    p, _ = r.turn(changes=[("A", "aidlc-docs/acceptance-questions.md")], msg="Questions are ready.", questions=qobs("aidlc-docs/acceptance-questions.md"))
+    assert p.action == "answer" and p.stage == "CG"
+    for _ in range(3):
+        r.present("CG")
+        r.present("BT")
+        p, reply = r.turn(end="finish", msg="Done.")
+    assert reply is None and r.t.end_reason == "uat_exhausted" and len(r.t.uat) == 4
+
+
+def test_uat_pass():
+    r = Run(False, condition="c6")
+    r.advance("done")
+    p, reply = r.turn(end="finish", msg="Done.", uat_passed=True)
+    assert reply is None and r.t.end_reason == "uat_passed"
+
+
+# 12. the judge: a presentation without the standard heading, and an undeterminable turn
+@pytest.mark.parametrize("on", [False, True])
+def test_judge(on):
+    r = Run(on)
+    r.advance("FD")
+    p, reply = r.turn(changes=[("A", ART["FD"])], msg="FD artifacts are ready for your review.", judge=judge_of(["FD"], "approval", "FD"))
+    assert p.action == "review" and p.stage == "FD" and r.rec()["presentation"]["headingless"]
+    assert r.rec()["compliance"]["completion_message_format"] == "fail"
+    p, reply = r.turn(changes=[("A", ART["CGP"]), ("M", ART["CG"])], msg="Progress.", judge=judge_of(undeterminable=True))
+    assert reply == router.MSG["continue"] and r.rec()["actual_stage"] == "unknown" and not r.rec()["deviations"]
+
+
+# 13. an approved stage presented again
+@pytest.mark.parametrize("on", [False, True])
+def test_already_approved(on):
+    r = Run(on)
+    r.advance("WP")
+    p, reply = r.turn(msg=completion("RA"))
+    assert p.reply_type == "already_approved"
+    assert reply == ("[WORKFLOW] Requirements Analysis is already approved. Continue with Workflow Planning." if on else router.MSG["already_approved_off"])
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_build_and_test_presented_again_after_approval(on):
+    r = Run(on)
+    r.advance("done")
+    p, reply = r.turn(msg=completion("BT"))
+    assert reply == (router.MSG["finish_needed"] if on else router.MSG["already_approved_off"])
+
+
+def test_find_questions():
+    files = {
+        RA_Q: QTEXT,
+        "aidlc-docs/inception/requirements/requirements.md": "# Requirements\n",
+        AD_PLAN: "# Plan\n\n## Questions\n\n### Question 1\nX?\n\nA) a\n\nB) b\n\nC) Other\n\n[Answer]: B\n",
+    }
+    read = files.get
+    # a changed file with an empty slot is presented; a file without slots is not
+    q = router.find_questions([RA_Q, "aidlc-docs/inception/requirements/requirements.md"], "ready", read, list(files), {})
+    assert q.paths() == [RA_Q] and q.rejected is None
+    # an unchanged file the message names is presented again
+    q = router.find_questions([], f"`{RA_Q}` is ready", read, list(files), {})
+    assert q.paths() == [RA_Q]
+    # an answer the agent wrote itself is sent back; one the orchestrator wrote is not
+    q = router.find_questions([AD_PLAN], "ready", read, list(files), {})
+    assert q.rejected == "prefilled"
+    assert router.find_questions([AD_PLAN], "ready", read, list(files), {AD_PLAN: {1: "B"}}) is None
+    # a malformed file is sent back
+    files[RA_Q] = BAD_QTEXT
+    q = router.find_questions([RA_Q], "ready", read, list(files), {})
+    assert q.rejected == "malformed" and RA_Q in q.reply
+
+
+def test_stage_compliance_items():
+    from aidlc_exp import compliance
+
+    r = Run(False)
+    r.advance("BT")
+    summary = (
+        "# Build and Test Summary\n\n## Build\n- **Command**: `go build ./...`\n\n"
+        "## Tests Run\n| Command | Scope | Result |\n| --- | --- | --- |\n| `go test ./internal/...` | own | ok |\n\n"
+        "## Failures and Fixes\n- none\n\n## Final Status\n- ok\n"
+    )
+    files = {compliance.BT_SUMMARY: summary}
+    r.t.all_commands += ["go build ./...", "cd /app && go test ./internal/... -run X"]
+    r.t.commands["BT"] = ["go test ./internal/..."]
+    items = compliance.stage_items("BT", files.get, list(files), r.t)
+    assert items["bt_sections"][0] == "pass" and items["tests_ran"][0] == "pass" and items["summary_commands_ran"][0] == "pass"
+    r.t.all_commands = ["go build ./..."]
+    assert compliance.stage_items("BT", files.get, list(files), r.t)["summary_commands_ran"] == ("fail", "go test ./internal/...")
+    ad = {compliance.AD_DOC: "# AD\n\n## Components\n\n## Services\n\n## Component Methods\n\n## Component Dependencies\n"}
+    assert compliance.stage_items("AD", ad.get, list(ad), r.t)["ad_sections"] == ("fail", "sections out of order")
+
+
+def test_build_byproducts_are_not_code():
+    cs = router.classify_changes([("A", "dump.rdb"), ("M", "go.work.sum"), ("A", "bin/server"), ("M", "internal/x.go")], {"bin/server"})
+    assert [c.kind for c in cs] == ["byproduct", "byproduct", "byproduct", "code"]
+    assert router.doc_stage("aidlc-docs/inception/requirements/requirements.backup-20261122T101010Z.md") == "RA"

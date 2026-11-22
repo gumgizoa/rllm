@@ -164,10 +164,7 @@ def _no_questions_problem(kind: str) -> str:
     if kind == "plan":
         return "no questions found; put them in a '## Questions' section as '### Question 1', '### Question 2', ..."
     if kind == "clarification":
-        return (
-            "no '### Clarification Question <N>' headings found; put each one in a '## Contradiction <N>: ...' or "
-            "'## Ambiguity <N>: ...' section that explains the problem"
-        )
+        return "no '### Clarification Question <N>' headings found; put each one in a '## Contradiction <N>: ...' or '## Ambiguity <N>: ...' section that explains the problem"
     return "no '## Question <N>' headings found; number each question with a heading such as '## Question 1', '## Question 2'"
 
 
@@ -210,17 +207,11 @@ def parse(path: str, text: str) -> QuestionFile:
         # heading: label, number, level, containing section (the first problem found is reported)
         if label.lower() != want_label.lower():
             if label.lower() == "clarification":
-                q.problems.append(
-                    f"heading '{head}': clarification questions go in a separate file whose name ends with "
-                    "'-clarification-questions.md', next to this one"
-                )
+                q.problems.append(f"heading '{head}': clarification questions go in a separate file whose name ends with '-clarification-questions.md', next to this one")
             else:
                 q.problems.append(f"heading '{head}': write it as '{expected_heading(kind, num if num.isdigit() else '<N>')}'")
         elif not num.isdigit():
-            q.problems.append(
-                f"heading '{head}': question numbers must be whole numbers; give a follow-on question its own number "
-                f"('{expected_heading(kind, max(whole or [0]) + 1)}')"
-            )
+            q.problems.append(f"heading '{head}': question numbers must be whole numbers; give a follow-on question its own number ('{expected_heading(kind, max(whole or [0]) + 1)}')")
         elif level != want_level:
             inside = f" inside {container}" if container else ""
             q.problems.append(f"heading '{head}': use '{expected_heading(kind, num)}' (heading level {want_level}){inside}")

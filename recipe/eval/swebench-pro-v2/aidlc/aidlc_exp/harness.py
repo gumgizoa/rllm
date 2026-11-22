@@ -8,9 +8,10 @@ so the agent image, gateway, sandbox, network and git-history settings are the s
 - the in-sandbox runner (``runner.py``) runs the conversation one turn at a time and waits for a
   reply file between turns;
 - on the host, this harness snapshots the workspace each turn (a shadow git directory outside the
-  repository), lets the Gate Router classify the turn end, and replies as the user: fixed messages
-  for violations, the user-simulator for questions and approvals, the UAT runner after the final
-  finish (C6);
+  repository), observes the turn (``router.py``), lets the workflow state machine (``workflow.py``,
+  ``docs/design/router-redesign.md``) decide what it means, and replies as the user: the user-simulator
+  for questions and approvals, fixed messages and (with ``intervention: on``) workflow fallbacks
+  otherwise, the UAT runner after the final finish (C6). Every turn writes ``records/turn-N.json``;
 - before the verifier runs, ``aidlc-docs/`` is copied to the host and removed from the repository,
   so the verifier grades code only.
 
@@ -45,7 +46,8 @@ from rllm.timeouts import agent_timeout_for
 from rllm.types import AgentConfig, Episode, Task, Trajectory
 from rllm.workflows.workflow import TerminationReason
 
-from . import qfile, router, uat
+from . import compliance, qfile, router, uat, workflow
+from .judge import make_judge
 from .simulator import UserSimulator, render_task_brief
 
 logger = logging.getLogger(__name__)
@@ -85,8 +87,11 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     uat_level: str = "L2"
     uat_rounds: int = 3
     condenser_max_tokens: int = 0  # 0 = no condenser; a context overflow ends the run and is scored as failed
-    max_review_rounds: int = 4
-    max_unknown_streak: int = 3
+    # Gate Router (docs/design/router-redesign.md): workflow fallbacks and warnings on or off; review rounds
+    # per stage before an automatic approval; turns without progress before the episode ends (stalled)
+    intervention: str = "off"
+    max_review_rounds: int = 3
+    max_stall_turns: int = 3
     wall_factor: float = 3.0
     # description of the finish tool: "sdk" (openhands default) or "neutral" (runner.NEUTRAL_FINISH_DESCRIPTION)
     finish_tool: str = "sdk"
@@ -107,6 +112,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         own_keys = (
             "condition", "sim_model", "sim_effort", "uat_level", "uat_rounds", "condenser_max_tokens",
             "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir",
+            "intervention", "max_stall_turns",
         )  # fmt: skip
         for key in own_keys:
             if key in kwargs:
@@ -117,10 +123,10 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.condition = str(mine["condition"]).lower()
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
-        for key in ("sim_model", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir"):
+        for key in ("sim_model", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir", "intervention"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
-        for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds"):
+        for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds", "max_stall_turns"):
             if key in mine:
                 setattr(self, key, int(mine[key]))
         if "wall_factor" in mine:
@@ -129,6 +135,9 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.agent_budget_s = float(mine["agent_budget_s"])
         if self.reasoning_replay not in ("all", "since_last_user"):
             raise ValueError("reasoning_replay must be all or since_last_user")
+        self.intervention = {"true": "on", "false": "off"}.get(self.intervention.lower(), self.intervention.lower())
+        if self.intervention not in ("on", "off"):
+            raise ValueError("intervention must be on or off")
         if self.finish_tool not in ("sdk", "neutral"):
             raise ValueError("finish_tool must be sdk or neutral")
         if self.uat_level not in uat.LEVELS:
@@ -165,12 +174,21 @@ class Orchestrator:
         # AIDLC_LABEL names the condition directory, e.g. c6-L1 for one C6 feedback level
         self.log_dir = Path(h.run_dir) / (os.environ.get("AIDLC_LABEL") or self.cond) / self.iid / session
         self.log_dir.mkdir(parents=True, exist_ok=True)
-        self.state = router.RouterState()
+        self.tracker = workflow.Tracker(condition=self.cond, intervention=h.intervention == "on", max_review_rounds=h.max_review_rounds, max_stall_turns=h.max_stall_turns, uat_rounds=h.uat_rounds)
+        self.answers_written: dict[str, dict[int, str]] = {}  # question file -> {number: answer} written by the orchestrator
+        self.judge = make_judge(h.sim_model, log=self.event)
+        self.audit_overwrites = 0
         self.events_path = self.log_dir / "events.jsonl"
         self.agent_seconds = 0.0
         self.sim: UserSimulator | None = None
         self.uat_rounds: list[dict] = []
-        self.summary: dict = {"instance_id": self.iid, "condition": self.cond, "uat_level": h.uat_level if self.cond == "c6" else None, "atoms_dir": h.atoms_dir if self.workflow else None}
+        self.summary: dict = {
+            "instance_id": self.iid,
+            "condition": self.cond,
+            "intervention": h.intervention if self.workflow else None,
+            "uat_level": h.uat_level if self.cond == "c6" else None,
+            "atoms_dir": h.atoms_dir if self.workflow else None,
+        }
 
     # --------------------------------------------------------- sandbox helpers
 
@@ -274,23 +292,31 @@ class Orchestrator:
         data = {"action": "continue", "message": message} if message is not None else {"action": "stop"}
         self.put(f"{IPC}/reply-{n}.json", json.dumps(data, ensure_ascii=False))
 
-    def snapshot(self, n: int) -> list[tuple[str, str]]:
+    def snapshot(self, n: int) -> tuple[list[tuple[str, str]], set[str]]:
+        """Changes of this turn as (status, path) pairs, and the binary files it added (build byproducts)."""
         self.sg("add -A", timeout=1800)
         out = self.sg("diff --cached --name-status -M HEAD")
+        numstat = self.sg("diff --cached --numstat --no-renames --diff-filter=A HEAD")
         self.sg(f"commit -q --allow-empty -m turn-{n}", timeout=1800)
         changes = []
         for line in out.splitlines():
             parts = line.split("\t")
             if len(parts) >= 2:
                 changes.append((parts[0][0], parts[-1]))
-        return changes
+        new_binaries = set()
+        for line in numstat.splitlines():
+            parts = line.split("\t")
+            if len(parts) == 3 and parts[0] == "-" and parts[1] == "-":
+                new_binaries.add(parts[2])
+        return changes, new_binaries
 
-    def check_audit(self, changes: list[tuple[str, str]]) -> None:
-        """Compliance: audit.md is only appended to (each version extends the previous one)."""
+    def check_audit(self, changes: list[tuple[str, str]]) -> bool | None:
+        """Compliance: audit.md is only appended to (each version extends the previous one). None: not changed."""
         if not any(p == "aidlc-docs/audit.md" for _, p in changes):
-            return
+            return None
         text = self.read_text("aidlc-docs/audit.md") or ""
         prev = getattr(self, "_audit_prev", "")
+        ok = True
         if prev:
             # lines of the previous version that are gone: appending (even with a touched-up last separator)
             # removes at most a line or two; rewriting or summarising earlier entries removes many
@@ -298,9 +324,11 @@ class Orchestrator:
 
             removed = sum(1 for line in difflib.ndiff(prev.splitlines(), text.splitlines()) if line.startswith("- ") and line[2:].strip())
             if removed > 2:
-                self.audit_overwrites = getattr(self, "audit_overwrites", 0) + 1
+                ok = False
+                self.audit_overwrites += 1
                 self.event(kind="audit_not_append_only", before_chars=len(prev), after_chars=len(text), removed_lines=removed)
         self._audit_prev = text
+        return ok
 
     def doc_files(self) -> list[str]:
         out = self.sh(f"cd {shlex.quote(self.workdir)} && find aidlc-docs -type f -name '*.md' 2>/dev/null | sort")
@@ -335,11 +363,12 @@ class Orchestrator:
             )
         return self.sim
 
-    def handle_question(self, d: router.Decision, msg: str) -> str:
+    def handle_question(self, plan: workflow.Plan, msg: str) -> str:
         sim = self.simulator()
-        res = sim.question_gate(d.gate, d.stage, d.question_files, msg)
+        gate = router.QUESTION_GATE.get(plan.stage) or router.APPROVAL_GATE.get(plan.stage, "G?")
+        res = sim.question_gate(gate, router.STAGE_NAMES[plan.stage], plan.question_files, msg)
         written = []
-        for qf in d.question_files:
+        for qf in plan.question_files:
             answers = res.answers.get(qf.path, {})
             # questions the simulator could not answer get the not-specified sentence (logged)
             for n in qf.unanswered():
@@ -352,80 +381,49 @@ class Orchestrator:
                 self.event(kind="question_file_changed", file=qf.path)
                 continue
             self.put(f"{self.workdir}/{qf.path}", qfile.write_answers(text, qf, answers))
-            self.state.answers_written.setdefault(qf.path, {}).update(answers)
+            self.answers_written.setdefault(qf.path, {}).update(answers)
             written.append(qf.path)
-        self.event(kind="sim_question", gate=d.gate, files=[f.path for f in d.question_files], answers=res.answers, problems=res.problems, closing=res.closing_text)
+        self.event(kind="sim_question", gate=gate, files=[f.path for f in plan.question_files], answers=res.answers, problems=res.problems, closing=res.closing_text)
         return router.MSG["answered"].format(paths=", ".join(f"`{p}`" for p in written) or "the question file")
 
-    def handle_approval(self, d: router.Decision, msg: str) -> str:
-        gate = d.gate
-        rounds = self.state.review_rounds.get(gate, 0)
-        if gate == "G1":
+    def handle_review(self, plan: workflow.Plan, msg: str) -> str | None:
+        """Review the requested stage and, with scope B, the earlier unapproved artifacts (design doc 4.4)."""
+        R = plan.stage
+        gate = router.APPROVAL_GATE[R]
+        docs = self.doc_files()
+        self.tracker.gate_compliance(R, compliance.stage_items(R, self.read_text, docs, self.tracker))
+        if plan.auto:
+            self.event(kind="auto_approve", gate=gate, reason="review round limit")
+            return self.tracker.complete_review(plan, "approve", router.MSG["approve"], "auto")
+        rounds = self.tracker.stages[R].counters["review_rounds"]
+        items: list[dict] = []
+        changes: list[str] = []
+        decision, kind = "approve", "script"
+        if plan.script_re:
             problems = router.check_reverse_engineering(self.read_text(router.RE_ANALYSIS), self.read_text(router.RE_TIMESTAMP))
             self.event(kind="re_check", gate=gate, round=rounds + 1, problems=problems)
-            if problems:
-                self.state.review_rounds[gate] = rounds + 1
-                if rounds + 1 < self.h.max_review_rounds:
-                    return "Request Changes:\n" + "\n".join(f"- {p}" for p in problems)
-                self.event(kind="auto_approve", gate=gate, reason="review round limit")
-            self.approve(gate)
-            return "Approve & Continue"
-        if rounds >= self.h.max_review_rounds:
-            self.event(kind="auto_approve", gate=gate, reason="review round limit")
-            self.approve(gate)
-            return "Approve & Continue"
-        artifacts = router.gate_artifacts(gate, self.doc_files())
-        diff_path = None
-        if gate in ("G8", "G9"):
-            diff_path = f"{REVIEW_DIR}/{gate}-round{rounds + 1}.diff"
-            self.put(diff_path, self.code_patch())
-        res = self.simulator().approval_gate(gate, d.stage, artifacts, diff_path, msg)
-        self.state.review_rounds[gate] = rounds + 1
-        self.event(kind="sim_review", gate=gate, decision=res.decision, message=res.review_message, artifacts=artifacts, problems=res.problems, closing=res.closing_text)
-        if res.decision == "request_changes":
-            return res.review_message
-        self.approve(gate)
-        return "Approve & Continue"
-
-    def approve(self, gate: str) -> None:
-        self.approved_ever = getattr(self, "approved_ever", [])
-        for g in router.APPROVAL_ORDER[: router.APPROVAL_ORDER.index(gate) + 1]:
-            if g not in self.approved_ever:
-                self.approved_ever.append(g)
-        if gate not in self.state.approved:
-            self.state.approved.append(gate)
-        # approving a gate implies the earlier ones (a stage the agent folded into a later message)
-        for g in router.APPROVAL_ORDER[: router.APPROVAL_ORDER.index(gate)]:
-            if g not in self.state.approved:
-                self.state.approved.append(g)
-                self.event(kind="implied_approval", gate=g, by=gate)
-
-    def classify_unknown(self, msg: str) -> router.Decision:
-        """Rule 7: infer the gate from the review path in the message, else ask the simulator model."""
-        for gate, prefixes in router.GATE_ARTIFACTS.items():
-            if any(p.rstrip("/") in msg for p in prefixes) and (router.REVIEW_MARK.search(msg) or router.NEXT_MARK.search(msg)):
-                return router.Decision("APPROVAL", gate=gate, stage=router.GATES[gate][0], reason="review path in message")
-        try:
-            import anthropic
-
-            client = anthropic.Anthropic(max_retries=4, timeout=300.0)
-            resp = client.messages.create(
-                model=self.h.sim_model,
-                max_tokens=400,
-                system=router.UNKNOWN_CLASSIFIER_PROMPT,
-                messages=[{"role": "user", "content": f"<agent_message>\n{msg[:12000]}\n</agent_message>"}],
-                output_config={"format": {"type": "json_schema", "schema": router.UNKNOWN_SCHEMA}},
-            )
-            ans = json.loads(next(b.text for b in resp.content if b.type == "text"))
-        except Exception as e:  # noqa: BLE001 - a classifier failure falls back to "continue"
-            self.event(kind="classifier_error", error=str(e)[:300])
-            ans = {"kind": "other", "gate": "none"}
-        self.event(kind="unknown_classified", answer=ans)
-        if ans.get("kind") == "approval_request" and ans.get("gate") in router.GATES and ans["gate"] != "G0":
-            return router.Decision("APPROVAL", gate=ans["gate"], stage=router.GATES[ans["gate"]][0], reason="classifier")
-        if ans.get("kind") == "question":
-            return router.Decision("VIOLATION", reply=router.MSG["question_outside"], reason="classifier: question in chat", flags={"question_outside_file": True})
-        return router.Decision("CONTINUE", reply=router.MSG["unknown"], reason="classifier: other")
+            items += [{"stage": "RE", "source": "script", "text": p} for p in problems]
+            changes += problems
+        if plan.simulator:
+            kind = "simulator"
+            artifacts = router.stage_artifacts(R, docs)
+            earlier = [a for st in plan.scope for a in router.stage_artifacts(st, docs)]
+            diff_path = None
+            if R in ("CG", "BT"):
+                diff_path = f"{REVIEW_DIR}/{gate}-round{rounds + 1}.diff"
+                self.put(diff_path, self.code_patch())
+            res = self.simulator().approval_gate(gate, router.STAGE_NAMES[R], artifacts, diff_path, msg, earlier_artifacts=earlier)
+            self.event(kind="sim_review", gate=gate, decision=res.decision, message=res.review_message, artifacts=artifacts, earlier=earlier, problems=res.problems, closing=res.closing_text)
+            if res.decision == "request_changes":
+                for c in res.items:
+                    items.append({"stage": router.doc_stage(c.get("artifact_path", "")) or ("CG" if not str(c.get("artifact_path", "")).startswith(router.DOCS) else None), "source": "simulator", **c})
+                changes = [line[2:] if line.startswith("- ") else line for line in (res.review_message or "").splitlines()[1:]] + changes
+        if changes:
+            decision = "request_changes"
+            message = "Request Changes:\n" + "\n".join(f"- {c}" for c in changes)
+        else:
+            message = router.MSG["approve"]
+        return self.tracker.complete_review(plan, decision, message, kind, items)
 
     # --------------------------------------------------------- UAT
 
@@ -449,6 +447,48 @@ class Orchestrator:
 
     # --------------------------------------------------------- main loop
 
+    def workflow_turn(self, n: int, turn: dict, changes: list[tuple[str, str]], new_binaries: set[str], audit_ok: bool | None) -> str | None:
+        """One turn of the workflow state machine (design doc 7.1); returns the reply, None to end."""
+        msg = turn.get("message") or ""
+        obs = workflow.Observation(
+            turn=n,
+            end_type=turn["end_type"],
+            message=msg,
+            commands=turn.get("commands", []),
+            changes=router.classify_changes(changes, new_binaries),
+            audit_ok=audit_ok,
+        )
+        if obs.end_type not in workflow.RESOURCE_ENDS:
+            changed_docs = [p for st, p in changes if p.startswith(router.DOCS) and st != "D"]
+            obs.questions = router.find_questions(changed_docs, msg, self.read_text, self.doc_files(), self.answers_written)
+        plan = self.tracker.begin(obs, judge=self.judge)
+        if plan.reply_type == "question_malformed" and obs.questions and obs.questions.path:
+            # keep the rejected file, to check the format rules against real cases
+            text = self.read_text(obs.questions.path)
+            if text:
+                dest = self.log_dir / "rejected" / f"turn{n}-{obs.questions.path.replace('/', '__')}"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text(text, encoding="utf-8")
+        if plan.action == "answer":
+            out = self.tracker.complete_answer(plan, self.handle_question(plan, msg))
+        elif plan.action == "review":
+            out = self.handle_review(plan, msg)
+        elif plan.action == "uat":
+            r = self.run_uat(f"round{len(self.uat_rounds)}")
+            # an acceptance run that could not execute (twice) is never sent to the agent as a failure
+            out = self.tracker.complete_uat(bool(r.get("passed")), r.get("feedback"), infra_error=bool(r.get("infra_error")))
+        else:
+            out = self.tracker.complete_reply(plan)
+        self.write_record()
+        return out
+
+    def write_record(self) -> None:
+        rec = self.tracker.records[-1]
+        path = self.log_dir / "records" / f"turn-{rec['turn']}.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(rec, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+        self.event(kind="record", turn=rec["turn"], expected=rec["expected_stage"], actual=rec["actual_stage"], reply=rec["reply"]["type"], deviations=rec["deviations"], end=rec["end_reason"])
+
     def run(self) -> Episode | None:
         t0 = time.time()
         budget = self.h.agent_budget_s or agent_timeout_for(self.task, self.config)
@@ -458,7 +498,7 @@ class Orchestrator:
             env_vars = self.setup()
             self.start_runner(env_vars)
             self.event(kind="start", condition=self.cond, budget=budget, base=self.base, max_steps=self.h.max_iterations)
-            n, uat_feedback_rounds, probe_nudges = 0, 0, 0
+            n, probe_nudges = 0, 0
             while True:
                 n += 1
                 turn_start = time.time()
@@ -469,9 +509,12 @@ class Orchestrator:
                     termination = "agent_timeout" if self.agent_seconds >= budget else "wall_timeout"
                     self.event(kind="timeout", which=termination, agent_seconds=self.agent_seconds)
                     self.sh(f"kill -TERM -$(cat {ORCH}/runner.pid) 2>/dev/null; pkill -f '[a]idlc_runner.py'; true")
+                    if self.workflow:
+                        self.tracker.complete_reply(self.tracker.begin(workflow.Observation(turn=n, end_type="timeout")))
+                        self.write_record()
                     break
-                changes = self.snapshot(n)
-                self.check_audit(changes)
+                changes, new_binaries = self.snapshot(n)
+                audit_ok = self.check_audit(changes)
                 self.event(
                     kind="turn",
                     commands=turn.get("commands", []),
@@ -496,63 +539,11 @@ class Orchestrator:
                     termination = turn["end_type"]
                     self.reply(n, None)
                     break
-                d = router.route(turn, changes, self.read_text, self.state, uat_enabled=self.cond == "c6")
-                if d.verdict == "PREMATURE":
-                    # a finish without a recognisable gate: an approval request in other words is still a gate
-                    d2 = self.classify_unknown(turn.get("message") or "")
-                    if d2.verdict == "APPROVAL":
-                        d2.flags.update(d.flags, finish_at_gate=True)
-                        d = d2
-                    else:
-                        d = router.premature_finish(self.state, d.flags)
-                elif d.verdict == "UNKNOWN":
-                    self.state.unknown_streak += 1
-                    d2 = self.classify_unknown(turn.get("message") or "")
-                    d2.flags.update(d.flags)
-                    d = d2
-                else:
-                    self.state.unknown_streak = 0
-                self.event(kind="route", turn=n, verdict=d.verdict, gate=d.gate, reason=d.reason, flags=d.flags)
-                if d.reason == "malformed question file":
-                    # keep the rejected file, to check the format rules against real cases
-                    for _, path in changes:
-                        text = self.read_text(path) if path.endswith(".md") else None
-                        if text and qfile.has_answer_slots(text):
-                            out = self.log_dir / "rejected" / f"turn{n}-{path.replace('/', '__')}"
-                            out.parent.mkdir(parents=True, exist_ok=True)
-                            out.write_text(text, encoding="utf-8")
-                msg = turn.get("message") or ""
-                if d.verdict == "END":
-                    termination = d.reason
+                out = self.workflow_turn(n, turn, changes, new_binaries, audit_ok)
+                if out is None:
+                    termination = self.tracker.end_reason
                     self.reply(n, None)
                     break
-                if d.verdict == "UAT":
-                    label = f"round{len(self.uat_rounds)}"
-                    r = self.run_uat(label)
-                    if r.get("infra_error"):
-                        # the acceptance run could not execute (twice): never sent to the agent as a failure
-                        termination = "uat_infra_error"
-                        self.reply(n, None)
-                        break
-                    if r["passed"] or uat_feedback_rounds >= self.h.uat_rounds:
-                        termination = "uat_pass" if r["passed"] else "uat_rounds_exhausted"
-                        self.reply(n, None)
-                        break
-                    uat_feedback_rounds += 1
-                    # back to Code Generation: Code Generation and Build and Test need approval again
-                    self.state.approved = [g for g in self.state.approved if g not in ("G8", "G9")]
-                    self.state.review_rounds.pop("G8", None)
-                    self.state.review_rounds.pop("G9", None)
-                    self.reply(n, r["feedback"])
-                    continue
-                if d.verdict == "QUESTION":
-                    out = self.handle_question(d, msg)
-                elif d.verdict == "APPROVAL":
-                    out = self.handle_approval(d, msg)
-                else:  # VIOLATION / CONTINUE
-                    out = d.reply or router.MSG["unknown"]
-                    if d.verdict == "CONTINUE" and self.state.unknown_streak > self.h.max_unknown_streak:
-                        self.event(kind="unknown_streak_limit")
                 self.event(kind="reply", turn=n, message=out)
                 self.reply(n, out)
         except Exception as e:  # noqa: BLE001 - logged; the verifier still grades the repository
@@ -592,6 +583,11 @@ class Orchestrator:
             self.snapshot(10_000)
             (self.log_dir / "final.patch").write_text(self.code_patch(), encoding="utf-8")
             if self.workflow:
+                try:
+                    docs = self.doc_files()
+                    self.tracker.end_compliance({st: compliance.stage_items(st, self.read_text, docs, self.tracker) for st in workflow.APPROVAL_STAGES})
+                except Exception as e:  # noqa: BLE001 - the summary is still written
+                    self.event(kind="end_compliance_error", error=f"{type(e).__name__}: {e}")
                 tar_b64 = self.sh(f"cd {shlex.quote(self.workdir)} && if [ -d aidlc-docs ]; then tar czf - aidlc-docs | base64 -w0; fi", timeout=300)
                 if tar_b64.strip():
                     (self.log_dir / "aidlc-docs.tar.gz").write_bytes(base64.b64decode(tar_b64.strip()))
@@ -624,14 +620,9 @@ class Orchestrator:
                 "termination": termination,
                 "agent_seconds": round(self.agent_seconds, 1),
                 "wall_seconds": round(time.time() - t0, 1),
-                "approved": self.state.approved,
-                "approved_ever": getattr(self, "approved_ever", []),
-                "premature_finishes": self.state.premature_finishes,
-                "review_rounds": self.state.review_rounds,
-                "code_changed_before_g7": self.state.code_changed_before_g7,
-                "audit_overwrites": getattr(self, "audit_overwrites", 0),
-                "skipped_gates": sorted(set(self.state.skipped_gates)),
+                "audit_overwrites": self.audit_overwrites,
                 "uat_rounds": self.uat_rounds,
+                "workflow": self.tracker.summary() if self.workflow else None,
                 "simulator_usage": self.sim.usage if self.sim else None,
             }
         )

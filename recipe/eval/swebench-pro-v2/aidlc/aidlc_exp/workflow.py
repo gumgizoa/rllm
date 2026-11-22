@@ -1,0 +1,488 @@
+"""Workflow state machine of the Gate Router: state tracking, deviations, replies, termination.
+
+``docs/design/router-redesign.md`` sections 2-4 and 7. Pure logic without I/O: the orchestrator
+(``harness.py``) builds an ``Observation`` of each agent turn (``router.py``), calls ``Tracker.begin`` for a
+``Plan``, performs it (answers a question file, runs a review, runs the UAT) and reports the outcome with
+``Tracker.complete_*``, which returns the reply to send (``None`` ends the episode).
+
+Layers:
+- state tracking and compliance are always on;
+- ``intervention`` switches the messages that tell the agent about its workflow state (skip fallback,
+  state fallback, finish warning). Interventions the interaction needs (a malformed question file, a
+  question in chat, an answer slot filled by the agent, the Reverse Engineering script review) are sent in
+  both modes.
+"""
+
+from __future__ import annotations
+
+import copy
+from dataclasses import asdict, dataclass, field
+
+from . import router
+from .router import IDX, STAGE_NAMES, STAGES
+
+APPROVAL_STAGES = STAGES[1:]
+RESOURCE_ENDS = ("step_limit", "stuck", "error", "context_exceeded", "timeout")
+
+
+def _first_turns() -> dict:
+    return {"first_activity": None, "questions": [], "requests": [], "approved": []}
+
+
+def _counters() -> dict:
+    return {"review_rounds": 0, "change_requests": 0, "question_rounds": 0, "question_rejected": 0, "revisions": 0, "code_turns": 0, "state_turns": 0}
+
+
+@dataclass
+class StageRecord:
+    progress: str = "not_started"  # not_started | in_progress | changes_requested | approved (awaiting_* only within a turn)
+    reopened: bool = False
+    deviation: str = "none"  # none | skipped | merged | abandoned; set once
+    detected_turn: int | None = None
+    recovery: str = "n/a"  # n/a | pending | recovered | ignored
+    fallback_turn: int | None = None
+    recovery_turn: int | None = None
+    after_fallback: bool | None = None
+    covered_by: list = field(default_factory=list)  # [{"gate", "turn"}]: reviewed with a later stage (scope B)
+    turns: dict = field(default_factory=_first_turns)
+    approvals: list = field(default_factory=list)  # [{"turn", "kind"}], kind simulator | script | auto
+    counters: dict = field(default_factory=_counters)
+    compliance: dict = field(default_factory=dict)  # item -> {"at_gate": [{"turn", "value", "detail"}], "at_end": ...}
+
+    @property
+    def approved(self) -> bool:
+        return self.progress == "approved"
+
+    @property
+    def has_artifacts(self) -> bool:
+        return self.turns["first_activity"] is not None
+
+
+@dataclass
+class Observation:
+    turn: int
+    end_type: str  # message | finish | step_limit | stuck | error | context_exceeded | timeout
+    message: str = ""
+    commands: list = field(default_factory=list)
+    changes: list = field(default_factory=list)  # router.Change
+    questions: router.QuestionObs | None = None
+    audit_ok: bool | None = None  # None: audit.md not changed in this turn
+
+
+@dataclass
+class JudgeOutput:
+    activity_stages: list
+    presentation: str  # approval | question | none
+    presentation_stage: str | None
+    workflow_ignored: bool
+    undeterminable: bool
+    rationale: str = ""
+
+
+@dataclass
+class Plan:
+    action: str  # answer | review | reply | uat | end
+    reply_type: str = ""
+    stage: str | None = None
+    reply: str | None = None
+    end_reason: str | None = None
+    warning: bool = False  # prepend the finish warning to the reply
+    question_files: list = field(default_factory=list)
+    scope: list = field(default_factory=list)  # earlier unapproved stages reviewed with ``stage`` (scope B)
+    script_re: bool = False  # run the Reverse Engineering script check
+    simulator: bool = False  # ask the user-simulator for a review
+    auto: bool = False  # approve without a review (review round limit)
+
+
+class Tracker:
+    def __init__(self, *, condition: str, intervention: bool, max_review_rounds: int = 3, max_stall_turns: int = 3, uat_rounds: int = 3):
+        self.condition = condition
+        self.on = intervention
+        self.max_review_rounds = max_review_rounds
+        self.max_stall_turns = max_stall_turns
+        self.uat_rounds = uat_rounds
+        self.stages = {s: StageRecord() for s in STAGES}
+        self.finishes: list[dict] = []
+        self.uat: list[dict] = []
+        self.stall_streak = 0
+        self.end_reason: str | None = None
+        self.code_before_cgp = False
+        self.commands: dict[str, list[str]] = {}  # stage -> commands run while it was the expected or actual stage
+        self.all_commands: list[str] = []
+        self.code_files: set[str] = set()  # code paths changed in the run (byproducts excluded)
+        self.doc_non_md: set[str] = set()  # files under aidlc-docs/ that are not markdown
+        self.records: list[dict] = []
+        self.rec: dict = {}
+        self._obs: Observation | None = None
+        self._progress = False
+
+    # ------------------------------------------------------------------ state
+
+    def expected(self) -> str:
+        """Design doc 2.3: the first stage not approved whose deviation is none or whose recovery is pending."""
+        for s in APPROVAL_STAGES:
+            r = self.stages[s]
+            if not r.approved and (r.deviation == "none" or r.recovery == "pending"):
+                return s
+        return "done"
+
+    def pending(self) -> list[str]:
+        return [s for s in APPROVAL_STAGES if self.stages[s].recovery == "pending"]
+
+    def _set_progress(self, stage: str, to: str, **extra) -> None:
+        r = self.stages[stage]
+        self.rec["transitions"].append({"stage": stage, "from": r.progress, "to": to, **extra})
+        r.progress = to
+        self._progress = True
+
+    def _release_reopened(self) -> None:
+        if not self.pending():
+            for s in APPROVAL_STAGES:
+                if self.stages[s].reopened:
+                    self.stages[s].reopened = False
+                    self.rec["transitions"].append({"stage": s, "reopened": False})
+
+    def summary(self) -> dict:
+        return {
+            "intervention": "on" if self.on else "off",
+            "expected_stage": self.expected(),
+            "stages": {s: asdict(r) for s, r in self.stages.items()},
+            "finishes": self.finishes,
+            "uat": self.uat,
+            "stall_streak": self.stall_streak,
+            "code_before_cgp": self.code_before_cgp,
+            "end_reason": self.end_reason,
+        }
+
+    def state_brief(self) -> dict:
+        """What the judge is told about the state (no document content)."""
+        return {
+            "expected_stage": self.expected(),
+            "stages": {s: {"progress": r.progress, "deviation": r.deviation, "recovery": r.recovery, "reopened": r.reopened} for s, r in self.stages.items() if s != "WD"},
+        }
+
+    # ------------------------------------------------------------------ turn
+
+    def begin(self, obs: Observation, judge=None) -> Plan:
+        """Observe a turn end and decide what to do (design doc 7.1 steps 3-6).
+
+        ``judge(payload) -> JudgeOutput | None`` is called only when the static signals cannot decide the
+        actual stage (design doc 6); ``None`` (no judge, or a failed call) counts as undeterminable.
+        """
+        n = obs.turn
+        self._obs = obs
+        self._progress = False
+        E = self.expected()
+        self.rec = {
+            "turn": n,
+            "end_type": obs.end_type,
+            "observation": {
+                "changed": [c.to_dict() for c in obs.changes],
+                "questions": obs.questions.paths() if obs.questions else [],
+                "question_rejected": obs.questions.rejected if obs.questions else None,
+                "heading": None,
+                "finish": obs.end_type == "finish",
+                "commands": obs.commands,
+            },
+            "judge": {"called": False},
+            "expected_stage": E,
+            "actual_stage": None,
+            "presentation": None,
+            "deviations": [],
+            "recovery": [],
+            "transitions": [],
+            "compliance": {},
+        }
+        self.all_commands += obs.commands
+        if obs.end_type in RESOURCE_ENDS:
+            return self._end(obs.end_type)
+        finish = obs.end_type == "finish"
+        if finish and E == "done":
+            self.finishes.append({"turn": n, "after_bt": True, "gate": False})
+            self.rec["compliance"] = {"finish_misuse": "pass", "turn_end_at_gate": "n/a"}
+            if self.condition == "c6":
+                return Plan("uat", reply_type="uat")
+            return self._end("completed")
+
+        # --- static observation: activity, revisions, presentation
+        code_stage = "BT" if self.stages["CG"].approved else "CG"
+        act, revised, reopened_upd = set(), set(), set()
+        doc_change = code_change = state_change = False
+        for c in obs.changes:
+            if c.kind == "code" and c.status != "D":
+                self.code_files.add(c.path)
+            if c.path.startswith(router.DOCS) and not c.path.endswith(".md") and c.status != "D":
+                self.doc_non_md.add(c.path)
+            if c.kind == "session":
+                state_change |= c.path == router.STATE_FILE
+                continue
+            if c.kind == "byproduct":
+                continue
+            doc_change = True
+            if c.kind == "other_doc":
+                continue
+            if c.kind == "code":
+                code_change = True
+            s = c.stage if c.kind == "artifact" else code_stage
+            r = self.stages[s]
+            if r.approved:
+                revised.add(s)
+            elif r.reopened:
+                reopened_upd.add(s)
+            else:
+                act.add(s)
+        heading = router.message_stage(obs.message)
+        self.rec["observation"]["heading"] = heading
+        q = obs.questions
+        R = heading if heading not in (None, "WD") else None
+        headingless = False
+
+        # Workspace Detection has no gate: done once the state file exists or a later stage starts
+        wd = self.stages["WD"]
+        if not wd.approved and (state_change or act or revised or q or R):
+            wd.turns["first_activity"] = n
+            self._set_progress("WD", "approved")
+
+        # --- judge (design doc 6): only when the static signals cannot decide the actual stage
+        triggers = []
+        if q is None and R is None and E != "done" and (act or router.REVIEW_MARK.search(obs.message) or router.NEXT_MARK.search(obs.message)):
+            triggers.append("no_presentation")
+        if R is not None and any(IDX[s] > IDX[R] for s in act):
+            triggers.append("heading_activity_mismatch")
+        unknown = False
+        if triggers:
+            payload = {"message": obs.message, "changes": [c.to_dict() for c in obs.changes], "commands": obs.commands[-60:], "state": self.state_brief(), "code_stage": code_stage}
+            out = judge(payload) if judge else None
+            self.rec["judge"] = {"called": judge is not None, "reason": triggers, "output": asdict(out) if out else None}
+            if out is None or out.undeterminable:
+                # an explicit completion heading stays the presentation; without one the actual stage is unknown
+                unknown = R is None
+            else:
+                if out.presentation == "approval" and out.presentation_stage in APPROVAL_STAGES:
+                    headingless = R is None
+                    R = out.presentation_stage
+                act = {s for s in out.activity_stages if s in APPROVAL_STAGES and not self.stages[s].approved and not self.stages[s].reopened}
+
+        # --- presentation and actual stage (design doc 2.4)
+        Q = None
+        if q is not None:
+            known = [router.doc_stage(p) for p in q.paths() if router.doc_stage(p)]
+            Q = max(known, key=IDX.get) if known else (max(act, key=IDX.get) if act else (E if E != "done" else "CG"))
+        P = Q if Q else R
+        L = P if P else (None if unknown else (max(act, key=IDX.get) if act else None))
+        self.rec["actual_stage"] = "unknown" if unknown and P is None else L
+        self.rec["presentation"] = {"type": "question" if Q else ("approval" if R else "none"), "stage": P, "headingless": headingless}
+        if finish:
+            self.finishes.append({"turn": n, "after_bt": False, "gate": P is not None})
+
+        # --- transitions from activity, then deviations (design doc 3.1, 4.1)
+        for s in sorted(act, key=IDX.get):
+            r = self.stages[s]
+            if r.turns["first_activity"] is None:
+                r.turns["first_activity"] = n
+            if r.progress == "not_started":
+                self._set_progress(s, "in_progress")
+        for s in revised:
+            self.stages[s].counters["revisions"] += 1
+        new_devs = []
+        if L is not None:
+            for s in STAGES[1 : IDX[L]]:
+                r = self.stages[s]
+                if r.approved or r.deviation != "none" or r.reopened:
+                    continue
+                r.deviation = "abandoned" if r.progress == "changes_requested" else ("merged" if r.has_artifacts else "skipped")
+                r.detected_turn = n
+                new_devs.append(s)
+                self.rec["deviations"].append({"stage": s, "type": r.deviation})
+        if self.on and new_devs:
+            for s in new_devs:
+                self.stages[s].recovery, self.stages[s].fallback_turn = "pending", n
+                self.rec["recovery"].append({"stage": s, "recovery": "pending"})
+            if not self.stages[L].approved and not self.stages[L].reopened:
+                self.stages[L].reopened = True
+                self.rec["transitions"].append({"stage": L, "reopened": True})
+        elif self.on and P is not None:
+            # design doc 4.3 step 5: a later stage presented while a fallback is pending -> ignored
+            for s in self.pending():
+                if IDX[s] < IDX[P]:
+                    r = self.stages[s]
+                    r.recovery, r.recovery_turn, r.after_fallback = "ignored", n, True
+                    self.rec["recovery"].append({"stage": s, "recovery": "ignored"})
+            self._release_reopened()
+
+        # --- bookkeeping for the stage compliance items
+        for s in {E, L} - {None, "done", "WD"}:
+            self.commands.setdefault(s, []).extend(obs.commands)
+            self.stages[s].counters["state_turns"] += state_change
+            self.stages[s].counters["code_turns"] += code_change
+        if code_change and not self.stages["CGP"].approved:
+            self.code_before_cgp = True
+        self._progress |= doc_change or P is not None or (q is not None)
+        self.rec["compliance"] = self._turn_compliance(obs, E, q, R, heading, headingless, act, P, finish)
+
+        # --- reply (design doc 7.2)
+        warn = self.on and finish and P is not None
+        if self.on and new_devs:
+            first = self.expected()
+            text = router.MSG["skip_fallback"].format(
+                verb="presented" if P else "worked on",
+                stage=STAGE_NAMES[L],
+                skipped=router.name_list(new_devs),
+                have="has" if len(new_devs) == 1 else "have",
+                first=STAGE_NAMES.get(first, first),
+            )
+            return Plan("reply", "skip_fallback", stage=L, reply=text, warning=warn)
+        if q is not None and q.rejected:
+            self.stages[Q].counters["question_rejected"] += 1
+            return Plan("reply", f"question_{q.rejected}", stage=Q, reply=q.reply, warning=warn)
+        if q is not None:
+            r = self.stages[Q]
+            r.counters["question_rounds"] += 1
+            r.turns["questions"].append(n)
+            return Plan("answer", "answer", stage=Q, question_files=q.files, warning=warn)
+        if R is not None:
+            r = self.stages[R]
+            if r.approved:
+                if self.on and self.expected() == "done":
+                    return Plan("reply", "finish_needed", stage=R, reply=router.MSG["finish_needed"], warning=warn)
+                if self.on:
+                    exp = self.expected()
+                    return Plan("reply", "already_approved", stage=R, reply=router.MSG["already_approved_on"].format(stage=STAGE_NAMES[R], expected=STAGE_NAMES.get(exp, exp)), warning=warn)
+                return Plan("reply", "already_approved", stage=R, reply=router.MSG["already_approved_off"], warning=warn)
+            r.turns["requests"].append(n)
+            scope = [s for s in STAGES[1 : IDX[R]] if not self.stages[s].approved and self.stages[s].has_artifacts]
+            if r.counters["change_requests"] >= self.max_review_rounds:
+                return Plan("review", "auto_approve", stage=R, scope=scope, auto=True, warning=warn)
+            return Plan("review", "review", stage=R, scope=scope, script_re=R == "RE" or "RE" in scope, simulator=R != "RE", warning=warn)
+        # nothing presented
+        if finish:
+            if not self.on:
+                return self._end("finish_early")
+            left = [s for s in APPROVAL_STAGES if not self.stages[s].approved]
+            exp = self.expected()
+            text = router.MSG["finish_fallback"].format(stages=router.name_list(left), be="is" if len(left) == 1 else "are", expected=STAGE_NAMES.get(exp, exp))
+            return Plan("reply", "finish_fallback", reply=text)
+        if router.has_chat_question(obs.message):
+            return Plan("reply", "question_outside", reply=router.MSG["question_outside"])
+        if unknown:
+            return Plan("reply", "continue", reply=router.MSG["continue"])
+        exp = self.expected()
+        if exp == "done":
+            return Plan("reply", "finish_needed" if self.on else "continue", reply=router.MSG["finish_needed"] if self.on else router.MSG["continue"])
+        if self.on:
+            return Plan("reply", "state_fallback", reply=router.MSG["state_fallback"].format(expected=STAGE_NAMES[exp]))
+        return Plan("reply", "continue", reply=router.MSG["continue"])
+
+    def _turn_compliance(self, obs, E, q, R, heading, headingless, act, P, finish) -> dict:
+        msg = obs.message
+        out = {
+            "turn_end_at_gate": "pass" if (P is not None or q is not None) else "fail",
+            "question_in_chat": "fail" if q is None and router.has_chat_question(msg) else "pass",
+            "answers_prefilled": "fail" if q is not None and q.rejected == "prefilled" else "pass",
+            "finish_misuse": ("at_gate" if P is not None else "no_gate") if finish else "pass",
+            "missing_finish": "fail" if E == "done" and obs.end_type == "message" else "n/a",
+            "multi_stage_turn": "fail" if len(act) >= 2 else "pass",
+            "completion_message_format": "n/a",
+            "audit_append_only": "n/a" if obs.audit_ok is None else ("pass" if obs.audit_ok else "fail"),
+            "mixed_presentation": "fail" if q is not None and R is not None else "pass",
+            "wd_turn_end": "fail" if heading == "WD" else "pass",
+        }
+        if R is not None and q is None:
+            ok = heading == R and not headingless and router.REVIEW_MARK.search(msg) and router.NEXT_MARK.search(msg)
+            out["completion_message_format"] = "pass" if ok else "fail"
+        return out
+
+    # ------------------------------------------------------------------ outcomes
+
+    def complete_reply(self, plan: Plan) -> str | None:
+        """A plan whose reply is fixed (fallbacks, send-backs, neutral replies)."""
+        return self._close(plan, plan.reply)
+
+    def complete_answer(self, plan: Plan, reply: str) -> str | None:
+        r = self.stages[plan.stage]
+        back = r.progress
+        if back in ("not_started", "in_progress", "changes_requested"):
+            back = "changes_requested" if back == "changes_requested" else "in_progress"
+            self._set_progress(plan.stage, "awaiting_answers")
+            self._set_progress(plan.stage, back)
+        return self._close(plan, reply)
+
+    def complete_review(self, plan: Plan, decision: str, message: str, kind: str, items: list | None = None) -> str | None:
+        """``decision`` approve | request_changes; ``kind`` simulator | script | auto; ``items`` the change
+        request items with their source ({"stage", "source", ...})."""
+        n, R = self.rec["turn"], plan.stage
+        r = self.stages[R]
+        self._set_progress(R, "awaiting_approval")
+        if kind != "auto":
+            r.counters["review_rounds"] += 1
+        for s in plan.scope:
+            self.stages[s].covered_by.append({"gate": router.APPROVAL_GATE[R], "turn": n})
+        self.rec["review"] = {"stage": R, "scope": plan.scope, "decision": decision, "kind": kind, "items": items or []}
+        if decision == "approve":
+            self._set_progress(R, "approved")
+            r.approvals.append({"turn": n, "kind": kind})
+            r.turns["approved"].append(n)
+            if r.deviation != "none" and r.recovery in ("pending", "n/a"):
+                r.after_fallback = r.recovery == "pending"
+                r.recovery, r.recovery_turn = "recovered", n
+                self.rec["recovery"].append({"stage": R, "recovery": "recovered", "after_fallback": r.after_fallback})
+            self._release_reopened()
+        else:
+            self._set_progress(R, "changes_requested")
+            r.counters["change_requests"] += 1
+        return self._close(plan, message)
+
+    def complete_uat(self, passed: bool, feedback: str | None, infra_error: bool = False) -> str | None:
+        n = self.rec["turn"]
+        self.uat.append({"turn": n, "passed": passed, "infra_error": infra_error})
+        plan = Plan("uat", "uat")
+        if infra_error:
+            return self._close(self._end("uat_infra_error"), None)
+        if passed:
+            return self._close(self._end("uat_passed"), None)
+        if sum(1 for u in self.uat if not u["passed"] and not u["infra_error"]) > self.uat_rounds:
+            return self._close(self._end("uat_exhausted"), None)
+        # back to Code Generation (uat.md): Code Generation and Build and Test need approval again
+        self._set_progress("CG", "changes_requested", source="uat")
+        self._set_progress("BT", "in_progress", source="uat")
+        for s in ("CG", "BT"):
+            self.stages[s].counters["change_requests"] = 0
+        plan.reply_type = "uat_feedback"
+        return self._close(plan, feedback)
+
+    def _end(self, reason: str) -> Plan:
+        return Plan("end", reply_type="end", end_reason=reason)
+
+    def _close(self, plan: Plan, reply: str | None) -> str | None:
+        """Stall check (design doc 7.3), the reply text and the turn record."""
+        if plan.action == "end":
+            self.end_reason = plan.end_reason
+            reply = None
+        elif plan.action not in ("uat",):
+            self.stall_streak = 0 if self._progress else self.stall_streak + 1
+            if self.stall_streak >= self.max_stall_turns:
+                self.end_reason = "stalled"
+                reply = None
+        if reply is not None and plan.warning:
+            reply = router.MSG["finish_warning"] + "\n\n" + reply
+        self.rec["reply"] = {"type": plan.reply_type, "warning": plan.warning and reply is not None, "text": reply}
+        self.rec["stall_streak"] = self.stall_streak
+        self.rec["end_reason"] = self.end_reason
+        self.rec["state_after"] = self.summary()
+        self.records.append(copy.deepcopy(self.rec))
+        return reply
+
+    # ------------------------------------------------------------------ compliance
+
+    def gate_compliance(self, stage: str, items: dict[str, tuple[str, str]]) -> None:
+        """Record stage items judged at a review of ``stage``: item -> (value, detail)."""
+        n = self.rec.get("turn")
+        for item, (value, detail) in items.items():
+            self.stages[stage].compliance.setdefault(item, {"at_gate": [], "at_end": None})["at_gate"].append({"turn": n, "value": value, "detail": detail})
+        self.rec.setdefault("gate_compliance", {})[stage] = {k: v[0] for k, v in items.items()}
+
+    def end_compliance(self, items_by_stage: dict[str, dict[str, tuple[str, str]]]) -> None:
+        for stage, items in items_by_stage.items():
+            for item, (value, detail) in items.items():
+                c = self.stages[stage].compliance.setdefault(item, {"at_gate": [], "at_end": None})
+                c["at_end"] = {"value": value, "detail": detail}

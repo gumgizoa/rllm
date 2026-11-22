@@ -11,7 +11,9 @@ Metrics:
   resolve@0 / resolve@k   official verdict of the final repository (rLLM verifier); for C6 the UAT
                           rounds give resolve@0 (= C5 on the same trajectory) ... resolve@k
   information recovery    share of hidden atoms that reached the agent, by stage label and path
-  compliance              rule-checkable items of section 10, equal weights (proposal), per item rates
+  compliance              rule-checkable items, equal weights, per item rates; rollouts of the redesigned
+                          Gate Router (summary "workflow") use its per-turn and per-stage records
+  workflow state          deviations and recoveries after intervention (redesigned Gate Router)
   cost                    agent steps and time, simulator calls, tokens and time, UAT rounds
   termination             how each rollout ended
   McNemar                 exact two-sided test on paired task outcomes between conditions
@@ -107,6 +109,51 @@ def compliance(roll: Path, summary: dict, events: list[dict]) -> dict[str, float
     return items
 
 
+TURN_ITEMS = (
+    "turn_end_at_gate", "question_in_chat", "answers_prefilled", "finish_misuse", "missing_finish", "multi_stage_turn",
+    "completion_message_format", "audit_append_only", "mixed_presentation", "wd_turn_end",
+)  # fmt: skip
+WORKFLOW_STAGES = ("RE", "RA", "WP", "AD", "FD", "CGP", "CG", "BT")
+
+
+def workflow_compliance(roll: Path, wf: dict) -> dict[str, float]:
+    """Compliance of a rollout of the redesigned Gate Router (docs/design/router-redesign.md section 5).
+
+    Per-turn items: share of the run's turns where the item did not fail (``n/a`` turns excluded). Stage
+    items: share of the stages' ``at_end`` judgements that pass. ``stages_approved``: stages approved by a
+    review or the script (automatic approvals after the round limit do not count).
+    """
+    records = [json.loads(p.read_text()) for p in sorted((roll / "records").glob("turn-*.json"))]
+    items: dict[str, float] = {}
+    for it in TURN_ITEMS:
+        vals = [r["compliance"].get(it) for r in records if r.get("compliance", {}).get(it) not in (None, "n/a")]
+        if vals:
+            items[it] = sum(v == "pass" for v in vals) / len(vals)
+    stages = wf["stages"]
+    items["stages_approved"] = sum(any(a["kind"] in ("simulator", "script") for a in stages[s]["approvals"]) for s in WORKFLOW_STAGES) / len(WORKFLOW_STAGES)
+    items["no_deviation"] = sum(stages[s]["deviation"] == "none" for s in WORKFLOW_STAGES) / len(WORKFLOW_STAGES)
+    end = [c["at_end"]["value"] for s in WORKFLOW_STAGES for c in stages[s]["compliance"].values() if c.get("at_end") and c["at_end"]["value"] != "n/a"]
+    if end:
+        items["stage_items_at_end"] = sum(v == "pass" for v in end) / len(end)
+    return items
+
+
+def workflow_state(wf: dict) -> dict:
+    """Deviations and recoveries of one rollout (training-signal view of the intervention)."""
+    stages = wf["stages"]
+    dev = Counter(stages[s]["deviation"] for s in WORKFLOW_STAGES if stages[s]["deviation"] != "none")
+    rec = Counter((stages[s]["recovery"], stages[s]["after_fallback"]) for s in WORKFLOW_STAGES if stages[s]["deviation"] != "none")
+    return {
+        "deviations": dict(dev),
+        "recovered_after_fallback": rec[("recovered", True)],
+        "ignored_after_fallback": rec[("ignored", True)],
+        "pending_at_end": rec[("pending", None)],
+        "recovered_without_fallback": rec[("recovered", False)],
+        "finish_no_gate": sum(1 for f in wf["finishes"] if not f["after_bt"] and not f["gate"]),
+        "finish_at_gate": sum(1 for f in wf["finishes"] if not f["after_bt"] and f["gate"]),
+    }
+
+
 def _gate_of_reply(events: list[dict], reply: dict) -> str | None:
     route = next((e for e in events if e.get("kind") == "route" and e.get("turn") == reply.get("turn")), None)
     return route.get("gate") if route else None
@@ -158,7 +205,11 @@ def load_condition(cond_dir: Path) -> list[dict]:
             "n_questions": sum(1 for r in ledger if r.get("disclosure_path") == "question"),
             "response_types": Counter(r.get("response_type") for r in ledger),
         }
-        if s["condition"] != "c1":
+        if s.get("workflow"):
+            row["compliance_items"] = workflow_compliance(roll, s["workflow"])
+            row["compliance"] = st.mean(row["compliance_items"].values())
+            row["workflow"] = workflow_state(s["workflow"])
+        elif s["condition"] != "c1":
             row["compliance_items"] = compliance(roll, s, events)
             row["compliance"] = st.mean(row["compliance_items"].values())
         if s["condition"] == "c6":
@@ -210,8 +261,24 @@ def report(name: str) -> str:
     if items:
         out += ["| item | " + " | ".join(wf) + " |", "| --- |" + " --- |" * len(wf)]
         for it in items:
-            out.append(f"| {it} | " + " | ".join(pct(st.mean(r["compliance_items"][it] for r in conds[c] if "compliance_items" in r)) if conds[c] else "-" for c in wf) + " |")
+            cells = []
+            for c in wf:
+                vals = [r["compliance_items"][it] for r in conds[c] if it in r.get("compliance_items", {})]
+                cells.append(pct(st.mean(vals)) if vals else "-")
+            out.append(f"| {it} | " + " | ".join(cells) + " |")
         out.append("| **compliance score** | " + " | ".join(pct(st.mean(r["compliance"] for r in conds[c] if "compliance" in r)) if conds[c] else "-" for c in wf) + " |")
+
+    wf_conds = [c for c in conds if any(r.get("workflow") for r in conds[c])]
+    if wf_conds:
+        out += ["", "## Workflow state (deviations, recovery after intervention)", ""]
+        keys = ["recovered_after_fallback", "ignored_after_fallback", "pending_at_end", "recovered_without_fallback", "finish_no_gate", "finish_at_gate"]
+        out += ["| condition | runs with a deviation | deviations | " + " | ".join(keys) + " |", "| --- | --- | --- |" + " --- |" * len(keys)]
+        for c in wf_conds:
+            ws = [r["workflow"] for r in conds[c] if r.get("workflow")]
+            dev = Counter()
+            for w in ws:
+                dev.update(w["deviations"])
+            out.append(f"| {c} | {sum(bool(w['deviations']) for w in ws)}/{len(ws)} | {dict(dev)} | " + " | ".join(str(sum(w[k] for w in ws)) for k in keys) + " |")
 
     out += ["", "## Information recovery (hidden atoms that reached the agent)", ""]
     for c, rows in conds.items():

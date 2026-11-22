@@ -12,7 +12,7 @@
 | `aidlc-swe-rules/` | AI-DLC SWE 규칙(v1.0.1을 수정). 변경 목록: `aidlc-swe-rules/CHANGES-FROM-V1.md` |
 | `aidlc_exp/harness.py` | rLLM harness. `openhands-sdk` harness를 상속하고 `run()`만 바꾼다(orchestrator). 조건 c1, c2, c6, probe(atoms-v3용, 읽기 전용 한 턴). c2/c6의 atom은 `atoms_dir`(기본 `out/atoms-v3`, `out/atoms` = atoms-v2) |
 | `aidlc_exp/runner.py` | sandbox 안에서 대화를 턴 단위로 돌리는 runner. 턴이 끝날 때마다 host의 답을 기다린다 |
-| `aidlc_exp/router.py` | Gate Router(설계 7장 규칙 1~7) |
+| `aidlc_exp/router.py`, `workflow.py`, `compliance.py`, `judge.py` | Gate Router(2026-11-22부터 `docs/design/router-redesign.md`): 턴의 정적 관찰, stage 상태 기계(기대·실제 stage, 이탈, 개입), stage별 준수 항목, stage judge. 그 전에는 설계 7장 규칙 1~7(`router.py` 하나) |
 | `aidlc_exp/qfile.py` | question file 파싱, 형식 검사, 답 쓰기 |
 | `aidlc_exp/simulator.py`, `prompts/usersim_system_prompt.md` | user-simulator(설계 8장) |
 | `aidlc_exp/uat.py` | UAT runner(설계 9장), 피드백 L0~L3 |
@@ -57,7 +57,7 @@ python3 context_breakdown.py final
 uv run --script atom_audit.py final --all
 ```
 
-- rollout마다 로그가 `out/runs/<run>/<label>/<instance_id>/attempt<k>-<시각>/`에 남는다: `events.jsonl`(턴, 라우팅, 답), `ledger.jsonl`(disclosure ledger), `simulator.jsonl`과 `simulator_transcript.json`, `aidlc-docs.tar.gz`, `final.patch`, `uat/`, `summary.json`.
+- rollout마다 로그가 `out/runs/<run>/<label>/<instance_id>/attempt<k>-<시각>/`에 남는다: `events.jsonl`(턴, 라우팅, 답), `records/turn-<n>.json`(2026-11-22부터: 턴마다 관찰, 기대·실제 stage, 이탈, 전이, 준수 항목, 답, 전체 상태), `ledger.jsonl`(disclosure ledger), `simulator.jsonl`과 `simulator_transcript.json`, `aidlc-docs.tar.gz`, `final.patch`, `uat/`, `summary.json`.
 - `python3 -m aidlc_exp.show <dir>`(작업 디렉터리 `aidlc/`)로 이벤트를 읽는다.
 
 ## 3. 동작
@@ -66,7 +66,7 @@ uv run --script atom_audit.py final --all
 
 1. harness가 sandbox에 규칙(`/opt/aidlc-swe/`), runner, 지시문을 올리고, 저장소 밖(`/opt/aidlc-orch/shadow.git`)에 shadow git을 만든다. 턴마다 이 git으로 workspace를 snapshot하고 diff를 낸다. `--hide-git-history`가 만든 `/app/.git`은 건드리지 않는다.
 2. runner가 첫 user message(지시문)를 보내고 agent 턴을 돌린다. 턴이 끝나면(도구 호출 없는 답, FinishTool, step 상한, stuck, error) `turn-<n>.json`을 쓰고 답을 기다린다.
-3. host의 Gate Router가 턴 끝을 분류하고 답을 만든다.
+3. host의 Gate Router가 턴 끝을 분류하고 답을 만든다. 2026-11-22부터는 `docs/design/router-redesign.md`의 상태 기계다: 정적 관찰(바뀐 파일의 stage, 질문 파일, 완료 heading, finish)로 실제 stage를 정하고, 정적 신호가 기대 stage와 어긋날 때만 judge(Sonnet, 관찰만)를 부른다. 기대 stage보다 앞의 미승인 stage는 이탈(skipped, merged, abandoned)로 기록하고, `intervention: on`이면 skip fallback, state fallback, finish warning을 보낸다. 리뷰는 stage당 3회, gate 없는 finish는 off에서 종료(`finish_early`), 진척 없는 턴 3회면 `stalled`. 아래는 그 전(최종 실행까지)의 규칙이다.
    - QUESTION: question file 형식 검사를 통과하면 simulator가 `answer_question`으로 답한다. 형식은 파일 이름으로 정해지는 세 종류다(질문 파일 `## Question N`, plan `*-plan.md`의 질문 절 안 `### Question N`, follow-up `*-clarification-questions.md`의 Contradiction/Ambiguity 절 안 `### Clarification Question N`; 2026-11-20부터, 그 전에는 `Question N` heading만 level 2-4로 받았다). 답은 host가 파일의 `[Answer]:` 줄에 쓰고, agent에게는 "I've filled in the answers in ..."를 보낸다.
    - APPROVAL: G1(Reverse Engineering)은 스크립트가 `codebase-analysis.md`의 절을 검사한다(2026-11-20부터; 그 전에는 필수 파일 7개의 존재). 나머지는 simulator가 `submit_review`로 검토한다. G8, G9에는 코드 diff가 함께 간다.
    - VIOLATION: 고정 문구로 돌려보낸다(채팅 질문, 형식 오류, agent가 채운 답 칸, 이른 finish 1회).
@@ -89,10 +89,10 @@ uv run --script atom_audit.py final --all
 | 질문 파일 | `*-questions.md` | `aidlc-docs/` 아래 `[Answer]:` 줄이 있는 모든 md | v1의 Application Design, Functional Design은 질문을 plan 파일에 넣는다 |
 | 답 표기 | `[Answer]: C — text` | `[Answer]: C - text` | 문서 규칙(em dash 금지) |
 | G7 완료 메시지 | `# … Complete` 마커 | `# 📝 Code Generation Plan Complete - main`을 규칙에 추가 | v1의 Part 1에는 고정 완료 메시지가 없다 |
-| 검토 반복 상한 | 미정 | gate마다 4회. 넘으면 자동 승인하고 기록 | 무한 반복 방지 |
+| 검토 반복 상한 | 미정 | gate마다 4회. 넘으면 자동 승인하고 기록(2026-11-22부터 stage마다 3회, 자동 승인은 준수 지표의 승인으로 세지 않음) | 무한 반복 방지 |
 | 예산 | 같은 step, 시간 예산(v2 기본 50분) | 모든 조건: 250 step(`recipe/eval/config/openhands-sdk.yaml`과 같음, 구속 조건), agent 시간 4시간(simulator·UAT 시간 제외, 폭주 방지용), condenser 없음(context를 넘기면 그 시점에 끝내고 실패로 채점), sampling은 `recipe/eval/config/qwen3_8-flash-next.yaml`(`reasoning_effort: xhigh`, thinking on, `max_tokens` 없음) | 공유 vLLM 서버의 처리량은 동시 실행 수와 무관하게 약 0.9 step/s로 포화된다. 동시 60개에서 AI-DLC step 하나가 약 75초(가벼운 부하에서는 8~10초)라, 3600초 상한이면 workflow rollout 대부분이 부하 때문에 시간 초과가 된다(첫 본실행을 이 이유로 중단). 그래서 부하와 무관한 step 예산을 구속 조건으로 둔다. condenser는 끈다: 요약이 workflow 규칙과 이전 답을 지워 결과를 흐리게 하므로, 모델 context(서버 설정)를 넘긴 rollout은 그 시점의 패치를 기록만 하고 저장소를 base로 되돌려 실패로 채점한다(`context_exceeded`). 이 서버는 SDK 기본값 `high`를 거부한다(`low/medium/xhigh`); 서버 기본값 `xhigh`로 고정한 공용 설정을 쓴다 |
 | C1 | plain OpenHands | 같은 harness의 `c1` 모드(한 턴, workflow 없음) | runner, 도구, condenser를 조건 간에 같게 둔다 |
-| gate에서의 finish | FinishAction은 규칙 1~2로만 처리(Build & Test 전이면 premature, 두 번째에 종료) | finish 메시지가 gate를 제시하면(완료 메시지, question file, 분류기가 승인 요청으로 판정) 그 gate로 처리하고 `finish_at_gate` 위반으로 기록한다. gate가 없는 finish만 premature로 센다 | smoke test에서 agent가 모든 gate를 FinishTool로 끝냈다(SDK의 FinishTool 설명이 "정보가 필요하면 finish"라고 한다. 설계 6장이 예상한 충돌). 규칙대로면 두 번째 gate에서 코드 없이 끝나, tax가 workflow가 아니라 도구 설명을 재게 된다. 첫 smoke에서는 premature nudge("continue") 뒤 agent가 남은 단계를 gate 없이 한 턴에 몰아서 끝냈다 |
+| gate에서의 finish | FinishAction은 규칙 1~2로만 처리(Build & Test 전이면 premature, 두 번째에 종료) | finish 메시지가 gate를 제시하면(완료 메시지, question file, 분류기가 승인 요청으로 판정) 그 gate로 처리하고 `finish_at_gate` 위반으로 기록한다. gate가 없는 finish만 premature로 센다 | smoke test에서 agent가 모든 gate를 FinishTool로 끝냈다(SDK의 FinishTool 설명이 "정보가 필요하면 finish"라고 한다. 설계 6장이 예상한 충돌). 규칙대로면 두 번째 gate에서 코드 없이 끝나, tax가 workflow가 아니라 도구 설명을 재게 된다. 첫 smoke에서는 premature nudge("continue") 뒤 agent가 남은 단계를 gate 없이 한 턴에 몰아서 끝냈다. 2026-11-22부터(`router-redesign.md`): gate를 제시한 finish는 그 gate로 처리하고 on에서만 warning을 붙인다. gate 없는 finish는 off에서 종료, on에서 fallback(강제 종료 없음, 횟수 기록) |
 
 ## 5. 실행 인프라에서 겪은 문제와 대응
 
