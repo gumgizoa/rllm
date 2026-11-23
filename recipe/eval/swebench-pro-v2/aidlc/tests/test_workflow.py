@@ -351,23 +351,87 @@ def test_stage_compliance_items():
 
     r = Run(False)
     r.advance("BT")
-    summary = (
-        "# Build and Test Summary\n\n## Build\n- **Command**: `go build ./...`\n\n"
-        "## Tests Run\n| Command | Scope | Result |\n| --- | --- | --- |\n| `go test ./internal/...` | own | ok |\n\n"
-        "## Failures and Fixes\n- none\n\n## Final Status\n- ok\n"
-    )
+    summary = "# Build and Test Summary\n\n## Build\n- ok\n\n## Tests Run\n| a | b | c |\n\n## Failures and Fixes\n- none\n\n## Final Status\n- ok\n"
     files = {compliance.BT_SUMMARY: summary}
-    r.t.all_commands += ["go build ./...", "cd /app && go test ./internal/... -run X"]
-    r.t.commands["BT"] = ["go test ./internal/..."]
     items = compliance.stage_items("BT", files.get, list(files), r.t)
-    assert items["bt_sections"][0] == "pass" and items["tests_ran"][0] == "pass" and items["summary_commands_ran"][0] == "pass"
-    r.t.all_commands = ["go build ./..."]
-    assert compliance.stage_items("BT", files.get, list(files), r.t)["summary_commands_ran"] == ("fail", "go test ./internal/...")
+    assert items["bt_sections"][0] == "pass" and "tests_ran" not in items and "summary_commands_ran" not in items
     ad = {compliance.AD_DOC: "# AD\n\n## Components\n\n## Services\n\n## Component Methods\n\n## Component Dependencies\n"}
-    assert compliance.stage_items("AD", ad.get, list(ad), r.t)["ad_sections"] == ("fail", "sections out of order")
+    assert compliance.stage_items("AD", ad.get, list(ad), r.t)["ad_sections"] == (
+        "fail",
+        "Please put the sections of `application-design.md` in this order: Components, Component Methods, Services, Component Dependencies.",
+    )
+
+
+def test_structure_problems():
+    """Missing artifacts and required sections become change requests; the checks follow the stage rules."""
+    from aidlc_exp import compliance
+
+    r = Run(False)
+    r.advance("CGP")
+    # smoke case: the agent announced a plan whose write failed
+    assert compliance.structure_problems("CGP", {}.get, [], r.t) == [f"I can't find the code generation plan. Please write it to `{compliance.CGP_PLAN}`."]
+    # the step items of the rule's template ("- [ ] Step N: ...")
+    for plan in ("# Plan\n\n## Steps\n- [ ] Step 1: parser\n  - detail\n- [x] Step 2: tests\n", "# Plan\n\n- [ ] **Step 1** - parser\n"):
+        files = {compliance.CGP_PLAN: plan}
+        assert compliance.structure_problems("CGP", files.get, list(files), r.t) == [], plan
+    # smoke cases: checkboxes in headings, status words instead of checkboxes
+    for plan in ("# Plan\n\n### Step 1 - [x] Declare the dependency\n", "# Plan\n\n### Step 1 - Parser [DONE]\n", "# Plan\n\n## Step 1\nparser\n"):
+        files = {compliance.CGP_PLAN: plan}
+        assert "has no step items" in compliance.structure_problems("CGP", files.get, list(files), r.t)[0], plan
+    files = {compliance.CGP_PLAN: "# Plan\n\n## Steps\n- [x] Step 1: a\n- [ ] Step 2: b\n  - [ ] not a step\n"}
+    assert compliance.stage_items("CG", files.get, list(files), r.t)["plan_checked"] == ("fail", "1 unchecked")
+    # FD: missing files are named; WP and BT sections are matched loosely
+    fd = {compliance.FD_DIR + "business-rules.md": "x"}
+    assert compliance.structure_problems("FD", fd.get, list(fd), r.t) == [
+        f"I can't find the functional design files `business-logic-model.md` and `domain-entities.md`. Please write them to `{compliance.FD_DIR}`."
+    ]
+    wp = {compliance.WP_PLAN: "# Execution Plan\n\n## 1. Scope\nx\n\n## Stage Depths\nx\n"}
+    assert compliance.structure_problems("WP", wp.get, list(wp), r.t) == ['`execution-plan.md` has no "Stages" section. Please add `## Stages` with the checklist of the workflow stages.']
+    # requirements.md: only its existence (its content is free-form)
+    ra = {compliance.RA_REQUIREMENTS: "# Requirements\n\nanything\n"}
+    assert compliance.structure_problems("RA", ra.get, list(ra), r.t) == []
+    assert compliance.structure_problems("RA", {}.get, [], r.t) == [f"I can't find the requirements document. Please write it to `{compliance.RA_REQUIREMENTS}`."]
+    # CG without any code change, BT without its summary
+    assert compliance.structure("CG", {}.get, [], r.t)["code_changed"]
+    assert compliance.structure_problems("BT", {}.get, [], r.t) == [f"I can't find the build and test summary. Please write it to `{compliance.BT_SUMMARY}`."]
+    # the compliance item is the same check
+    assert compliance.stage_items("FD", fd.get, list(fd), r.t)["fd_files"][0] == "fail"
+
+
+def test_missing_named_docs():
+    docs = ["aidlc-docs/inception/requirements/requirements.md"]
+    msg = "Created `/app/aidlc-docs/construction/main/questions/clarification-question.md`; see aidlc-docs/inception/requirements/requirements.md."
+    assert router.missing_named_docs(msg, docs) == ["aidlc-docs/construction/main/questions/clarification-question.md"]
+    assert router.missing_named_docs("no paths here, aidlc-docs/construction/{unit}/ only", docs) == []
 
 
 def test_build_byproducts_are_not_code():
     cs = router.classify_changes([("A", "dump.rdb"), ("M", "go.work.sum"), ("A", "bin/server"), ("M", "internal/x.go")], {"bin/server"})
     assert [c.kind for c in cs] == ["byproduct", "byproduct", "byproduct", "code"]
     assert router.doc_stage("aidlc-docs/inception/requirements/requirements.backup-20261122T101010Z.md") == "RA"
+
+
+def test_judge_decides_the_presentation():
+    """Smoke cases: the judge decides every turn's presentation; the static heading is only a fallback."""
+    for on in (False, True):
+        r = Run(on)
+        r.advance("CGP")
+        # a variant heading and a failed write (no changed file): still an approval request for CGP
+        msg = "## Code Generation (Part 1 - Planning) Stage Complete\n\nPlan at `aidlc-docs/construction/plans/main-code-generation-plan.md`."
+        p, _ = r.turn(msg=msg, judge=judge_of(["CGP"], "approval", "CGP"))
+        assert p.action == "review" and p.stage == "CGP"
+        assert r.rec()["presentation"]["headingless"] and r.rec()["judge"]["static_heading"] is None
+        assert r.rec()["compliance"]["completion_message_format"] == "fail"
+        # the judge's activity needs a changed file
+        assert r.st("CGP").turns["first_activity"] is None
+        # a standard heading the judge does not take as a request (a summary listing finished stages)
+        r2 = Run(on)
+        r2.advance("CG")
+        p, _ = r2.turn(msg=completion("RE") + "\n\nAll stages so far are done.", judge=judge_of())
+        assert p.action == "reply" and r2.rec()["judge"]["static_heading"] == "RE"
+        # questions in the chat, as the judge sees them
+        p, reply = r2.turn(msg="Should the parser accept tabs, or only spaces", judge=judge_of(presentation="question"))
+        assert p.reply_type == "question_outside" and r2.rec()["compliance"]["question_in_chat"] == "fail"
+        # when the call fails the static heading is used
+        p, _ = r2.turn(changes=[("A", ART["CG"])], msg=completion("CG"), judge=lambda payload: None)
+        assert p.action == "review" and p.stage == "CG"

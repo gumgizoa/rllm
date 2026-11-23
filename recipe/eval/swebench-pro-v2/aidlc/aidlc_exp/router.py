@@ -199,6 +199,7 @@ def find_questions(changed_docs: list[str], message: str, read_text, all_doc_fil
 
 MSG = {
     "question_outside": "Please put your questions in a question file.",
+    "missing_file": "I can't find {paths}, which your message mentions. Please check that the file was written, then let me know.",
     "malformed": "The question file `{path}` does not follow the required question format ({problem}). Please fix the file and let me know.",
     "prefilled": "Please leave the `[Answer]:` lines empty for me to fill in (`{path}`, Question {number}).",
     "answered": "I've filled in the answers in {paths}.",
@@ -230,11 +231,14 @@ MSG = {
 }
 
 
+def join_and(items: list[str]) -> str:
+    if len(items) <= 2:
+        return " and ".join(items)
+    return ", ".join(items[:-1]) + " and " + items[-1]
+
+
 def name_list(stages: list[str]) -> str:
-    names = [STAGE_NAMES[s] for s in stages]
-    if len(names) <= 2:
-        return " and ".join(names)
-    return ", ".join(names[:-1]) + " and " + names[-1]
+    return join_and([STAGE_NAMES[s] for s in stages])
 
 
 # ------------------------------------------------------------------ Reverse Engineering script check
@@ -272,8 +276,8 @@ def _words(heading: str) -> set[str]:
     return {_SYNONYM.get(w, w) for w in words if w not in _STOP}
 
 
-def re_sections(text: str) -> dict[str, str]:
-    """Sections of codebase-analysis.md: expected section name -> body.
+def find_sections(text: str, names) -> dict[str, tuple[int, str]]:
+    """Sections of a document: expected section name -> (heading line index, body).
 
     A heading of level 2-4 matches a section when it holds all the section's significant words (so
     "## 2. Build & Test" or "### Existing Files Inventory" match); the body runs to the next heading of
@@ -291,16 +295,30 @@ def re_sections(text: str) -> dict[str, str]:
         m = None if fence else _HEADING.match(line)
         if m:
             heads.append((i, len(m.group(1)), _words(m.group(2))))
-    out: dict[str, str] = {}
-    for name in RE_SECTIONS:
+    out: dict[str, tuple[int, str]] = {}
+    for name in names:
         want = _words(name)
         matches = [(level, k) for k, (_, level, words) in enumerate(heads) if want <= words]
         if matches:
             level, k = min(matches)
             i = heads[k][0]
             end = next((j for j, lv, _ in heads[k + 1 :] if lv <= level), len(lines))
-            out[name] = "\n".join(lines[i + 1 : end])
+            out[name] = (i, "\n".join(lines[i + 1 : end]))
     return out
+
+
+def re_sections(text: str) -> dict[str, str]:
+    """Sections of codebase-analysis.md: expected section name -> body (see ``find_sections``)."""
+    return {name: body for name, (_, body) in find_sections(text, RE_SECTIONS).items()}
+
+
+DOC_PATH_RE = re.compile(r"(?:/app/)?(aidlc-docs/[\w./-]*\w\.md)\b")
+
+
+def missing_named_docs(message: str, all_doc_files: list[str]) -> list[str]:
+    """``aidlc-docs/`` Markdown paths the message names that do not exist in the workspace."""
+    named = dict.fromkeys(m.group(1) for m in DOC_PATH_RE.finditer(message))
+    return [p for p in named if p not in all_doc_files]
 
 
 def _placeholder(line: str) -> bool:

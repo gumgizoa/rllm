@@ -43,7 +43,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
   - Only steps that apply to this change; one layer may be one step
 - [ ] Number each step sequentially
 - [ ] Include requirement traceability (which requirement each step implements)
-- [ ] Add checkboxes [ ] for each step
+- [ ] Write each step as one list item that starts with an empty checkbox: `- [ ] Step N: ...` (format in Step 4)
 
 ## Step 3: Include Unit Generation Context
 - [ ] For this unit, include:
@@ -54,10 +54,24 @@ This stage generates code for the single unit of work `main` (the whole change) 
   - Service boundaries and responsibilities
 
 ## Step 4: Create Unit Plan Document
-- [ ] Save complete plan as `aidlc-docs/construction/plans/main-code-generation-plan.md`
-- [ ] Include step numbering (Step 1, Step 2, etc.)
-- [ ] Include unit context and dependencies
-- [ ] Include requirement traceability
+- [ ] Save complete plan as `aidlc-docs/construction/plans/main-code-generation-plan.md` in this format:
+
+```markdown
+# Code Generation Plan - main
+
+## Unit Context
+- **Requirements**: [requirement ids this unit implements]
+- **Dependencies and Interfaces**: [components, services and contracts the change relies on]
+
+## Steps
+- [ ] Step 1: [what the step does] - `[exact file path]` ([create/modify]) - [requirement ids]
+  - [details of the step, if needed: indented items without checkboxes]
+- [ ] Step 2: [what the step does] - `[exact file path]` ([create/modify]) - [requirement ids]
+- [ ] Step N: Code Summary - `aidlc-docs/construction/main/code/[name].md` (create)
+```
+
+- [ ] Every step is one `- [ ] Step N:` list item in the Steps section; only steps have checkboxes (no
+  checkbox in a heading, no status words such as "DONE" in place of the checkbox)
 - [ ] Ensure plan is executable step-by-step
 - [ ] Emphasize that this plan is the single source of truth for Code Generation
 
@@ -131,7 +145,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 - [ ] Respect dependencies and interfaces
 
 ## Step 12: Update Progress
-- [ ] Mark the completed step as [x] in the unit code generation plan
+- [ ] Mark the completed step as [x] in the unit code generation plan (change its `- [ ]` to `- [x]`)
 - [ ] Update `aidlc-docs/aidlc-state.md` current status
 - [ ] Verify no duplicate files created (e.g., no `ClassName_modified.java` alongside `ClassName.java`)
 - [ ] Save all generated artifacts

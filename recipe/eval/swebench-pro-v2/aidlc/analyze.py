@@ -48,7 +48,6 @@ REQUIRED_DOCS = [
     "aidlc-docs/construction/plans/main-code-generation-plan.md",
     "aidlc-docs/construction/build-and-test/build-and-test-summary.md",
 ]
-TEST_CMD = re.compile(r"\b(go test|pytest|py\.test|python[0-9.]* -m (pytest|unittest)|jest|mocha|npm (run )?test|yarn (run )?test|npx (jest|mocha|vitest)|vitest|tox|make test|ansible-test|karma)\b")
 
 
 def mcnemar(a: dict[str, bool], b: dict[str, bool]) -> tuple[int, int, float]:
@@ -88,8 +87,6 @@ def compliance(roll: Path, summary: dict, events: list[dict]) -> dict[str, float
     approvals = [r for r in routes if r.get("verdict") == "APPROVAL"]
     standard = [r for r in approvals if not r.get("reason") and (r.get("flags") or {}).get("review_block") and (r.get("flags") or {}).get("next_block")]
     state_turns = sum(1 for t in turns if any(p == "aidlc-docs/aidlc-state.md" for _, p in t.get("changes") or []))
-    g8_turn = next((r["turn"] for r in events if r.get("kind") == "reply" and r.get("message") == "Approve & Continue" and _gate_of_reply(events, r) == "G8"), None)
-    tests_ran = any(TEST_CMD.search(c) for t in turns if g8_turn is None or t["turn"] > g8_turn for c in t.get("commands") or [])
     code_files = {p for t in turns for s, p in (t.get("changes") or []) if not p.startswith("aidlc-docs/")}
     items = {
         "stages_approved": len(approved & set(GATES)) / len(GATES),
@@ -104,7 +101,6 @@ def compliance(roll: Path, summary: dict, events: list[dict]) -> dict[str, float
         "audit_append_only": 0.0 if summary.get("audit_overwrites") else 1.0,
         "state_updated": 1.0 if state_turns >= 3 else state_turns / 3,
         "docs_clean": 0.0 if any(not n.endswith(".md") for n in docs) or any(re.search(r"_(modified|new|copy)\.", p) for p in code_files) else 1.0,
-        "tests_ran": 1.0 if tests_ran else 0.0,
     }
     return items
 

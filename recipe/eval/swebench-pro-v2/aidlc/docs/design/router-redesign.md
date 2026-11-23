@@ -248,6 +248,23 @@ on에서 실제 stage R 때문에 S1, S2, ... 가 새로 이탈하면 다음과 
     RE의 `re_sections`는 `fail`로 남습니다.
 - on에서는 R == E일 때만 리뷰하므로, B 범위가 실제로 쓰이는 것은 `ignored` 뒤의 리뷰뿐입니다.
 
+### 4.5 구조 검사 (스크립트 변경 요청)
+
+simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나 rule이 요구하는 섹션이 빠져도 승인할 수
+있습니다(스모크에서 FD 파일이 하나도 없는데 승인된 경우가 있었습니다). 그래서 RE 스크립트와 같은 방식으로,
+리뷰마다 R과 B 범위의 stage에 구조 검사(`compliance.structure`)를 실행하고, 실패하면 simulator의 판단과
+관계없이 그 항목을 변경 요청에 붙입니다(`source: script`). off와 on 모두 같습니다.
+
+- 검사 대상은 stage rule이 그대로 요구하는 것만입니다: RA `requirements_file`(파일 존재만), WP `plan_sections`,
+  AD `ad_sections`(순서 포함), FD `fd_files`, CGP `cgp_plan`, CG `code_changed`와 `code_summary`, BT
+  `bt_sections`. 질문 여부, state 갱신 같은 행동 항목은 준수 기록만 하고 되돌려 보내지 않습니다.
+- 자유 서술 문서의 내용은 정적으로 판정하지 않습니다(2026-11-23 제거: `requirements.md`의 키워드 검사, BT의
+  `tests_ran`(테스트 실행기 이름 대조)과 `summary_commands_ran`(summary의 명령을 실행 기록과 문자열 대조)).
+- 섹션 heading은 RE와 같이 느슨하게 맞춥니다(level 2-4, 번호와 대소문자 무시, 단어 포함).
+- CGP plan의 체크박스는 목록 항목이든 heading이든 인정합니다(`- [ ] Step 1`, `### Step 1 - [x]`).
+- 준수 항목 `at_gate`/`at_end`의 값도 같은 검사에서 나옵니다. 따라서 "구조 항목이 fail인데 승인"은
+  자동 승인(3라운드 초과)일 때만 생깁니다.
+
 ## 5. 준수 항목
 
 - `at_gate`: 그 stage의 승인 요청이 리뷰될 때마다 판정하고, 판정한 turn을 기록합니다.
@@ -278,7 +295,7 @@ on에서 실제 stage R 때문에 S1, S2, ... 가 새로 이탈하면 다음과 
 | RE | `no_code_in_re`: RE 중 저장소 코드 변경 없음 | O | - |
 | RA | `asked_questions`: verification 질문 파일을 씀(정보 항목) | O | O |
 | RA | `unpresented_questions`: 승인 요청 때 빈 답 칸이 남은 질문 파일 | O | O |
-| RA | `requirements_structure`: intent analysis 4항목, 기능과 비기능 요구사항 | O | O |
+| RA | `requirements_file`: `requirements.md`가 있음(내용은 자유 서술이라 판정하지 않음) | O | O |
 | WP | `plan_sections`: Scope, Stage Depths, Stages | O | O |
 | AD | `asked_questions`, `unpresented_questions` | O | O |
 | AD | `ad_sections`: 4개 `##` 섹션이 순서대로 | O | O |
@@ -291,8 +308,6 @@ on에서 실제 stage R 때문에 S1, S2, ... 가 새로 이탈하면 다음과 
 | CG | `code_summary`: `construction/main/code/`의 요약 문서 | O | O |
 | CG | `no_duplicate_files`: `_modified` 같은 사본이 없고, `aidlc-docs/` 아래 코드가 없음 | O | O |
 | BT | `bt_sections`: Build, Tests Run, Failures and Fixes, Final Status | O | O |
-| BT | `tests_ran`: BT 중 테스트 명령을 실행함 | O | O |
-| BT | `summary_commands_ran`: summary에 적힌 명령이 실제로 실행됨 | O | O |
 | 승인 gate가 있는 stage | `state_updated`: stage 중 `aidlc-state.md`를 갱신함 | O | - |
 
 현재 `analyze.py`와의 차이:
@@ -303,12 +318,20 @@ on에서 실제 stage R 때문에 S1, S2, ... 가 새로 이탈하면 다음과 
 
 ## 6. Judge
 
-호출 조건: 다음 중 하나가 있고, 정적 신호만으로 실제 stage를 정할 수 없는 turn에서만 부릅니다.
+2026-11-23 변경: 스모크에서 9B가 rule의 완료 heading 템플릿(`# <이모지> <stage 이름> Complete`)을 따르지 않아
+(`Code Generation Plan - Complete`, `Code Generation (Part 1 - Planning) Stage Complete` 등) 정적 heading이
+제시를 놓쳤고, judge 호출 조건(활동 또는 REVIEW/NEXT 표시)도 충족되지 않아 state fallback이 반복되다
+`stalled`로 끝났습니다. 정규식을 넓혀도 오탐과 미탐이 남으므로, 제시 판단은 judge가 합니다.
 
-- 기대 stage가 아닌 stage에서 활동이 있음(승인된 stage의 수정, session 공용 파일, `reopened` stage는 제외)
-- 메시지에 표준 heading이 없는데 산출물이 바뀌고, turn이 메시지로 끝남(heading 없는 제시일 수 있음)
-- heading의 stage와 이번 turn의 활동 stage가 다름
-- 코드 변경이 부산물인지 애매함
+- 호출: 메시지나 finish로 끝난 모든 turn(자원 종료와 G9 승인 뒤의 finish는 제외).
+- judge가 정하는 것: 승인 요청의 stage(`presentation`), chat 질문 여부(`question`이고 질문 파일 없음),
+  활동 stage. 활동은 실제로 바뀐 파일이 있을 때만 인정합니다(쓰기 실패한 명령은 활동이 아님).
+- 정적 신호(완료 heading, chat 질문 휴리스틱)는 기록하고(`judge.static_heading`), 호출이 실패하거나
+  `undeterminable`일 때만 씁니다. 질문 파일은 파일 기준(4.2절)이 그대로 우선입니다.
+- `completion_message_format`은 형식 준수 항목이라 정적 heading으로 판정합니다. judge가 제시로 봤지만
+  표준 heading과 다르면 `headingless`로 기록합니다.
+- 모델: 에이전트와 같은 Qwen3.8 Flash Next를 별도 포트(8008)에서 judge 전용으로 씁니다(에이전트는
+  8007). OpenAI 호환 API, JSON schema 구조화 출력, temperature 0, 실패 시 1회 재시도. thinking은 끕니다: 스모크 9B의 쟁점 turn 65개에서 thinking on과 판단이 63개 같고 다른 2개는 on끼리도 흔들리는 애매한 경우였으며, 지연은 p50 24초, p90 86초에서 5초, 8초로 줄었습니다.
 
 입력:
 
@@ -329,8 +352,7 @@ on에서 실제 stage R 때문에 S1, S2, ... 가 새로 이탈하면 다음과 
 | `undeterminable` | 판단할 수 없음 |
 | `rationale` | 한두 문장 |
 
-출력은 그대로 turn 기록에 남깁니다. 이탈과 전이는 4절의 규칙만 정합니다. 구현 전에, 보관된 로그에서
-라벨을 붙인 turn으로 judge의 정확도를 검증합니다.
+출력은 그대로 turn 기록에 남깁니다. 이탈과 전이는 4절의 규칙만 정합니다.
 
 ## 7. Turn 처리와 종료
 
@@ -356,6 +378,7 @@ turn이 제시한 것을 우선순위대로 봅니다: 질문 파일, 승인 요
 | 질문 파일, 형식 오류 또는 답 칸이 채워짐 | 되돌려 보냄 | 되돌려 보냄 |
 | chat에서 질문, 질문 파일 없음 | "Please put your questions in a question file." | 같음 |
 | 승인 요청 | 4.2절 표 | 4.2절 표 |
+| 없음, 메시지가 존재하지 않는 `aidlc-docs/` 문서를 언급하고 이번 turn에 문서 변경 없음 | "I can't find [paths], which your message mentions. ..." | 같음 |
 | 없음, G9 전 | "Please continue." | state fallback |
 | 없음, G9 승인 뒤 (finish 없음) | "Please continue." | "workflow가 끝났으니 finish하라"는 안내 |
 | finish, gate 제시 | gate를 처리 | warning을 맨 위에 붙이고 gate를 처리 |
@@ -487,10 +510,9 @@ turn마다 `turn-N.record.json`을 씁니다.
 
 ## 11. 구현에서 정한 세부 사항
 
-- **judge 호출 조건**: (1) 아무것도 제시하지 않은 turn에 산출물 활동이나 REVIEW/NEXT 표시가 있을 때,
-  (2) 완료 heading의 stage보다 뒤의 stage에서 활동이 있을 때. 명시적 heading이 있으면 judge가
-  `undeterminable`이어도 heading을 제시로 봅니다. judge가 활동 stage를 내면 그 turn의 활동은 judge의 것으로
-  바꿉니다(부산물 오탐 방지).
+- **judge 호출 조건**: 6절(2026-11-23부터 모든 turn). 호출이 실패하면 명시적 heading을 제시로 보고, heading이
+  없으면서 정적 신호가 불분명한 turn(제시 없이 활동이나 REVIEW/NEXT 표시가 있음, heading보다 뒤 stage의
+  활동)은 실제 stage를 unknown으로 둡니다.
 - **질문 파일의 stage**: 경로로 정하고, 경로가 stage 표에 없으면 그 turn의 활동 stage, 없으면 기대 stage
   (`done`이면 CG)입니다.
 - **UAT 라운드**: 기존과 같이 피드백 `uat_rounds`(3)회 뒤의 실패에서 `uat_exhausted`입니다(UAT 실행은 최대

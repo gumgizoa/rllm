@@ -83,6 +83,8 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
 
     condition: str = "c1"
     sim_model: str = "claude-sonnet-5-5"
+    judge_model: str = "Qwen3.8-Flash-Next"
+    judge_base_url: str = "http://27.122.129.133:8008/v1"
     sim_effort: str = "high"
     uat_level: str = "L2"
     uat_rounds: int = 3
@@ -110,7 +112,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         kwargs = dict(overrides.get("agent_kwargs") or {})
         mine = {}
         own_keys = (
-            "condition", "sim_model", "sim_effort", "uat_level", "uat_rounds", "condenser_max_tokens",
+            "condition", "sim_model", "judge_model", "judge_base_url", "sim_effort", "uat_level", "uat_rounds", "condenser_max_tokens",
             "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir",
             "intervention", "max_stall_turns",
         )  # fmt: skip
@@ -123,7 +125,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.condition = str(mine["condition"]).lower()
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
-        for key in ("sim_model", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir", "intervention"):
+        for key in ("sim_model", "judge_model", "judge_base_url", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir", "intervention"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
         for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds", "max_stall_turns"):
@@ -176,7 +178,7 @@ class Orchestrator:
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.tracker = workflow.Tracker(condition=self.cond, intervention=h.intervention == "on", max_review_rounds=h.max_review_rounds, max_stall_turns=h.max_stall_turns, uat_rounds=h.uat_rounds)
         self.answers_written: dict[str, dict[int, str]] = {}  # question file -> {number: answer} written by the orchestrator
-        self.judge = make_judge(h.sim_model, log=self.event)
+        self.judge = make_judge(h.judge_model, h.judge_base_url, log=self.event)
         self.audit_overwrites = 0
         self.events_path = self.log_dir / "events.jsonl"
         self.agent_seconds = 0.0
@@ -404,6 +406,16 @@ class Orchestrator:
             self.event(kind="re_check", gate=gate, round=rounds + 1, problems=problems)
             items += [{"stage": "RE", "source": "script", "text": p} for p in problems]
             changes += problems
+        # structure of the requested stage and of the earlier stages in scope: missing artifacts or required
+        # sections are sent back by script, whatever the simulator decides (it reviews contradictions only)
+        for st in [*plan.scope, R]:
+            if st == "RE":
+                continue
+            problems = compliance.structure_problems(st, self.read_text, docs, self.tracker)
+            if problems:
+                self.event(kind="structure_check", gate=gate, stage=st, round=rounds + 1, problems=problems)
+            items += [{"stage": st, "source": "script", "text": p} for p in problems]
+            changes += problems
         if plan.simulator:
             kind = "simulator"
             artifacts = router.stage_artifacts(R, docs)
@@ -460,7 +472,9 @@ class Orchestrator:
         )
         if obs.end_type not in workflow.RESOURCE_ENDS:
             changed_docs = [p for st, p in changes if p.startswith(router.DOCS) and st != "D"]
-            obs.questions = router.find_questions(changed_docs, msg, self.read_text, self.doc_files(), self.answers_written)
+            docs = self.doc_files()
+            obs.questions = router.find_questions(changed_docs, msg, self.read_text, docs, self.answers_written)
+            obs.missing_named = router.missing_named_docs(msg, docs)
         plan = self.tracker.begin(obs, judge=self.judge)
         if plan.reply_type == "question_malformed" and obs.questions and obs.questions.path:
             # keep the rejected file, to check the format rules against real cases

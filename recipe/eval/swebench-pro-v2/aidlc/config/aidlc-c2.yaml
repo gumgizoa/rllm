@@ -12,5 +12,7 @@ agent_budget_s: 14400
 finish_tool: neutral   # finish tool described as "whole workflow complete only; never for questions or approvals; the user may still reply" (runner.NEUTRAL_FINISH_DESCRIPTION)
 condition: c2
 intervention: "off"   # Gate Router workflow fallbacks and warnings (docs/design/router-redesign.md); for on, use a copy of this file with "on"
+judge_model: Qwen3.8-Flash-Next   # stage judge (docs/design/router-redesign.md 6): decides every turn's presentation; OpenAI-compatible endpoint
+judge_base_url: http://27.122.129.133:8008/v1   # 8008 serves the judge only; the agent uses 8007
 sim_model: claude-sonnet-5-5
 sim_effort: high

@@ -14,6 +14,8 @@ condition: c6
 intervention: "off"   # Gate Router workflow fallbacks and warnings (docs/design/router-redesign.md); for on, use a copy of this file with "on"
 uat_level: L2   # feedback level L0-L3 (override with --agent-kwargs uat_level=L1 ...)
 uat_rounds: 3   # k: UAT feedback rounds after the first acceptance run
+judge_model: Qwen3.8-Flash-Next   # stage judge (docs/design/router-redesign.md 6): decides every turn's presentation; OpenAI-compatible endpoint
+judge_base_url: http://27.122.129.133:8008/v1   # 8008 serves the judge only; the agent uses 8007
 sim_model: claude-sonnet-5-5
 sim_effort: high
 # atoms: the harness default out/atoms-v3 (run on its 106 tasks, out/atoms-v3/c6-task-indices.txt);

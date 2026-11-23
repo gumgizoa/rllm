@@ -17,6 +17,13 @@ QTEXT = "# Questions\n\n## Question 1\nWhich one?\n\nA) One\n\nB) Two\n\nC) Othe
 RE_GOOD = "# Codebase Analysis\n\n" + "\n\n".join(f"## {name}\n- filled in for {name}" for name in router.RE_SECTIONS)
 
 
+def static_judge(payload):
+    """A judge that sees what the static signals see: the completion heading and the changed artifacts."""
+    stage = router.message_stage(payload["message"])
+    act = sorted({c["stage"] for c in payload["changes"] if c["kind"] == "artifact"})
+    return workflow.JudgeOutput(act, "approval" if stage else "none", stage, False, False)
+
+
 class StubSim:
     def __init__(self):
         self.reviews = []
@@ -41,7 +48,7 @@ def orch(tmp_path):
         o.events_path = o.log_dir / "events.jsonl"
         o.tracker = workflow.Tracker(condition="c2", intervention=on)
         o.answers_written, o.audit_overwrites, o.uat_rounds = {}, 0, []
-        o.judge = lambda payload: workflow.JudgeOutput(["RE"], "none", None, False, False)
+        o.judge = static_judge
         o.fs = {}
         o.sim = StubSim()
         o.read_text = o.fs.get
@@ -102,3 +109,34 @@ def test_skip_fallback_on(orch):
     assert not o.sim.reviews and o.tracker.stages["RA"].reopened
     events = [json.loads(line) for line in o.events_path.read_text().splitlines()]
     assert events[-1]["kind"] == "record" and events[-1]["reply"] == "skip_fallback"
+
+
+FD_DIR = "aidlc-docs/construction/main/functional-design/"
+
+
+def test_missing_artifacts_are_sent_back_even_when_the_simulator_approves(orch):
+    """Smoke case: Functional Design presented, its files never written; the simulator found no contradiction."""
+    for on in (False, True):
+        o = orch(on)
+        o.tracker.stages["WD"].progress = "approved"
+        for s in ("RE", "RA", "WP", "AD"):
+            o.tracker.stages[s].progress = "approved"
+        out = turn(o, 1, completion("FD"), [])
+        assert out.startswith("Request Changes:") and "`business-logic-model.md`" in out, out
+        assert o.sim.reviews, "the simulator still reviews"
+        review = o.tracker.records[-1]["review"]
+        assert review["decision"] == "request_changes" and {i["source"] for i in review["items"]} == {"script"}
+        assert o.tracker.stages["FD"].progress == "changes_requested"
+        for f in ("business-logic-model.md", "business-rules.md", "domain-entities.md"):
+            o.fs[FD_DIR + f] = "# x\n"
+        assert turn(o, 2, completion("FD"), [("A", FD_DIR + "business-rules.md")]) == "Approve & Continue"
+
+
+def test_missing_named_file_reply(orch):
+    """Smoke case: the agent says its question file is ready, but the write failed."""
+    for on in (False, True):
+        o = orch(on)
+        msg = "## Question File Ready\n\nFile: `aidlc-docs/construction/main/questions/clarification-question.md`"
+        out = turn(o, 1, msg, [])
+        assert out == router.MSG["missing_file"].format(paths="`aidlc-docs/construction/main/questions/clarification-question.md`")
+        assert o.tracker.records[-1]["reply"]["type"] == "missing_file"

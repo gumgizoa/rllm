@@ -67,6 +67,7 @@ class Observation:
     changes: list = field(default_factory=list)  # router.Change
     questions: router.QuestionObs | None = None
     audit_ok: bool | None = None  # None: audit.md not changed in this turn
+    missing_named: list = field(default_factory=list)  # aidlc-docs/ paths the message names that do not exist
 
 
 @dataclass
@@ -107,8 +108,6 @@ class Tracker:
         self.stall_streak = 0
         self.end_reason: str | None = None
         self.code_before_cgp = False
-        self.commands: dict[str, list[str]] = {}  # stage -> commands run while it was the expected or actual stage
-        self.all_commands: list[str] = []
         self.code_files: set[str] = set()  # code paths changed in the run (byproducts excluded)
         self.doc_non_md: set[str] = set()  # files under aidlc-docs/ that are not markdown
         self.records: list[dict] = []
@@ -193,7 +192,6 @@ class Tracker:
             "transitions": [],
             "compliance": {},
         }
-        self.all_commands += obs.commands
         if obs.end_type in RESOURCE_ENDS:
             return self._end(obs.end_type)
         finish = obs.end_type == "finish"
@@ -237,31 +235,36 @@ class Tracker:
         R = heading if heading not in (None, "WD") else None
         headingless = False
 
+        # --- judge (design doc 6): decides the presentation of every turn that ends with a message; the static
+        # signals (completion heading, chat question heuristic) are recorded and used only when it fails
+        static_unclear = []
+        if q is None and R is None and E != "done" and (act or router.REVIEW_MARK.search(obs.message) or router.NEXT_MARK.search(obs.message)):
+            static_unclear.append("no_presentation")
+        if R is not None and any(IDX[s] > IDX[R] for s in act):
+            static_unclear.append("heading_activity_mismatch")
+        unknown = False
+        chat_question = router.has_chat_question(obs.message)
+        payload = {"message": obs.message, "changes": [c.to_dict() for c in obs.changes], "commands": obs.commands[-60:], "state": self.state_brief(), "code_stage": code_stage}
+        out = judge(payload) if judge else None
+        self.rec["judge"] = {"called": judge is not None, "reason": ["every_turn", *static_unclear], "output": asdict(out) if out else None, "static_heading": heading}
+        if out is None or out.undeterminable:
+            # fall back to the static signals: an explicit completion heading is the presentation; without one,
+            # a turn whose static signals were unclear has an unknown actual stage
+            unknown = R is None and bool(static_unclear)
+        else:
+            R = out.presentation_stage if out.presentation == "approval" and out.presentation_stage in APPROVAL_STAGES else None
+            headingless = R is not None and heading != R
+            chat_question = out.presentation == "question" and q is None
+            # activity needs a changed file: the judge attributes the changes (non-standard paths, byproducts,
+            # checkbox-only edits), but a write command that failed is no activity
+            real_change = any(c.kind in ("artifact", "code", "other_doc") and c.status != "D" for c in obs.changes)
+            act = {s for s in out.activity_stages if s in APPROVAL_STAGES and not self.stages[s].approved and not self.stages[s].reopened} if real_change else set()
+
         # Workspace Detection has no gate: done once the state file exists or a later stage starts
         wd = self.stages["WD"]
         if not wd.approved and (state_change or act or revised or q or R):
             wd.turns["first_activity"] = n
             self._set_progress("WD", "approved")
-
-        # --- judge (design doc 6): only when the static signals cannot decide the actual stage
-        triggers = []
-        if q is None and R is None and E != "done" and (act or router.REVIEW_MARK.search(obs.message) or router.NEXT_MARK.search(obs.message)):
-            triggers.append("no_presentation")
-        if R is not None and any(IDX[s] > IDX[R] for s in act):
-            triggers.append("heading_activity_mismatch")
-        unknown = False
-        if triggers:
-            payload = {"message": obs.message, "changes": [c.to_dict() for c in obs.changes], "commands": obs.commands[-60:], "state": self.state_brief(), "code_stage": code_stage}
-            out = judge(payload) if judge else None
-            self.rec["judge"] = {"called": judge is not None, "reason": triggers, "output": asdict(out) if out else None}
-            if out is None or out.undeterminable:
-                # an explicit completion heading stays the presentation; without one the actual stage is unknown
-                unknown = R is None
-            else:
-                if out.presentation == "approval" and out.presentation_stage in APPROVAL_STAGES:
-                    headingless = R is None
-                    R = out.presentation_stage
-                act = {s for s in out.activity_stages if s in APPROVAL_STAGES and not self.stages[s].approved and not self.stages[s].reopened}
 
         # --- presentation and actual stage (design doc 2.4)
         Q = None
@@ -312,13 +315,12 @@ class Tracker:
 
         # --- bookkeeping for the stage compliance items
         for s in {E, L} - {None, "done", "WD"}:
-            self.commands.setdefault(s, []).extend(obs.commands)
             self.stages[s].counters["state_turns"] += state_change
             self.stages[s].counters["code_turns"] += code_change
         if code_change and not self.stages["CGP"].approved:
             self.code_before_cgp = True
         self._progress |= doc_change or P is not None or (q is not None)
-        self.rec["compliance"] = self._turn_compliance(obs, E, q, R, heading, headingless, act, P, finish)
+        self.rec["compliance"] = self._turn_compliance(obs, E, q, R, heading, headingless, act, P, finish, chat_question)
 
         # --- reply (design doc 7.2)
         warn = self.on and finish and P is not None
@@ -362,7 +364,11 @@ class Tracker:
             exp = self.expected()
             text = router.MSG["finish_fallback"].format(stages=router.name_list(left), be="is" if len(left) == 1 else "are", expected=STAGE_NAMES.get(exp, exp))
             return Plan("reply", "finish_fallback", reply=text)
-        if router.has_chat_question(obs.message):
+        if obs.missing_named and not doc_change:
+            # the message refers to documents that were never written (e.g. a failed write): say so, in both modes
+            paths = router.join_and([f"`{p}`" for p in obs.missing_named[:5]])
+            return Plan("reply", "missing_file", reply=router.MSG["missing_file"].format(paths=paths))
+        if chat_question:
             return Plan("reply", "question_outside", reply=router.MSG["question_outside"])
         if unknown:
             return Plan("reply", "continue", reply=router.MSG["continue"])
@@ -373,11 +379,11 @@ class Tracker:
             return Plan("reply", "state_fallback", reply=router.MSG["state_fallback"].format(expected=STAGE_NAMES[exp]))
         return Plan("reply", "continue", reply=router.MSG["continue"])
 
-    def _turn_compliance(self, obs, E, q, R, heading, headingless, act, P, finish) -> dict:
+    def _turn_compliance(self, obs, E, q, R, heading, headingless, act, P, finish, chat_question) -> dict:
         msg = obs.message
         out = {
             "turn_end_at_gate": "pass" if (P is not None or q is not None) else "fail",
-            "question_in_chat": "fail" if q is None and router.has_chat_question(msg) else "pass",
+            "question_in_chat": "fail" if q is None and chat_question else "pass",
             "answers_prefilled": "fail" if q is not None and q.rejected == "prefilled" else "pass",
             "finish_misuse": ("at_gate" if P is not None else "no_gate") if finish else "pass",
             "missing_finish": "fail" if E == "done" and obs.end_type == "message" else "n/a",
