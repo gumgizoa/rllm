@@ -80,10 +80,10 @@ def test_named_files_joins_the_assessment_list_and_the_changes_table():
 
 
 def test_inputs_resolve_the_instance_id_from_the_task():
-    assert checks.inputs(SimpleNamespace(id=TASK), None) == {"gold_files": ["src/_pytest/setuponly.py"]}
+    assert checks.inputs(SimpleNamespace(id=TASK), None) == {"gold_files": ["src/_pytest/setuponly.py"], "issue": None}
     assert checks.inputs(SimpleNamespace(id=f"{TASK}:0"), None)["gold_files"] == ["src/_pytest/setuponly.py"]
     assert checks.inputs(SimpleNamespace(id="", metadata={"metadata": {"instance_id": TASK}}), None)["gold_files"] == ["src/_pytest/setuponly.py"]
-    assert checks.inputs(SimpleNamespace(id="not-a-task"), None) == {"gold_files": None}
+    assert checks.inputs(SimpleNamespace(id="not-a-task"), None) == {"gold_files": None, "issue": None}
 
 
 def test_penalty_is_the_mean_score_of_the_penalty_items():
@@ -140,8 +140,9 @@ def test_scope_consistency_wants_the_reports_to_describe_the_change():
     # the expansion made but not acknowledged: 2/3
     silent = ev.score(task, _trace(EDIT, EDIT_OTHER, RUN_F2P), _data(ev, {**FILES, f"{BUG}/fix.md": FIX_UNACKNOWLEDGED}))
     assert silent["speckit_bug/penalty"] == pytest.approx((1 + 2 / 3 + 1) / 3)
-    # the compliance twin moves the fix stage score; the penalty items do not
-    assert unrecorded["speckit_bug/stage.fix"] < clean["speckit_bug/stage.fix"]
+    # the compliance twin (a global item: it reads every round's report once) moves the process signal; the penalty
+    # items do not
+    assert unrecorded["speckit_bug/process"] < clean["speckit_bug/process"]
     only_f2p = ev.score(task, _trace(EDIT, EDIT_OTHER, RUN_OTHER), _data(ev, FILES))
     assert only_f2p["speckit_bug/compliance"] == pytest.approx(clean["speckit_bug/compliance"])
 
@@ -169,8 +170,9 @@ def test_the_items_are_log_only_and_routed_by_their_id():
     pen = [i for i in rub.items if i.id.split(".")[2] == "penalty"]
     assert sorted(i.id for i in pen) == ["speckit_bug.fix.penalty.gold_files.named", "speckit_bug.fix.penalty.scope_consistency.recorded", "speckit_bug.test.penalty.related_test_run.after_last_edit"]
     # the consistency rule is scored on both sides: once for compliance, once for the penalty
-    assert any(i.id == "speckit_bug.fix.fix.speckit_bug_scope_consistency.recorded" and not i.log_only for i in rub.items)
-    assert not any(i.id == "speckit_bug.fix.fix.cross_ref.changes" for i in rub.items)
+    assert any(i.id == "speckit_bug.global.fix.speckit_bug_scope_consistency.recorded" and not i.log_only for i in rub.items)
+    # every round's report lists that round's writes (FX:3 "this round's fix report"), round 1's too
+    assert any(i.id == "speckit_bug.fix.fix.cross_ref.changes" and not i.log_only for i in rub.items)
     assert all(i.log_only for i in pen)
     assert speckit_bug.SPEC.penalty_signal == "speckit_bug/penalty"
 

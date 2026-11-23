@@ -27,22 +27,22 @@ This stage checks the fix report of the same round:
 1. **Plan the validation**
    - Decide which checks prove the bug is gone:
      - Re-run the reproduction steps from the assessment (or their automated equivalent).
-     - Run the checks added in the fix.
+     - Run every check in force: the checks added in this round's fix and in the earlier rounds' fixes, except those a fix report lists under **Retired Checks**.
      - Run any broader regression suite that touches the changed files.
    - Decide which checks prove nothing was broken:
      - Existing test suites for the changed modules.
      - Lint / type-check if the project uses them.
 
 2. **Run the checks**
-   - Execute each planned check. Capture command, exit status, and a short excerpt of relevant output (last few lines, or the failing assertion).
-   - If a check is destructive or network-dependent, skip it and record it as `skipped` with a reason. Running the repository's tests for the changed modules is neither, and is expected.
+   - Execute each planned check. Capture command, exit status, and a short excerpt of relevant output (last few lines, or the failing assertion). Run every planned check in this stage, even one the fix stage already ran. Run a check script from `BUG_DIR/checks/` as a command of its own, not piped or chained, so that its exit status shows: it passes when it exits 0.
+   - If a check is destructive or network-dependent, skip it and record it as `skipped` with a reason. Running the repository's tests for the changed modules is neither, and is expected. Record that run as `fail` only for a new failure, a test that passed in the fix report's baseline and fails now; a pre-existing failure of the baseline is named in its note, not a `fail`.
    - If you cannot run a check at all (missing tooling, no test framework configured), record it as `not-run` with a reason instead of fabricating a result.
 
 3. **Judge the outcome**
    - Mark the fix as:
-     - **verified** — only when all three hold: every check in the fix report passes now after failing before the change; every example from the issue behaves as the issue expects; the existing tests of the fix report's baseline show no new failure.
+     - **verified** — only when all three hold: every check in force passes now, and every check in force except a replacement check failed before the code change of the round whose fix report added that check; every example from the issue behaves as the issue expects; the existing tests of the fix report's baseline show no new failure.
      - **partial** — none of those fails, but one of them was not run or is inconclusive.
-     - **failed** — a check from the fix still fails, an example from the issue still shows the reported behavior, or an existing test that passed in the baseline now fails.
+     - **failed** — a check in force still fails, an example from the issue still shows the reported behavior, or an existing test that passed in the baseline now fails.
    - Do not over-claim. If reproduction was not actually performed (e.g., the bug required a production environment), say so explicitly.
 
 4. **Write the verification report**
@@ -68,8 +68,8 @@ This stage checks the fix report of the same round:
    | Check | Command / Action | Result | Notes |
    |-------|------------------|--------|-------|
    | Reproduction (post-fix) | <command or manual steps> | pass / fail / skipped / not-run | <short note> |
-   | Checks from the fix | `<command>` | pass / fail | <short note> |
-   | Regression suite | `<command>` | pass / fail / skipped | <short note> |
+   | Checks in force | `<command>` | pass / fail | <short note> |
+   | Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline's pre-existing failures, by name, or none> |
    | Lint / type-check | `<command>` | pass / fail / skipped | <short note> |
 
    ## Output Excerpts

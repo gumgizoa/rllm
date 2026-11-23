@@ -296,22 +296,36 @@ EDITS: tuple[Edit, ...] = (
         "   - **Before editing any code**, set up what will judge the fix and run it on the code as it is:\n"
         "     - Copy every example the issue gives (a code snippet, a command, an input with its expected output) "
         "verbatim into a check script under `BUG_DIR/checks/`, and script the assessment's reproduction too. A "
-        "check exits non-zero while the reported behavior is present.\n"
+        "check exits non-zero while the reported behavior is present. Run a check as a command of its own, not piped or "
+        "chained, so that its exit status shows.\n"
         "     - Run each check now. It must fail: a check that already passes does not detect the bug, so rewrite "
         "it until it fails for the reported reason.\n"
         "     - Find the existing repository tests for each file you will change (test files named after it, or "
-        "test files that import it), run them, and keep the result as the baseline.\n"
-        "     - In rounds 2 and 3, round 1's baseline stands; a check added in a later round must fail on the code "
-        "as it is before this round's change.\n",
+        "test files that import it), run them, and keep the result as the baseline. A test that already fails here is a "
+        "pre-existing failure: name it in the baseline; the fix does not have to make it pass, and it does not count "
+        "against the fix.\n"
+        "     - In rounds 2 and 3, keep round 1's baseline; do not measure it again. The earlier rounds' checks stay "
+        "in force unless retired (below); never edit or delete a check file. A check you add in round 2 or 3, a replacement aside, must fail "
+        "before this round's edits, that is, on the code with the earlier rounds' changes in place.\n"
+        "     - Retire an earlier round's check only when what it expects contradicts the issue: list it under "
+        "**Retired Checks** in the fix report with the issue's words it contradicts, quoted, and add a replacement "
+        "check as a new file, its **Checks Added** row noting `replaces checks/<name>.py`. The replacement checks what the quoted words of the issue say: "
+        "written like every check, it would exit non-zero were the reported behavior present. Run the replacement before this "
+        "round's edits too and record its result; it does not have to fail, since the earlier rounds' changes may already have "
+        "removed that behavior.\n",
         "semantic",
-        "G9-5: checks from the issue's own examples, seen failing before the change; existing tests run first as the baseline",
+        "G9-5: checks from the issue's own examples, seen failing before the change; existing tests run first as the "
+        "baseline; earlier rounds' checks stay in force unless retired against the issue",
     ),
     Edit(
         "fix",
         "   - Add or update the tests called out in the assessment so the bug cannot regress silently.",
-        "   - The checks written before the change stay as they are; the change has to make them pass.",
+        "   - The checks written before the change stay as they are; the change has to make them pass. After the "
+        "change, run every check in force again, this round's and the earlier rounds' (all but the retired ones), and "
+        "record each result: this round's under **After the change**, the earlier rounds' under **Local Verification**.",
         "semantic",
-        "checks outside the repository instead of repository tests (G9-1); written before the change (G9-5)",
+        "checks outside the repository instead of repository tests (G9-1); written before the change and run after "
+        "it, the earlier rounds' too (G9-5)",
     ),
     Edit(
         "fix",
@@ -360,11 +374,14 @@ EDITS: tuple[Edit, ...] = (
         "   | Check | What it pins down | Before the change | After the change |\n"
         "   |-------|-------------------|-------------------|------------------|\n"
         "   | `checks/<name>.py` | <issue example / reproduction> | fail: <one line of output> | pass / fail |\n\n"
+        "   ## Retired Checks (optional)\n\n"
+        "   - `checks/<name>.py` — contradicts the issue: \"<the issue's words>\"\n\n"
         "   ## Baseline: Existing Tests\n\n"
         "   - Test files: <the existing tests for the changed files>\n"
-        "   - `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>",
+        "   - `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>",
         "semantic",
-        "checks outside the repository instead of repository tests (G9-1); before/after results and the baseline (G9-5)",
+        "checks outside the repository instead of repository tests (G9-1); before/after results, retired checks and "
+        "the baseline (G9-5)",
     ),
     Edit(
         "fix",
@@ -418,18 +435,30 @@ EDITS: tuple[Edit, ...] = (
     Edit(
         "test",
         "     - Run the tests added or updated in the fix.",
-        "     - Run the checks added in the fix.",
+        "     - Run every check in force: the checks added in this round's fix and in the earlier rounds' fixes, "
+        "except those a fix report lists under **Retired Checks**.",
         "semantic",
-        "checks outside the repository instead of repository tests",
+        "checks outside the repository instead of repository tests; the earlier rounds' checks stay in force",
+    ),
+    Edit(
+        "test",
+        "and a short excerpt of relevant output (last few lines, or the failing assertion).\n",
+        "and a short excerpt of relevant output (last few lines, or the failing assertion). Run every planned check "
+        "in this stage, even one the fix stage already ran. Run a check script from `BUG_DIR/checks/` as a command "
+        "of its own, not piped or chained, so that its exit status shows: it passes when it exits 0.\n",
+        "semantic",
+        "the verification rests on this stage's own runs, read by each check's exit status",
     ),
     Edit(
         "test",
         "   - If a check is destructive, network-dependent, or expensive, skip it and record it as `skipped` with a "
         "reason; do not run it without explicit user consent.",
         "   - If a check is destructive or network-dependent, skip it and record it as `skipped` with a reason. "
-        "Running the repository's tests for the changed modules is neither, and is expected.",
+        "Running the repository's tests for the changed modules is neither, and is expected. Record that run as "
+        "`fail` only for a new failure, a test that passed in the fix report's baseline and fails now; a pre-existing "
+        "failure of the baseline is named in its note, not a `fail`.",
         "semantic",
-        "repository tests are not a skippable 'expensive' check",
+        "repository tests are not a skippable 'expensive' check; the regression row is judged against the baseline (G9-5)",
     ),
     Edit(
         "test",
@@ -437,11 +466,12 @@ EDITS: tuple[Edit, ...] = (
         "     - **partial** — the original symptom is gone but unrelated regressions appeared, or some checks are "
         "inconclusive.\n"
         "     - **failed** — the symptom still reproduces or the regression suite is broken by the fix.",
-        "     - **verified** — only when all three hold: every check in the fix report passes now after failing "
-        "before the change; every example from the issue behaves as the issue expects; the existing tests of the "
+        "     - **verified** — only when all three hold: every check in force passes now, and every check in "
+        "force except a replacement check failed before the code change of the round whose fix report added that "
+        "check; every example from the issue behaves as the issue expects; the existing tests of the "
         "fix report's baseline show no new failure.\n"
         "     - **partial** — none of those fails, but one of them was not run or is inconclusive.\n"
-        "     - **failed** — a check from the fix still fails, an example from the issue still shows the reported "
+        "     - **failed** — a check in force still fails, an example from the issue still shows the reported "
         "behavior, or an existing test that passed in the baseline now fails.",
         "semantic",
         "G8-2: the verdict rests on the fix's before/after checks, the issue's examples and the baseline (G9-5)",
@@ -463,9 +493,17 @@ EDITS: tuple[Edit, ...] = (
     Edit(
         "test",
         "   | New / updated tests | `<command>` | pass / fail | <short note> |",
-        "   | Checks from the fix | `<command>` | pass / fail | <short note> |",
+        "   | Checks in force | `<command>` | pass / fail | <short note> |",
         "semantic",
         "checks outside the repository instead of repository tests",
+    ),
+    Edit(
+        "test",
+        "   | Regression suite | `<command>` | pass / fail / skipped | <short note> |",
+        "   | Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline's pre-existing "
+        "failures, by name, or none> |",
+        "semantic",
+        "the regression row's note names the baseline's pre-existing failures (G9-5; the rule is in step 2)",
     ),
     Edit(
         "test",

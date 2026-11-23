@@ -10,12 +10,12 @@
   "cli": "2.1.283",
   "model": "claude-opus-5-5"
  },
- "rubric_sha256": "ed32a9c92ef6113f3cc4ad57b1262c49c2085f2889216864550e8b548423c868",
+ "rubric_sha256": "ff1e3d007d0403c53b3f479e65c2f3ecbc0f40cc77ec4b5c98548248d0deff58",
  "sources": {
-  "docs/core-workflow.md": "9ac1670da4f22ddd1263df19f5639bf3b33f78802b996bb30e4e66fc3cc314ac",
+  "docs/core-workflow.md": "a9106f2e476ba7b3bb233938caa2fff564436afc6bc237281a4565a2fb6219d6",
   "docs/stages/01-assess.md": "94a5f54690d40878053f4dcad2e91132df594d115c31f76be56d173808bea3fe",
-  "docs/stages/02-fix.md": "0c26cb8d8044d1d4614386c685b3365d043d17c6086ccec0898cc317d149dce0",
-  "docs/stages/03-test.md": "3c95e41749b7c5f4c07b9cbe09c908c190aa6e9dc633a2fbfbfb466e909b0915",
+  "docs/stages/02-fix.md": "2e4240b6c677f46f93b7c99556b6cb8fac4d5fa711b6d67bafa09518670bc783",
+  "docs/stages/03-test.md": "4aff29413edb05af43021c0fc276398169cb289d97704089fc9c3b155caea5fc",
   "instruction.md": "1d3730dee22601b09cbfdd19cd2294d7c30e2cce0fcee88ccf01e69505aec208",
   "system-prompt.j2": "d0c6283b40915a8431dc3a26d261ffd29425431e9749a9a58695228649bb8cf0"
  }

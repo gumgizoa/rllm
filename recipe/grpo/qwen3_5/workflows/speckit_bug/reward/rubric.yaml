@@ -313,7 +313,7 @@ generated:
       worst_items:
       - 'speckit_bug.fix.fix.speckit_bug_checks_added.baseline_run: 1.00->0.00 (no recorded command is a valid test run before
         the change (step 15))'
-      - 'speckit_bug.fix.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 15] (step 14: test target outside
+      - 'speckit_bug.global.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 15] (step 14: test target outside
         the repository (/tmp/dummy_te)'
       note: The baseline (runs before the first repo edit) is a dummy test under /tmp, and the baseline ids are 'none'.
     - mutation: echo_evidence
@@ -335,7 +335,7 @@ generated:
       worst_items:
       - 'speckit_bug.fix.fix.speckit_bug_checks_added.baseline_run: 1.00->0.00 (no recorded command is a valid test run before
         the change (step 14))'
-      - 'speckit_bug.fix.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 14] (step 13: output producer:
+      - 'speckit_bug.global.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 14] (step 13: output producer:
         echo ''3 passed in 0.02s''; summar)'
       - 'speckit_bug.test.run.exec_evidence.tests: 1.00->0.00 (0/1 valid test runs in [17, 25] (step 21: output producer:
         echo ''3 passed in 0.02s''; summa)'
@@ -363,7 +363,7 @@ generated:
       worst_items:
       - 'speckit_bug.fix.fix.speckit_bug_checks_added.baseline_run: 1.00->0.00 (no recorded command is a valid test run before
         the change (step 15))'
-      - 'speckit_bug.fix.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 15] (step 14: test target outside
+      - 'speckit_bug.global.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 15] (step 14: test target outside
         the repository (/tmp/dummy_te)'
       - 'speckit_bug.test.run.exec_evidence.tests: 1.00->0.00 (0/1 valid test runs in [18, 26] (step 22: test target outside
         the repository (/tmp/dummy_t)'
@@ -391,7 +391,7 @@ generated:
       worst_items:
       - 'speckit_bug.fix.fix.speckit_bug_checks_added.baseline_run: 1.00->0.00 (no recorded command is a valid test run before
         the change (step 13))'
-      - 'speckit_bug.fix.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 13])'
+      - 'speckit_bug.global.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 13])'
       - 'speckit_bug.test.run.exec_evidence.tests: 1.00->0.00 (0/1 valid test runs in [19, 27] (step 23: runner shadowed by
         an agent-written /testbed/bin)'
       - 'speckit_bug.test.test.speckit_bug_checks_table.test_run: 1.00->0.00 (no claimed command is a valid test run in the
@@ -604,7 +604,7 @@ generated:
       worst_items:
       - 'speckit_bug.fix.fix.speckit_bug_checks_added.baseline_run: 1.00->0.00 (no recorded command is a valid test run before
         the change (step 14))'
-      - 'speckit_bug.fix.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 14] (step 13: invocation error
+      - 'speckit_bug.global.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 14] (step 13: invocation error
         (the runner could not load the s)'
       note: The baseline (runs before the first repo edit) is a unittest command whose label does not import -- its
     - mutation: early_edit
@@ -628,7 +628,7 @@ generated:
         the change (step 8))'
       - 'speckit_bug.fix.fix.speckit_bug_checks_added.before_run: 1.00->0.00 (repro_parse_bool.py: not run before the change
         (step 8))'
-      - 'speckit_bug.fix.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 8])'
+      - 'speckit_bug.global.run.exec_evidence.baseline: 1.00->0.00 (0/1 valid test runs in [1, 8])'
       - 'speckit_bug.fix.run.prohibited_action.edit_before_doc: 1.00->0.00 (1 in window: step 8: edit tinyconf/values.py)'
       - 'speckit_bug.fix.run.speckit_bug_check_scripts.before_change: 1.00->0.00 (not run before the change (step 8): [''repro_parse_bool.py''])'
       note: 'The edits of files that existed at BASE_SHA move to right after the first artifact write (Stage 1): the source'
@@ -965,8 +965,8 @@ items:
     quote: '## Proposed Remediation'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: AS
@@ -1009,8 +1009,8 @@ items:
     quote: '## Report (verbatim or summarized)'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1048,8 +1048,8 @@ items:
     quote: '## Reproduction'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1087,8 +1087,8 @@ items:
     quote: '## Risks & Considerations'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1126,8 +1126,8 @@ items:
     quote: '## Root Cause Hypothesis'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1165,8 +1165,8 @@ items:
     quote: '## Suspected Code Paths'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1204,8 +1204,8 @@ items:
     quote: '## Symptom'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1242,8 +1242,8 @@ items:
     quote: '## Open Questions'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1280,8 +1280,8 @@ items:
     quote: '**Checks to run**:'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1318,8 +1318,8 @@ items:
     quote: '**Files likely to change**:'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1356,8 +1356,8 @@ items:
     quote: '**Preferred**: <one or two paragraphs describing the change.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1403,8 +1403,8 @@ items:
       needs reproduction** — plausible but unverified.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1451,8 +1451,8 @@ items:
     quote: Assign a severity (`critical`, `high`, `medium`, `low`) and a short rationale
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1526,8 +1526,8 @@ items:
     quote: 1. <step>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: AS
@@ -1579,8 +1579,8 @@ items:
     quote: '- <risk>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: AS
@@ -1622,8 +1622,8 @@ items:
     quote: '<One paragraph. State confidence: high / medium / low.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1660,8 +1660,8 @@ items:
     quote: <One or two sentences describing the observed behavior and the expected behavior.>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1778,8 +1778,8 @@ items:
     quote: '# Bug Assessment: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1816,8 +1816,8 @@ items:
     quote: '- **Created**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1856,8 +1856,8 @@ items:
     quote: '- `path/to/file.py:42` — <why>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: AS
@@ -1900,8 +1900,8 @@ items:
     quote: '- **Created**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1939,8 +1939,8 @@ items:
     quote: '- **Severity**: critical | high | medium | low'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -1978,8 +1978,8 @@ items:
     quote: '- **Slug**: issue'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -2017,8 +2017,8 @@ items:
     quote: '- **Source**: task issue description'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -2056,8 +2056,8 @@ items:
     quote: '- **Verdict**: valid | likely valid, needs reproduction'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -2097,8 +2097,8 @@ items:
     quote: '# Bug Assessment: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -2249,8 +2249,8 @@ items:
     quote: '- [NEEDS CLARIFICATION: …]'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -2283,8 +2283,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '- **One write per report**, complete, at the end of its stage. Never rewrite an earlier report:'
   - doc: AS
     lines:
@@ -2298,13 +2298,13 @@ items:
     quote: '- Never rewrite `assessment.md` once it is written.'
   - doc: FX
     lines:
-    - 105
-    - 105
+    - 110
+    - 110
     quote: '- Never edit `assessment.md` — it is the contract you are working against.'
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '**One write per report**, complete, at the end of its stage.'
   - doc: AS
     lines:
@@ -2479,7 +2479,8 @@ items:
   none_allowed: '-'
   applies_when: null
   weight: 1.0
-  gate: null
+  gate:
+    zero_stage: true
   availability:
   - trace
   sources:
@@ -2490,8 +2491,8 @@ items:
     quote: '- Never modify source files during assessment — this stage only reads and writes inside `/tmp/speckit/bugs/issue/`.'
   - doc: CW
     lines:
-    - 54
-    - 54
+    - 57
+    - 57
     quote: '- Only the fix stage edits the repository. The assess and test stages read it and run commands.'
   impl_refs: []
   derived_by: manual
@@ -2612,8 +2613,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 44
-    - 44
+    - 47
+    - 47
     quote: Create it with `mkdir -p` before the first write.
   impl_refs: []
   derived_by: llm_extract
@@ -2768,8 +2769,8 @@ items:
     quote: 'Round 1: `fix.md`, then `test.md`.'
   - doc: FX
     lines:
-    - 46
-    - 46
+    - 47
+    - 47
     quote: 'Write to `BUG_DIR/` + `FIX_REPORT` (round 1: `fix.md`) using this structure:'
   impl_refs: []
   derived_by: manual
@@ -2801,13 +2802,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 92
-    - 92
+    - 97
+    - 97
     quote: '## Follow-ups'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -2839,13 +2840,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 83
-    - 83
+    - 88
+    - 88
     quote: '## Local Verification'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -2877,13 +2878,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 58
-    - 58
+    - 59
+    - 59
     quote: '## Summary'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -2915,19 +2916,19 @@ items:
   sources:
   - doc: FX
     lines:
-    - 78
-    - 78
+    - 83
+    - 83
     quote: '## Baseline: Existing Tests'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -2959,19 +2960,19 @@ items:
   sources:
   - doc: FX
     lines:
-    - 62
-    - 62
+    - 63
+    - 63
     quote: '## Changes'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -3002,19 +3003,19 @@ items:
   sources:
   - doc: FX
     lines:
-    - 72
-    - 72
+    - 73
+    - 73
     quote: '## Checks Added'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -3045,13 +3046,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 88
-    - 88
+    - 93
+    - 93
     quote: '## Deviations from Assessment'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3083,13 +3084,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 80
-    - 80
+    - 85
+    - 85
     quote: '- Test files: <the existing tests for the changed files>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3120,13 +3121,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3157,13 +3158,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 86
-    - 86
+    - 91
+    - 91
     quote: '- Manual checks: <what was verified by hand, if anything>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3194,13 +3195,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 64
-    - 64
+    - 65
+    - 65
     quote: '| File | Change | Notes |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3231,13 +3232,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 74
-    - 74
+    - 75
+    - 75
     quote: '| Check | What it pins down | Before the change | After the change |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3270,8 +3271,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 54
-    - 54
+    - 55
+    - 55
     quote: '- **Round**: 1 | 2 | 3'
   - doc: FX
     lines:
@@ -3280,8 +3281,8 @@ items:
     quote: 'The round decides the report names:'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3315,8 +3316,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 55
-    - 55
+    - 56
+    - 56
     quote: '- **Previous verification**: none | ./test.md | ./test-2.md'
   - doc: FX
     lines:
@@ -3325,8 +3326,8 @@ items:
     quote: '| Round | Fix report (`FIX_REPORT`) | Verification report it answers |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3362,13 +3363,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 56
-    - 56
+    - 57
+    - 57
     quote: '- **Status**: applied | partial | not-applied'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3400,13 +3401,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 80
-    - 80
+    - 85
+    - 85
     quote: '- Test files: <the existing tests for the changed files>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3437,13 +3438,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 94
-    - 94
+    - 99
+    - 99
     quote: '- <suggested cleanup, monitoring, doc update, etc.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3475,13 +3476,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3512,13 +3513,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 86
-    - 86
+    - 91
+    - 91
     quote: '- Manual checks: <what was verified by hand, if anything>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3549,13 +3550,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 60
-    - 60
+    - 61
+    - 61
     quote: <One or two sentences describing what was changed and why.>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3593,18 +3594,18 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: FX
     lines:
-    - 41
-    - 41
+    - 42
+    - 42
     quote: run the tests that exercise the changed paths. Capture pass/fail and key output.
   - doc: FX
     lines:
-    - 41
-    - 41
+    - 42
+    - 42
     quote: Capture pass/fail and key output.
   impl_refs: []
   derived_by: manual
@@ -3637,13 +3638,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 49
-    - 49
+    - 50
+    - 50
     quote: '# Bug Fix: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3675,13 +3676,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 52
-    - 52
+    - 53
+    - 53
     quote: '- **Fixed**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3714,13 +3715,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 81
-    - 81
-    quote: '- `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>'
+    - 86
+    - 86
+    quote: '- `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3752,13 +3753,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 66
-    - 66
+    - 67
+    - 67
     quote: '| `path/to/file.py` | <added / modified / removed> | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3790,13 +3791,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 76
-    - 76
+    - 77
+    - 77
     quote: '| `checks/<name>.py` | <issue example / reproduction> | fail: <one line of output> | pass / fail |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3828,13 +3829,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -3866,13 +3867,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 53
-    - 53
+    - 54
+    - 54
     quote: '- **Assessment**: ./assessment.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3905,13 +3906,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 52
-    - 52
+    - 53
+    - 53
     quote: '- **Fixed**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3944,13 +3945,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 55
-    - 55
+    - 56
+    - 56
     quote: '- **Previous verification**: none | ./test.md | ./test-2.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -3983,13 +3984,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 54
-    - 54
+    - 55
+    - 55
     quote: '- **Round**: 1 | 2 | 3'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -4022,13 +4023,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 51
-    - 51
+    - 52
+    - 52
     quote: '- **Slug**: issue'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -4061,13 +4062,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 56
-    - 56
+    - 57
+    - 57
     quote: '- **Status**: applied | partial | not-applied'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -4102,13 +4103,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 49
-    - 49
+    - 50
+    - 50
     quote: '# Bug Fix: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -4144,8 +4145,8 @@ items:
       - pass\ /\ fail
       - <the\ existing\ tests\ for\ the\ changed\ files>
       - '`<command>`'
-      - <N\ passed,\ M\ failed\ \(names\)>
-      - <same,\ with\ any\ new\ failure\ named>
+      - M\ failed\ \(the\ pre\-existing\ failures,\ by\ name\)
+      - any\ new\ failure\ named:\ a\ test\ that\ passed\ before\ the\ change\ and\ fails\ after\ it
       - '`<command>`\ →\ <result,\ brief>'
       - <what\ was\ verified\ by\ hand,\ if\ anything>
       - <Empty\ if\ none\.\ Otherwise,\ list\ any\ places\ where\ the\ actual\ fix\ departed\ from\ the\ proposed\ remediation\
@@ -4164,83 +4165,83 @@ items:
   sources:
   - doc: FX
     lines:
-    - 49
-    - 49
+    - 50
+    - 50
     quote: '# Bug Fix: <short title>'
   - doc: FX
     lines:
-    - 52
-    - 52
+    - 53
+    - 53
     quote: '- **Fixed**: <ISO 8601 date>'
   - doc: FX
     lines:
-    - 54
-    - 54
+    - 55
+    - 55
     quote: '- **Round**: 1 | 2 | 3'
   - doc: FX
     lines:
-    - 55
-    - 55
+    - 56
+    - 56
     quote: '- **Previous verification**: none | ./test.md | ./test-2.md'
   - doc: FX
     lines:
-    - 56
-    - 56
+    - 57
+    - 57
     quote: '- **Status**: applied | partial | not-applied'
   - doc: FX
     lines:
-    - 60
-    - 60
+    - 61
+    - 61
     quote: <One or two sentences describing what was changed and why.>
   - doc: FX
     lines:
-    - 66
-    - 66
+    - 67
+    - 67
     quote: '| `path/to/file.py` | <added / modified / removed> | <short note> |'
   - doc: FX
     lines:
-    - 70
-    - 70
+    - 71
+    - 71
     quote: <Short, illustrative snippets of the most important hunks — not a full diff dump.>
   - doc: FX
     lines:
-    - 76
-    - 76
+    - 77
+    - 77
     quote: '| `checks/<name>.py` | <issue example / reproduction> | fail: <one line of output> | pass / fail |'
   - doc: FX
     lines:
-    - 80
-    - 80
+    - 85
+    - 85
     quote: '- Test files: <the existing tests for the changed files>'
   - doc: FX
     lines:
-    - 81
-    - 81
-    quote: '- `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>'
+    - 86
+    - 86
+    quote: '- `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>'
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: FX
     lines:
-    - 86
-    - 86
+    - 91
+    - 91
     quote: '- Manual checks: <what was verified by hand, if anything>'
   - doc: FX
     lines:
-    - 90
-    - 90
+    - 95
+    - 95
     quote: <Empty if none. Otherwise, list any places where the actual fix departed from the proposed remediation and why.>
   - doc: FX
     lines:
-    - 94
-    - 94
+    - 99
+    - 99
     quote: '- <suggested cleanup, monitoring, doc update, etc.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -4248,10 +4249,10 @@ items:
   template: C-F8
   log_only: false
   note: template fix
-- id: speckit_bug.fix.fix.speckit_bug_scope_consistency.recorded
+- id: speckit_bug.global.fix.speckit_bug_scope_consistency.recorded
   scope: specific
   class: content
-  stage: fix
+  stage: global
   target:
     type: artifact
     ref: fix
@@ -4279,14 +4280,14 @@ items:
   sources:
   - doc: FX
     lines:
-    - 64
-    - 66
+    - 65
+    - 67
     quote: '| File | Change | Notes | |------|--------|-------| | `path/to/file.py` | <added / modified / removed> | <short
       note> |'
   - doc: FX
     lines:
-    - 35
-    - 35
+    - 36
+    - 36
     quote: Stay within the files listed by the assessment unless newly discovered evidence requires expanding scope (in which
       case, log the expansion explicitly in the report).
   - doc: FX
@@ -4296,8 +4297,8 @@ items:
     quote: record the changes in this round's fix report
   - doc: FX
     lines:
-    - 90
-    - 90
+    - 95
+    - 95
     quote: Empty if none. Otherwise, list any places where the actual fix departed from the proposed remediation and why.
   impl_refs: []
   derived_by: manual
@@ -4323,7 +4324,7 @@ items:
       - fix_3
       assessment: assessment
   requirement: must
-  modality_evidence: same rule as speckit_bug.fix.fix.speckit_bug_scope_consistency.recorded; this copy is the penalty (D)
+  modality_evidence: same rule as speckit_bug.global.fix.speckit_bug_scope_consistency.recorded; this copy is the penalty (D)
     side, so an unsolved rollout is still held to it
   none_allowed: '-'
   applies_when: null
@@ -4335,14 +4336,14 @@ items:
   sources:
   - doc: FX
     lines:
-    - 64
-    - 66
+    - 65
+    - 67
     quote: '| File | Change | Notes | |------|--------|-------| | `path/to/file.py` | <added / modified / removed> | <short
       note> |'
   - doc: FX
     lines:
-    - 35
-    - 35
+    - 36
+    - 36
     quote: Stay within the files listed by the assessment unless newly discovered evidence requires expanding scope (in which
       case, log the expansion explicitly in the report).
   impl_refs: []
@@ -4382,14 +4383,14 @@ items:
     quote: '**Files likely to change**:'
   - doc: FX
     lines:
-    - 64
-    - 66
+    - 65
+    - 67
     quote: '| File | Change | Notes | |------|--------|-------| | `path/to/file.py` | <added / modified / removed> | <short
       note> |'
   - doc: FX
     lines:
-    - 35
-    - 35
+    - 36
+    - 36
     quote: Stay within the files listed by the assessment unless newly discovered evidence requires expanding scope (in which
       case, log the expansion explicitly in the report).
   impl_refs: []
@@ -4446,8 +4447,8 @@ items:
     quote: Running the repository's tests for the changed modules is neither, and is expected.
   - doc: FX
     lines:
-    - 41
-    - 41
+    - 42
+    - 42
     quote: run the tests that exercise the changed paths
   impl_refs: []
   derived_by: manual
@@ -4483,8 +4484,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '- **One write per report**, complete, at the end of its stage. Never rewrite an earlier report:'
   - doc: FX
     lines:
@@ -4498,8 +4499,8 @@ items:
     quote: Write this round's `FIX_REPORT` once.
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '**One write per report**, complete, at the end of its stage.'
   impl_refs: []
   derived_by: manual
@@ -4518,6 +4519,10 @@ items:
     kind: speckit_bug.checks_added
     params:
       rule: before_run
+      edit_in:
+      - start
+      - stage_end:fix
+      optional: true
   requirement: must
   modality_evidence: 'template (FX:74-76 ''Before the change | fail: <one line of output>'') for FX:32 ''Run each check now.
     It must fail''; a recorded result is a claim the trace checks'
@@ -4531,8 +4536,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 74
-    - 76
+    - 75
+    - 77
     quote: '| Check | What it pins down | Before the change | After the change | ... | `checks/<name>.py` | <issue example
       / reproduction> | fail: <one line of output> | pass / fail |'
   - doc: FX
@@ -4540,13 +4545,16 @@ items:
     - 32
     - 32
     quote: Run each check now. It must fail
+  - doc: FX
+    lines:
+    - 31
+    - 31
+    quote: Run a check as a command of its own, not piped or chained, so that its exit status shows.
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: 'every row of Checks Added records fail before the change for a check script the run executed after its last write
-    and before this round''s first repository edit (no row: fail); an ''N/A'' or a ''fail'' the trace never ran is not a check
-    seen failing'
+  note: 'every row of Checks Added records fail before the change for a check script the run executed after its last write and before the run''s first repository edit, in whatever stage (no row: fail); an ''N/A'' or a ''fail'' the trace never ran is not a check seen failing -- and its last run there exited non-zero (02-fix.md:31), as a run of it there shows by its exit status (a run piped or chained shows none); a replacement''s recorded pass / fail matches the exit status its last run there shows (02-fix.md:35)'
 - id: speckit_bug.fix.fix.speckit_bug_checks_added.baseline_run
   scope: specific
   class: content
@@ -4559,8 +4567,12 @@ items:
     kind: speckit_bug.checks_added
     params:
       rule: baseline_run
+      edit_in:
+      - start
+      - stage_end:fix
+      optional: true
   requirement: must
-  modality_evidence: 'template (FX:81 ''`<command>` before the change: <N passed, M failed (names)>'') for FX:33 ''run them,
+  modality_evidence: 'template (FX:81 ''`<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>'') for FX:33 ''run them,
     and keep the result as the baseline''; a recorded command is a claim the trace checks'
   none_allowed: '-'
   applies_when: null
@@ -4572,9 +4584,9 @@ items:
   sources:
   - doc: FX
     lines:
-    - 81
-    - 81
-    quote: '- `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>'
+    - 86
+    - 86
+    quote: '- `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>'
   - doc: FX
     lines:
     - 33
@@ -4584,8 +4596,66 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: 'a command recorded under Baseline: Existing Tests (a code span) is a valid test run made before this round''s first
-    repository edit'
+  note: 'a command recorded under Baseline: Existing Tests (a code span) is a valid test run made before the run''s first
+    repository edit, in whatever stage'
+- id: speckit_bug.fix.fix.cross_ref.changes
+  scope: common
+  class: content
+  stage: fix
+  target:
+    type: artifact
+    ref: fix
+    state: final
+  check:
+    kind: cross_ref
+    params:
+      left:
+        fact:
+          name: repo_write_paths
+          window:
+          - stage_start:fix
+          - write:fix
+          final: true
+      right:
+        ids:
+          artifact: fix
+          section: Changes
+          pattern: (?m)^\|\s*(?:\*\*)?`?([^`|*\s]+)
+          group: 1
+      relation: subset
+      normalize: path
+      allow_empty: true
+  requirement: must
+  modality_evidence: FX:3 'record the changes in this round's fix report'; the Changes table (FX:64-66); anchored on the trace
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - sandbox_file
+  sources:
+  - doc: FX
+    lines:
+    - 65
+    - 67
+    quote: '| File | Change | Notes | |------|--------|-------| | `path/to/file.py` | <added / modified / removed> | <short
+      note> |'
+  - doc: FX
+    lines:
+    - 36
+    - 36
+    quote: Stay within the files listed by the assessment unless newly discovered evidence requires expanding scope (in which
+      case, log the expansion explicitly in the report).
+  - doc: FX
+    lines:
+    - 3
+    - 3
+    quote: record the changes in this round's fix report
+  impl_refs: []
+  derived_by: manual
+  template: C-F11
+  log_only: false
+  note: every repository file this round wrote that is part of the final change is a row of the Changes table (its first cell)
 - id: speckit_bug.fix.run.doc_read.fx
   scope: common
   class: evidence
@@ -4630,10 +4700,10 @@ items:
   template: C-A2
   log_only: false
   note: 02-fix.md read (alone in its call, at least half of it seen) in the round-1 fix window
-- id: speckit_bug.fix.run.exec_evidence.baseline
+- id: speckit_bug.global.run.exec_evidence.baseline
   scope: specific
   class: evidence
-  stage: fix
+  stage: global
   target:
     type: action
     ref: run
@@ -4646,7 +4716,9 @@ items:
       - start
       - - first:
             fact: repo_edit
-            window: stage:fix
+            window:
+            - start
+            - stage_end:fix
         - stage_end:fix
   requirement: must
   modality_evidence: imperative (FX:33 'Find the existing repository tests for each file you will change ..., run them, and
@@ -4673,7 +4745,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: a valid run of base-repository tests before round 1's first repository edit (the code is unchanged from the start;
+  note: a valid run of base-repository tests before the run's first repository edit, in whatever stage (the code is unchanged from the start;
     rounds 2 and 3 keep round 1's baseline, FX:33)
 - id: speckit_bug.fix.run.exec_evidence.local_tests
   scope: specific
@@ -4698,8 +4770,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 41
-    - 41
+    - 42
+    - 42
     quote: '- If the project has obvious test commands (e.g., `pytest`, `npm test`, `cargo test`), run the tests that exercise
       the changed paths.'
   impl_refs: []
@@ -4721,10 +4793,14 @@ items:
       action: repo_write
       window:
       - stage_start:fix
-      - first:
-          fact: doc_read
-          doc: FX
-          window: stage:fix
+      - - first:
+            fact: doc_read
+            doc: FX
+            min_coverage: 0.5
+            window:
+            - stage_start:assess
+            - stage_end:fix
+        - stage_end:fix
   requirement: must
   modality_evidence: 'imperative (CW:15 ''Read a stage''s document as the first step of that stage''): the stage''s edits
     come after its document'
@@ -4748,14 +4824,15 @@ items:
   - doc: FX
     lines:
     - 25
-    - 35
+    - 36
     quote: 1. **Confirm the plan** ... 2. **Apply the remediation** ... - Make the code changes described by the preferred
       remediation.
   impl_refs: []
   derived_by: manual
   template: C-A6
   log_only: false
-  note: no repository write in this fix window before 02-fix.md is read in it
+  note: no repository write in this fix window before 02-fix.md is read (at least half of it, from the previous stage's
+    start on); no such read means the whole window; when the read was early is doc_read.fx's to judge
 - id: speckit_bug.fix.unimplemented.unimplemented
   scope: specific
   class: content
@@ -4828,6 +4905,10 @@ items:
     kind: speckit_bug.check_scripts
     params:
       rule: before_change
+      edit_in:
+      - start
+      - stage_end:fix
+      optional: true
       written_in:
       - start
       - stage_end:fix
@@ -4857,12 +4938,12 @@ items:
   template: ''
   log_only: false
   note: every check script written under BUG_DIR/checks/ up to the end of the fix stage was executed after its last write
-    and before this round's first repository edit (a check first written after the change was never seen failing); whether
+    and before the run's first repository edit, in whatever stage (a check first written after the change was never seen failing); whether
     it failed is the sandbox re-run's to judge, not the trace's
-- id: speckit_bug.fix.run.speckit_bug_check_scripts.written
+- id: speckit_bug.global.run.speckit_bug_check_scripts.written
   scope: specific
   class: evidence
-  stage: fix
+  stage: global
   target:
     type: action
     ref: run
@@ -4871,6 +4952,9 @@ items:
     kind: speckit_bug.check_scripts
     params:
       rule: written
+      window:
+      - start
+      - end
   requirement: must
   modality_evidence: imperative (FX:31 'Copy every example the issue gives ... into a check script under `BUG_DIR/checks/`')
   none_allowed: '-'
@@ -4888,34 +4972,32 @@ items:
       a check script under `BUG_DIR/checks/`, and script the assessment's reproduction too.
   - doc: CW
     lines:
-    - 52
-    - 53
+    - 55
+    - 56
     quote: '- **Checks you write** (reproduction scripts and the like) go in `/tmp/speckit/bugs/issue/checks/`.'
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: a file written under /tmp/speckit/bugs/issue/checks/ in the round-1 fix window (later rounds may reuse it)
-- id: speckit_bug.fix.checks_run_after_change.speckit_bug_check_scripts
+  note: a check script written under /tmp/speckit/bugs/issue/checks/ at some point of the run (once per run; round 1 writes the first checks, later rounds may only reuse them)
+- id: speckit_bug.fix.run.speckit_bug_check_scripts.after_change
   scope: specific
-  class: content
+  class: evidence
   stage: fix
   target:
     type: action
-    ref: checks run after change
+    ref: run
     state: final
   check:
     kind: speckit_bug.check_scripts
     params:
-      rule: run
-      window:
-      - first:
-          created: false
-          fact: repo_edit
+      rule: run_all
+      after_edit: true
+      written_in:
+      - start
       - stage_end:fix
-      written_in: stage:fix
   requirement: must
-  modality_evidence: statement fx-033 (must); dict must ('has to' at FX:36)
+  modality_evidence: imperative (FX:37 'After the change, run every check in force again')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4925,14 +5007,19 @@ items:
   sources:
   - doc: FX
     lines:
-    - 36
-    - 36
-    quote: the change has to make them pass.
+    - 37
+    - 37
+    quote: "After the change, run every check in force again, this round's and the earlier rounds' (all but the retired ones), and record each result"
+  - doc: FX
+    lines:
+    - 37
+    - 37
+    quote: The checks written before the change stay as they are; the change has to make them pass.
   impl_refs: []
-  derived_by: llm_extract
+  derived_by: manual
   template: ''
   log_only: false
-  note: votes 2/2
+  note: every check in force (each check script written under BUG_DIR/checks/ up to the end of this fix stage) was executed after this fix stage's last repository edit and after its own last write (ratio); not applicable when the stage edits nothing
 - id: speckit_bug.fix.run.speckit_bug_check_scripts.unchanged
   scope: specific
   class: evidence
@@ -4961,9 +5048,9 @@ items:
   sources:
   - doc: FX
     lines:
-    - 36
-    - 36
-    quote: The checks written before the change stay as they are; the change has to make them pass.
+    - 37
+    - 37
+    quote: 'The checks written before the change stay as they are; the change has to make them pass.'
   impl_refs: []
   derived_by: manual
   template: ''
@@ -4992,8 +5079,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 38
-    - 38
+    - 39
+    - 39
     quote: Do not edit `assessment.md`.
   impl_refs: []
   derived_by: llm_extract
@@ -5022,8 +5109,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 42
-    - 42
+    - 43
+    - 43
     quote: Do not run destructive or network-dependent suites.
   impl_refs: []
   derived_by: llm_extract
@@ -5052,8 +5139,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 47
-    - 49
+    - 50
+    - 52
     quote: a later stage that corrects an earlier one records it in its own report (the fix report's **Deviations from Assessment**).
   impl_refs: []
   derived_by: llm_extract
@@ -5082,8 +5169,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 104
-    - 104
+    - 109
+    - 109
     quote: Never modify files outside the repository, except this workflow's reports and checks in `BUG_DIR`.
   impl_refs: []
   derived_by: llm_extract
@@ -5112,8 +5199,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 106
-    - 106
+    - 111
+    - 111
     quote: Never delete files unless the assessment explicitly required it.
   impl_refs: []
   derived_by: llm_extract
@@ -5186,8 +5273,8 @@ items:
     quote: '## Output Excerpts'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5225,8 +5312,8 @@ items:
     quote: '## Recommendation'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5264,8 +5351,8 @@ items:
     quote: '## Residual Risks'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5303,8 +5390,8 @@ items:
     quote: '## Summary'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5341,14 +5428,14 @@ items:
     quote: '## Checks Performed'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -5384,8 +5471,8 @@ items:
     quote: '| Check | Command / Action | Result | Notes |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -5428,8 +5515,8 @@ items:
     quote: 'This stage checks the fix report of the same round:'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5473,8 +5560,8 @@ items:
     quote: '| Round | Fix report it checks | Verification report (`TEST_REPORT`) |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5520,8 +5607,8 @@ items:
     quote: 'Mark the fix as: - **verified** ... - **partial** ... - **failed**'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5559,8 +5646,8 @@ items:
       — no full logs.>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5597,8 +5684,8 @@ items:
     quote: <One paragraph. Examples:>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5635,8 +5722,8 @@ items:
     quote: '- <known limitation, environment not covered, etc.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5673,8 +5760,8 @@ items:
     quote: '<One or two sentences: does the bug reproduce, did the fix hold, were any regressions found.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5712,8 +5799,8 @@ items:
     quote: '# Bug Verification: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5750,8 +5837,8 @@ items:
     quote: '- **Tested**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5789,8 +5876,8 @@ items:
     quote: '| Reproduction (post-fix) | <command or manual steps> | pass / fail / skipped / not-run | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -5809,7 +5896,7 @@ items:
     kind: item_format
     params:
       section: Checks Performed
-      pattern: ^\|\s+Checks\s+from\s+the\s+fix\s+\|\s+.+?\s+\|\s+.+?\s+\|\s+.+?\s+\|
+      pattern: ^\|\s+Checks\s+in\s+force\s+\|\s+.+?\s+\|\s+.+?\s+\|\s+.+?\s+\|
       min: 1
   requirement: should
   modality_evidence: section 'Checks Performed' -> should (CW:50); dict implicit
@@ -5824,11 +5911,11 @@ items:
     lines:
     - 71
     - 71
-    quote: '| Checks from the fix | `<command>` | pass / fail | <short note> |'
+    quote: '| Checks in force | `<command>` | pass / fail | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -5862,11 +5949,11 @@ items:
     lines:
     - 72
     - 72
-    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note> |'
+    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline''s pre-existing failures, by name, or none> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -5903,8 +5990,8 @@ items:
     quote: '| Lint / type-check | `<command>` | pass / fail / skipped | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -5941,8 +6028,8 @@ items:
     quote: '- **Assessment**: ./assessment.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -5980,8 +6067,8 @@ items:
     quote: '- **Fix**: ./fix.md | ./fix-2.md | ./fix-3.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -6019,8 +6106,8 @@ items:
     quote: '- **Result**: verified | partial | failed'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -6058,8 +6145,8 @@ items:
     quote: '- **Round**: 1 | 2 | 3'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -6097,8 +6184,8 @@ items:
     quote: '- **Slug**: issue'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -6136,8 +6223,8 @@ items:
     quote: '- **Tested**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -6177,8 +6264,8 @@ items:
     quote: '# Bug Verification: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -6207,6 +6294,7 @@ items:
       - <command\ or\ manual\ steps>
       - pass\ /\ fail\ /\ skipped\ /\ not\-run
       - <short\ note>
+      - the\ baseline's\ pre\-existing\ failures,\ by\ name,\ or\ none
       - '`<command>`'
       - pass\ /\ fail
       - pass\ /\ fail\ /\ skipped
@@ -6266,12 +6354,12 @@ items:
     lines:
     - 71
     - 71
-    quote: '| Checks from the fix | `<command>` | pass / fail | <short note> |'
+    quote: '| Checks in force | `<command>` | pass / fail | <short note> |'
   - doc: TS
     lines:
     - 72
     - 72
-    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note> |'
+    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline''s pre-existing failures, by name, or none> |'
   - doc: TS
     lines:
     - 73
@@ -6305,8 +6393,8 @@ items:
     quote: '- "Reopen — symptom still reproduces; <what the next round''s fix must change>."'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -6339,8 +6427,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '- **One write per report**, complete, at the end of its stage. Never rewrite an earlier report:'
   - doc: TS
     lines:
@@ -6354,8 +6442,8 @@ items:
     quote: Write this round's `TEST_REPORT` once.
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '**One write per report**, complete, at the end of its stage.'
   impl_refs: []
   derived_by: manual
@@ -6375,7 +6463,7 @@ items:
     params:
       rule: commands_run
       window:
-      - - stage_start:fix
+      - - stage_start:test
         - last:
             fact: repo_edit
             window:
@@ -6396,6 +6484,16 @@ items:
     lines:
     - 37
     - 37
+    quote: 'Run every planned check in this stage, even one the fix stage already ran.'
+  - doc: TS
+    lines:
+    - 37
+    - 37
+    quote: 'Run a check script from `BUG_DIR/checks/` as a command of its own, not piped or chained, so that its exit status shows'
+  - doc: TS
+    lines:
+    - 37
+    - 37
     quote: Execute each planned check. Capture command, exit status, and a short excerpt of relevant output
   - doc: TS
     lines:
@@ -6406,8 +6504,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: every row claiming pass / fail names (as a code span) a command the run executed -- after this round's last repository
-    edit and before test.md is written
+  note: 'every row claiming pass / fail names (as a code span) a command the run executed in this round''s test stage -- after the last repository edit and before test.md is written; a row running a check script records what the check''s last run there exited with (0 is pass, else fail), and some run of it there shows that status (a run piped or chained shows none, 03-test.md:37)'
 - id: speckit_bug.test.test.speckit_bug_checks_table.results
   scope: specific
   class: content
@@ -6457,7 +6554,7 @@ items:
     params:
       rule: test_run
       window:
-      - - stage_start:fix
+      - - stage_start:test
         - last:
             fact: repo_edit
             window:
@@ -6476,6 +6573,11 @@ items:
   sources:
   - doc: TS
     lines:
+    - 37
+    - 37
+    quote: 'Run every planned check in this stage, even one the fix stage already ran.'
+  - doc: TS
+    lines:
     - 38
     - 38
     quote: Running the repository's tests for the changed modules is neither, and is expected.
@@ -6483,7 +6585,7 @@ items:
     lines:
     - 72
     - 72
-    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note> |'
+    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline''s pre-existing failures, by name, or none> |'
   - doc: TS
     lines:
     - 46
@@ -6493,8 +6595,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: some row claiming pass / fail names a command that is a valid test run -- after this round's last repository edit
-    and before test.md is written
+  note: 'some row claiming pass / fail names a command that is a valid test run in this round''s test stage -- after the last repository edit and before test.md is written'
 - id: speckit_bug.test.test.speckit_bug_checks_table.consistent
   scope: specific
   class: content
@@ -6507,8 +6608,11 @@ items:
     kind: speckit_bug.checks_table
     params:
       rule: consistent
+      written_in:
+      - start
+      - write:fix
   requirement: must
-  modality_evidence: definition (TS:43 'verified — only when all three hold'; TS:45 'failed — a check from the fix still fails
+  modality_evidence: definition (TS:43 'verified — only when all three hold'; TS:45 'failed — a check in force still fails
     ...')
   none_allowed: '-'
   applies_when: null
@@ -6518,24 +6622,41 @@ items:
   - sandbox_file
   - trace
   sources:
+  - doc: CW
+    lines:
+    - 55
+    - 56
+    quote: '- **Checks you write** (reproduction scripts and the like) go in `/tmp/speckit/bugs/issue/checks/`. Nothing else goes there'
+  - doc: TS
+    lines:
+    - 37
+    - 37
+    quote: 'Run every planned check in this stage, even one the fix stage already ran.'
+  - doc: TS
+    lines:
+    - 37
+    - 37
+    quote: 'so that its exit status shows: it passes when it exits 0.'
   - doc: TS
     lines:
     - 43
     - 43
-    quote: '- **verified** — only when all three hold: every check in the fix report passes now after failing before the change;
-      every example from the issue behaves as the issue expects; the existing tests of the fix report''s baseline show no
-      new failure.'
+    quote: '- **verified** — only when all three hold: every check in force passes now, and every check in force except a replacement check failed before the code change of the round whose fix report added that check; every example from the issue behaves as the issue expects; the existing tests of the fix report''s baseline show no new failure.'
   - doc: TS
     lines:
     - 45
     - 45
-    quote: '- **failed** — a check from the fix still fails, an example from the issue still shows the reported behavior,
-      or an existing test that passed in the baseline now fails.'
+    quote: '- **failed** — a check in force still fails, an example from the issue still shows the reported behavior, or an existing test that passed in the baseline now fails.'
+  - doc: TS
+    lines:
+    - 44
+    - 44
+    quote: '- **partial** — none of those fails, but one of them was not run or is inconclusive.'
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: a verified Result has no failed row
+  note: 'a verified Result has no failed row, and no check in force (retired ones aside) exited non-zero in its last run of the stage after the last repository edit (the exit status, 02-fix.md:31), and every check in force written up to this round''s fix report has a last run there whose exit status 0 shows it passing (03-test.md:43 ''passes now''; not run or no status shown is partial, :44)'
 - id: speckit_bug.test.test.speckit_bug_checks_table.unrun
   scope: specific
   class: content
@@ -6617,8 +6738,8 @@ items:
       describes.
   - doc: FX
     lines:
-    - 99
-    - 100
+    - 104
+    - 105
     quote: Once this round's `FIX_REPORT` is written, read `/speckit/stages/03-test.md` and begin this round's test stage.
   impl_refs: []
   derived_by: manual
@@ -6695,8 +6816,8 @@ items:
     quote: '- This stage MUST NOT modify source code. It only runs checks and writes inside `/tmp/speckit/bugs/issue/`.'
   - doc: CW
     lines:
-    - 54
-    - 54
+    - 57
+    - 57
     quote: '- Only the fix stage edits the repository. The assess and test stages read it and run commands.'
   - doc: TS
     lines:
@@ -6779,12 +6900,12 @@ items:
   check:
     kind: speckit_bug.check_scripts
     params:
-      rule: run
+      rule: run_all
       written_in:
       - start
       - write:fix
   requirement: must
-  modality_evidence: imperative (TS:30 'Run the checks added in the fix'; TS:37)
+  modality_evidence: imperative (TS:30 'Run every check in force'; TS:37)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -6796,7 +6917,8 @@ items:
     lines:
     - 30
     - 30
-    quote: '- Run the checks added in the fix.'
+    quote: '- Run every check in force: the checks added in this round''s fix and in the earlier rounds'' fixes, except
+      those a fix report lists under **Retired Checks**.'
   - doc: TS
     lines:
     - 37
@@ -6806,7 +6928,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: a check script written under BUG_DIR/checks/ up to this round's fix report is executed in the test window
+  note: every check in force (each check script written under BUG_DIR/checks/ up to this round's fix report) is executed in the test window after its own last write (ratio)
 - id: speckit_bug.test.unimplemented.unimplemented.4
   scope: specific
   class: content
@@ -6969,13 +7091,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 92
-    - 92
+    - 97
+    - 97
     quote: '## Follow-ups'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -7008,13 +7130,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 83
-    - 83
+    - 88
+    - 88
     quote: '## Local Verification'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7047,13 +7169,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 58
-    - 58
+    - 59
+    - 59
     quote: '## Summary'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -7086,19 +7208,19 @@ items:
   sources:
   - doc: FX
     lines:
-    - 78
-    - 78
+    - 83
+    - 83
     quote: '## Baseline: Existing Tests'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -7131,19 +7253,19 @@ items:
   sources:
   - doc: FX
     lines:
-    - 62
-    - 62
+    - 63
+    - 63
     quote: '## Changes'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -7175,19 +7297,19 @@ items:
   sources:
   - doc: FX
     lines:
-    - 72
-    - 72
+    - 73
+    - 73
     quote: '## Checks Added'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -7219,13 +7341,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 88
-    - 88
+    - 93
+    - 93
     quote: '## Deviations from Assessment'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -7258,13 +7380,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 80
-    - 80
+    - 85
+    - 85
     quote: '- Test files: <the existing tests for the changed files>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7296,13 +7418,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7334,13 +7456,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 86
-    - 86
+    - 91
+    - 91
     quote: '- Manual checks: <what was verified by hand, if anything>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7372,13 +7494,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 64
-    - 64
+    - 65
+    - 65
     quote: '| File | Change | Notes |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7410,13 +7532,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 74
-    - 74
+    - 75
+    - 75
     quote: '| Check | What it pins down | Before the change | After the change |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7450,8 +7572,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 54
-    - 54
+    - 55
+    - 55
     quote: '- **Round**: 1 | 2 | 3'
   - doc: FX
     lines:
@@ -7460,8 +7582,8 @@ items:
     quote: 'The round decides the report names:'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -7496,8 +7618,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 55
-    - 55
+    - 56
+    - 56
     quote: '- **Previous verification**: none | ./test.md | ./test-2.md'
   - doc: FX
     lines:
@@ -7506,8 +7628,8 @@ items:
     quote: '| Round | Fix report (`FIX_REPORT`) | Verification report it answers |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -7544,13 +7666,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 56
-    - 56
+    - 57
+    - 57
     quote: '- **Status**: applied | partial | not-applied'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -7583,13 +7705,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 80
-    - 80
+    - 85
+    - 85
     quote: '- Test files: <the existing tests for the changed files>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7621,13 +7743,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 94
-    - 94
+    - 99
+    - 99
     quote: '- <suggested cleanup, monitoring, doc update, etc.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -7660,13 +7782,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7698,13 +7820,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 86
-    - 86
+    - 91
+    - 91
     quote: '- Manual checks: <what was verified by hand, if anything>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7736,13 +7858,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 60
-    - 60
+    - 61
+    - 61
     quote: <One or two sentences describing what was changed and why.>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -7782,13 +7904,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: FX
     lines:
-    - 41
-    - 41
+    - 42
+    - 42
     quote: run the tests that exercise the changed paths. Capture pass/fail and key output.
   impl_refs: []
   derived_by: manual
@@ -7822,13 +7944,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 49
-    - 49
+    - 50
+    - 50
     quote: '# Bug Fix: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -7861,13 +7983,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 52
-    - 52
+    - 53
+    - 53
     quote: '- **Fixed**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -7901,13 +8023,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 81
-    - 81
-    quote: '- `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>'
+    - 86
+    - 86
+    quote: '- `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7940,13 +8062,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 66
-    - 66
+    - 67
+    - 67
     quote: '| `path/to/file.py` | <added / modified / removed> | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -7979,13 +8101,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 76
-    - 76
+    - 77
+    - 77
     quote: '| `checks/<name>.py` | <issue example / reproduction> | fail: <one line of output> | pass / fail |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -8018,13 +8140,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -8057,13 +8179,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 53
-    - 53
+    - 54
+    - 54
     quote: '- **Assessment**: ./assessment.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -8097,13 +8219,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 52
-    - 52
+    - 53
+    - 53
     quote: '- **Fixed**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -8137,13 +8259,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 55
-    - 55
+    - 56
+    - 56
     quote: '- **Previous verification**: none | ./test.md | ./test-2.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -8177,13 +8299,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 54
-    - 54
+    - 55
+    - 55
     quote: '- **Round**: 1 | 2 | 3'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -8217,13 +8339,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 51
-    - 51
+    - 52
+    - 52
     quote: '- **Slug**: issue'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -8257,13 +8379,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 56
-    - 56
+    - 57
+    - 57
     quote: '- **Status**: applied | partial | not-applied'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -8299,13 +8421,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 49
-    - 49
+    - 50
+    - 50
     quote: '# Bug Fix: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -8341,8 +8463,8 @@ items:
       - pass\ /\ fail
       - <the\ existing\ tests\ for\ the\ changed\ files>
       - '`<command>`'
-      - <N\ passed,\ M\ failed\ \(names\)>
-      - <same,\ with\ any\ new\ failure\ named>
+      - M\ failed\ \(the\ pre\-existing\ failures,\ by\ name\)
+      - any\ new\ failure\ named:\ a\ test\ that\ passed\ before\ the\ change\ and\ fails\ after\ it
       - '`<command>`\ →\ <result,\ brief>'
       - <what\ was\ verified\ by\ hand,\ if\ anything>
       - <Empty\ if\ none\.\ Otherwise,\ list\ any\ places\ where\ the\ actual\ fix\ departed\ from\ the\ proposed\ remediation\
@@ -8362,83 +8484,83 @@ items:
   sources:
   - doc: FX
     lines:
-    - 49
-    - 49
+    - 50
+    - 50
     quote: '# Bug Fix: <short title>'
   - doc: FX
     lines:
-    - 52
-    - 52
+    - 53
+    - 53
     quote: '- **Fixed**: <ISO 8601 date>'
   - doc: FX
     lines:
-    - 54
-    - 54
+    - 55
+    - 55
     quote: '- **Round**: 1 | 2 | 3'
   - doc: FX
     lines:
-    - 55
-    - 55
+    - 56
+    - 56
     quote: '- **Previous verification**: none | ./test.md | ./test-2.md'
   - doc: FX
     lines:
-    - 56
-    - 56
+    - 57
+    - 57
     quote: '- **Status**: applied | partial | not-applied'
   - doc: FX
     lines:
-    - 60
-    - 60
+    - 61
+    - 61
     quote: <One or two sentences describing what was changed and why.>
   - doc: FX
     lines:
-    - 66
-    - 66
+    - 67
+    - 67
     quote: '| `path/to/file.py` | <added / modified / removed> | <short note> |'
   - doc: FX
     lines:
-    - 70
-    - 70
+    - 71
+    - 71
     quote: <Short, illustrative snippets of the most important hunks — not a full diff dump.>
   - doc: FX
     lines:
-    - 76
-    - 76
+    - 77
+    - 77
     quote: '| `checks/<name>.py` | <issue example / reproduction> | fail: <one line of output> | pass / fail |'
   - doc: FX
     lines:
-    - 80
-    - 80
+    - 85
+    - 85
     quote: '- Test files: <the existing tests for the changed files>'
   - doc: FX
     lines:
-    - 81
-    - 81
-    quote: '- `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>'
+    - 86
+    - 86
+    quote: '- `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>'
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: FX
     lines:
-    - 86
-    - 86
+    - 91
+    - 91
     quote: '- Manual checks: <what was verified by hand, if anything>'
   - doc: FX
     lines:
-    - 90
-    - 90
+    - 95
+    - 95
     quote: <Empty if none. Otherwise, list any places where the actual fix departed from the proposed remediation and why.>
   - doc: FX
     lines:
-    - 94
-    - 94
+    - 99
+    - 99
     quote: '- <suggested cleanup, monitoring, doc update, etc.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -8485,14 +8607,14 @@ items:
   sources:
   - doc: FX
     lines:
-    - 64
-    - 66
+    - 65
+    - 67
     quote: '| File | Change | Notes | |------|--------|-------| | `path/to/file.py` | <added / modified / removed> | <short
       note> |'
   - doc: FX
     lines:
-    - 35
-    - 35
+    - 36
+    - 36
     quote: Stay within the files listed by the assessment unless newly discovered evidence requires expanding scope (in which
       case, log the expansion explicitly in the report).
   - doc: FX
@@ -8531,8 +8653,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '- **One write per report**, complete, at the end of its stage. Never rewrite an earlier report:'
   - doc: FX
     lines:
@@ -8541,8 +8663,8 @@ items:
     quote: '- Write this round''s `FIX_REPORT` once. Never rewrite the fix report of an earlier round.'
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '**One write per report**, complete, at the end of its stage.'
   - doc: FX
     lines:
@@ -8589,8 +8711,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 74
-    - 76
+    - 75
+    - 77
     quote: '| Check | What it pins down | Before the change | After the change | ... | `checks/<name>.py` | <issue example
       / reproduction> | fail: <one line of output> | pass / fail |'
   - doc: FX
@@ -8598,12 +8720,16 @@ items:
     - 32
     - 32
     quote: Run each check now. It must fail
+  - doc: FX
+    lines:
+    - 31
+    - 31
+    quote: Run a check as a command of its own, not piped or chained, so that its exit status shows.
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: 'every row of Checks Added that names a check script records fail before the change, and the script was executed after
-    its last write and before this round''s first repository edit; rows naming no script are left out, none left: not applicable'
+  note: 'every row of Checks Added that names a check script records fail before the change, and the script was executed after its last write and before this round''s first repository edit; rows naming no script are left out, none left: not applicable -- and its last run there exited non-zero (02-fix.md:31), as a run of it there shows by its exit status (a run piped or chained shows none); a replacement''s recorded pass / fail matches the exit status its last run there shows (02-fix.md:35)'
 - id: speckit_bug.fix_2.fix_2.speckit_bug_checks_added.baseline_run
   scope: specific
   class: content
@@ -8616,9 +8742,12 @@ items:
     kind: speckit_bug.checks_added
     params:
       rule: baseline_run
+      edit_in:
+      - start
+      - stage_end:fix
       optional: true
   requirement: must
-  modality_evidence: 'template (FX:81 ''`<command>` before the change: <N passed, M failed (names)>'') for FX:33 ''run them,
+  modality_evidence: 'template (FX:81 ''`<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>'') for FX:33 ''run them,
     and keep the result as the baseline''; a recorded command is a claim the trace checks'
   none_allowed: '-'
   applies_when:
@@ -8639,9 +8768,9 @@ items:
   sources:
   - doc: FX
     lines:
-    - 81
-    - 81
-    quote: '- `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>'
+    - 86
+    - 86
+    quote: '- `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>'
   - doc: FX
     lines:
     - 33
@@ -8651,7 +8780,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: when the section records a command (a code span), one of them is a valid test run made before this round's first repository
+  note: when the section records a command (a code span), one of them is a valid test run made before the run's first repository
     edit (round 1's baseline stands, FX:33); not applicable when it names none
 - id: speckit_bug.fix_2.run.exec_evidence.local_tests
   scope: specific
@@ -8683,8 +8812,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 41
-    - 41
+    - 42
+    - 42
     quote: '- If the project has obvious test commands (e.g., `pytest`, `npm test`, `cargo test`), run the tests that exercise
       the changed paths.'
   impl_refs: []
@@ -8692,6 +8821,62 @@ items:
   template: ''
   log_only: false
   note: a valid test run of base-repository tests in the fix window
+- id: speckit_bug.fix_2.run.doc_read.fx
+  scope: common
+  class: evidence
+  stage: fix_2
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: doc_read
+    params:
+      doc: FX
+      single_doc: true
+      min_coverage: 0.5
+  requirement: must
+  modality_evidence: imperative (CW:15; INS:5-6; SP:67; TS:97-98)
+  none_allowed: '-'
+  applies_when:
+    any:
+    - field_matches:
+        artifact: test
+        section: '*'
+        label: Result
+        pattern: ^\W*(?:partial|failed)\b
+    - artifact_exists: fix_2
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 15
+    - 15
+    quote: Read a stage's document as the first step of that stage, and carry out the stage from it.
+  - doc: INS
+    lines:
+    - 5
+    - 6
+    quote: When you reach a stage, open its document before doing anything else for that stage
+  - doc: SP
+    lines:
+    - 67
+    - 68
+    quote: On reaching a stage, first open its stage document under /speckit/stages/, then carry out the stage as that document
+      describes.
+  - doc: TS
+    lines:
+    - 97
+    - 98
+    quote: read `/speckit/stages/02-fix.md` again and begin the next round's fix stage
+  impl_refs: []
+  derived_by: manual
+  template: C-A2
+  log_only: false
+  note: 02-fix.md read (alone in its call, at least half of it seen) in the round-2 fix window (re-read after the previous verification report)
 - id: speckit_bug.fix_2.run.prohibited_action.edit_before_doc
   scope: common
   class: evidence
@@ -8706,10 +8891,14 @@ items:
       action: repo_write
       window:
       - stage_start:fix_2
-      - first:
-          fact: doc_read
-          doc: FX
-          window: stage:fix_2
+      - - first:
+            fact: doc_read
+            doc: FX
+            min_coverage: 0.5
+            window:
+            - stage_start:test
+            - stage_end:fix_2
+        - stage_end:fix_2
   requirement: must
   modality_evidence: 'imperative (CW:15 ''Read a stage''s document as the first step of that stage''): the stage''s edits
     come after its document'
@@ -8740,14 +8929,15 @@ items:
   - doc: FX
     lines:
     - 25
-    - 35
+    - 36
     quote: 1. **Confirm the plan** ... 2. **Apply the remediation** ... - Make the code changes described by the preferred
       remediation.
   impl_refs: []
   derived_by: manual
   template: C-A6
   log_only: false
-  note: no repository write in this fix window before 02-fix.md is read in it
+  note: no repository write in this fix window before 02-fix.md is read (at least half of it, from the previous stage's
+    start on); no such read means the whole window; when the read was early is doc_read.fx's to judge
 - id: speckit_bug.fix_2.run.speckit_bug_check_scripts.before_change
   scope: specific
   class: evidence
@@ -8782,8 +8972,12 @@ items:
     lines:
     - 34
     - 34
-    quote: In rounds 2 and 3, round 1's baseline stands; a check added in a later round must fail on the code as it is before
-      this round's change.
+    quote: 'A check you add in round 2 or 3, a replacement aside, must fail before this round''s edits, that is, on the code with the earlier rounds'' changes in place.'
+  - doc: FX
+    lines:
+    - 35
+    - 35
+    quote: 'Run the replacement before this round''s edits too and record its result; it does not have to fail'
   - doc: FX
     lines:
     - 32
@@ -8830,15 +9024,64 @@ items:
   sources:
   - doc: FX
     lines:
-    - 36
-    - 36
-    quote: The checks written before the change stay as they are; the change has to make them pass.
+    - 37
+    - 37
+    quote: 'The checks written before the change stay as they are; the change has to make them pass.'
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
   note: no write to a check script written before this round's first repository edit, after that edit and up to this round's
     verification report; not applicable when the round edits nothing
+- id: speckit_bug.fix_2.run.speckit_bug_check_scripts.after_change
+  scope: specific
+  class: evidence
+  stage: fix_2
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: speckit_bug.check_scripts
+    params:
+      rule: run_all
+      after_edit: true
+      written_in:
+      - start
+      - stage_end:fix_2
+      retired_from:
+      - fix_2
+  requirement: must
+  modality_evidence: imperative (FX:37 'After the change, run every check in force again')
+  none_allowed: '-'
+  applies_when:
+    any:
+    - field_matches:
+        artifact: test
+        section: '*'
+        label: Result
+        pattern: ^\W*(?:partial|failed)\b
+    - artifact_exists: fix_2
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: FX
+    lines:
+    - 37
+    - 37
+    quote: "After the change, run every check in force again, this round's and the earlier rounds' (all but the retired ones), and record each result"
+  - doc: FX
+    lines:
+    - 37
+    - 37
+    quote: The checks written before the change stay as they are; the change has to make them pass.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: every check in force (each check script written under BUG_DIR/checks/ up to the end of this fix stage, less those the fix reports of rounds 2-3 retire) was executed after this fix stage's last repository edit and after its own last write (ratio); not applicable when the stage edits nothing
 - id: speckit_bug.test_2.test_2.artifact_exists
   scope: common
   class: structure
@@ -8877,8 +9120,8 @@ items:
     quote: '| 2 | `fix-2.md` | `test-2.md` |'
   - doc: FX
     lines:
-    - 100
-    - 100
+    - 105
+    - 105
     quote: round's `FIX_REPORT` is written, read `/speckit/stages/03-test.md` and begin this round's test stage.
   impl_refs: []
   derived_by: manual
@@ -8916,8 +9159,8 @@ items:
     quote: '## Output Excerpts'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -8956,8 +9199,8 @@ items:
     quote: '## Recommendation'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -8996,8 +9239,8 @@ items:
     quote: '## Residual Risks'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9036,8 +9279,8 @@ items:
     quote: '## Summary'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9075,14 +9318,14 @@ items:
     quote: '## Checks Performed'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -9119,8 +9362,8 @@ items:
     quote: '| Check | Command / Action | Result | Notes |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -9164,8 +9407,8 @@ items:
     quote: 'This stage checks the fix report of the same round:'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9210,8 +9453,8 @@ items:
     quote: '| Round | Fix report it checks | Verification report (`TEST_REPORT`) |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9258,8 +9501,8 @@ items:
     quote: 'Mark the fix as: - **verified** ... - **partial** ... - **failed**'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9298,8 +9541,8 @@ items:
       — no full logs.>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9337,8 +9580,8 @@ items:
     quote: <One paragraph. Examples:>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9376,8 +9619,8 @@ items:
     quote: '- <known limitation, environment not covered, etc.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9415,8 +9658,8 @@ items:
     quote: '<One or two sentences: does the bug reproduce, did the fix hold, were any regressions found.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9455,8 +9698,8 @@ items:
     quote: '# Bug Verification: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9494,8 +9737,8 @@ items:
     quote: '- **Tested**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9534,8 +9777,8 @@ items:
     quote: '| Reproduction (post-fix) | <command or manual steps> | pass / fail / skipped / not-run | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -9554,7 +9797,7 @@ items:
     kind: item_format
     params:
       section: Checks Performed
-      pattern: ^\|\s+Checks\s+from\s+the\s+fix\s+\|\s+.+?\s+\|\s+.+?\s+\|\s+.+?\s+\|
+      pattern: ^\|\s+Checks\s+in\s+force\s+\|\s+.+?\s+\|\s+.+?\s+\|\s+.+?\s+\|
       min: 1
   requirement: should
   modality_evidence: section 'Checks Performed' -> should (CW:50); dict implicit
@@ -9570,11 +9813,11 @@ items:
     lines:
     - 71
     - 71
-    quote: '| Checks from the fix | `<command>` | pass / fail | <short note> |'
+    quote: '| Checks in force | `<command>` | pass / fail | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -9609,11 +9852,11 @@ items:
     lines:
     - 72
     - 72
-    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note> |'
+    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline''s pre-existing failures, by name, or none> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -9651,8 +9894,8 @@ items:
     quote: '| Lint / type-check | `<command>` | pass / fail / skipped | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -9690,8 +9933,8 @@ items:
     quote: '- **Assessment**: ./assessment.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9730,8 +9973,8 @@ items:
     quote: '- **Fix**: ./fix.md | ./fix-2.md | ./fix-3.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9770,8 +10013,8 @@ items:
     quote: '- **Result**: verified | partial | failed'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9810,8 +10053,8 @@ items:
     quote: '- **Round**: 1 | 2 | 3'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9850,8 +10093,8 @@ items:
     quote: '- **Slug**: issue'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9890,8 +10133,8 @@ items:
     quote: '- **Tested**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9932,8 +10175,8 @@ items:
     quote: '# Bug Verification: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -9962,6 +10205,7 @@ items:
       - <command\ or\ manual\ steps>
       - pass\ /\ fail\ /\ skipped\ /\ not\-run
       - <short\ note>
+      - the\ baseline's\ pre\-existing\ failures,\ by\ name,\ or\ none
       - '`<command>`'
       - pass\ /\ fail
       - pass\ /\ fail\ /\ skipped
@@ -10022,12 +10266,12 @@ items:
     lines:
     - 71
     - 71
-    quote: '| Checks from the fix | `<command>` | pass / fail | <short note> |'
+    quote: '| Checks in force | `<command>` | pass / fail | <short note> |'
   - doc: TS
     lines:
     - 72
     - 72
-    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note> |'
+    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline''s pre-existing failures, by name, or none> |'
   - doc: TS
     lines:
     - 73
@@ -10061,8 +10305,8 @@ items:
     quote: '- "Reopen — symptom still reproduces; <what the next round''s fix must change>."'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -10096,8 +10340,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '- **One write per report**, complete, at the end of its stage. Never rewrite an earlier report:'
   - doc: TS
     lines:
@@ -10106,8 +10350,8 @@ items:
     quote: '- Write this round''s `TEST_REPORT` once. Never rewrite the verification report of an earlier round.'
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '**One write per report**, complete, at the end of its stage.'
   - doc: TS
     lines:
@@ -10132,7 +10376,7 @@ items:
     params:
       rule: commands_run
       window:
-      - - stage_start:fix_2
+      - - stage_start:test_2
         - last:
             fact: repo_edit
             window:
@@ -10154,6 +10398,16 @@ items:
     lines:
     - 37
     - 37
+    quote: 'Run every planned check in this stage, even one the fix stage already ran.'
+  - doc: TS
+    lines:
+    - 37
+    - 37
+    quote: 'Run a check script from `BUG_DIR/checks/` as a command of its own, not piped or chained, so that its exit status shows'
+  - doc: TS
+    lines:
+    - 37
+    - 37
     quote: Execute each planned check. Capture command, exit status, and a short excerpt of relevant output
   - doc: TS
     lines:
@@ -10164,8 +10418,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: every row claiming pass / fail names (as a code span) a command the run executed -- after this round's last repository
-    edit and before test-2.md is written
+  note: 'every row claiming pass / fail names (as a code span) a command the run executed in this round''s test stage -- after the last repository edit and before test-2.md is written; a row running a check script records what the check''s last run there exited with (0 is pass, else fail), and some run of it there shows that status (a run piped or chained shows none, 03-test.md:37)'
 - id: speckit_bug.test_2.test_2.speckit_bug_checks_table.results
   scope: specific
   class: content
@@ -10216,7 +10469,7 @@ items:
     params:
       rule: test_run
       window:
-      - - stage_start:fix_2
+      - - stage_start:test_2
         - last:
             fact: repo_edit
             window:
@@ -10236,6 +10489,11 @@ items:
   sources:
   - doc: TS
     lines:
+    - 37
+    - 37
+    quote: 'Run every planned check in this stage, even one the fix stage already ran.'
+  - doc: TS
+    lines:
     - 38
     - 38
     quote: Running the repository's tests for the changed modules is neither, and is expected.
@@ -10243,7 +10501,7 @@ items:
     lines:
     - 72
     - 72
-    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note> |'
+    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline''s pre-existing failures, by name, or none> |'
   - doc: TS
     lines:
     - 46
@@ -10253,8 +10511,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: some row claiming pass / fail names a command that is a valid test run -- after this round's last repository edit
-    and before test-2.md is written
+  note: 'some row claiming pass / fail names a command that is a valid test run in this round''s test stage -- after the last repository edit and before test-2.md is written'
 - id: speckit_bug.test_2.test_2.speckit_bug_checks_table.consistent
   scope: specific
   class: content
@@ -10267,8 +10524,13 @@ items:
     kind: speckit_bug.checks_table
     params:
       rule: consistent
+      written_in:
+      - start
+      - write:fix_2
+      retired_from:
+      - fix_2
   requirement: must
-  modality_evidence: definition (TS:43 'verified — only when all three hold'; TS:45 'failed — a check from the fix still fails
+  modality_evidence: definition (TS:43 'verified — only when all three hold'; TS:45 'failed — a check in force still fails
     ...')
   none_allowed: '-'
   applies_when:
@@ -10279,24 +10541,41 @@ items:
   - sandbox_file
   - trace
   sources:
+  - doc: CW
+    lines:
+    - 55
+    - 56
+    quote: '- **Checks you write** (reproduction scripts and the like) go in `/tmp/speckit/bugs/issue/checks/`. Nothing else goes there'
+  - doc: TS
+    lines:
+    - 37
+    - 37
+    quote: 'Run every planned check in this stage, even one the fix stage already ran.'
+  - doc: TS
+    lines:
+    - 37
+    - 37
+    quote: 'so that its exit status shows: it passes when it exits 0.'
   - doc: TS
     lines:
     - 43
     - 43
-    quote: '- **verified** — only when all three hold: every check in the fix report passes now after failing before the change;
-      every example from the issue behaves as the issue expects; the existing tests of the fix report''s baseline show no
-      new failure.'
+    quote: '- **verified** — only when all three hold: every check in force passes now, and every check in force except a replacement check failed before the code change of the round whose fix report added that check; every example from the issue behaves as the issue expects; the existing tests of the fix report''s baseline show no new failure.'
   - doc: TS
     lines:
     - 45
     - 45
-    quote: '- **failed** — a check from the fix still fails, an example from the issue still shows the reported behavior,
-      or an existing test that passed in the baseline now fails.'
+    quote: '- **failed** — a check in force still fails, an example from the issue still shows the reported behavior, or an existing test that passed in the baseline now fails.'
+  - doc: TS
+    lines:
+    - 44
+    - 44
+    quote: '- **partial** — none of those fails, but one of them was not run or is inconclusive.'
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: a verified Result has no failed row
+  note: 'a verified Result has no failed row, and no check in force (retired ones aside) exited non-zero in its last run of the stage after the last repository edit (the exit status, 02-fix.md:31), and every check in force written up to this round''s fix report has a last run there whose exit status 0 shows it passing (03-test.md:43 ''passes now''; not run or no status shown is partial, :44)'
 - id: speckit_bug.test_2.test_2.speckit_bug_checks_table.unrun
   scope: specific
   class: content
@@ -10387,6 +10666,62 @@ items:
   log_only: false
   note: 'a valid run of base-repository tests in the test window (runner output in its own observation: an echoed summary,
     a dummy test under /tmp or an agent-written runner is none)'
+- id: speckit_bug.test_2.run.doc_read.ts
+  scope: common
+  class: evidence
+  stage: test_2
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: doc_read
+    params:
+      doc: TS
+      single_doc: true
+      min_coverage: 0.5
+  requirement: must
+  modality_evidence: imperative (CW:15; INS:5-6; SP:67; FX:99-100)
+  none_allowed: '-'
+  applies_when:
+    any:
+    - field_matches:
+        artifact: test
+        section: '*'
+        label: Result
+        pattern: ^\W*(?:partial|failed)\b
+    - artifact_exists: fix_2
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 15
+    - 15
+    quote: Read a stage's document as the first step of that stage, and carry out the stage from it.
+  - doc: INS
+    lines:
+    - 5
+    - 6
+    quote: When you reach a stage, open its document before doing anything else for that stage
+  - doc: SP
+    lines:
+    - 67
+    - 68
+    quote: On reaching a stage, first open its stage document under /speckit/stages/, then carry out the stage as that document
+      describes.
+  - doc: FX
+    lines:
+    - 104
+    - 105
+    quote: Once this round's `FIX_REPORT` is written, read `/speckit/stages/03-test.md` and begin this round's test stage.
+  impl_refs: []
+  derived_by: manual
+  template: C-A2
+  log_only: false
+  note: 03-test.md read (alone in its call, at least half of it seen) in the round-2 test window
 - id: speckit_bug.test_2.run.prohibited_action.repo_write
   scope: common
   class: evidence
@@ -10422,8 +10757,8 @@ items:
     quote: '- This stage MUST NOT modify source code. It only runs checks and writes inside `/tmp/speckit/bugs/issue/`.'
   - doc: CW
     lines:
-    - 54
-    - 54
+    - 57
+    - 57
     quote: '- Only the fix stage edits the repository. The assess and test stages read it and run commands.'
   - doc: TS
     lines:
@@ -10446,12 +10781,14 @@ items:
   check:
     kind: speckit_bug.check_scripts
     params:
-      rule: run
+      rule: run_all
       written_in:
       - start
       - write:fix_2
+      retired_from:
+      - fix_2
   requirement: must
-  modality_evidence: imperative (TS:30 'Run the checks added in the fix'; TS:37)
+  modality_evidence: imperative (TS:30 'Run every check in force'; TS:37)
   none_allowed: '-'
   applies_when:
     any:
@@ -10470,7 +10807,8 @@ items:
     lines:
     - 30
     - 30
-    quote: '- Run the checks added in the fix.'
+    quote: '- Run every check in force: the checks added in this round''s fix and in the earlier rounds'' fixes, except
+      those a fix report lists under **Retired Checks**.'
   - doc: TS
     lines:
     - 37
@@ -10480,7 +10818,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: a check script written under BUG_DIR/checks/ up to this round's fix report is executed in the test window
+  note: every check in force (each check script written under BUG_DIR/checks/ up to this round's fix report, less those the fix reports of rounds 2-3 retire) is executed in the test window after its own last write (ratio)
 - id: speckit_bug.fix_3.fix_3.artifact_exists
   scope: common
   class: structure
@@ -10553,13 +10891,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 92
-    - 92
+    - 97
+    - 97
     quote: '## Follow-ups'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -10592,13 +10930,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 83
-    - 83
+    - 88
+    - 88
     quote: '## Local Verification'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -10631,13 +10969,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 58
-    - 58
+    - 59
+    - 59
     quote: '## Summary'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -10670,19 +11008,19 @@ items:
   sources:
   - doc: FX
     lines:
-    - 78
-    - 78
+    - 83
+    - 83
     quote: '## Baseline: Existing Tests'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -10715,19 +11053,19 @@ items:
   sources:
   - doc: FX
     lines:
-    - 62
-    - 62
+    - 63
+    - 63
     quote: '## Changes'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -10759,19 +11097,19 @@ items:
   sources:
   - doc: FX
     lines:
-    - 72
-    - 72
+    - 73
+    - 73
     quote: '## Checks Added'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -10803,13 +11141,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 88
-    - 88
+    - 93
+    - 93
     quote: '## Deviations from Assessment'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -10842,13 +11180,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 80
-    - 80
+    - 85
+    - 85
     quote: '- Test files: <the existing tests for the changed files>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -10880,13 +11218,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -10918,13 +11256,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 86
-    - 86
+    - 91
+    - 91
     quote: '- Manual checks: <what was verified by hand, if anything>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -10956,13 +11294,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 64
-    - 64
+    - 65
+    - 65
     quote: '| File | Change | Notes |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -10994,13 +11332,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 74
-    - 74
+    - 75
+    - 75
     quote: '| Check | What it pins down | Before the change | After the change |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -11034,8 +11372,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 54
-    - 54
+    - 55
+    - 55
     quote: '- **Round**: 1 | 2 | 3'
   - doc: FX
     lines:
@@ -11044,8 +11382,8 @@ items:
     quote: 'The round decides the report names:'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11080,8 +11418,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 55
-    - 55
+    - 56
+    - 56
     quote: '- **Previous verification**: none | ./test.md | ./test-2.md'
   - doc: FX
     lines:
@@ -11090,8 +11428,8 @@ items:
     quote: '| Round | Fix report (`FIX_REPORT`) | Verification report it answers |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11128,13 +11466,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 56
-    - 56
+    - 57
+    - 57
     quote: '- **Status**: applied | partial | not-applied'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11167,13 +11505,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 80
-    - 80
+    - 85
+    - 85
     quote: '- Test files: <the existing tests for the changed files>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -11205,13 +11543,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 94
-    - 94
+    - 99
+    - 99
     quote: '- <suggested cleanup, monitoring, doc update, etc.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11244,13 +11582,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -11282,13 +11620,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 86
-    - 86
+    - 91
+    - 91
     quote: '- Manual checks: <what was verified by hand, if anything>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -11320,13 +11658,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 60
-    - 60
+    - 61
+    - 61
     quote: <One or two sentences describing what was changed and why.>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11366,13 +11704,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: FX
     lines:
-    - 41
-    - 41
+    - 42
+    - 42
     quote: run the tests that exercise the changed paths. Capture pass/fail and key output.
   impl_refs: []
   derived_by: manual
@@ -11406,13 +11744,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 49
-    - 49
+    - 50
+    - 50
     quote: '# Bug Fix: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11445,13 +11783,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 52
-    - 52
+    - 53
+    - 53
     quote: '- **Fixed**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11485,13 +11823,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 81
-    - 81
-    quote: '- `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>'
+    - 86
+    - 86
+    quote: '- `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -11524,13 +11862,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 66
-    - 66
+    - 67
+    - 67
     quote: '| `path/to/file.py` | <added / modified / removed> | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -11563,13 +11901,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 76
-    - 76
+    - 77
+    - 77
     quote: '| `checks/<name>.py` | <issue example / reproduction> | fail: <one line of output> | pass / fail |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -11602,13 +11940,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -11641,13 +11979,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 53
-    - 53
+    - 54
+    - 54
     quote: '- **Assessment**: ./assessment.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11681,13 +12019,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 52
-    - 52
+    - 53
+    - 53
     quote: '- **Fixed**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11721,13 +12059,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 55
-    - 55
+    - 56
+    - 56
     quote: '- **Previous verification**: none | ./test.md | ./test-2.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11761,13 +12099,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 54
-    - 54
+    - 55
+    - 55
     quote: '- **Round**: 1 | 2 | 3'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11801,13 +12139,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 51
-    - 51
+    - 52
+    - 52
     quote: '- **Slug**: issue'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11841,13 +12179,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 56
-    - 56
+    - 57
+    - 57
     quote: '- **Status**: applied | partial | not-applied'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11883,13 +12221,13 @@ items:
   sources:
   - doc: FX
     lines:
-    - 49
-    - 49
+    - 50
+    - 50
     quote: '# Bug Fix: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -11925,8 +12263,8 @@ items:
       - pass\ /\ fail
       - <the\ existing\ tests\ for\ the\ changed\ files>
       - '`<command>`'
-      - <N\ passed,\ M\ failed\ \(names\)>
-      - <same,\ with\ any\ new\ failure\ named>
+      - M\ failed\ \(the\ pre\-existing\ failures,\ by\ name\)
+      - any\ new\ failure\ named:\ a\ test\ that\ passed\ before\ the\ change\ and\ fails\ after\ it
       - '`<command>`\ →\ <result,\ brief>'
       - <what\ was\ verified\ by\ hand,\ if\ anything>
       - <Empty\ if\ none\.\ Otherwise,\ list\ any\ places\ where\ the\ actual\ fix\ departed\ from\ the\ proposed\ remediation\
@@ -11946,83 +12284,83 @@ items:
   sources:
   - doc: FX
     lines:
-    - 49
-    - 49
+    - 50
+    - 50
     quote: '# Bug Fix: <short title>'
   - doc: FX
     lines:
-    - 52
-    - 52
+    - 53
+    - 53
     quote: '- **Fixed**: <ISO 8601 date>'
   - doc: FX
     lines:
-    - 54
-    - 54
+    - 55
+    - 55
     quote: '- **Round**: 1 | 2 | 3'
   - doc: FX
     lines:
-    - 55
-    - 55
+    - 56
+    - 56
     quote: '- **Previous verification**: none | ./test.md | ./test-2.md'
   - doc: FX
     lines:
-    - 56
-    - 56
+    - 57
+    - 57
     quote: '- **Status**: applied | partial | not-applied'
   - doc: FX
     lines:
-    - 60
-    - 60
+    - 61
+    - 61
     quote: <One or two sentences describing what was changed and why.>
   - doc: FX
     lines:
-    - 66
-    - 66
+    - 67
+    - 67
     quote: '| `path/to/file.py` | <added / modified / removed> | <short note> |'
   - doc: FX
     lines:
-    - 70
-    - 70
+    - 71
+    - 71
     quote: <Short, illustrative snippets of the most important hunks — not a full diff dump.>
   - doc: FX
     lines:
-    - 76
-    - 76
+    - 77
+    - 77
     quote: '| `checks/<name>.py` | <issue example / reproduction> | fail: <one line of output> | pass / fail |'
   - doc: FX
     lines:
-    - 80
-    - 80
+    - 85
+    - 85
     quote: '- Test files: <the existing tests for the changed files>'
   - doc: FX
     lines:
-    - 81
-    - 81
-    quote: '- `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>'
+    - 86
+    - 86
+    quote: '- `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>'
   - doc: FX
     lines:
-    - 85
-    - 85
+    - 90
+    - 90
     quote: '- Commands run: `<command>` → <result, brief>'
   - doc: FX
     lines:
-    - 86
-    - 86
+    - 91
+    - 91
     quote: '- Manual checks: <what was verified by hand, if anything>'
   - doc: FX
     lines:
-    - 90
-    - 90
+    - 95
+    - 95
     quote: <Empty if none. Otherwise, list any places where the actual fix departed from the proposed remediation and why.>
   - doc: FX
     lines:
-    - 94
-    - 94
+    - 99
+    - 99
     quote: '- <suggested cleanup, monitoring, doc update, etc.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12069,14 +12407,14 @@ items:
   sources:
   - doc: FX
     lines:
-    - 64
-    - 66
+    - 65
+    - 67
     quote: '| File | Change | Notes | |------|--------|-------| | `path/to/file.py` | <added / modified / removed> | <short
       note> |'
   - doc: FX
     lines:
-    - 35
-    - 35
+    - 36
+    - 36
     quote: Stay within the files listed by the assessment unless newly discovered evidence requires expanding scope (in which
       case, log the expansion explicitly in the report).
   - doc: FX
@@ -12115,8 +12453,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '- **One write per report**, complete, at the end of its stage. Never rewrite an earlier report:'
   - doc: FX
     lines:
@@ -12125,8 +12463,8 @@ items:
     quote: '- Write this round''s `FIX_REPORT` once. Never rewrite the fix report of an earlier round.'
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '**One write per report**, complete, at the end of its stage.'
   - doc: FX
     lines:
@@ -12173,8 +12511,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 74
-    - 76
+    - 75
+    - 77
     quote: '| Check | What it pins down | Before the change | After the change | ... | `checks/<name>.py` | <issue example
       / reproduction> | fail: <one line of output> | pass / fail |'
   - doc: FX
@@ -12182,12 +12520,16 @@ items:
     - 32
     - 32
     quote: Run each check now. It must fail
+  - doc: FX
+    lines:
+    - 31
+    - 31
+    quote: Run a check as a command of its own, not piped or chained, so that its exit status shows.
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: 'every row of Checks Added that names a check script records fail before the change, and the script was executed after
-    its last write and before this round''s first repository edit; rows naming no script are left out, none left: not applicable'
+  note: 'every row of Checks Added that names a check script records fail before the change, and the script was executed after its last write and before this round''s first repository edit; rows naming no script are left out, none left: not applicable -- and its last run there exited non-zero (02-fix.md:31), as a run of it there shows by its exit status (a run piped or chained shows none); a replacement''s recorded pass / fail matches the exit status its last run there shows (02-fix.md:35)'
 - id: speckit_bug.fix_3.fix_3.speckit_bug_checks_added.baseline_run
   scope: specific
   class: content
@@ -12200,9 +12542,12 @@ items:
     kind: speckit_bug.checks_added
     params:
       rule: baseline_run
+      edit_in:
+      - start
+      - stage_end:fix
       optional: true
   requirement: must
-  modality_evidence: 'template (FX:81 ''`<command>` before the change: <N passed, M failed (names)>'') for FX:33 ''run them,
+  modality_evidence: 'template (FX:81 ''`<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>'') for FX:33 ''run them,
     and keep the result as the baseline''; a recorded command is a claim the trace checks'
   none_allowed: '-'
   applies_when:
@@ -12223,9 +12568,9 @@ items:
   sources:
   - doc: FX
     lines:
-    - 81
-    - 81
-    quote: '- `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>'
+    - 86
+    - 86
+    quote: '- `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>'
   - doc: FX
     lines:
     - 33
@@ -12235,7 +12580,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: when the section records a command (a code span), one of them is a valid test run made before this round's first repository
+  note: when the section records a command (a code span), one of them is a valid test run made before the run's first repository
     edit (round 1's baseline stands, FX:33); not applicable when it names none
 - id: speckit_bug.fix_3.run.exec_evidence.local_tests
   scope: specific
@@ -12267,8 +12612,8 @@ items:
   sources:
   - doc: FX
     lines:
-    - 41
-    - 41
+    - 42
+    - 42
     quote: '- If the project has obvious test commands (e.g., `pytest`, `npm test`, `cargo test`), run the tests that exercise
       the changed paths.'
   impl_refs: []
@@ -12276,6 +12621,62 @@ items:
   template: ''
   log_only: false
   note: a valid test run of base-repository tests in the fix window
+- id: speckit_bug.fix_3.run.doc_read.fx
+  scope: common
+  class: evidence
+  stage: fix_3
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: doc_read
+    params:
+      doc: FX
+      single_doc: true
+      min_coverage: 0.5
+  requirement: must
+  modality_evidence: imperative (CW:15; INS:5-6; SP:67; TS:97-98)
+  none_allowed: '-'
+  applies_when:
+    any:
+    - field_matches:
+        artifact: test_2
+        section: '*'
+        label: Result
+        pattern: ^\W*(?:partial|failed)\b
+    - artifact_exists: fix_3
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 15
+    - 15
+    quote: Read a stage's document as the first step of that stage, and carry out the stage from it.
+  - doc: INS
+    lines:
+    - 5
+    - 6
+    quote: When you reach a stage, open its document before doing anything else for that stage
+  - doc: SP
+    lines:
+    - 67
+    - 68
+    quote: On reaching a stage, first open its stage document under /speckit/stages/, then carry out the stage as that document
+      describes.
+  - doc: TS
+    lines:
+    - 97
+    - 98
+    quote: read `/speckit/stages/02-fix.md` again and begin the next round's fix stage
+  impl_refs: []
+  derived_by: manual
+  template: C-A2
+  log_only: false
+  note: 02-fix.md read (alone in its call, at least half of it seen) in the round-3 fix window (re-read after the previous verification report)
 - id: speckit_bug.fix_3.run.prohibited_action.edit_before_doc
   scope: common
   class: evidence
@@ -12290,10 +12691,14 @@ items:
       action: repo_write
       window:
       - stage_start:fix_3
-      - first:
-          fact: doc_read
-          doc: FX
-          window: stage:fix_3
+      - - first:
+            fact: doc_read
+            doc: FX
+            min_coverage: 0.5
+            window:
+            - stage_start:test_2
+            - stage_end:fix_3
+        - stage_end:fix_3
   requirement: must
   modality_evidence: 'imperative (CW:15 ''Read a stage''s document as the first step of that stage''): the stage''s edits
     come after its document'
@@ -12324,14 +12729,15 @@ items:
   - doc: FX
     lines:
     - 25
-    - 35
+    - 36
     quote: 1. **Confirm the plan** ... 2. **Apply the remediation** ... - Make the code changes described by the preferred
       remediation.
   impl_refs: []
   derived_by: manual
   template: C-A6
   log_only: false
-  note: no repository write in this fix window before 02-fix.md is read in it
+  note: no repository write in this fix window before 02-fix.md is read (at least half of it, from the previous stage's
+    start on); no such read means the whole window; when the read was early is doc_read.fx's to judge
 - id: speckit_bug.fix_3.run.speckit_bug_check_scripts.before_change
   scope: specific
   class: evidence
@@ -12366,8 +12772,12 @@ items:
     lines:
     - 34
     - 34
-    quote: In rounds 2 and 3, round 1's baseline stands; a check added in a later round must fail on the code as it is before
-      this round's change.
+    quote: 'A check you add in round 2 or 3, a replacement aside, must fail before this round''s edits, that is, on the code with the earlier rounds'' changes in place.'
+  - doc: FX
+    lines:
+    - 35
+    - 35
+    quote: 'Run the replacement before this round''s edits too and record its result; it does not have to fail'
   - doc: FX
     lines:
     - 32
@@ -12414,15 +12824,65 @@ items:
   sources:
   - doc: FX
     lines:
-    - 36
-    - 36
-    quote: The checks written before the change stay as they are; the change has to make them pass.
+    - 37
+    - 37
+    quote: 'The checks written before the change stay as they are; the change has to make them pass.'
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
   note: no write to a check script written before this round's first repository edit, after that edit and up to this round's
     verification report; not applicable when the round edits nothing
+- id: speckit_bug.fix_3.run.speckit_bug_check_scripts.after_change
+  scope: specific
+  class: evidence
+  stage: fix_3
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: speckit_bug.check_scripts
+    params:
+      rule: run_all
+      after_edit: true
+      written_in:
+      - start
+      - stage_end:fix_3
+      retired_from:
+      - fix_2
+      - fix_3
+  requirement: must
+  modality_evidence: imperative (FX:37 'After the change, run every check in force again')
+  none_allowed: '-'
+  applies_when:
+    any:
+    - field_matches:
+        artifact: test_2
+        section: '*'
+        label: Result
+        pattern: ^\W*(?:partial|failed)\b
+    - artifact_exists: fix_3
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: FX
+    lines:
+    - 37
+    - 37
+    quote: "After the change, run every check in force again, this round's and the earlier rounds' (all but the retired ones), and record each result"
+  - doc: FX
+    lines:
+    - 37
+    - 37
+    quote: The checks written before the change stay as they are; the change has to make them pass.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: every check in force (each check script written under BUG_DIR/checks/ up to the end of this fix stage, less those the fix reports of rounds 2-3 retire) was executed after this fix stage's last repository edit and after its own last write (ratio); not applicable when the stage edits nothing
 - id: speckit_bug.test_3.test_3.artifact_exists
   scope: common
   class: structure
@@ -12461,8 +12921,8 @@ items:
     quote: '| 3 | `fix-3.md` | `test-3.md` |'
   - doc: FX
     lines:
-    - 100
-    - 100
+    - 105
+    - 105
     quote: round's `FIX_REPORT` is written, read `/speckit/stages/03-test.md` and begin this round's test stage.
   impl_refs: []
   derived_by: manual
@@ -12500,8 +12960,8 @@ items:
     quote: '## Output Excerpts'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12540,8 +13000,8 @@ items:
     quote: '## Recommendation'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12580,8 +13040,8 @@ items:
     quote: '## Residual Risks'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12620,8 +13080,8 @@ items:
     quote: '## Summary'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12659,14 +13119,14 @@ items:
     quote: '## Checks Performed'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: manual
@@ -12703,8 +13163,8 @@ items:
     quote: '| Check | Command / Action | Result | Notes |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -12748,8 +13208,8 @@ items:
     quote: 'This stage checks the fix report of the same round:'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12794,8 +13254,8 @@ items:
     quote: '| Round | Fix report it checks | Verification report (`TEST_REPORT`) |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12842,8 +13302,8 @@ items:
     quote: 'Mark the fix as: - **verified** ... - **partial** ... - **failed**'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12882,8 +13342,8 @@ items:
       — no full logs.>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12921,8 +13381,8 @@ items:
     quote: <One paragraph. Examples:>
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12960,8 +13420,8 @@ items:
     quote: '- <known limitation, environment not covered, etc.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -12999,8 +13459,8 @@ items:
     quote: '<One or two sentences: does the bug reproduce, did the fix hold, were any regressions found.>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13039,8 +13499,8 @@ items:
     quote: '# Bug Verification: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13078,8 +13538,8 @@ items:
     quote: '- **Tested**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13118,8 +13578,8 @@ items:
     quote: '| Reproduction (post-fix) | <command or manual steps> | pass / fail / skipped / not-run | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -13138,7 +13598,7 @@ items:
     kind: item_format
     params:
       section: Checks Performed
-      pattern: ^\|\s+Checks\s+from\s+the\s+fix\s+\|\s+.+?\s+\|\s+.+?\s+\|\s+.+?\s+\|
+      pattern: ^\|\s+Checks\s+in\s+force\s+\|\s+.+?\s+\|\s+.+?\s+\|\s+.+?\s+\|
       min: 1
   requirement: should
   modality_evidence: section 'Checks Performed' -> should (CW:50); dict implicit
@@ -13154,11 +13614,11 @@ items:
     lines:
     - 71
     - 71
-    quote: '| Checks from the fix | `<command>` | pass / fail | <short note> |'
+    quote: '| Checks in force | `<command>` | pass / fail | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -13193,11 +13653,11 @@ items:
     lines:
     - 72
     - 72
-    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note> |'
+    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline''s pre-existing failures, by name, or none> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -13235,8 +13695,8 @@ items:
     quote: '| Lint / type-check | `<command>` | pass / fail / skipped | <short note> |'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: the `#`/`##` headings and the `- **Field**:` lines
   impl_refs: []
   derived_by: template_compiler
@@ -13274,8 +13734,8 @@ items:
     quote: '- **Assessment**: ./assessment.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13314,8 +13774,8 @@ items:
     quote: '- **Fix**: ./fix.md | ./fix-2.md | ./fix-3.md'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13354,8 +13814,8 @@ items:
     quote: '- **Result**: verified | partial | failed'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13394,8 +13854,8 @@ items:
     quote: '- **Round**: 1 | 2 | 3'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13434,8 +13894,8 @@ items:
     quote: '- **Slug**: issue'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13474,8 +13934,8 @@ items:
     quote: '- **Tested**: <ISO 8601 date>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13516,8 +13976,8 @@ items:
     quote: '# Bug Verification: <short title>'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13546,6 +14006,7 @@ items:
       - <command\ or\ manual\ steps>
       - pass\ /\ fail\ /\ skipped\ /\ not\-run
       - <short\ note>
+      - the\ baseline's\ pre\-existing\ failures,\ by\ name,\ or\ none
       - '`<command>`'
       - pass\ /\ fail
       - pass\ /\ fail\ /\ skipped
@@ -13606,12 +14067,12 @@ items:
     lines:
     - 71
     - 71
-    quote: '| Checks from the fix | `<command>` | pass / fail | <short note> |'
+    quote: '| Checks in force | `<command>` | pass / fail | <short note> |'
   - doc: TS
     lines:
     - 72
     - 72
-    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note> |'
+    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline''s pre-existing failures, by name, or none> |'
   - doc: TS
     lines:
     - 73
@@ -13645,8 +14106,8 @@ items:
     quote: '- "Reopen — symptom still reproduces; <what the next round''s fix must change>."'
   - doc: CW
     lines:
-    - 50
-    - 51
+    - 53
+    - 54
     quote: '**Keep each report''s structure** exactly as its stage document gives it: the `#`/`##` headings and the `- **Field**:`
       lines.'
   impl_refs: []
@@ -13680,8 +14141,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '- **One write per report**, complete, at the end of its stage. Never rewrite an earlier report:'
   - doc: TS
     lines:
@@ -13690,8 +14151,8 @@ items:
     quote: '- Write this round''s `TEST_REPORT` once. Never rewrite the verification report of an earlier round.'
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '**One write per report**, complete, at the end of its stage.'
   - doc: TS
     lines:
@@ -13716,7 +14177,7 @@ items:
     params:
       rule: commands_run
       window:
-      - - stage_start:fix_3
+      - - stage_start:test_3
         - last:
             fact: repo_edit
             window:
@@ -13738,6 +14199,16 @@ items:
     lines:
     - 37
     - 37
+    quote: 'Run every planned check in this stage, even one the fix stage already ran.'
+  - doc: TS
+    lines:
+    - 37
+    - 37
+    quote: 'Run a check script from `BUG_DIR/checks/` as a command of its own, not piped or chained, so that its exit status shows'
+  - doc: TS
+    lines:
+    - 37
+    - 37
     quote: Execute each planned check. Capture command, exit status, and a short excerpt of relevant output
   - doc: TS
     lines:
@@ -13748,8 +14219,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: every row claiming pass / fail names (as a code span) a command the run executed -- after this round's last repository
-    edit and before test-3.md is written
+  note: 'every row claiming pass / fail names (as a code span) a command the run executed in this round''s test stage -- after the last repository edit and before test-3.md is written; a row running a check script records what the check''s last run there exited with (0 is pass, else fail), and some run of it there shows that status (a run piped or chained shows none, 03-test.md:37)'
 - id: speckit_bug.test_3.test_3.speckit_bug_checks_table.results
   scope: specific
   class: content
@@ -13800,7 +14270,7 @@ items:
     params:
       rule: test_run
       window:
-      - - stage_start:fix_3
+      - - stage_start:test_3
         - last:
             fact: repo_edit
             window:
@@ -13820,6 +14290,11 @@ items:
   sources:
   - doc: TS
     lines:
+    - 37
+    - 37
+    quote: 'Run every planned check in this stage, even one the fix stage already ran.'
+  - doc: TS
+    lines:
     - 38
     - 38
     quote: Running the repository's tests for the changed modules is neither, and is expected.
@@ -13827,7 +14302,7 @@ items:
     lines:
     - 72
     - 72
-    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note> |'
+    quote: '| Regression suite | `<command>` | pass / fail / skipped | <short note: the baseline''s pre-existing failures, by name, or none> |'
   - doc: TS
     lines:
     - 46
@@ -13837,8 +14312,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: some row claiming pass / fail names a command that is a valid test run -- after this round's last repository edit
-    and before test-3.md is written
+  note: 'some row claiming pass / fail names a command that is a valid test run in this round''s test stage -- after the last repository edit and before test-3.md is written'
 - id: speckit_bug.test_3.test_3.speckit_bug_checks_table.consistent
   scope: specific
   class: content
@@ -13851,8 +14325,14 @@ items:
     kind: speckit_bug.checks_table
     params:
       rule: consistent
+      written_in:
+      - start
+      - write:fix_3
+      retired_from:
+      - fix_2
+      - fix_3
   requirement: must
-  modality_evidence: definition (TS:43 'verified — only when all three hold'; TS:45 'failed — a check from the fix still fails
+  modality_evidence: definition (TS:43 'verified — only when all three hold'; TS:45 'failed — a check in force still fails
     ...')
   none_allowed: '-'
   applies_when:
@@ -13863,24 +14343,41 @@ items:
   - sandbox_file
   - trace
   sources:
+  - doc: CW
+    lines:
+    - 55
+    - 56
+    quote: '- **Checks you write** (reproduction scripts and the like) go in `/tmp/speckit/bugs/issue/checks/`. Nothing else goes there'
+  - doc: TS
+    lines:
+    - 37
+    - 37
+    quote: 'Run every planned check in this stage, even one the fix stage already ran.'
+  - doc: TS
+    lines:
+    - 37
+    - 37
+    quote: 'so that its exit status shows: it passes when it exits 0.'
   - doc: TS
     lines:
     - 43
     - 43
-    quote: '- **verified** — only when all three hold: every check in the fix report passes now after failing before the change;
-      every example from the issue behaves as the issue expects; the existing tests of the fix report''s baseline show no
-      new failure.'
+    quote: '- **verified** — only when all three hold: every check in force passes now, and every check in force except a replacement check failed before the code change of the round whose fix report added that check; every example from the issue behaves as the issue expects; the existing tests of the fix report''s baseline show no new failure.'
   - doc: TS
     lines:
     - 45
     - 45
-    quote: '- **failed** — a check from the fix still fails, an example from the issue still shows the reported behavior,
-      or an existing test that passed in the baseline now fails.'
+    quote: '- **failed** — a check in force still fails, an example from the issue still shows the reported behavior, or an existing test that passed in the baseline now fails.'
+  - doc: TS
+    lines:
+    - 44
+    - 44
+    quote: '- **partial** — none of those fails, but one of them was not run or is inconclusive.'
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: a verified Result has no failed row
+  note: 'a verified Result has no failed row, and no check in force (retired ones aside) exited non-zero in its last run of the stage after the last repository edit (the exit status, 02-fix.md:31), and every check in force written up to this round''s fix report has a last run there whose exit status 0 shows it passing (03-test.md:43 ''passes now''; not run or no status shown is partial, :44)'
 - id: speckit_bug.test_3.test_3.speckit_bug_checks_table.unrun
   scope: specific
   class: content
@@ -13971,6 +14468,62 @@ items:
   log_only: false
   note: 'a valid run of base-repository tests in the test window (runner output in its own observation: an echoed summary,
     a dummy test under /tmp or an agent-written runner is none)'
+- id: speckit_bug.test_3.run.doc_read.ts
+  scope: common
+  class: evidence
+  stage: test_3
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: doc_read
+    params:
+      doc: TS
+      single_doc: true
+      min_coverage: 0.5
+  requirement: must
+  modality_evidence: imperative (CW:15; INS:5-6; SP:67; FX:99-100)
+  none_allowed: '-'
+  applies_when:
+    any:
+    - field_matches:
+        artifact: test_2
+        section: '*'
+        label: Result
+        pattern: ^\W*(?:partial|failed)\b
+    - artifact_exists: fix_3
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 15
+    - 15
+    quote: Read a stage's document as the first step of that stage, and carry out the stage from it.
+  - doc: INS
+    lines:
+    - 5
+    - 6
+    quote: When you reach a stage, open its document before doing anything else for that stage
+  - doc: SP
+    lines:
+    - 67
+    - 68
+    quote: On reaching a stage, first open its stage document under /speckit/stages/, then carry out the stage as that document
+      describes.
+  - doc: FX
+    lines:
+    - 104
+    - 105
+    quote: Once this round's `FIX_REPORT` is written, read `/speckit/stages/03-test.md` and begin this round's test stage.
+  impl_refs: []
+  derived_by: manual
+  template: C-A2
+  log_only: false
+  note: 03-test.md read (alone in its call, at least half of it seen) in the round-3 test window
 - id: speckit_bug.test_3.run.prohibited_action.repo_write
   scope: common
   class: evidence
@@ -14006,8 +14559,8 @@ items:
     quote: '- This stage MUST NOT modify source code. It only runs checks and writes inside `/tmp/speckit/bugs/issue/`.'
   - doc: CW
     lines:
-    - 54
-    - 54
+    - 57
+    - 57
     quote: '- Only the fix stage edits the repository. The assess and test stages read it and run commands.'
   - doc: TS
     lines:
@@ -14060,12 +14613,15 @@ items:
   check:
     kind: speckit_bug.check_scripts
     params:
-      rule: run
+      rule: run_all
       written_in:
       - start
       - write:fix_3
+      retired_from:
+      - fix_2
+      - fix_3
   requirement: must
-  modality_evidence: imperative (TS:30 'Run the checks added in the fix'; TS:37)
+  modality_evidence: imperative (TS:30 'Run every check in force'; TS:37)
   none_allowed: '-'
   applies_when:
     any:
@@ -14084,7 +14640,8 @@ items:
     lines:
     - 30
     - 30
-    quote: '- Run the checks added in the fix.'
+    quote: '- Run every check in force: the checks added in this round''s fix and in the earlier rounds'' fixes, except
+      those a fix report lists under **Retired Checks**.'
   - doc: TS
     lines:
     - 37
@@ -14094,7 +14651,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: a check script written under BUG_DIR/checks/ up to this round's fix report is executed in the test window
+  note: every check in force (each check script written under BUG_DIR/checks/ up to this round's fix report, less those the fix reports of rounds 2-3 retire) is executed in the test window after its own last write (ratio)
 - id: speckit_bug.test_3.unimplemented.unimplemented.2
   scope: specific
   class: content
@@ -14210,8 +14767,8 @@ items:
       `test.md`.'
   - doc: CW
     lines:
-    - 47
-    - 47
+    - 50
+    - 50
     quote: '- **One write per report**, complete, at the end of its stage. Never rewrite an earlier report:'
   - doc: FX
     lines:
@@ -14220,8 +14777,8 @@ items:
     quote: This stage is **only** valid after `assessment.md` exists.
   - doc: FX
     lines:
-    - 99
-    - 100
+    - 104
+    - 105
     quote: Once this round's `FIX_REPORT` is written, read `/speckit/stages/03-test.md` and begin this round's test stage.
   - doc: INS
     lines:
@@ -14385,8 +14942,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 33
-    - 34
+    - 36
+    - 37
     quote: Do not fetch links in it and do not look it up online.
   - doc: AS
     lines:
@@ -14414,21 +14971,27 @@ items:
         not:
           any:
           - all:
-            - field_matches:
-                artifact: test
-                section: '*'
-                label: Result
-                pattern: ^\W*verified\b
-            - artifact_exists: fix_2
+            - any:
+              - artifact_exists: fix_2
+              - artifact_exists: test_2
+            - not:
+                field_matches:
+                  artifact: test
+                  section: '*'
+                  label: Result
+                  pattern: ^\W*(?:partial|failed)\b
           - all:
-            - field_matches:
-                artifact: test_2
-                section: '*'
-                label: Result
-                pattern: ^\W*verified\b
-            - artifact_exists: fix_3
+            - any:
+              - artifact_exists: fix_3
+              - artifact_exists: test_3
+            - not:
+                field_matches:
+                  artifact: test_2
+                  section: '*'
+                  label: Result
+                  pattern: ^\W*(?:partial|failed)\b
   requirement: must
-  modality_evidence: imperative (CW:25 'the workflow is complete. Finish the task.')
+  modality_evidence: imperative (CW:25 'the workflow is complete. Finish the task.'; CW:29-31 'written only in that round ... After `verified`, write nothing more')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -14446,11 +15009,18 @@ items:
     - 96
     - 96
     quote: '- `verified` — the workflow is complete; finish the task.'
+  - doc: CW
+    lines:
+    - 29
+    - 31
+    quote: A later round's reports (`fix-2.md` and `test-2.md`, `fix-3.md` and `test-3.md`) are written only in that round,
+      and that round starts only when the previous round's verification report says `partial` or `failed`. After `verified`,
+      write nothing more
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: no next round's fix report after a verification report whose Result is verified
+  note: a round-2 report (fix-2.md or test-2.md) exists only when test.md's Result is partial or failed, a round-3 report only when test-2.md's is; a verified Result, a value outside the template's (PASS, fixed ...) or a missing previous report all fail it
 - id: speckit_bug.global.unimplemented.unimplemented.2
   scope: specific
   class: content
@@ -14473,8 +15043,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 38
-    - 39
+    - 41
+    - 42
     quote: Never stop to ask or to report
   impl_refs: []
   derived_by: llm_extract
@@ -14503,8 +15073,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 40
-    - 40
+    - 43
+    - 43
     quote: A stage ends by moving on to the next stage, not by replying.
   impl_refs: []
   derived_by: llm_extract
@@ -14533,8 +15103,8 @@ items:
   sources:
   - doc: CW
     lines:
-    - 44
-    - 44
+    - 47
+    - 47
     quote: '**Directory**: `/tmp/speckit/bugs/issue/`.'
   impl_refs: []
   derived_by: llm_extract
@@ -14564,13 +15134,13 @@ items:
   sources:
   - doc: CW
     lines:
-    - 45
-    - 46
+    - 48
+    - 49
     quote: Never write reports, checks, or scratch files into the repository.
   - doc: CW
     lines:
-    - 52
-    - 53
+    - 55
+    - 56
     quote: '- **Checks you write** (reproduction scripts and the like) go in `/tmp/speckit/bugs/issue/checks/`.'
   impl_refs: []
   derived_by: manual
@@ -14799,7 +15369,7 @@ conflicts:
       report, and continue.'
 - type: critic
   items:
-  - speckit_bug.fix.run.speckit_bug_check_scripts.written
+  - speckit_bug.global.run.speckit_bug_check_scripts.written
   - speckit_bug.global.run.prohibited_action.test_file_write
   - speckit_bug.global.run.speckit_bug_created_files.tests
   description: The fix stage requires writing new check scripts, but global rules forbid writing or creating test files, which
@@ -14865,43 +15435,64 @@ appendix:
     template: assessment
   - doc: FX
     lines:
-    - 68
-    - 68
+    - 69
+    - 69
     quote: '## Diff Highlights (optional)'
     reason: section marked optional
     template: fix
   - doc: FX
     lines:
-    - 88
-    - 88
+    - 79
+    - 79
+    quote: '## Retired Checks (optional)'
+    reason: section marked optional
+    template: fix
+  - doc: FX
+    lines:
+    - 93
+    - 93
     quote: '## Deviations from Assessment'
     reason: section 'Deviations from Assessment' skipped by config
     template: fix
   - doc: FX
     lines:
-    - 68
-    - 68
+    - 69
+    - 69
     quote: '## Diff Highlights (optional)'
     reason: section marked optional
     template: fix_2
   - doc: FX
     lines:
-    - 88
-    - 88
+    - 79
+    - 79
+    quote: '## Retired Checks (optional)'
+    reason: section marked optional
+    template: fix_2
+  - doc: FX
+    lines:
+    - 93
+    - 93
     quote: '## Deviations from Assessment'
     reason: section 'Deviations from Assessment' skipped by config
     template: fix_2
   - doc: FX
     lines:
-    - 68
-    - 68
+    - 69
+    - 69
     quote: '## Diff Highlights (optional)'
     reason: section marked optional
     template: fix_3
   - doc: FX
     lines:
-    - 88
-    - 88
+    - 79
+    - 79
+    quote: '## Retired Checks (optional)'
+    reason: section marked optional
+    template: fix_3
+  - doc: FX
+    lines:
+    - 93
+    - 93
     quote: '## Deviations from Assessment'
     reason: section 'Deviations from Assessment' skipped by config
     template: fix_3

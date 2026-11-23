@@ -603,9 +603,16 @@ def _status_paths(pre_status: str | None) -> list[str]:
 
 
 def _counts_as_edit(rel: str, status: str) -> bool:
+    """Whether a diff entry the trace does not show is taken for an edit of the repository.
+
+    A file that existed at BASE_SHA counts whatever its kind. A new one counts only as code: a data file a
+    test run leaves behind (moto's ``text.txt``, a ``.zarr`` store) is not the agent's edit. New means
+    untracked (``?``) or added (``A``) -- a run whose git history was hidden gets it back with ``git add -A``
+    (rllm/sandbox/git_history.py), which stages every untracked file.
+    """
     if rel == ".git" or rel.startswith(".git/"):
         return False
-    if status != "?":
+    if status not in ("?", "A"):
         return True
     return _CODE_EXT.search(rel) is not None and _GENERATED.search(rel) is None
 

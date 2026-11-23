@@ -28,12 +28,13 @@ The round decides the report names:
 
 2. **Apply the remediation**
    - **Before editing any code**, set up what will judge the fix and run it on the code as it is:
-     - Copy every example the issue gives (a code snippet, a command, an input with its expected output) verbatim into a check script under `BUG_DIR/checks/`, and script the assessment's reproduction too. A check exits non-zero while the reported behavior is present.
+     - Copy every example the issue gives (a code snippet, a command, an input with its expected output) verbatim into a check script under `BUG_DIR/checks/`, and script the assessment's reproduction too. A check exits non-zero while the reported behavior is present. Run a check as a command of its own, not piped or chained, so that its exit status shows.
      - Run each check now. It must fail: a check that already passes does not detect the bug, so rewrite it until it fails for the reported reason.
-     - Find the existing repository tests for each file you will change (test files named after it, or test files that import it), run them, and keep the result as the baseline.
-     - In rounds 2 and 3, round 1's baseline stands; a check added in a later round must fail on the code as it is before this round's change.
+     - Find the existing repository tests for each file you will change (test files named after it, or test files that import it), run them, and keep the result as the baseline. A test that already fails here is a pre-existing failure: name it in the baseline; the fix does not have to make it pass, and it does not count against the fix.
+     - In rounds 2 and 3, keep round 1's baseline; do not measure it again. The earlier rounds' checks stay in force unless retired (below); never edit or delete a check file. A check you add in round 2 or 3, a replacement aside, must fail before this round's edits, that is, on the code with the earlier rounds' changes in place.
+     - Retire an earlier round's check only when what it expects contradicts the issue: list it under **Retired Checks** in the fix report with the issue's words it contradicts, quoted, and add a replacement check as a new file, its **Checks Added** row noting `replaces checks/<name>.py`. The replacement checks what the quoted words of the issue say: written like every check, it would exit non-zero were the reported behavior present. Run the replacement before this round's edits too and record its result; it does not have to fail, since the earlier rounds' changes may already have removed that behavior.
    - Make the code changes described by the preferred remediation. Stay within the files listed by the assessment unless newly discovered evidence requires expanding scope (in which case, log the expansion explicitly in the report).
-   - The checks written before the change stay as they are; the change has to make them pass.
+   - The checks written before the change stay as they are; the change has to make them pass. After the change, run every check in force again, this round's and the earlier rounds' (all but the retired ones), and record each result: this round's under **After the change**, the earlier rounds' under **Local Verification**.
    - Keep the change minimal — do not refactor unrelated code, do not introduce dependencies that the assessment did not call for.
    - If you discover the assessment was wrong (the proposed fix does not work, the root cause is elsewhere), document the new finding in the fix report under **Deviations from Assessment** and continue from the corrected root cause. Do not edit `assessment.md`.
 
@@ -75,10 +76,14 @@ The round decides the report names:
    |-------|-------------------|-------------------|------------------|
    | `checks/<name>.py` | <issue example / reproduction> | fail: <one line of output> | pass / fail |
 
+   ## Retired Checks (optional)
+
+   - `checks/<name>.py` — contradicts the issue: "<the issue's words>"
+
    ## Baseline: Existing Tests
 
    - Test files: <the existing tests for the changed files>
-   - `<command>` before the change: <N passed, M failed (names)>; after the change: <same, with any new failure named>
+   - `<command>` before the change: <N passed, M failed (the pre-existing failures, by name)>; after the change: <same, with any new failure named: a test that passed before the change and fails after it>
 
    ## Local Verification
 

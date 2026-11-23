@@ -26,6 +26,9 @@ Read a stage's document as the first step of that stage, and carry out the stage
    - `partial` or `failed`, in round 1 or 2 — start the next round with the fix stage, using that
      report as new evidence.
    - Round 3, any result — the workflow is complete. Finish the task.
+4. A later round's reports (`fix-2.md` and `test-2.md`, `fix-3.md` and `test-3.md`) are written only in
+   that round, and that round starts only when the previous round's verification report says `partial`
+   or `failed`. After `verified`, write nothing more: no later round's file for notes or a summary.
 
 ## Input
 
@@ -50,5 +53,5 @@ report, and continue. A stage ends by moving on to the next stage, not by replyi
 - **Keep each report's structure** exactly as its stage document gives it: the `#`/`##` headings and
   the `- **Field**:` lines.
 - **Checks you write** (reproduction scripts and the like) go in
-  `/tmp/speckit/bugs/issue/checks/`.
+  `/tmp/speckit/bugs/issue/checks/`. Nothing else goes there: keep scratch scripts outside it.
 - Only the fix stage edits the repository. The assess and test stages read it and run commands.

@@ -11,7 +11,9 @@ plus the response message in ``chat_completions``:
 
 * the step's tool calls are read off the **raw** response message (``chat_completions[-1]``),
   not ``Step.model_output.tool_calls``, because the parsed form drops the ``id`` that pairs a
-  call with its result;
+  call with its result; the call itself is taken as the harness ran it, from the history a later
+  request replays under the same ``id`` (openhands-sdk repairs a ``str_replace`` tool name into a
+  ``file_editor`` call before running it), else as the model wrote it;
 * a call's observation is the ``role: "tool"`` message with the same ``tool_call_id``, which
   appears in the request of a *later* call. Results are collected across every step's request
   rather than read off the last one, so a condensed history still yields the recent results.
@@ -67,6 +69,23 @@ def _tool_results(steps: list[Any]) -> dict[str, str]:
     return out
 
 
+def _executed_calls(steps: list[Any]) -> dict[str, dict]:
+    """Tool call id -> the ``function`` (name, arguments) the harness ran, as its history replays the call.
+
+    The raw response keeps the call as the model wrote it; openhands-sdk repairs some calls before running
+    them (a model that names the editor command as the tool, ``str_replace``, gets ``file_editor`` run), and
+    the history it sends back holds the repaired call. A call the harness rejected stays as written there too.
+    """
+    out: dict[str, dict] = {}
+    for s in steps:
+        for m in (s.chat_completions or [])[:-1]:
+            if isinstance(m, dict) and m.get("role") == "assistant":
+                for tc in m.get("tool_calls") or []:
+                    if isinstance(tc, dict) and tc.get("id") and isinstance(tc.get("function"), dict):
+                        out.setdefault(tc["id"], tc["function"])
+    return out
+
+
 def frontend_for(episode: Any):
     """The tool profile for the harness that produced ``episode``, by its trajectories' ``name``.
 
@@ -87,6 +106,7 @@ def episode_to_run(episode: Any, instance_id: str = "") -> Run:
     parse = frontend_for(episode).parse
     steps = _steps(episode)
     results = _tool_results(steps)
+    executed = _executed_calls(steps)
     run_steps: list[Step] = []
     for i, s in enumerate(steps, start=1):
         response = (s.chat_completions or [{}])[-1] or {}
@@ -96,7 +116,7 @@ def episode_to_run(episode: Any, instance_id: str = "") -> Run:
         for tc in response.get("tool_calls") or []:
             if not isinstance(tc, dict):
                 continue
-            fn = tc.get("function") or {}
+            fn = executed.get(tc.get("id") or "") or tc.get("function") or {}
             step.actions.append(parse(fn.get("name") or "", _args(fn.get("arguments")), results.get(tc.get("id") or "", "")))
         run_steps.append(step)
     return Run(instance_id=instance_id, steps=run_steps, meta={"api_calls": len(steps)})

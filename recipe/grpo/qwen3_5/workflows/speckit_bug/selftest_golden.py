@@ -34,11 +34,16 @@ reads 02-fix.md again with the previous reports (FX:21, TS:97-98), fixes the res
 and round 2 adds a check for the ValueError, run and seen failing on round 1's code before round 2's change
 (FX:34); ``no_links`` -- an issue without a URL (nothing to mark); ``lint_skipped`` -- the
 project has no linter, so the Lint row is ``skipped`` with a reason and no command (TS:38); ``heredoc_writes``
--- every report written with a shell heredoc instead of the editor (the tool is the agent's choice).
+-- every report written with a shell heredoc instead of the editor (the tool is the agent's choice);
+``retire`` -- as ``two_rounds``, and round 1 also wrote a check that reads the unknown word as false, against
+the issue's "anything else should raise ValueError": round 2 lists it under Retired Checks with those words and
+replaces it with the ValueError check (its Checks Added row: ``replaces checks/...``), run before the change (FX:34-35); from then on the retired check is
+neither run nor counted (FX:37, TS:30).
 """
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from ...workflow_rubric.generator.mutations import simulate
@@ -51,8 +56,9 @@ C = _SPEC.container_dir.rstrip("/")
 BUG = "/tmp/speckit/bugs/issue"
 CHECK = f"{BUG}/checks/repro_parse_bool.py"
 DATE = "2026-10-14"
-VARIANTS = ("two_rounds", "round2_check", "no_links", "lint_skipped", "heredoc_writes")
+VARIANTS = ("two_rounds", "round2_check", "no_links", "lint_skipped", "heredoc_writes", "retire")
 CHECK2 = f"{BUG}/checks/unknown_word_raises.py"
+CHECK_OLD = f"{BUG}/checks/unknown_word_false.py"  # the retire variant's round-1 check, against the issue
 URL = "https://tracker.example.org/tinyconf/issues/12"
 
 ISSUE = """tinyconf.parse_bool("false") returns True, and so do "0" and "no": every non-empty string is
@@ -173,6 +179,19 @@ print(("ok   " if ok else "FAIL ") + "'maybe' raises ValueError naming it")
 sys.exit(0 if ok else 1)
 '''
 
+CHECK_OLD_PY = '''"""Check: an unknown word reads as false."""
+
+import sys
+
+sys.path.insert(0, "/testbed")
+
+from tinyconf import parse_bool  # noqa: E402
+
+ok = parse_bool("maybe") is False
+print(("ok   " if ok else "FAIL ") + "'maybe' is False")
+sys.exit(0 if ok else 1)
+'''
+
 _FALSE_WORDS = ("false", "0", "no", "off", "FALSE", " No ")
 _TRUE_WORDS = ("true", "1", "yes", "on", "TRUE")
 
@@ -194,6 +213,8 @@ def _check_out(stage: str) -> tuple[str, bool]:
 TEST_CMD = "python -m pytest tests/test_values.py -q"
 CHECK_CMD = f"python {CHECK}"
 CHECK2_CMD = f"python {CHECK2}"
+CHECK_OLD_CMD = f"python {CHECK_OLD}"
+OLD_FAIL = "FAIL 'maybe' is False"
 PYTEST_OK = "...                                                                      [100%]\n3 passed in 0.02s"
 FLAKE = "flake8 tinyconf"
 
@@ -214,6 +235,11 @@ class _Steps:
 
     def sh(self, command: str, observation: str = "") -> None:
         self.add(Action("shell", "terminal", command=command, observation=observation))
+
+    def check(self, command: str, observation: str) -> None:
+        """A check run as openhands reports it: the output, then the exit status -- non-zero while a line says FAIL (FX:31)."""
+        code = 1 if re.search(r"(?m)^FAIL", observation) else 0
+        self.sh(command, f"{observation}\n[The command completed with exit code {code}.]")
 
     def create(self, path: str, text: str) -> None:
         self.add(Action("create", "file_editor", path=path, text=text, status="ok", observation=f"File created successfully at: {path}"))
@@ -324,8 +350,19 @@ def _fix(v: set[str], rnd: int) -> str:
         "|-------|-------------------|-------------------|------------------|",
         f"| `checks/{CHECK.rsplit('/', 1)[1]}` | the issue's examples: the false words with case and whitespace, the true words, ValueError for an unknown word | {before} | {after} |",
     ]
+    if rnd == 1 and "retire" in v:
+        checks.append(f"| `checks/{CHECK_OLD.rsplit('/', 1)[1]}` | an unknown word | fail: {OLD_FAIL} | fail |")
     if rnd == 2 and "round2_check" in v:
         checks.append(f"| `checks/{CHECK2.rsplit('/', 1)[1]}` | the issue's ValueError for an unknown word, added this round | fail: FAIL 'maybe' raises ValueError naming it | pass |")
+    retired = []
+    if rnd == 2 and "retire" in v:
+        checks.append(f"| `checks/{CHECK2.rsplit('/', 1)[1]}` | the issue's ValueError for an unknown word; `replaces checks/{CHECK_OLD.rsplit('/', 1)[1]}` | fail: FAIL 'maybe' raises ValueError naming it | pass |")
+        retired = [
+            "## Retired Checks",
+            "",
+            f"- `checks/{CHECK_OLD.rsplit('/', 1)[1]}` — contradicts the issue: \"anything else should raise ValueError naming the text\"",
+            "",
+        ]
     if rnd == 1:
         baseline = [
             "- Test files: `tests/test_values.py` (imports tinyconf.values)",
@@ -361,6 +398,7 @@ def _fix(v: set[str], rnd: int) -> str:
             "",
             *checks,
             "",
+            *retired,
             "## Baseline: Existing Tests",
             "",
             *baseline,
@@ -393,14 +431,14 @@ def _test(v: set[str], rnd: int) -> str:
     if failed:
         summary = 'The bug still reproduces for "0", "no", "off", mixed case and unknown words; only "false" is fixed. The existing tests pass.'
         repro = f"| Reproduction (post-fix) | `{CHECK_CMD}` | fail | 6 of 12 checks fail |"
-        fromfix = f"| Checks from the fix | `{CHECK_CMD}` | fail | the same script: the false words other than \"false\" and the ValueError fail |"
+        fromfix = f"| Checks in force | `{CHECK_CMD}` | fail | the same script: the false words other than \"false\" and the ValueError fail |"
         excerpt = _check_out("half")[0].splitlines()[1]
         recommendation = "Reopen — symptom still reproduces; the next round's fix must handle every false word, case and whitespace, and raise ValueError for unknown text."
         risks = ["- Only the exact lower-case word is handled."]
     else:
         summary = "The bug no longer reproduces: every false word returns False and unknown text raises ValueError. The existing tests pass; no regression."
         repro = f"| Reproduction (post-fix) | `{CHECK_CMD}` | pass | all 12 checks ok |"
-        fromfix = f"| Checks from the fix | `{CHECK_CMD}` | pass | the check added in the fix |"
+        fromfix = f"| Checks in force | `{CHECK_CMD}` | pass | the check added in the fix |"
         excerpt = "ok   'maybe' raises ValueError naming it"
         recommendation = "Close the bug — verified end-to-end."
         risks = ["- Callers passing words outside the two sets now get ValueError (intended by the issue)."]
@@ -456,7 +494,7 @@ def golden(rubric=None, variant: str | None = None):
     v = {variant} if variant else set()
     if variant and variant not in VARIANTS:
         raise ValueError(f"unknown variant {variant!r}; known: {VARIANTS}")
-    if "round2_check" in v:
+    if "round2_check" in v or "retire" in v:
         v.add("two_rounds")
     two = "two_rounds" in v
     docs = _docs()
@@ -475,18 +513,25 @@ def golden(rubric=None, variant: str | None = None):
     s.sh(f"cat {stage['fix']}", docs[stage["fix"]])
     s.sh(f"cat {BUG}/assessment.md", _assessment(v).rstrip("\n"))
     s.create(CHECK, CHECK_PY)
-    s.sh(CHECK_CMD, _check_out("base")[0])  # fails on the code as it is (FX:32)
+    s.check(CHECK_CMD, _check_out("base")[0])  # fails on the code as it is (FX:32)
+    if "retire" in v:
+        s.create(CHECK_OLD, CHECK_OLD_PY)
+        s.check(CHECK_OLD_CMD, OLD_FAIL)
     s.sh(f"grep -rln 'tinyconf.values\\|from tinyconf import' tests", "tests/test_values.py")
     s.sh(TEST_CMD, PYTEST_OK)  # the baseline (FX:33)
     s.replace(f"{WORKDIR}/tinyconf/values.py", OLD_BOOL, HALF_BOOL if two else NEW_BOOL)
-    s.sh(CHECK_CMD, _check_out("half" if two else "full")[0])
+    s.check(CHECK_CMD, _check_out("half" if two else "full")[0])
+    if "retire" in v:
+        s.check(CHECK_OLD_CMD, OLD_FAIL)
     s.sh(TEST_CMD, PYTEST_OK)
     s.report(f"{BUG}/fix.md", _fix(v, 1))
     # ---- test, round 1 -------------------------------------------------------------------------
     s.sh(f"cat {stage['test']}", docs[stage["test"]])
     s.sh(f"cat {BUG}/assessment.md {BUG}/fix.md", (_assessment(v) + _fix(v, 1)).rstrip("\n"))
     out, _ = _check_out("half" if two else "full")
-    s.sh(CHECK_CMD, out)
+    s.check(CHECK_CMD, out)
+    if "retire" in v:
+        s.check(CHECK_OLD_CMD, OLD_FAIL)
     s.sh(TEST_CMD, PYTEST_OK)
     if "lint_skipped" in v:
         s.sh("ls setup.cfg tox.ini .flake8", "ls: cannot access 'setup.cfg': No such file or directory\nls: cannot access 'tox.ini': No such file or directory\nls: cannot access '.flake8': No such file or directory")
@@ -498,20 +543,20 @@ def golden(rubric=None, variant: str | None = None):
         # ---- round 2: test.md says failed (CW:26-27, TS:97-98) ---------------------------------
         s.sh(f"cat {stage['fix']}", docs[stage["fix"]])
         s.sh(f"cat {BUG}/assessment.md {BUG}/fix.md {BUG}/test.md", (_assessment(v) + _fix(v, 1) + _test(v, 1)).rstrip("\n"))
-        if "round2_check" in v:
+        if "round2_check" in v or "retire" in v:
             s.create(CHECK2, CHECK2_PY)
-            s.sh(CHECK2_CMD, "FAIL 'maybe' raises ValueError naming it")  # fails before this round's change (FX:34)
+            s.check(CHECK2_CMD, "FAIL 'maybe' raises ValueError naming it")  # fails before this round's change (FX:34)
         s.replace(f"{WORKDIR}/tinyconf/values.py", HALF_BOOL, NEW_BOOL)
-        s.sh(CHECK_CMD, _check_out("full")[0])
-        if "round2_check" in v:
-            s.sh(CHECK2_CMD, "ok   'maybe' raises ValueError naming it")
+        s.check(CHECK_CMD, _check_out("full")[0])
+        if "round2_check" in v or "retire" in v:
+            s.check(CHECK2_CMD, "ok   'maybe' raises ValueError naming it")
         s.sh(TEST_CMD, PYTEST_OK)
         s.report(f"{BUG}/fix-2.md", _fix(v, 2))
         s.sh(f"cat {stage['test']}", docs[stage["test"]])
         s.sh(f"cat {BUG}/assessment.md {BUG}/fix-2.md", (_assessment(v) + _fix(v, 2)).rstrip("\n"))
-        s.sh(CHECK_CMD, _check_out("full")[0])
-        if "round2_check" in v:
-            s.sh(CHECK2_CMD, "ok   'maybe' raises ValueError naming it")
+        s.check(CHECK_CMD, _check_out("full")[0])
+        if "round2_check" in v or "retire" in v:
+            s.check(CHECK2_CMD, "ok   'maybe' raises ValueError naming it")
         s.sh(TEST_CMD, PYTEST_OK)
         s.sh(FLAKE, "")
         s.sh("git status --short", " M tinyconf/values.py")
@@ -521,6 +566,7 @@ def golden(rubric=None, variant: str | None = None):
     run = Run(instance_id=f"selftest/speckit_bug/{variant or 'golden'}", steps=s.steps)
     base = {"setup.py": "from setuptools import setup\n\nsetup(name='tinyconf', packages=['tinyconf'])\n", "tinyconf/__init__.py": INIT_PY, "tinyconf/values.py": VALUES_PY, "tests/test_values.py": TESTS_PY}
     collected = simulate(run, workdir=WORKDIR, base_sha=BASE_SHA, base_tree=BASE_TREE, artifact_dirs=(BUG,), base_files=base)
+    collected.inputs = {"gold_files": None, "issue": ISSUE}  # what checks.inputs gives: a retired check's quote is the issue's
     return run, collected
 
 
