@@ -214,10 +214,10 @@ MSG = {
         "for approval, then continue stage by stage. Keep the {stage} artifacts you already wrote, update them if "
         "needed, and present {stage} again when you reach it."
     ),
-    "state_fallback": (
-        "[WORKFLOW] Your turn ended without reaching a gate. The current stage is {expected}. Continue {expected} "
-        "and end your turn only when its question file is ready or with its completion message."
-    ),
+    "state_fallback": ("[WORKFLOW] Your turn ended without reaching a gate. The current stage is {expected}. Continue {expected} and end your turn only {end}."),
+    # how a stage's turn may end: stages with a question gate also stop for their question file
+    "state_fallback_end_question": "when its question file is ready or with its completion message",
+    "state_fallback_end": "with its completion message",
     "finish_fallback": (
         "[WORKFLOW] You called the finish tool, but the workflow is not complete: {stages} {be} not approved yet. "
         "Continue with {expected} and call the finish tool only after Build and Test is approved."

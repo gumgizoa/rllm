@@ -252,6 +252,17 @@ def test_stall(on):
     assert a is not None and b is not None
     assert c is None and r.t.end_reason == "stalled"
     assert ("state_fallback" if on else "continue") == r.t.records[-3]["reply"]["type"]
+    if on:  # FD has a question gate, so its turn may also end at its question file
+        assert "question file is ready" in a
+
+
+# 9b. the state fallback of a stage without a question gate names only the completion message
+def test_state_fallback_without_question_gate():
+    r = Run(True)
+    r.advance("BT")
+    _, reply = r.turn(msg="Running the tests.")
+    assert r.t.records[-1]["reply"]["type"] == "state_fallback"
+    assert reply.endswith("end your turn only with its completion message.") and "question file" not in reply
 
 
 # 10. interventions the interaction needs: the same in both modes

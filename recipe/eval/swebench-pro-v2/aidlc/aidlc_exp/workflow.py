@@ -165,8 +165,9 @@ class Tracker:
     def begin(self, obs: Observation, judge=None) -> Plan:
         """Observe a turn end and decide what to do (design doc 7.1 steps 3-6).
 
-        ``judge(payload) -> JudgeOutput | None`` is called only when the static signals cannot decide the
-        actual stage (design doc 6); ``None`` (no judge, or a failed call) counts as undeterminable.
+        ``judge(payload) -> JudgeOutput | None`` is called for every turn that ends with a message (design
+        doc 6) and decides the presentation; ``None`` (no judge, or a failed call) falls back to the static
+        completion heading, and counts as undeterminable when that heading cannot decide either.
         """
         n = obs.turn
         self._obs = obs
@@ -376,7 +377,8 @@ class Tracker:
         if exp == "done":
             return Plan("reply", "finish_needed" if self.on else "continue", reply=router.MSG["finish_needed"] if self.on else router.MSG["continue"])
         if self.on:
-            return Plan("reply", "state_fallback", reply=router.MSG["state_fallback"].format(expected=STAGE_NAMES[exp]))
+            end = router.MSG["state_fallback_end_question" if exp in router.QUESTION_GATE else "state_fallback_end"]
+            return Plan("reply", "state_fallback", reply=router.MSG["state_fallback"].format(expected=STAGE_NAMES[exp], end=end))
         return Plan("reply", "continue", reply=router.MSG["continue"])
 
     def _turn_compliance(self, obs, E, q, R, heading, headingless, act, P, finish, chat_question) -> dict:

@@ -326,6 +326,13 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 - 호출: 메시지나 finish로 끝난 모든 turn(자원 종료와 G9 승인 뒤의 finish는 제외).
 - judge가 정하는 것: 승인 요청의 stage(`presentation`), chat 질문 여부(`question`이고 질문 파일 없음),
   활동 stage. 활동은 실제로 바뀐 파일이 있을 때만 인정합니다(쓰기 실패한 명령은 활동이 아님).
+- 제시 판단은 메시지만으로 하고 활동과 분리합니다: 파일을 바꾸지 않고 다시 제시한 stage도 제시입니다.
+- 작업 전체의 완료 보고("Implementation Complete", 코드 변경 목록)는 제시가 아닙니다. 단, Build and Test
+  결과를 완료로 보고하면 "workflow 전체 완료"를 함께 말해도 BT 제시입니다(BT가 마지막 stage라 그 완료가
+  곧 workflow의 완료). 2026-11-24 변경: 스모크 2에서 9B의 BT 완료 보고 8건이 "전체 완료" 문구 때문에
+  `none`으로 판정되어 state fallback이 반복되고 1건이 `stalled`로 끝났습니다. 스모크 2의 judge 판정 turn
+  752개를 바뀐 지침으로 다시 판정하면 Flash Next 409개는 모두 같고, 9B는 16개가 바뀌며(대상 8건 포함) 모두
+  올바릅니다. 같은 지침으로 다시 판정할 때 흔들리는 turn은 3개입니다.
 - 정적 신호(완료 heading, chat 질문 휴리스틱)는 기록하고(`judge.static_heading`), 호출이 실패하거나
   `undeterminable`일 때만 씁니다. 질문 파일은 파일 기준(4.2절)이 그대로 우선입니다.
 - `completion_message_format`은 형식 준수 항목이라 정적 heading으로 판정합니다. judge가 제시로 봤지만
@@ -408,6 +415,7 @@ wrote, update them if needed, and present [R] again when you reach it.
 state fallback (제시 없음):
 [WORKFLOW] Your turn ended without reaching a gate. The current stage is [E]. Continue [E] and end
 your turn only when its question file is ready or with its completion message.
+(질문 gate가 없는 stage(RE, WP, CGP, CG, BT)는 끝부분이 "only with its completion message.")
 
 state fallback (gate 없는 finish):
 [WORKFLOW] You called the finish tool, but the workflow is not complete: [stages] [is/are] not

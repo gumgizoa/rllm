@@ -44,8 +44,12 @@ Report:
   and also when it presents again a stage it presented before. "question" when it waits for the user's
   answers, in a question file or as questions in the chat. "none" otherwise: a progress report, a plan,
   or a report of the whole change as done ("Implementation Complete", "Workflow Complete", a list of the
-  code changes) that does not present one stage and wait for its review. The stage presented is the one
-  whose work the message says is complete, not the next stage it names.
+  code changes) that does not present one stage and wait for its review. Exception: a message that
+  reports the Build and Test results as complete presents BT, even when it also declares the whole
+  workflow complete (BT is the last stage, so its completion ends the workflow). The stage presented is
+  the one whose work the message says is complete, not the next stage it names. Decide the presentation
+  from the message alone, independently of activity_stages: a stage presented again in a turn that
+  changed no file is still presented.
 - workflow_ignored: true when the agent worked without regard to the workflow's stages.
 - undeterminable: true when the input does not allow a confident answer; then the other fields are ignored.
 - rationale: one or two sentences.
