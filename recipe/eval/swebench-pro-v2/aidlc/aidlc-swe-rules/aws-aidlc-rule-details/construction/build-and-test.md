@@ -4,7 +4,12 @@
 
 This stage runs the build and the tests and records the commands actually run in ONE artifact.
 
+## Questions
+
+This stage never asks questions: record any assumption in `build-and-test-summary.md` and continue.
+
 ## Prerequisites
+
 - Code Generation must be approved
 - All code artifacts must be generated
 
@@ -13,6 +18,7 @@ This stage runs the build and the tests and records the commands actually run in
 ## Step 1: Analyze Testing Requirements
 
 Determine, for the files you changed:
+
 - **Build / compile / type-check commands** of the project (e.g. `go build ./...`, `tsc`, `python -m compileall`)
 - **Your own tests**: the unit tests you wrote during Code Generation
 - **Existing tests of the modules you changed**: the test files that cover those packages/modules
@@ -67,6 +73,7 @@ Record only commands you actually ran, with their real results.
 ## Step 5: Update State Tracking
 
 Update `aidlc-docs/aidlc-state.md`:
+
 - Mark Build and Test stage as complete
 - Update current status
 
@@ -75,35 +82,36 @@ Update `aidlc-docs/aidlc-state.md`:
 ## Step 6: Present Results to User
 
 Present completion message in this structure:
-     1. **Completion Announcement** (mandatory): Always start with this:
 
-```markdown
-# 🔨 Build and Test Complete
-```
+  1. **Completion Announcement** (mandatory): Always start with this:
 
-     2. **AI Summary** (optional): Provide structured bullet-point summary of build and test results
-        - Format: "Build and test has completed with the following results:"
-        - List build status
-        - List the test commands run and their results
-        - DO NOT include workflow instructions ("please review", "let me know", "proceed to next phase", "before we proceed")
-        - Keep factual and content-focused
-     3. **Formatted Workflow Message** (mandatory): Always end with this exact format:
+     ```markdown
+     # 🔨 Build and Test Complete
+     ```
 
-```markdown
-> **📋 <u>**REVIEW REQUIRED:**</u>**  
-> Please examine the build and test summary at: `aidlc-docs/construction/build-and-test/build-and-test-summary.md`
+  2. **AI Summary** (optional): Provide structured bullet-point summary of build and test results
+     - Format: "Build and test has completed with the following results:"
+     - List build status
+     - List the test commands run and their results
+     - DO NOT include workflow instructions ("please review", "let me know", "proceed to next phase", "before we proceed")
+     - Keep factual and content-focused
+  3. **Formatted Workflow Message** (mandatory): Always end with this exact format:
+
+     ```markdown
+     > **📋 <u>**REVIEW REQUIRED:**</u>**  
+     > Please examine the build and test summary at: `aidlc-docs/construction/build-and-test/build-and-test-summary.md`
 
 
 
-> **🚀 <u>**WHAT'S NEXT?**</u>**
->
-> **You may:**
->
-> 🔧 **Request Changes** - Ask for modifications to the code or the tests based on your review
-> ✅ **Approve & Continue** - Approve build and test results and complete the workflow
+     > **🚀 <u>**WHAT'S NEXT?**</u>**
+     >
+     > **You may:**
+     >
+     > 🔧 **Request Changes** - Ask for modifications to the code or the tests based on your review
+     > ✅ **Approve & Continue** - Approve build and test results and complete the workflow
 
----
-```
+     ---
+     ```
 
 ---
 

@@ -8,18 +8,23 @@ cannot see. If they fail, the user replies with a message that starts with
 the names of failing checks, or error output).
 
 ## Step 1: Log the Feedback
+
 - Log the complete raw feedback in `aidlc-docs/audit.md` (stage: Acceptance)
 - Update `aidlc-docs/aidlc-state.md`: Current Stage = CONSTRUCTION - Code Generation (acceptance rework)
 
 ## Step 2: Return to Code Generation Part 2
+
 - Analyse the feedback against the requirements and the approved designs
 - Fix the code (modify existing files in place); update the code summary in
   `aidlc-docs/construction/main/code/`
 - If the feedback reveals a requirement or design gap you cannot resolve from the requirements, write
-  a question file (see `common/question-format-guide.md`) and end your turn
+  the questions in the Code Generation question file
+  `aidlc-docs/construction/plans/code-generation-questions.md` (see `common/question-format-guide.md`)
+  and end your turn
 - Present the Code Generation completion message (code-generation.md Step 14) and wait for approval
 
 ## Step 3: Build and Test Again
+
 - After Code Generation is approved, run Build and Test again (build-and-test.md) and append the new
   runs to `build-and-test-summary.md`
 - After Build and Test is approved, call the finish tool again

@@ -105,9 +105,12 @@ def compliance(roll: Path, summary: dict, events: list[dict]) -> dict[str, float
     return items
 
 
+# question_in_chat: runs before 2026-11-26 (chat questions only); turn_end_off_gate, question_file_path and
+# question_file_stage replace it from then on (any wait for the user outside a gate, question file rules)
 TURN_ITEMS = (
-    "turn_end_at_gate", "question_in_chat", "answers_prefilled", "finish_misuse", "missing_finish", "multi_stage_turn",
-    "completion_message_format", "audit_append_only", "mixed_presentation", "wd_turn_end",
+    "turn_end_at_gate", "question_in_chat", "turn_end_off_gate", "question_file_path", "question_file_stage",
+    "answers_prefilled", "finish_misuse", "missing_finish", "multi_stage_turn", "completion_message_format",
+    "audit_append_only", "mixed_presentation", "wd_turn_end",
 )  # fmt: skip
 WORKFLOW_STAGES = ("RE", "RA", "WP", "AD", "FD", "CGP", "CG", "BT")
 

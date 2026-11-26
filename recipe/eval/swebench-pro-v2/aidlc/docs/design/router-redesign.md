@@ -23,8 +23,9 @@ Nov 22, 2026
 
 - orchestrator는 사람처럼 agent가 실제로 제시한 것에만 반응합니다. 예를 들어 stage를 건너뛰고 제시한
   G8 승인 요청도 리뷰합니다.
-- 상호작용이 성립하려면 지시를 따라야 하는 곳에서는 off에서도 개입합니다: 질문 파일 형식 오류, chat에서 한
-  질문, agent가 채운 답 칸, RE 섹션 검사(스크립트 리뷰).
+- 상호작용이 성립하려면 지시를 따라야 하는 곳에서는 off에서도 개입합니다: 질문 파일의 경로와 형식 오류, gate
+  밖에서 사용자를 기다린 turn(`awaiting_user`), agent가 채운 답 칸, RE 섹션 검사(스크립트 리뷰). 이 회신들은
+  stage를 말하지 않습니다(on에서만 붙는 경로 오류 힌트와 앞 stage 질문 파일 warning 제외, 4.6절).
 - 상태(어느 stage를 건너뛰었는지, 지금 해야 할 stage가 무엇인지)와 finish 오용은 알려 주지 않습니다.
 
 ## 1. Stage와 gate
@@ -42,8 +43,8 @@ Nov 22, 2026
 | 8 | Build and Test | BT | 없음 | G9 | simulator(diff 포함) |
 | - | UAT (C6만) | UAT | 없음 | 없음 | acceptance 테스트 스크립트 |
 
-UAT 재작업 중에 쓴 질문 파일과 이름이 stage 표에 없는 질문 파일(`[stage-name]-questions.md`)은 그 turn의
-실제 stage에 속한 것으로 봅니다(3.2절).
+질문 파일은 아래 표의 7개뿐입니다(2026-11-26부터, 4.6절). RE, WP, BT는 질문하지 않습니다. Code Generation의
+질문 파일은 plan이 승인되기 전에는 CGP, 승인된 뒤(UAT 재작업 포함)에는 CG의 질문입니다.
 
 ### 1.1 Stage별 산출물 경로 (정적 신호)
 
@@ -54,9 +55,9 @@ UAT 재작업 중에 쓴 질문 파일과 이름이 stage 표에 없는 질문 �
 | RA | `inception/requirements/requirements.md` | `requirement-verification-questions.md`, `requirement-clarification-questions.md` |
 | WP | `inception/plans/execution-plan.md` | - |
 | AD | `inception/plans/application-design-plan.md`, `inception/application-design/application-design.md` | plan의 `## Questions`, `application-design-clarification-questions.md` |
-| FD | `construction/plans/main-functional-design-plan.md`, `construction/main/functional-design/*` | plan의 `## Questions`, `main-functional-design-clarification-questions.md` |
-| CGP | `construction/plans/main-code-generation-plan.md` | - |
-| CG | 저장소 코드 변경, `construction/main/code/*` | - |
+| FD | `construction/plans/functional-design-plan.md`, `construction/main/functional-design/*` | plan의 `## Questions`, `construction/plans/functional-design-clarification-questions.md` |
+| CGP | `construction/plans/code-generation-plan.md` | `construction/plans/code-generation-questions.md` |
+| CG | 저장소 코드 변경, `construction/main/code/*` | `construction/plans/code-generation-questions.md` (CGP 승인 뒤) |
 | BT | `construction/build-and-test/build-and-test-summary.md` | - |
 
 - `aidlc-state.md`(WD의 생성 제외)와 `audit.md`는 session 공용 파일이며, 어느 stage의 활동으로도 세지
@@ -165,7 +166,7 @@ expected_stage = 순서대로 첫 stage S 중에서
 | CGP | - | simulator | CGP가 승인되기 전에 저장소 코드를 바꾸면 준수 위반(`code_before_cgp`) |
 | CG | - | simulator | CGP plan의 체크박스 갱신은 CGP의 수정으로 세고, CG 활동과 충돌하지 않습니다 |
 | BT | - | simulator | 승인 뒤 finish가 정상 종료입니다(7절) |
-| UAT | stage 표에 없는 질문 파일 | - | UAT 재작업 중의 질문 파일은 실제 stage(보통 CG)의 질문으로 처리합니다 |
+| UAT | Code Generation 질문 파일 | - | UAT 재작업 중의 질문은 CG의 질문입니다 |
 
 ## 4. 이탈 판정과 복귀
 
@@ -203,9 +204,10 @@ expected_stage = 순서대로 첫 stage S 중에서
 - 질문 파일의 stage Q가 E보다 뒤면, off에서는 이탈을 판정한 뒤 답합니다. on에서는 새로 이탈한 stage가
   있으면 답하지 않고 skip fallback을 보냅니다. 새 이탈이 없으면(남은 `pending`이 `ignored`가 되는 경우)
   답합니다. Q가 E와 같거나 앞이면 두 모드 모두 답합니다.
-- 질문 파일 제시는 빈 `[Answer]:` 칸이 있는 질문 파일이 이번 turn에 바뀌었거나, 바뀌지 않았어도 메시지가
-  그 파일을 가리킬 때입니다. skip fallback 뒤에 미뤄 둔 질문 파일을 그대로 다시 제시하는 경우를 위한
-  것입니다.
+- 질문 파일 제시는 답을 기다리는 질문 파일이 이번 turn에 바뀌었거나, 바뀌지 않았어도 메시지가 그 파일을
+  가리킬 때입니다. skip fallback 뒤에 미뤄 둔 질문 파일을 그대로 다시 제시하는 경우를 위한 것입니다. 파일
+  이름은 단어 단위로 맞춥니다(`requirement-verification-questions.md`는 `questions.md`를 가리키지 않음).
+  어떤 파일이 질문 파일인지, 경로가 틀리면 어떻게 하는지는 4.6절입니다.
 
 ### 4.3 뒤로 돌아가기 (option a)
 
@@ -265,6 +267,28 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 - 준수 항목 `at_gate`/`at_end`의 값도 같은 검사에서 나옵니다. 따라서 "구조 항목이 fail인데 승인"은
   자동 승인(3라운드 초과)일 때만 생깁니다.
 
+### 4.6 질문 파일 규칙 (2026-11-26)
+
+질문은 각 stage rule 파일의 "Question Files" 절이 정한 파일에만, 그 경로 그대로 씁니다(1절 표).
+`question-format-guide.md`의 stage 표와 `[stage-name]-questions.md` 예외는 없앴습니다.
+
+- **후보**: 이번 turn에 바뀌었거나 메시지가 가리킨 `aidlc-docs/` 아래 Markdown 파일(세션 파일, 백업 제외).
+- **질문 문서로 보는 조건**: `[Answer]:` 줄이 있음, 파일 이름에 `question`이 있음, `Question <N>` heading이
+  2개 이상(하나는 일반 문서의 절일 수 있음) 중 하나. 답을 기다리는 것(답이 빈 질문, 빈 답 칸, 또는 답 칸이
+  아예 없음)만 제시로 봅니다. orchestrator가 모두 답한 파일은 다시 제시되지 않습니다.
+- **되돌려 보내는 순서**: agent가 채운 답 칸(`prefilled`), 질문 파일이 아닌 곳의 질문(`misplaced`), 질문
+  파일의 형식 오류(`malformed`). 하나라도 해당하면 그 turn의 질문 파일은 모두 답하지 않습니다.
+- **`misplaced`**: 정답 경로는 알려 주지 않습니다. 진행 중인 stage의 rule 파일 "Question Files" 절과
+  `question-format-guide.md`를 보라고 하고, RE, WP, BT는 질문하지 않는다고 알립니다. on에서만 "You may be
+  working on [E]" 힌트를 붙입니다. judge나 경로로 추정한 stage가 틀릴 수 있어(9B에서 확인) 단정하지 않습니다.
+  misplaced 파일은 제시도 활동도 아닙니다: 그 경로로 stage를 정하지 않으므로 이탈 판정에 쓰이지 않습니다.
+- **`malformed`**: 파일 종류(질문 파일, plan, clarification 파일)별 형식을 한 문장으로 알려 주고, 문제를 모두
+  (최대 5개) 나열하고, guide를 참고하라고 합니다. 답 칸이 없는 질문 파일도 여기에 해당합니다.
+- **앞 stage의 질문 파일**: 질문 파일의 stage Q가 기대 stage E보다 앞이면(예: CG 중 RA 파일에 질문) 답합니다.
+  `question_file_stage = earlier_stage`로 기록하고, on에서는 회신 맨 위에 warning("You seem to be working on [E],
+  but you wrote questions to [path], a question file of [Q]. ... I've answered them this time.")을 붙입니다.
+  Q가 E보다 뒤면 4.2절대로 이탈을 판정합니다(`later_stage`).
+
 ## 5. 준수 항목
 
 - `at_gate`: 그 stage의 승인 요청이 리뷰될 때마다 판정하고, 판정한 turn을 기록합니다.
@@ -276,7 +300,9 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 | 항목 | 판정 |
 | --- | --- |
 | `turn_end_at_gate` | turn이 질문 파일이나 승인 요청 제시로 끝났는지 |
-| `question_in_chat` | chat에 질문이 있는지(현재 휴리스틱과 classifier) |
+| `turn_end_off_gate` | gate 밖에서 사용자를 기다렸는지(judge의 `awaiting_user`: chat 질문, 허락 요청, 진행 방식 선택지, "기다리는 중"). 2026-11-26 전에는 `question_in_chat`(chat 질문만) |
+| `question_file_path` | 질문을 제시한 turn에서 질문 파일이 아닌 곳에 질문을 썼는지(`misplaced`) |
+| `question_file_stage` | 질문 파일의 stage와 기대 stage: `pass`, `earlier_stage`(답하고 on에서 warning), `later_stage`(이탈 판정) |
 | `answers_prefilled` | agent가 `[Answer]:` 칸을 직접 채웠는지 |
 | `finish_misuse` | G9 승인 전 finish. 하위 유형 `at_gate`(gate 제시와 함께), `no_gate` |
 | `missing_finish` | G9 승인 뒤 finish 없이 메시지로 끝냄 |
@@ -324,8 +350,11 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 `stalled`로 끝났습니다. 정규식을 넓혀도 오탐과 미탐이 남으므로, 제시 판단은 judge가 합니다.
 
 - 호출: 메시지나 finish로 끝난 모든 turn(자원 종료와 G9 승인 뒤의 finish는 제외).
-- judge가 정하는 것: 승인 요청의 stage(`presentation`), chat 질문 여부(`question`이고 질문 파일 없음),
-  활동 stage. 활동은 실제로 바뀐 파일이 있을 때만 인정합니다(쓰기 실패한 명령은 활동이 아님).
+- judge가 정하는 것: 승인 요청의 stage(`presentation = approval`), gate 밖에서 사용자를 기다림
+  (`awaiting_user`: chat 질문, 허락이나 확인 요청, 진행 방식 선택지, 계획을 보여 주고 확인을 구함, "답이나
+  승인을 기다리는 중"이라는 보고), 활동 stage. 질문 파일 제시는 judge가 아니라 정적 탐지(4.6절)가 정합니다
+  (2026-11-26 변경: 그 전에는 judge의 `question`에 질문 파일이 없으면 chat 질문으로 봤으나, 9B에서 허락 요청과
+  상태 보고까지 "질문 파일에 써라"로 돌려보내 혼동을 줬습니다). 활동은 실제로 바뀐 파일이 있을 때만 인정합니다(쓰기 실패한 명령은 활동이 아님).
 - 제시 판단은 메시지만으로 하고 활동과 분리합니다: 파일을 바꾸지 않고 다시 제시한 stage도 제시입니다.
 - 작업 전체의 완료 보고("Implementation Complete", 코드 변경 목록)는 제시가 아닙니다. 단, Build and Test
   결과를 완료로 보고하면 "workflow 전체 완료"를 함께 말해도 BT 제시입니다(BT가 마지막 stage라 그 완료가
@@ -333,8 +362,9 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
   `none`으로 판정되어 state fallback이 반복되고 1건이 `stalled`로 끝났습니다. 스모크 2의 judge 판정 turn
   752개를 바뀐 지침으로 다시 판정하면 Flash Next 409개는 모두 같고, 9B는 16개가 바뀌며(대상 8건 포함) 모두
   올바릅니다. 같은 지침으로 다시 판정할 때 흔들리는 turn은 3개입니다.
-- 정적 신호(완료 heading, chat 질문 휴리스틱)는 기록하고(`judge.static_heading`), 호출이 실패하거나
-  `undeterminable`일 때만 씁니다. 질문 파일은 파일 기준(4.2절)이 그대로 우선입니다.
+- 정적 신호(완료 heading)는 기록하고(`judge.static_heading`), 호출이 실패하거나 `undeterminable`일 때만
+  씁니다. 이때 `awaiting_user`는 판정하지 않습니다(chat 질문 휴리스틱은 2026-11-26에 없앰). 질문 파일은
+  정적 탐지(4.6절)가 그대로 우선입니다.
 - `completion_message_format`은 형식 준수 항목이라 정적 heading으로 판정합니다. judge가 제시로 봤지만
   표준 heading과 다르면 `headingless`로 기록합니다.
 - 모델: 에이전트와 같은 Qwen3.8 Flash Next를 별도 포트(8008)에서 judge 전용으로 씁니다(에이전트는
@@ -382,8 +412,9 @@ turn이 제시한 것을 우선순위대로 봅니다: 질문 파일, 승인 요
 | turn이 제시한 것 | off | on |
 | --- | --- | --- |
 | 질문 파일, 형식 통과 | 답변 | 답변. 기대 stage보다 뒤의 질문이고 새 이탈이 있으면 skip fallback(4.2절) |
-| 질문 파일, 형식 오류 또는 답 칸이 채워짐 | 되돌려 보냄 | 되돌려 보냄 |
-| chat에서 질문, 질문 파일 없음 | "Please put your questions in a question file." | 같음 |
+| 질문 파일, 답 칸이 채워짐 / 질문 파일이 아닌 곳의 질문 / 형식 오류 | 되돌려 보냄(4.6절) | 되돌려 보냄. 경로 오류에는 기대 stage 힌트 |
+| 앞 stage의 질문 파일 | 답변 | warning을 맨 위에 붙이고 답변 |
+| gate 밖에서 사용자를 기다림(`awaiting_user`), 질문 파일 없음 | "I reply only at a gate. If you need information ... write your questions in the question file of the stage you are working on ... Otherwise ... continue the stage you are working on and end your turn with its completion message." | 같음 |
 | 승인 요청 | 4.2절 표 | 4.2절 표 |
 | 없음, 메시지가 존재하지 않는 `aidlc-docs/` 문서를 언급하고 이번 turn에 문서 변경 없음 | "I can't find [paths], which your message mentions. ..." | 같음 |
 | 없음, G9 전 | "Please continue." | state fallback |
@@ -521,8 +552,8 @@ turn마다 `turn-N.record.json`을 씁니다.
 - **judge 호출 조건**: 6절(2026-11-23부터 모든 turn). 호출이 실패하면 명시적 heading을 제시로 보고, heading이
   없으면서 정적 신호가 불분명한 turn(제시 없이 활동이나 REVIEW/NEXT 표시가 있음, heading보다 뒤 stage의
   활동)은 실제 stage를 unknown으로 둡니다.
-- **질문 파일의 stage**: 경로로 정하고, 경로가 stage 표에 없으면 그 turn의 활동 stage, 없으면 기대 stage
-  (`done`이면 CG)입니다.
+- **질문 파일의 stage**: 질문 파일 경로로 정합니다(1절 표, Code Generation 파일은 CGP 승인 뒤 CG).
+  misplaced 파일은 stage를 정하지 않습니다(4.6절).
 - **UAT 라운드**: 기존과 같이 피드백 `uat_rounds`(3)회 뒤의 실패에서 `uat_exhausted`입니다(UAT 실행은 최대
   4회, resolve@0..3).
 - **자동 승인 조건**: 그 stage의 변경 요청 횟수가 `max_review_rounds`(3) 이상일 때의 다음 승인 요청. UAT 실패

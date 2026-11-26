@@ -5,15 +5,18 @@
 ### Phase vs Stage
 
 **Phase**: One of the two high-level lifecycle phases in AI-DLC
+
 - 🔵 **INCEPTION PHASE** - Planning & Architecture (WHAT and WHY)
 - 🟢 **CONSTRUCTION PHASE** - Design, Implementation & Test (HOW)
 
 **Stage**: An individual workflow activity within a phase
+
 - Examples: Requirements Analysis stage, Code Generation stage
 - Each stage has specific prerequisites, steps, and outputs
 - Every stage executes, in a fixed order
 
 **Usage Examples**:
+
 - ✅ "The CONSTRUCTION phase contains 3 stages"
 - ✅ "The Code Generation stage has two parts"
 - ✅ "We're in the INCEPTION phase, executing the Requirements Analysis stage"
@@ -23,11 +26,13 @@
 ## Two-Phase Lifecycle
 
 ### INCEPTION PHASE
+
 **Purpose**: Planning and architectural decisions  
 **Focus**: Determine WHAT to build and WHY  
 **Location**: `inception/` directory
 
 **Stages**:
+
 - Workspace Detection
 - Reverse Engineering
 - Requirements Analysis (adaptive depth)
@@ -37,11 +42,13 @@
 **Outputs**: Reverse engineering artifacts, requirements, execution plan, component design
 
 ### CONSTRUCTION PHASE
+
 **Purpose**: Detailed design and implementation  
 **Focus**: Determine HOW to build it  
 **Location**: `construction/` directory
 
 **Stages**:
+
 - Functional Design
 - Code Generation - includes Part 1: Planning and Part 2: Generation
 - Build and Test
@@ -72,14 +79,17 @@
 ## Code Organization Terms
 
 ### Unit of Work
+
 The scope of construction work. The whole change is one unit of work named `main`.
 
 ### Module
+
 A logical grouping of functionality within the codebase, such as a package or directory.
 
 **Usage**: "The authentication module"
 
 ### Component
+
 A reusable building block within a module. Components are classes, functions, or packages that provide specific functionality.
 
 **Usage**: "The EmailValidator component validates email addresses"
@@ -87,13 +97,16 @@ A reusable building block within a module. Components are classes, functions, or
 ## Stage Terminology
 
 ### Planning vs Generation
+
 - **Planning**: Creating a plan with questions and checkboxes for execution
 - **Generation**: Executing the plan to create artifacts
 
 Example (internal sub-steps within a single stage, not separate stages):
+
 - Code Generation Part 1 (Planning) → Code Generation Part 2 (Generation)
 
 ### Depth Levels
+
 - **Minimal**: Quick, focused execution for simple changes
 - **Standard**: Normal depth with standard artifacts for typical projects
 - **Comprehensive**: Full depth with all artifacts for complex/high-risk projects
@@ -101,17 +114,23 @@ Example (internal sub-steps within a single stage, not separate stages):
 ## Artifact Types
 
 ### Plans
+
 Documents with checkboxes and questions that guide execution.
+
 - Located in the `plans/` directory of each phase
-- Examples: `application-design-plan.md`, `main-code-generation-plan.md`
+- Examples: `application-design-plan.md`, `code-generation-plan.md`
 
 ### Artifacts
+
 Generated outputs from executing plans.
+
 - Located in various `aidlc-docs/` subdirectories
 - Examples: `requirements.md`, `application-design.md`, `business-rules.md`
 
 ### State Files
+
 Files tracking workflow progress and status.
+
 - `aidlc-state.md`: Overall workflow state
 - `audit.md`: Complete audit trail of all interactions
 

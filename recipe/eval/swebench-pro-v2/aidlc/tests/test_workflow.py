@@ -16,13 +16,13 @@ ART = {
     "WP": "aidlc-docs/inception/plans/execution-plan.md",
     "AD": "aidlc-docs/inception/application-design/application-design.md",
     "FD": "aidlc-docs/construction/main/functional-design/business-rules.md",
-    "CGP": "aidlc-docs/construction/plans/main-code-generation-plan.md",
+    "CGP": "aidlc-docs/construction/plans/code-generation-plan.md",
     "CG": "internal/app/handler.go",
     "BT": "aidlc-docs/construction/build-and-test/build-and-test-summary.md",
 }
 RA_Q = "aidlc-docs/inception/requirements/requirement-verification-questions.md"
 AD_PLAN = "aidlc-docs/inception/plans/application-design-plan.md"
-FD_PLAN = "aidlc-docs/construction/plans/main-functional-design-plan.md"
+FD_PLAN = "aidlc-docs/construction/plans/functional-design-plan.md"
 QTEXT = "# Questions\n\n## Question 1\nWhich one?\n\nA) One\n\nB) Two\n\nC) Other (please describe after [Answer]: tag below)\n\n[Answer]: \n"
 BAD_QTEXT = "# Questions\n\n### Q1\nWhich one?\n\nA) One\n\nB) Two\n\n[Answer]: \n"
 
@@ -273,8 +273,8 @@ def test_interaction_interventions(on):
     q = router.QuestionObs([qfile.parse(RA_Q, BAD_QTEXT)], "malformed", "fix the file", RA_Q)
     p, reply = r.turn(changes=[("A", RA_Q)], msg="ready", questions=q)
     assert p.reply_type == "question_malformed" and reply == "fix the file"
-    p, reply = r.turn(msg="Should the cache be optional for all backends?")
-    assert reply == router.MSG["question_outside"] and r.rec()["compliance"]["question_in_chat"] == "fail"
+    p, reply = r.turn(msg="Should the cache be optional for all backends?", judge=judge_of(presentation="awaiting_user"))
+    assert reply == router.MSG["awaiting_user"] and r.rec()["compliance"]["turn_end_off_gate"] == "fail"
 
 
 # 11. after Build and Test approval; C6 acceptance rounds
@@ -428,7 +428,7 @@ def test_judge_decides_the_presentation():
         r = Run(on)
         r.advance("CGP")
         # a variant heading and a failed write (no changed file): still an approval request for CGP
-        msg = "## Code Generation (Part 1 - Planning) Stage Complete\n\nPlan at `aidlc-docs/construction/plans/main-code-generation-plan.md`."
+        msg = "## Code Generation (Part 1 - Planning) Stage Complete\n\nPlan at `aidlc-docs/construction/plans/code-generation-plan.md`."
         p, _ = r.turn(msg=msg, judge=judge_of(["CGP"], "approval", "CGP"))
         assert p.action == "review" and p.stage == "CGP"
         assert r.rec()["presentation"]["headingless"] and r.rec()["judge"]["static_heading"] is None
@@ -441,8 +441,130 @@ def test_judge_decides_the_presentation():
         p, _ = r2.turn(msg=completion("RE") + "\n\nAll stages so far are done.", judge=judge_of())
         assert p.action == "reply" and r2.rec()["judge"]["static_heading"] == "RE"
         # questions in the chat, as the judge sees them
-        p, reply = r2.turn(msg="Should the parser accept tabs, or only spaces", judge=judge_of(presentation="question"))
-        assert p.reply_type == "question_outside" and r2.rec()["compliance"]["question_in_chat"] == "fail"
+        p, reply = r2.turn(msg="Should the parser accept tabs, or only spaces", judge=judge_of(presentation="awaiting_user"))
+        assert p.reply_type == "awaiting_user" and r2.rec()["compliance"]["turn_end_off_gate"] == "fail"
         # when the call fails the static heading is used
         p, _ = r2.turn(changes=[("A", ART["CG"])], msg=completion("CG"), judge=lambda payload: None)
         assert p.action == "review" and p.stage == "CG"
+
+
+# ------------------------------------------------------------------ question file rules (2026-11-26)
+
+CG_Q = "aidlc-docs/construction/plans/code-generation-questions.md"
+FD_CLAR = "aidlc-docs/construction/plans/functional-design-clarification-questions.md"
+TWO_HEADINGS = "# Open points\n\n## Question 1\nTabs?\n\n## Question 2\nSpaces?\n"
+
+
+def test_find_questions_paths_and_detection():
+    files = {
+        "aidlc-docs/inception/plans/questions.md": "# Questions\n\n1. Tabs or spaces?\n",  # name, no slot, no heading
+        "aidlc-docs/inception/requirements/notes.md": TWO_HEADINGS,  # two question headings
+        "aidlc-docs/construction/main/code/summary.md": "# Summary\n\n## Question 1 resolved\nWe kept tabs.\n",  # one heading
+        "aidlc-docs/inception/requirements/open.md": QTEXT,  # an [Answer]: slot
+        RA_Q: QTEXT,
+    }
+    read = files.get
+    # questions outside the question files of the rules are misplaced, whatever their stage directory
+    for path in ("aidlc-docs/inception/plans/questions.md", "aidlc-docs/inception/requirements/notes.md", "aidlc-docs/inception/requirements/open.md"):
+        q = router.find_questions([path], "ready", read, list(files), {})
+        assert q.rejected == "misplaced" and q.rejected_paths == [path] and f"`{path}`" in q.reply, path
+        assert "Reverse Engineering, Workflow Planning and Build and Test do not ask questions" in q.reply
+        assert RA_Q not in q.reply  # the right path is never given
+    # a single question heading in an ordinary document is not a question file
+    assert router.find_questions(["aidlc-docs/construction/main/code/summary.md"], "ready", read, list(files), {}) is None
+    # misplaced files are sent back even next to a valid one
+    q = router.find_questions([RA_Q, "aidlc-docs/inception/plans/questions.md"], "ready", read, list(files), {})
+    assert q.rejected == "misplaced" and q.rejected_paths == ["aidlc-docs/inception/plans/questions.md"]
+    # a file name is named only as a whole word
+    assert router.find_questions([], "see requirement-verification-questions.md", read, list(files), {}).paths() == [RA_Q]
+    q = router.find_questions([], "see `questions.md`", read, list(files), {})
+    assert q.rejected == "misplaced" and q.rejected_paths == ["aidlc-docs/inception/plans/questions.md"]
+
+
+def test_malformed_lists_every_problem_and_the_layout():
+    # questions without answer slots at a valid path are malformed (not ignored)
+    q = router.find_questions([CG_Q], "ready", {CG_Q: TWO_HEADINGS}.get, [CG_Q], {})
+    assert q.rejected == "malformed" and "'## Question <N>' heading under the file title" in q.reply
+    assert "Question 1: expected exactly one [Answer]: line, found 0" in q.reply and "Question 2:" in q.reply
+    assert q.reply.endswith(router.MSG["malformed_end"]) and "common/question-format-guide.md" in q.reply
+    # the layout of the file's kind: a clarification file
+    bad = "# Clarifications\n\n### Clarification Question 1\nWhich?\n\nA) a\n\nB) b\n\nC) Other\n\n[Answer]: \n"
+    q = router.find_questions([FD_CLAR], "ready", {FD_CLAR: bad}.get, [FD_CLAR], {})
+    assert q.rejected == "malformed" and "'## Contradiction <N>: ...' or '## Ambiguity <N>: ...' section" in q.reply
+    assert "must be inside" in q.reply
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_misplaced_question_file(on):
+    r = Run(on)
+    r.advance("RA")
+    path = "aidlc-docs/construction/plans/x-code-generation-questions.md"  # a later stage's directory and name
+    q = router.find_questions([path], "ready", {path: QTEXT}.get, [path], {})
+    p, reply = r.turn(changes=[("A", path)], msg="Questions are ready.", questions=q)
+    assert p.reply_type == "question_misplaced" and reply.startswith(q.reply)
+    # the hint names the expected stage (on only), never the path
+    assert ("You may be working on Requirements Analysis" in reply) == on and RA_Q not in reply
+    # a misplaced file presents nothing: no deviation from its path, no gate
+    rec = r.rec()
+    assert rec["deviations"] == [] and rec["presentation"]["type"] == "none"
+    assert rec["compliance"]["question_file_path"] == "fail" and rec["compliance"]["turn_end_at_gate"] == "fail"
+    assert r.st("RA").counters["question_rejected"] == 1
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_question_file_of_an_earlier_stage(on):
+    r = Run(on)
+    r.advance("CG")
+    p, reply = r.turn(changes=[("M", RA_Q)], msg="One more question.", questions=qobs(RA_Q))
+    assert p.action == "answer" and p.stage == "RA" and r.rec()["compliance"]["question_file_stage"] == "earlier_stage"
+    if on:
+        assert reply.startswith("[WARNING] You seem to be working on Code Generation") and "a question file of Requirements Analysis" in reply
+        assert reply.endswith(router.MSG["answered"].format(paths="x"))
+    else:
+        assert reply == router.MSG["answered"].format(paths="x")
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_code_generation_question_file(on):
+    r = Run(on, condition="c6")
+    r.advance("CGP")
+    p, reply = r.turn(changes=[("A", CG_Q)], msg="Questions ready.", questions=qobs(CG_Q))
+    assert p.action == "answer" and p.stage == "CGP" and r.rec()["compliance"]["question_file_stage"] == "pass"
+    assert not reply.startswith("[WARNING]")
+    r.present("CGP")
+    p, _ = r.turn(changes=[("M", CG_Q)], msg="Questions ready.", questions=qobs(CG_Q))
+    assert p.stage == "CG" and r.rec()["compliance"]["question_file_stage"] == "pass"
+    # acceptance rework: Code Generation again
+    r.present("CG")
+    r.present("BT")
+    r.turn(msg="done", end="finish", uat_passed=False)
+    p, reply = r.turn(changes=[("M", CG_Q)], msg="Questions ready.", questions=qobs(CG_Q))
+    assert p.stage == "CG" and r.rec()["compliance"]["question_file_stage"] == "pass" and not reply.startswith("[WARNING]")
+
+
+@pytest.mark.parametrize("on", [False, True])
+@pytest.mark.parametrize(
+    "msg",
+    [
+        "Should the parser accept tabs, or only spaces?",  # a question in the chat
+        "Reverse Engineering is approved. Would you like me to proceed to Requirements Analysis now?",  # permission
+        "The implementation is complete. Application Design and Functional Design are waiting for answers.",  # status
+    ],
+)
+def test_awaiting_user(on, msg):
+    r = Run(on)
+    r.advance("RA")
+    p, reply = r.turn(msg=msg, judge=judge_of(presentation="awaiting_user"))
+    assert p.reply_type == "awaiting_user" and reply == router.MSG["awaiting_user"]
+    assert "Requirements Analysis" not in reply  # no stage named
+    assert r.rec()["compliance"]["turn_end_off_gate"] == "fail"
+    # the same message judged as nothing: the state fallback (on) or a neutral reply (off)
+    p, reply = r.turn(msg=msg, judge=judge_of())
+    assert p.reply_type == ("state_fallback" if on else "continue") and r.rec()["compliance"]["turn_end_off_gate"] == "pass"
+
+
+def test_state_fallback_names_question_files_for_code_generation():
+    r = Run(True)
+    r.advance("CGP")
+    _, reply = r.turn(msg="working", judge=judge_of())
+    assert reply.endswith(router.MSG["state_fallback_end_question"] + ".")

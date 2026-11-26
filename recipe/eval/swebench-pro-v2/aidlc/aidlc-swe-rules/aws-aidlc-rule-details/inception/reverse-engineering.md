@@ -9,21 +9,28 @@ artifact that later stages build on
 
 **Rerun behavior**: Rerun is controlled by workspace-detection.md. If existing reverse engineering artifacts are found and are still current, they are loaded and reverse engineering is skipped. If artifacts are stale (older than the codebase's last significant modification) or the user explicitly requests a rerun, reverse engineering executes again to ensure artifacts reflect current code state
 
+## Questions
+
+This stage never asks questions: record any assumption in `codebase-analysis.md` and continue.
+
 ## Step 1: Discovery
 
 The initial request is logged in `aidlc-docs/audit.md`. Work from the whole repository down to the
 parts the request touches:
 
 ### 1.1 Map the Whole Repository (shallow)
+
 - Every top-level directory of the repository, with one line on what it contains
 - Languages, frameworks and the build system (go.mod, package.json, pyproject.toml, setup.py, Makefile, ...)
 
 ### 1.2 Identify the Related Packages
+
 - The packages and modules the request touches, and why
 - The packages you considered and excluded, and why (for example: stores the data, but the change
   happens before storage)
 
 ### 1.3 Analyze the Related Packages (in depth)
+
 - Their source files and what each does
 - Entry points, configuration loading, public interfaces, method signatures and data models
 - How they depend on each other and on external libraries (drawn in the Package Diagram)

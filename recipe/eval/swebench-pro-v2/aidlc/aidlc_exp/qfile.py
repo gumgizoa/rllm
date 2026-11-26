@@ -111,6 +111,13 @@ class QuestionFile:
                 return q.problems[0] if q.problems[0].startswith("heading '") else f"{q.label}: {q.problems[0]}"
         return ""
 
+    def all_problems(self, limit: int = 5) -> list[str]:
+        """Every problem of the file (at most ``limit``), each naming its question."""
+        out = list(self.problems)
+        for q in self.questions:
+            out += [p if p.startswith("heading '") else f"{q.label}: {p}" for p in q.problems]
+        return out[:limit] + ([f"and {len(out) - limit} more"] if len(out) > limit else [])
+
     def unanswered(self) -> list[int]:
         return [q.number for q in self.questions if not q.answered]
 
@@ -154,6 +161,30 @@ def has_answer_slots(text: str) -> bool:
 def has_empty_answer_slot(text: str) -> bool:
     lines = text.splitlines()
     return any(not ANSWER_RE.match(lines[i]).group(2).strip() for i in _answer_lines(lines, _unfenced(lines)))
+
+
+LAYOUT_SUMMARY = {
+    "questions": "In a question file each question is a '## Question <N>' heading under the file title",
+    "plan": "In a plan the questions go in a '## Questions' section, each as a '### Question <N>' heading",
+    "clarification": ("In a clarification file each '### Clarification Question <N>' sits in a '## Contradiction <N>: ...' or '## Ambiguity <N>: ...' section that explains the problem"),
+}
+
+
+def layout_summary(kind: str) -> str:
+    """The layout a question file of ``kind`` must have, in one sentence (for a send-back message)."""
+    return LAYOUT_SUMMARY[kind] + ", with options A), B), ... ending with an 'Other' option and one empty '[Answer]:' line after the options."
+
+
+def count_question_headings(text: str) -> int:
+    """Headings (outside fenced code) whose text is a question heading such as 'Question 3' or 'Clarification Question 1'."""
+    lines = text.splitlines()
+    free = _unfenced(lines)
+    n = 0
+    for i, line in enumerate(lines):
+        m = HEADING_RE.match(line) if free[i] else None
+        if m and QHEAD_RE.match(_heading_text(m.group(2))):
+            n += 1
+    return n
 
 
 def _heading_text(raw: str) -> str:

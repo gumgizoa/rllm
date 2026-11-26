@@ -39,8 +39,9 @@ outside the repository; never copy rule files into the repository.
   - a question file is ready and you are waiting for the answers, or
   - a stage is complete and you present its standardized completion message (with the
     "REVIEW REQUIRED" and "WHAT'S NEXT" blocks) and wait for approval.
-- Never end your turn with progress updates, plans or questions in chat. Keep working with tool
-  calls until you reach a gate.
+- Never end your turn with progress updates, plans or questions in chat, a request for permission to
+  continue, a choice of how to proceed, or a note that you are waiting. Keep working with tool calls
+  until you reach a gate.
 - Each approval covers exactly ONE stage. After "Approve & Continue", execute the next stage only and
   stop at its gate; never run several stages in one turn.
 - To wait at a gate, reply with the completion message (or the note that the question file is ready)
@@ -76,6 +77,14 @@ When a file contains a Mermaid or ASCII diagram, follow `common/content-validati
 - Multiple choice format (A, B, C, D, E options)
 - [Answer]: tag usage
 - Answer validation and ambiguity resolution
+
+**MANDATORY: Where questions go**:
+
+- Write questions ONLY in the question files that the current stage's rule file names, at exactly the
+  path it gives; never create a question file under another name or path
+- Write a question in the question file of the stage you are working on
+- Reverse Engineering, Workflow Planning and Build and Test never ask questions: record your
+  assumption in the stage's artifact and continue
 
 Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
 

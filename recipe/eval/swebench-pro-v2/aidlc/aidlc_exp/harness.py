@@ -476,13 +476,14 @@ class Orchestrator:
             obs.questions = router.find_questions(changed_docs, msg, self.read_text, docs, self.answers_written)
             obs.missing_named = router.missing_named_docs(msg, docs)
         plan = self.tracker.begin(obs, judge=self.judge)
-        if plan.reply_type == "question_malformed" and obs.questions and obs.questions.path:
-            # keep the rejected file, to check the format rules against real cases
-            text = self.read_text(obs.questions.path)
-            if text:
-                dest = self.log_dir / "rejected" / f"turn{n}-{obs.questions.path.replace('/', '__')}"
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_text(text, encoding="utf-8")
+        if plan.reply_type in ("question_malformed", "question_misplaced") and obs.questions:
+            # keep the rejected files, to check the question file rules against real cases
+            for path in obs.questions.rejected_paths:
+                text = self.read_text(path)
+                if text:
+                    dest = self.log_dir / "rejected" / f"turn{n}-{path.replace('/', '__')}"
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_text(text, encoding="utf-8")
         if plan.action == "answer":
             out = self.tracker.complete_answer(plan, self.handle_question(plan, msg))
         elif plan.action == "review":

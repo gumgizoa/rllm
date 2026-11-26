@@ -1,11 +1,20 @@
 # Functional Design
 
+## Question Files
+
+**MANDATORY**: Functional Design asks questions ONLY in these files, at exactly these paths:
+
+- `aidlc-docs/construction/plans/functional-design-plan.md`: the questions, in its `## Questions` section (`### Question [N]`)
+- `aidlc-docs/construction/plans/functional-design-clarification-questions.md`: follow-up questions on earlier answers (`### Clarification Question [N]`)
+
 ## Purpose
+
 **Detailed business logic design for the single unit `main`**
 
 This stage ALWAYS executes. The whole change is one unit of work named `main`.
 
 Functional Design focuses on:
+
 - Detailed business logic and algorithms for the unit
 - Domain models with entities and relationships
 - Detailed business rules, validation logic, and constraints
@@ -14,26 +23,31 @@ Functional Design focuses on:
 **Note**: This builds upon high-level component design from Application Design (INCEPTION phase)
 
 ## Prerequisites
+
 - Application Design must be approved (provides the component structure and method signatures)
 
 ## Overview
+
 Design detailed business logic for the unit, technology-agnostic and focused purely on business functions.
 
 ## Steps to Execute
 
 ### Step 1: Analyze Unit Context
+
 - Read `aidlc-docs/inception/requirements/requirements.md`
 - Read `aidlc-docs/inception/application-design/application-design.md`
 - Use the depth set for Functional Design in `aidlc-docs/inception/plans/execution-plan.md`
 - Understand the unit's responsibilities and boundaries (the whole change)
 
 ### Step 2: Create Functional Design Plan
+
 - Generate plan with checkboxes [] for functional design, then a `## Questions` section with the
   questions (Step 3); the layout is in Step 4
 - Focus on business logic, domain models, business rules
 - Each step should have a checkbox []
 
 ### Step 3: Generate Context-Appropriate Questions
+
 **DIRECTIVE**: Thoroughly analyze the requirements and the application design to identify ALL areas where clarification would improve the functional design. Be proactive in asking questions to ensure comprehensive understanding.
 
 **CRITICAL**: Default to asking questions when there is ANY ambiguity or missing detail that could affect functional design quality. It's better to ask too many questions than to make incorrect assumptions.
@@ -45,6 +59,7 @@ Design detailed business logic for the unit, technology-agnostic and focused pur
 - **When in doubt, ask the question** - overconfidence leads to poor designs
 
 **Question categories to consider** (evaluate ALL categories):
+
 - **Business Logic Modeling** - Ask about core entities, workflows, data transformations, and business processes
 - **Domain Model** - Ask about domain concepts, entity relationships, data structures, and business objects
 - **Business Rules** - Ask about decision rules, validation logic, constraints, and business policies
@@ -55,7 +70,8 @@ Design detailed business logic for the unit, technology-agnostic and focused pur
 - **Frontend Components** (if applicable) - Ask about UI component structure, user interactions, state management, and form handling
 
 ### Step 4: Store Plan
-- Save as `aidlc-docs/construction/plans/main-functional-design-plan.md` with this layout:
+
+- Save as `aidlc-docs/construction/plans/functional-design-plan.md` with this layout:
 
 ```markdown
 # Functional Design Plan - main
@@ -85,18 +101,20 @@ C) Other (please describe after [Answer]: tag below)
 - Follow-up questions do not go into the plan (Step 5)
 
 ### Step 5: Collect and Analyze Answers
+
 - Wait for user to complete all [Answer]: tags
 - **MANDATORY**: Carefully review ALL responses for vague or ambiguous answers
 - **CRITICAL**: Add follow-up questions for ANY unclear responses - do not proceed with ambiguity
 - Look for responses like "depends", "maybe", "not sure", "mix of", "somewhere between"
 - If ANY ambiguities are detected, write the follow-up questions to
-  `aidlc-docs/construction/plans/main-functional-design-clarification-questions.md`: one
+  `aidlc-docs/construction/plans/functional-design-clarification-questions.md`: one
   `## Contradiction [N]: ...` or `## Ambiguity [N]: ...` section per issue, naming the plan questions it
   is about, with `### Clarification Question [N]` inside (see `common/question-format-guide.md`,
   Creating Clarification Questions). Do not add them to the plan
 - **Do not proceed until ALL ambiguities are resolved**
 
 ### Step 6: Generate Functional Design Artifacts
+
 Add the detail this stage settles; do not repeat what earlier artifacts already record. Refer to them
 instead: the component responsibilities, method signatures, services and dependencies in
 `application-design.md`, the existing interfaces and data models in `codebase-analysis.md`, and the
@@ -113,44 +131,47 @@ requirements in `requirements.md`.
   - API integration points (which backend endpoints each component uses)
 
 ### Step 7: Present Completion Message
+
 - Present completion message in this structure:
-     1. **Completion Announcement** (mandatory): Always start with this:
+  1. **Completion Announcement** (mandatory): Always start with this:
 
-```markdown
-# 🔧 Functional Design Complete - main
-```
+     ```markdown
+     # 🔧 Functional Design Complete - main
+     ```
 
-     2. **AI Summary** (optional): Provide structured bullet-point summary of functional design
-        - Format: "Functional design has created [description]:"
-        - List key business logic models and entities (bullet points)
-        - List business rules and validation logic defined
-        - Mention domain model structure and relationships
-        - DO NOT include workflow instructions ("please review", "let me know", "proceed to next phase", "before we proceed")
-        - Keep factual and content-focused
-     3. **Formatted Workflow Message** (mandatory): Always end with this exact format:
+  2. **AI Summary** (optional): Provide structured bullet-point summary of functional design
+     - Format: "Functional design has created [description]:"
+     - List key business logic models and entities (bullet points)
+     - List business rules and validation logic defined
+     - Mention domain model structure and relationships
+     - DO NOT include workflow instructions ("please review", "let me know", "proceed to next phase", "before we proceed")
+     - Keep factual and content-focused
+  3. **Formatted Workflow Message** (mandatory): Always end with this exact format:
 
-```markdown
-> **📋 <u>**REVIEW REQUIRED:**</u>**  
-> Please examine the functional design artifacts at: `aidlc-docs/construction/main/functional-design/`
+     ```markdown
+     > **📋 <u>**REVIEW REQUIRED:**</u>**  
+     > Please examine the functional design artifacts at: `aidlc-docs/construction/main/functional-design/`
 
 
 
-> **🚀 <u>**WHAT'S NEXT?**</u>**
->
-> **You may:**
->
-> 🔧 **Request Changes** - Ask for modifications to the functional design based on your review  
-> ✅ **Continue to Next Stage** - Approve functional design and proceed to **Code Generation**
+     > **🚀 <u>**WHAT'S NEXT?**</u>**
+     >
+     > **You may:**
+     >
+     > 🔧 **Request Changes** - Ask for modifications to the functional design based on your review  
+     > ✅ **Continue to Next Stage** - Approve functional design and proceed to **Code Generation**
 
----
-```
+     ---
+     ```
 
 ### Step 8: Wait for Explicit Approval
+
 - Do not proceed until the user explicitly approves the functional design
 - Approval must be clear and unambiguous
 - If user requests changes, update the design and repeat the approval process
 
 ### Step 9: Record Approval and Update Progress
+
 - Log approval in audit.md with timestamp
 - Record the user's approval response with timestamp
 - Mark Functional Design stage complete in aidlc-state.md

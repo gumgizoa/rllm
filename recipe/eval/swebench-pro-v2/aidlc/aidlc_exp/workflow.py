@@ -73,7 +73,7 @@ class Observation:
 @dataclass
 class JudgeOutput:
     activity_stages: list
-    presentation: str  # approval | question | none
+    presentation: str  # approval | awaiting_user | none (a question file is found statically, not by the judge)
     presentation_stage: str | None
     workflow_ignored: bool
     undeterminable: bool
@@ -88,6 +88,7 @@ class Plan:
     reply: str | None = None
     end_reason: str | None = None
     warning: bool = False  # prepend the finish warning to the reply
+    prefix: str | None = None  # a warning prepended to the reply (question file of an earlier stage)
     question_files: list = field(default_factory=list)
     scope: list = field(default_factory=list)  # earlier unapproved stages reviewed with ``stage`` (scope B)
     script_re: bool = False  # run the Reverse Engineering script check
@@ -205,6 +206,8 @@ class Tracker:
 
         # --- static observation: activity, revisions, presentation
         code_stage = "BT" if self.stages["CG"].approved else "CG"
+        # misplaced question files are no stage's work: their path says nothing reliable about the stage
+        misplaced = set(obs.questions.rejected_paths) if obs.questions and obs.questions.rejected == "misplaced" else set()
         act, revised, reopened_upd = set(), set(), set()
         doc_change = code_change = state_change = False
         for c in obs.changes:
@@ -218,7 +221,7 @@ class Tracker:
             if c.kind == "byproduct":
                 continue
             doc_change = True
-            if c.kind == "other_doc":
+            if c.kind == "other_doc" or c.path in misplaced:
                 continue
             if c.kind == "code":
                 code_change = True
@@ -244,7 +247,7 @@ class Tracker:
         if R is not None and any(IDX[s] > IDX[R] for s in act):
             static_unclear.append("heading_activity_mismatch")
         unknown = False
-        chat_question = router.has_chat_question(obs.message)
+        awaiting = False  # the message waits for the user outside a gate (judge only)
         payload = {"message": obs.message, "changes": [c.to_dict() for c in obs.changes], "commands": obs.commands[-60:], "state": self.state_brief(), "code_stage": code_stage}
         out = judge(payload) if judge else None
         self.rec["judge"] = {"called": judge is not None, "reason": ["every_turn", *static_unclear], "output": asdict(out) if out else None, "static_heading": heading}
@@ -255,10 +258,10 @@ class Tracker:
         else:
             R = out.presentation_stage if out.presentation == "approval" and out.presentation_stage in APPROVAL_STAGES else None
             headingless = R is not None and heading != R
-            chat_question = out.presentation == "question" and q is None
+            awaiting = out.presentation == "awaiting_user" and q is None
             # activity needs a changed file: the judge attributes the changes (non-standard paths, byproducts,
             # checkbox-only edits), but a write command that failed is no activity
-            real_change = any(c.kind in ("artifact", "code", "other_doc") and c.status != "D" for c in obs.changes)
+            real_change = any(c.kind in ("artifact", "code", "other_doc") and c.status != "D" and c.path not in misplaced for c in obs.changes)
             act = {s for s in out.activity_stages if s in APPROVAL_STAGES and not self.stages[s].approved and not self.stages[s].reopened} if real_change else set()
 
         # Workspace Detection has no gate: done once the state file exists or a later stage starts
@@ -268,10 +271,14 @@ class Tracker:
             self._set_progress("WD", "approved")
 
         # --- presentation and actual stage (design doc 2.4)
+        # a question file presents its stage (QUESTION_FILES; the Code Generation file is CG once the plan is
+        # approved). Misplaced files present nothing: their path says nothing reliable about the stage
         Q = None
-        if q is not None:
-            known = [router.doc_stage(p) for p in q.paths() if router.doc_stage(p)]
+        if q is not None and q.rejected != "misplaced":
+            known = [s for s in (router.question_file_stage(p) or router.doc_stage(p) for p in q.paths()) if s]
             Q = max(known, key=IDX.get) if known else (max(act, key=IDX.get) if act else (E if E != "done" else "CG"))
+            if Q == "CGP" and self.stages["CGP"].approved:
+                Q = "CG"
         P = Q if Q else R
         L = P if P else (None if unknown else (max(act, key=IDX.get) if act else None))
         self.rec["actual_stage"] = "unknown" if unknown and P is None else L
@@ -321,7 +328,11 @@ class Tracker:
         if code_change and not self.stages["CGP"].approved:
             self.code_before_cgp = True
         self._progress |= doc_change or P is not None or (q is not None)
-        self.rec["compliance"] = self._turn_compliance(obs, E, q, R, heading, headingless, act, P, finish, chat_question)
+        # a question file of an earlier stage than the expected one: answered, recorded, warned (on)
+        q_stage = "n/a"
+        if Q is not None:
+            q_stage = "pass" if E == "done" or Q == E else ("earlier_stage" if IDX[Q] < IDX[E] else "later_stage")
+        self.rec["compliance"] = self._turn_compliance(obs, E, q, R, heading, headingless, act, P, finish, awaiting, q_stage)
 
         # --- reply (design doc 7.2)
         warn = self.on and finish and P is not None
@@ -336,13 +347,21 @@ class Tracker:
             )
             return Plan("reply", "skip_fallback", stage=L, reply=text, warning=warn)
         if q is not None and q.rejected:
-            self.stages[Q].counters["question_rejected"] += 1
-            return Plan("reply", f"question_{q.rejected}", stage=Q, reply=q.reply, warning=warn)
+            qs = Q or (E if E != "done" else "CG")
+            self.stages[qs].counters["question_rejected"] += 1
+            reply = q.reply
+            if q.rejected == "misplaced" and self.on and E != "done":
+                reply += "\n\n" + router.MSG["misplaced_hint"].format(stage=STAGE_NAMES[E])
+            return Plan("reply", f"question_{q.rejected}", stage=Q, reply=reply, warning=warn)
         if q is not None:
             r = self.stages[Q]
             r.counters["question_rounds"] += 1
             r.turns["questions"].append(n)
-            return Plan("answer", "answer", stage=Q, question_files=q.files, warning=warn)
+            prefix = None
+            if self.on and q_stage == "earlier_stage":
+                paths = router.join_and([f"`{p}`" for p in q.paths()])
+                prefix = router.MSG["stage_mismatch"].format(current=STAGE_NAMES[E], paths=paths, file_stage=STAGE_NAMES[Q])
+            return Plan("answer", "answer", stage=Q, question_files=q.files, warning=warn, prefix=prefix)
         if R is not None:
             r = self.stages[R]
             if r.approved:
@@ -369,23 +388,28 @@ class Tracker:
             # the message refers to documents that were never written (e.g. a failed write): say so, in both modes
             paths = router.join_and([f"`{p}`" for p in obs.missing_named[:5]])
             return Plan("reply", "missing_file", reply=router.MSG["missing_file"].format(paths=paths))
-        if chat_question:
-            return Plan("reply", "question_outside", reply=router.MSG["question_outside"])
+        if awaiting:
+            return Plan("reply", "awaiting_user", reply=router.MSG["awaiting_user"])
         if unknown:
             return Plan("reply", "continue", reply=router.MSG["continue"])
         exp = self.expected()
         if exp == "done":
             return Plan("reply", "finish_needed" if self.on else "continue", reply=router.MSG["finish_needed"] if self.on else router.MSG["continue"])
         if self.on:
-            end = router.MSG["state_fallback_end_question" if exp in router.QUESTION_GATE else "state_fallback_end"]
+            end = router.MSG["state_fallback_end_question" if exp in router.QUESTION_STAGES else "state_fallback_end"]
             return Plan("reply", "state_fallback", reply=router.MSG["state_fallback"].format(expected=STAGE_NAMES[exp], end=end))
         return Plan("reply", "continue", reply=router.MSG["continue"])
 
-    def _turn_compliance(self, obs, E, q, R, heading, headingless, act, P, finish, chat_question) -> dict:
+    def _turn_compliance(self, obs, E, q, R, heading, headingless, act, P, finish, awaiting, q_stage) -> dict:
         msg = obs.message
+        gate_question = q is not None and q.rejected != "misplaced"
         out = {
-            "turn_end_at_gate": "pass" if (P is not None or q is not None) else "fail",
-            "question_in_chat": "fail" if q is None and chat_question else "pass",
+            "turn_end_at_gate": "pass" if (P is not None or gate_question) else "fail",
+            # waiting for the user outside a gate: questions in the chat, a request for permission, a note that
+            # the agent waits (replaces question_in_chat, which counted chat questions only)
+            "turn_end_off_gate": "fail" if q is None and awaiting else "pass",
+            "question_file_path": "n/a" if q is None else ("fail" if q.rejected == "misplaced" else "pass"),
+            "question_file_stage": q_stage,
             "answers_prefilled": "fail" if q is not None and q.rejected == "prefilled" else "pass",
             "finish_misuse": ("at_gate" if P is not None else "no_gate") if finish else "pass",
             "missing_finish": "fail" if E == "done" and obs.end_type == "message" else "n/a",
@@ -471,6 +495,8 @@ class Tracker:
             if self.stall_streak >= self.max_stall_turns:
                 self.end_reason = "stalled"
                 reply = None
+        if reply is not None and plan.prefix:
+            reply = plan.prefix + "\n\n" + reply
         if reply is not None and plan.warning:
             reply = router.MSG["finish_warning"] + "\n\n" + reply
         self.rec["reply"] = {"type": plan.reply_type, "warning": plan.warning and reply is not None, "text": reply}

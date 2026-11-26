@@ -9,7 +9,12 @@ how deep Application Design and Functional Design go and in which order the pack
 repeat the analysis already recorded in `requirements.md` and `codebase-analysis.md`;
 refer to them.
 
+## Questions
+
+This stage never asks questions: record any assumption in `execution-plan.md` and continue.
+
 ## Step 1: Load Prior Context
+
 - `aidlc-docs/inception/requirements/requirements.md` (intent analysis, scope and complexity estimates)
 - `aidlc-docs/inception/reverse-engineering/codebase-analysis.md`
 
@@ -19,6 +24,7 @@ refer to them.
 
 For Application Design and Functional Design, choose one depth and give a one-line reason based on
 the scope, complexity and risk of the change:
+
 - **minimal**: small, clear change; concise artifacts with essential detail
 - **standard**: normal complexity; the usual artifacts at normal detail
 - **comprehensive**: complex or high-risk change; detailed artifacts, alternatives considered

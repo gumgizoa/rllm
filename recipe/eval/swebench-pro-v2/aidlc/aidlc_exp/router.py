@@ -29,6 +29,10 @@ STAGE_NAMES = {
 }
 APPROVAL_GATE = {"RE": "G1", "RA": "G3", "WP": "G4", "AD": "G5", "FD": "G6", "CGP": "G7", "CG": "G8", "BT": "G9"}
 QUESTION_GATE = {"RA": "G2", "AD": "G5", "FD": "G6"}
+# stages that may ask questions (question-format-guide.md, Where Questions Go): the three question gates and
+# Code Generation (both parts and acceptance rework); Reverse Engineering, Workflow Planning and Build and Test
+# never ask
+QUESTION_STAGES = ("RA", "AD", "FD", "CGP", "CG")
 
 # stage -> completion heading pattern
 HEADINGS = {
@@ -59,11 +63,23 @@ _DOC_STAGE = [
     (re.compile(r"^aidlc-docs/inception/application-design/"), "AD"),
     (re.compile(r"^aidlc-docs/construction/plans/[^/]*functional-design[^/]*\.md$"), "FD"),
     (re.compile(r"^aidlc-docs/construction/[^/]+/functional-design/"), "FD"),
-    (re.compile(r"^aidlc-docs/construction/plans/[^/]*code-generation-plan[^/]*\.md$"), "CGP"),
+    (re.compile(r"^aidlc-docs/construction/plans/[^/]*code-generation[^/]*\.md$"), "CGP"),
     (re.compile(r"^aidlc-docs/construction/[^/]+/code/"), "CG"),
     (re.compile(r"^aidlc-docs/construction/build-and-test/"), "BT"),
 ]
 BACKUP_RE = re.compile(r"\.backup-[0-9TZ:-]+(?=\.md$)")
+# the only question files (the "Question Files" section of each stage's rule file) -> stage; the Code
+# Generation file belongs to the plan part until the plan is approved (workflow.Tracker maps it to CG after)
+QUESTION_FILES = {
+    "aidlc-docs/inception/requirements/requirement-verification-questions.md": "RA",
+    "aidlc-docs/inception/requirements/requirement-clarification-questions.md": "RA",
+    "aidlc-docs/inception/plans/application-design-plan.md": "AD",
+    "aidlc-docs/inception/plans/application-design-clarification-questions.md": "AD",
+    "aidlc-docs/construction/plans/functional-design-plan.md": "FD",
+    "aidlc-docs/construction/plans/functional-design-clarification-questions.md": "FD",
+    "aidlc-docs/construction/plans/code-generation-questions.md": "CGP",
+}
+CG_QUESTIONS = "aidlc-docs/construction/plans/code-generation-questions.md"
 # artifacts listed for review per stage (prefixes or exact paths)
 STAGE_ARTIFACTS = {
     "RE": ["aidlc-docs/inception/reverse-engineering/"],
@@ -76,10 +92,10 @@ STAGE_ARTIFACTS = {
     ],
     "FD": [
         "aidlc-docs/construction/main/functional-design/",
-        "aidlc-docs/construction/plans/main-functional-design-plan.md",
-        "aidlc-docs/construction/plans/main-functional-design-clarification-questions.md",
+        "aidlc-docs/construction/plans/functional-design-plan.md",
+        "aidlc-docs/construction/plans/functional-design-clarification-questions.md",
     ],
-    "CGP": ["aidlc-docs/construction/plans/main-code-generation-plan.md"],
+    "CGP": ["aidlc-docs/construction/plans/code-generation-plan.md", CG_QUESTIONS],
     "CG": ["aidlc-docs/construction/main/code/"],
     "BT": ["aidlc-docs/construction/build-and-test/"],
 }  # fmt: skip
@@ -142,65 +158,116 @@ def message_stage(message: str) -> str | None:
     return best
 
 
-def has_chat_question(message: str) -> bool:
-    for line in message.splitlines():
-        s = line.strip().strip("*_>").strip()
-        if s.endswith("?") and len(s) > 15 and not s.lower().startswith(("what's next", "what’s next")):
-            return True
-    return False
-
-
 # ------------------------------------------------------------------ question files
 
 
 @dataclass
 class QuestionObs:
-    """The question files a turn presents (design doc 4.2): files with empty answer slots that changed in
-    this turn, or that the message names. ``rejected`` is set when one of them must be sent back."""
+    """The question files a turn presents (design doc 4.2): question files that changed in this turn, or
+    that the message names, and still wait for answers. ``rejected`` is set when they must be sent back:
+    ``prefilled`` (the agent filled an answer slot), ``misplaced`` (questions outside the question files of
+    the rules) or ``malformed`` (a question file whose layout is wrong)."""
 
     files: list[qfile.QuestionFile] = field(default_factory=list)
-    rejected: str | None = None  # malformed | prefilled
+    rejected: str | None = None  # prefilled | misplaced | malformed
     reply: str | None = None  # the send-back message
-    path: str | None = None  # the file that was rejected
+    path: str | None = None  # the first file that was rejected
+    rejected_paths: list[str] = field(default_factory=list)  # every file that was rejected
 
     def paths(self) -> list[str]:
         return [f.path for f in self.files]
 
 
+def is_question_file(path: str) -> bool:
+    return BACKUP_RE.sub("", path) in QUESTION_FILES
+
+
+def question_file_stage(path: str) -> str | None:
+    return QUESTION_FILES.get(BACKUP_RE.sub("", path))
+
+
+def looks_like_questions(path: str, text: str) -> bool:
+    """A document that holds questions for the user: an ``[Answer]:`` line, a file name with "question", or
+    at least two ``Question <N>`` headings (one alone may be a section of an ordinary document)."""
+    name = path.rsplit("/", 1)[-1].lower()
+    return qfile.has_answer_slots(text) or "question" in name or qfile.count_question_headings(text) >= 2
+
+
+def _named(path: str, message: str) -> bool:
+    """The message names ``path``: its full path, or its file name as a whole word (``questions.md`` is not
+    named by ``requirement-verification-questions.md``)."""
+    if path in message:
+        return True
+    name = path.rsplit("/", 1)[-1]
+    return re.search(r"(?<![\w.-])" + re.escape(name) + r"(?![\w-])", message) is not None
+
+
 def find_questions(changed_docs: list[str], message: str, read_text, all_doc_files: list[str], answers_written: dict) -> QuestionObs | None:
-    """``answers_written``: path -> {number: answer} written by the orchestrator (not by the agent)."""
-    named = [p for p in all_doc_files if p not in changed_docs and (p in message or p.rsplit("/", 1)[-1] in message)]
-    files, seen = [], set()
+    """The question files this turn presents; ``answers_written``: path -> {number: answer} written by the
+    orchestrator (not by the agent). Send-backs, in this order: an answer slot the agent filled, questions
+    outside the question files of the rules, a question file whose layout is wrong."""
+    named = [p for p in all_doc_files if p not in changed_docs and _named(p, message)]
+    files, misplaced, seen = [], [], set()
     for path, changed in [(p, True) for p in sorted(set(changed_docs))] + [(p, False) for p in named]:
         if path in seen or not path.endswith(".md") or path in SESSION_FILES or BACKUP_RE.search(path):
             continue
         seen.add(path)
         text = read_text(path)
-        if text is None or not qfile.has_answer_slots(text):
+        if text is None or not looks_like_questions(path, text):
             continue
         qf = qfile.parse(path, text)
         written = answers_written.get(path, {})
         prefilled = [q for q in qf.questions if q.answered and q.number not in written]
         if changed and prefilled:
-            return QuestionObs([qf], "prefilled", MSG["prefilled"].format(path=path, number=prefilled[0].number), path)
-        # A file with an empty answer slot but no parsable question (headings such as "### Q1") is a question
-        # file in the wrong format: sent back as malformed instead of ignored.
-        if qf.unanswered() or (not qf.questions and qfile.has_empty_answer_slot(text)):
+            return QuestionObs([qf], "prefilled", MSG["prefilled"].format(path=path, number=prefilled[0].number), path, [path])
+        # waiting for answers: an unanswered question, an empty slot (headings the parser does not know, such
+        # as "### Q1"), or no answer slot at all (questions without slots); a file whose slots are all filled
+        # by the orchestrator is not presented again
+        waiting = bool(qf.unanswered()) or qfile.has_empty_answer_slot(text) or not qfile.has_answer_slots(text)
+        if not waiting:
+            continue
+        if not is_question_file(path):
+            misplaced.append(path)
+        elif qf.unanswered() or qfile.has_empty_answer_slot(text):
             files.append(qf)
+    if misplaced:
+        paths = join_and([f"`{p}`" for p in misplaced])
+        return QuestionObs(files, "misplaced", MSG["misplaced"].format(paths=paths, be="is" if len(misplaced) == 1 else "are"), misplaced[0], misplaced)
     if not files:
         return None
-    bad = next((f for f in files if not f.ok), None)
-    if bad is not None:
-        return QuestionObs(files, "malformed", MSG["malformed"].format(path=bad.path, problem=bad.first_problem()), bad.path)
+    bad = [f for f in files if not f.ok]
+    if bad:
+        text = "\n\n".join(MSG["malformed"].format(path=f.path, layout=qfile.layout_summary(f.kind), problems="; ".join(f.all_problems())) for f in bad)
+        return QuestionObs(files, "malformed", text + "\n\n" + MSG["malformed_end"], bad[0].path, [f.path for f in bad])
     return QuestionObs(files)
 
 
 # ------------------------------------------------------------------ replies
 
 MSG = {
-    "question_outside": "Please put your questions in a question file.",
+    # interaction (both intervention modes): where questions go and how a turn ends (question-format-guide.md)
+    "awaiting_user": (
+        "I reply only at a gate. If you need information or a decision from me, write your questions in the "
+        "question file of the stage you are working on (see the Question Files section of that stage's rule file "
+        "and `common/question-format-guide.md`) and end your turn. Otherwise do not ask for permission or say that "
+        "you are waiting: continue the stage you are working on and end your turn with its completion message."
+    ),
+    "misplaced": (
+        "You wrote questions to {paths}, which {be} not a question file of this workflow, so I can't answer them "
+        "there. Write your questions only in the question file that the rule file of the stage you are working on "
+        "names, at exactly that path (see its Question Files section and `common/question-format-guide.md`, Where "
+        "Questions Go). Reverse Engineering, Workflow Planning and Build and Test do not ask questions."
+    ),
+    # intervention on only: the stage the state machine expects, as a hint (never the path)
+    "misplaced_hint": "[WORKFLOW] You may be working on {stage}; if so, check the Question Files section of its rule file.",
+    "stage_mismatch": (
+        "[WARNING] You seem to be working on {current}, but you wrote questions to {paths}, a question file of "
+        "{file_stage}. Write a question in the question file of the stage you are working on. I've answered them "
+        "this time."
+    ),
     "missing_file": "I can't find {paths}, which your message mentions. Please check that the file was written, then let me know.",
-    "malformed": "The question file `{path}` does not follow the required question format ({problem}). Please fix the file and let me know.",
+    "malformed": "The question file `{path}` does not follow the required question format. {layout} Problems: {problems}.",
+    "malformed_end": "Please fix the file (see `common/question-format-guide.md`) and let me know.",
     "prefilled": "Please leave the `[Answer]:` lines empty for me to fill in (`{path}`, Question {number}).",
     "answered": "I've filled in the answers in {paths}.",
     "approve": "Approve & Continue",

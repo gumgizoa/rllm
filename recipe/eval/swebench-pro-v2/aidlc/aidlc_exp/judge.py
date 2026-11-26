@@ -1,8 +1,9 @@
 """Stage judge (``docs/design/router-redesign.md`` section 6): observation only.
 
 Called by ``workflow.Tracker.begin`` for every turn that ends with a message: it decides what the turn
-presented (an approval request for a stage, a question, or nothing) and which stages the changed files
-belong to. It sees the agent's message, the changed file list with each file's static stage, the commands
+presented (an approval request for a stage, a wait for the user outside a gate, or nothing) and which
+stages the changed files belong to. Question files are found statically (``router.find_questions``), not by
+the judge. It sees the agent's message, the changed file list with each file's static stage, the commands
 it ran and a state summary; never document content. It returns what it observed; the state changes
 (deviations, transitions) are made by the tracker's rules. The static signals (completion heading, chat
 question heuristic) are recorded next to it and used only when the call fails.
@@ -41,10 +42,14 @@ Report:
   approval (give presentation_stage), whatever its heading looks like (the standard heading is
   "<stage name> Complete", but a variant such as "Code Generation (Part 1 - Planning) Stage Complete" or a
   plain sentence asking for approval counts too; Code Generation Part 1 / planning is CGP, Part 2 is CG),
-  and also when it presents again a stage it presented before. "question" when it waits for the user's
-  answers, in a question file or as questions in the chat. "none" otherwise: a progress report, a plan,
-  or a report of the whole change as done ("Implementation Complete", "Workflow Complete", a list of the
-  code changes) that does not present one stage and wait for its review. Exception: a message that
+  and also when it presents again a stage it presented before. "awaiting_user" when the message does
+  not present a completed stage but still waits for the user: it asks questions in the chat, asks for
+  permission or confirmation to continue, offers choices of how to proceed, shows a plan and asks the
+  user to confirm it, says that it is waiting for answers or approvals, or points the user to questions
+  it wrote (whether that file is a valid question file is checked separately). "none" otherwise: a
+  progress report, a plan, or a report of the whole change as done ("Implementation Complete", "Workflow
+  Complete", a list of the code changes) that neither presents one stage for review nor asks anything of
+  the user (a closing courtesy such as "let me know if you need anything else" asks nothing). Exception: a message that
   reports the Build and Test results as complete presents BT, even when it also declares the whole
   workflow complete (BT is the last stage, so its completion ends the workflow). The stage presented is
   the one whose work the message says is complete, not the next stage it names. Decide the presentation
@@ -60,7 +65,7 @@ SCHEMA = {
     "type": "object",
     "properties": {
         "activity_stages": {"type": "array", "items": {"type": "string", "enum": list(APPROVAL_STAGES)}},
-        "presentation": {"type": "string", "enum": ["approval", "question", "none"]},
+        "presentation": {"type": "string", "enum": ["approval", "awaiting_user", "none"]},
         "presentation_stage": {"type": "string", "enum": ["none", *APPROVAL_STAGES]},
         "workflow_ignored": {"type": "boolean"},
         "undeterminable": {"type": "boolean"},

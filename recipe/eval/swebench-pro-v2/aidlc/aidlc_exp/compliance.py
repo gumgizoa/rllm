@@ -18,10 +18,10 @@ RA_REQUIREMENTS = "aidlc-docs/inception/requirements/requirements.md"
 WP_PLAN = "aidlc-docs/inception/plans/execution-plan.md"
 AD_PLAN = "aidlc-docs/inception/plans/application-design-plan.md"
 AD_DOC = "aidlc-docs/inception/application-design/application-design.md"
-FD_PLAN = "aidlc-docs/construction/plans/main-functional-design-plan.md"
+FD_PLAN = "aidlc-docs/construction/plans/functional-design-plan.md"
 FD_DIR = "aidlc-docs/construction/main/functional-design/"
 FD_FILES = ("business-logic-model.md", "business-rules.md", "domain-entities.md")
-CGP_PLAN = "aidlc-docs/construction/plans/main-code-generation-plan.md"
+CGP_PLAN = "aidlc-docs/construction/plans/code-generation-plan.md"
 CG_CODE_DIR = "aidlc-docs/construction/main/code/"
 BT_SUMMARY = "aidlc-docs/construction/build-and-test/build-and-test-summary.md"
 
@@ -92,8 +92,7 @@ def structure(stage: str, read_text, doc_files: list[str], tracker) -> dict[str,
             out["cgp_plan"] = [_missing(CGP_PLAN, "code generation plan")]
         elif "1" not in {m.group(2) for m in STEP_ITEM.finditer(text)}:
             out["cgp_plan"] = [
-                "`main-code-generation-plan.md` has no step items. Please write each step as one list item that starts "
-                "with its checkbox, `- [ ] Step 1: ...`, `- [ ] Step 2: ...`, in a `## Steps` section."
+                "`code-generation-plan.md` has no step items. Please write each step as one list item that starts with its checkbox, `- [ ] Step 1: ...`, `- [ ] Step 2: ...`, in a `## Steps` section."
             ]
         else:
             out["cgp_plan"] = []
