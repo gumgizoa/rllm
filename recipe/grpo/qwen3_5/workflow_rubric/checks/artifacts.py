@@ -462,11 +462,12 @@ def _mixed_or_contradicted(nv: str, start: str, vals: list[str]) -> str:
     return ""
 
 
-@register("field_enum", params={"section": True, "label": True, "values": True, "prefix_ok": False, "strict_prefix": False})
+@register("field_enum", params={"section": True, "label": True, "values": True, "prefix_ok": False, "strict_prefix": False, "lead_mark": False})
 def field_enum(item: Item, ctx: EvalContext) -> Result:
     """The value is one of ``values`` (case-insensitive); ``prefix_ok``: starts with one at a word
     boundary (``failure (missing module)``) -- a copied ``a | b`` choice never passes. ``strict_prefix``: such a value
-    also fails when it mixes two allowed values or adds a failure to the first (all-good) one."""
+    also fails when it mixes two allowed values or adds a failure to the first (all-good) one. ``lead_mark``: a mark
+    in front of the value (an emoji, a symbol: ``✅ Passed`` where the allowed value is ``Passed``) is not part of it."""
     p = _params(item)
     body, err = _body(item, ctx, p["section"])
     if err:
@@ -478,6 +479,8 @@ def field_enum(item: Item, ctx: EvalContext) -> Result:
     if v is None:
         return Result.no(item, f"no label {label!r}")
     nv = _norm_enum(v)
+    if p.get("lead_mark"):
+        nv = re.sub(r"^[^\w]+", "", nv)
     vals = [_norm_enum(str(x)) for x in p["values"]]
     if nv in vals:
         return Result.ok(item, nv)

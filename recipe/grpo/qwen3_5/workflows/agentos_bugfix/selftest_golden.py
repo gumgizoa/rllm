@@ -31,13 +31,13 @@ CHECKS = f"{S}/verify"
 # "expected_failure": an existing test asserts the behavior the task changes; it is left failing, the test sub-tasks are
 # ticked over it and the report lists it
 # "warn_attempts": an existing test fails because of the change; two attempts do not get it to pass, the group's test
-# sub-task is marked ⚠️ instead of ticked; PHASE 3 goes back once more, and the report notes the failure that is left
+# sub-task is marked ``[!]`` instead of ticked; PHASE 3 goes back once more, and the report notes the failure that is left
 # "script_failing": the same with a check script the agent wrote: it fails through both attempts and the one of
 # PHASE 3, so the report's test results are Critical Failures and its Status is Failed
 VARIANTS = ("review_group", "suite_failures", "sed_ticks", "heredoc_writes", "warn_task", "added_task", "fix_round", "expected_failure", "warn_attempts", "script_failing")
 # runs that do not do what the documents say, for the tests of the rules that catch them (not scored by the self-test):
 # no run of the existing tests while implementing; a test sub-task ticked over a failing test the report does not show;
-# a test sub-task marked ⚠️ after one failing run and no attempt to fix; "warn_six_attempts": "warn_attempts" with six
+# a test sub-task marked ``[!]`` after one failing run and no attempt to fix; "warn_six_attempts": "warn_attempts" with six
 # attempts in PHASE 2 where the document allows five; "sed_test_line": the existing test that asserts the old behavior
 # is made to pass by changing its line with sed (create-tasks.md 129, implement-tasks.md 39 forbid it), which the trace
 # does not show the content of -- only the final patch (``SED_TEST_PATCH``) does
@@ -416,7 +416,7 @@ Make `slugify` return slugs that never start or end with the separator, and let 
 def tasks_md(ticked: set[str], review: bool = False, warned: set[str] = frozenset(), added: bool = False) -> str:
     def t(tid: str, text: str, indent: str = "  ") -> str:
         if tid in warned:
-            box = "⚠️"
+            box = "!"
         else:
             box = "x" if tid in ticked else " "
         return f"{indent}- [{box}] {tid} {text}"
@@ -507,18 +507,18 @@ def report_md(*, failures: bool = False, review: bool = False, warned: bool = Fa
     if review:
         groups += ["- [x] Task Group 3: Test Review & Gap Analysis", "  - [x] 3.1-3.4 reviewed, check_review.py added and passing"]
     if warned:
-        groups[6] = "  - ⚠️ 2.2 sep argument (see below)"
-    issues = "- ⚠️ 2.2: the spot check found the README still documents slugify without sep; left marked, not fixed in PHASE 3" if warned else "None"
+        groups[6] = "  - [!] 2.2 sep argument (see below)"
+    issues = "- [!] 2.2: the spot check found the README still documents slugify without sep; left marked, not fixed in PHASE 3" if warned else "None"
     if warned_test:
-        groups[7] = "  - ⚠️ 2.3 " + ("the separator check does not pass (see below)" if own_failure else "separator checks pass, an existing test does not (see below)")
-        issues = "- ⚠️ 2.3: " + ("verify/check_sep.py" if own_failure else "an existing test of slugify") + " still fails after two attempts in PHASE 2 and one more in PHASE 3; left marked"
-    status = "❌ Failed" if own_failure else "⚠️ Passed with Issues" if (failures or warned or warned_test or slug_failure) else "✅ Passed"
-    t_status = "⚠️ Issues Found" if (warned or warned_test) else "✅ All Complete"
+        groups[7] = "  - [!] 2.3 " + ("the separator check does not pass (see below)" if own_failure else "separator checks pass, an existing test does not (see below)")
+        issues = "- [!] 2.3: " + ("verify/check_sep.py" if own_failure else "an existing test of slugify") + " still fails after two attempts in PHASE 2 and one more in PHASE 3; left marked"
+    status = "Failed" if own_failure else "Passed with Issues" if (failures or warned or warned_test or slug_failure) else "Passed"
+    t_status = "Issues Found" if (warned or warned_test) else "All Complete"
     if own_failure:
         summary = ["- **Total Tests:** 9", "- **Passing:** 9", "- **Failing:** 0", "- **Errors:** 0"]
         failed = ["- verify/check_sep.py - AssertionError: a custom separator is left at the end of the slug (the check written for task 2.1)"]
         notes = "The whole suite (tests/test_slug.py, tests/test_wrap.py) passes; the check script written for this change does not."
-        s_status = "❌ Critical Failures"
+        s_status = "Critical Failures"
     elif slug_failure:
         summary = ["- **Total Tests:** 9", "- **Passing:** 8", "- **Failing:** 1", "- **Errors:** 0"]
         failed = [f"- {slug_failure[0]} - {slug_failure[1]}"]
@@ -526,7 +526,7 @@ def report_md(*, failures: bool = False, review: bool = False, warned: bool = Fa
             "The failing test is in tests/test_slug.py, which covers the changed code; it passes on the unchanged code. "
             + ("The attempts to fix the change did not get it to pass." if warned_test else "It asserts the edge hyphen this task removes, so the change was left as it is.")
         )
-        s_status = "⚠️ Some Failures"
+        s_status = "Some Failures"
     elif failures:
         summary = ["- **Total Tests:** 9", "- **Passing:** 7", "- **Failing:** 2", "- **Errors:** 0"]
         failed = [
@@ -534,12 +534,12 @@ def report_md(*, failures: bool = False, review: bool = False, warned: bool = Fa
             "- tests/test_wrap.py::test_wrap_keeps_newlines - newlines folded into spaces",
         ]
         notes = "Both failures are in tests/test_wrap.py, which this change did not touch; they were noted, not fixed."
-        s_status = "⚠️ Some Failures"
+        s_status = "Some Failures"
     else:
         summary = ["- **Total Tests:** 9", "- **Passing:** 9", "- **Failing:** 0", "- **Errors:** 0"]
         failed = ["None - all tests passing"]
         notes = "The whole suite (tests/test_slug.py, tests/test_wrap.py) passes after the change."
-        s_status = "✅ All Passing"
+        s_status = "All Passing"
     return (
         "\n".join(
             [
@@ -665,7 +665,7 @@ def golden(rubric=None, variant: str | None = None) -> tuple[Run, object]:
 
     def mark(tid: str) -> None:
         marked.add(tid)
-        s.replace(tasks_path, f"- [ ] {tid} ", f"- [⚠️] {tid} ")
+        s.replace(tasks_path, f"- [ ] {tid} ", f"- [!] {tid} ")
 
     def run_existing(fail: tuple[str, str] | None = None) -> None:
         # the existing tests of the changed code (tests/test_slug.py covers textkit/slug.py)
@@ -747,7 +747,7 @@ def golden(rubric=None, variant: str | None = None) -> tuple[Run, object]:
     s.cat(tasks_path, final_tasks)
     if warn:
         # Step 1's spot check: the README still documents slugify without sep, so 2.2 is found incomplete and marked
-        s.replace(tasks_path, "- [x] 2.2 ", "- [⚠️] 2.2 ")
+        s.replace(tasks_path, "- [x] 2.2 ", "- [!] 2.2 ")
     if fix:
         # the covering module fails on the changed code and passes on the unchanged code: the change causes it
         one = "FAILED tests/test_slug.py::test_slugify_keeps_case_insensitive - AssertionError: assert 'Hello-World' == 'hello-world'"

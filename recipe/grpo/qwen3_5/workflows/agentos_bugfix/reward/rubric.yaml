@@ -248,7 +248,7 @@ sources:
 - id: IT
   path: docs/commands/implement-tasks/implement-tasks.md
   role: command
-  sha256: ccff70682623db698e3a6e9636202fa57b90700cd33ae2df3fea1ae46b56bf82
+  sha256: eae8e06d84e53b8e4ac9adedcb3240518e6790d1092306c7f13ad6e4877c8ebd
   container_path: /agent-os/commands/implement-tasks/implement-tasks.md
 - id: SS
   path: docs/commands/shape-spec/shape-spec.md
@@ -3229,7 +3229,7 @@ items:
   check:
     kind: item_format
     params:
-      pattern: ^\s*[-*+]\s+\[(?:[ xX]|⚠️?)\]\s+(?:⚠️?\s*)?\d+(?:\.\d+)+\.?\s+\S
+      pattern: ^\s*[-*+]\s+\[(?:[ xX!]|⚠️?)\]\s+(?:⚠️?\s*)?\d+(?:\.\d+)+\.?\s+\S
       of_pattern: ^\s*[-*+]\s+\[[^\]\n]{0,4}\]
       nested_under: true
   requirement: should
@@ -3831,7 +3831,7 @@ items:
     params:
       rule: ticked
   requirement: must
-  modality_evidence: imperative (IT:32 'update their checkbox to checked state'); IT:222-229 every task ticked or marked ⚠️
+  modality_evidence: imperative (IT:32 'update their checkbox to checked state'); IT:222-229 every task ticked or marked [!]
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3862,7 +3862,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: share of task lines ticked [x] (or marked ⚠️) at the end
+  note: share of task lines ticked [x] (or marked [!]) at the end
 - id: agentos_bugfix.implement_tasks.tasks.agentos_bugfix_tasks.ticked_after_work
   scope: specific
   class: evidence
@@ -3955,8 +3955,8 @@ items:
       rule: warned_after_attempts
       dir: '{artifact}/{SPEC}/verify'
   requirement: must
-  modality_evidence: 'IT: ''Make up to five attempts. If it still does not pass, mark that sub-task''s checkbox with ⚠️ instead
-    of ticking it'''
+  modality_evidence: 'IT: ''Make up to five attempts. If it still does not pass, mark that sub-task''s checkbox with `- [!]`
+    instead of ticking it'''
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3968,13 +3968,13 @@ items:
     lines:
     - 40
     - 40
-    quote: Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with ⚠️ instead of ticking it,
-      and go on; do not make a sixth attempt.
+    quote: Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with `- [!]` instead of ticking
+      it, and go on; do not make a sixth attempt.
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: a test sub-task marked ⚠️ instead of ticked has two failing test results after the group's first code change, with
+  note: a test sub-task marked [!] instead of ticked has two failing test results after the group's first code change, with
     a code change or an edit of a check script between them (T5, T8)
 - id: agentos_bugfix.implement_tasks.final_verification.artifact_exists
   scope: common
@@ -4373,11 +4373,12 @@ items:
       section: '*'
       label: Status
       values:
-      - ✅ Passed
-      - ⚠️ Passed with Issues
-      - ❌ Failed
+      - Passed
+      - Passed with Issues
+      - Failed
       prefix_ok: true
       strict_prefix: true
+      lead_mark: true
   requirement: should
   modality_evidence: IT:249 'should follow this structure'; IT:257 the value choices
   none_allowed: '-'
@@ -4391,7 +4392,7 @@ items:
     lines:
     - 152
     - 152
-    quote: '**Status:** ✅ Passed | ⚠️ Passed with Issues | ❌ Failed'
+    quote: '**Status:** Passed | Passed with Issues | Failed'
   impl_refs: []
   derived_by: manual
   template: C-F7
@@ -4411,10 +4412,11 @@ items:
       section: 1. Tasks Verification
       label: Status
       values:
-      - ✅ All Complete
-      - ⚠️ Issues Found
+      - All Complete
+      - Issues Found
       prefix_ok: true
       strict_prefix: true
+      lead_mark: true
   requirement: should
   modality_evidence: IT:249 'should follow this structure'; IT:269 the value choices
   none_allowed: '-'
@@ -4428,7 +4430,7 @@ items:
     lines:
     - 164
     - 164
-    quote: '**Status:** ✅ All Complete | ⚠️ Issues Found'
+    quote: '**Status:** All Complete | Issues Found'
   impl_refs: []
   derived_by: manual
   template: C-F7
@@ -4448,11 +4450,12 @@ items:
       section: 2. Test Suite Results
       label: Status
       values:
-      - ✅ All Passing
-      - ⚠️ Some Failures
-      - ❌ Critical Failures
+      - All Passing
+      - Some Failures
+      - Critical Failures
       prefix_ok: true
       strict_prefix: true
+      lead_mark: true
   requirement: should
   modality_evidence: IT:249 'should follow this structure'; IT:297 the value choices
   none_allowed: '-'
@@ -4466,7 +4469,7 @@ items:
     lines:
     - 180
     - 180
-    quote: '**Status:** ✅ All Passing | ⚠️ Some Failures | ❌ Critical Failures'
+    quote: '**Status:** All Passing | Some Failures | Critical Failures'
   impl_refs: []
   derived_by: manual
   template: C-F7
@@ -4956,7 +4959,7 @@ items:
     lines:
     - 152
     - 152
-    quote: '**Status:** ✅ Passed | ⚠️ Passed with Issues | ❌ Failed'
+    quote: '**Status:** Passed | Passed with Issues | Failed'
   - doc: IT
     lines:
     - 144
@@ -4966,12 +4969,12 @@ items:
     lines:
     - 164
     - 164
-    quote: '**Status:** ✅ All Complete | ⚠️ Issues Found'
+    quote: '**Status:** All Complete | Issues Found'
   - doc: IT
     lines:
     - 180
     - 180
-    quote: '**Status:** ✅ All Passing | ⚠️ Some Failures | ❌ Critical Failures'
+    quote: '**Status:** All Passing | Some Failures | Critical Failures'
   impl_refs: []
   derived_by: template_compiler
   template: C-F10
@@ -5065,12 +5068,12 @@ items:
       - \[Spec\ Title\]
       - \[spec\-name\]
       - \[Current\ Date\]
-      - ✅\ Passed\ \|\ ⚠️\ Passed\ with\ Issues\ \|\ ❌\ Failed
+      - Passed\s*\|\W*Passed\ with\ Issues\s*\|\W*Failed
       - \[Brief\ 2\-3\ sentence\ overview\ of\ the\ verification\ results\ and\ overall\ implementation\ quality\]
-      - ✅\ All\ Complete\ \|\ ⚠️\ Issues\ Found
+      - All\ Complete\s*\|\W*Issues\ Found
       - \[Title\]
       - \[List\ any\ tasks\ that\ were\ found\ incomplete\ or\ have\ issues,\ or\ note\ "None"\ if\ all\ complete\]
-      - ✅\ All\ Passing\ \|\ ⚠️\ Some\ Failures\ \|\ ❌\ Critical\ Failures
+      - All\ Passing\s*\|\W*Some\ Failures\s*\|\W*Critical\ Failures
       - \[count\]
       - \[List\ any\ failing\ tests\ with\ their\ descriptions,\ or\ note\ "None\ \-\ all\ tests\ passing"\]
       - \[Any\ additional\ context\ about\ test\ results,\ known\ issues,\ or\ regressions\]
@@ -5107,7 +5110,7 @@ items:
     lines:
     - 152
     - 152
-    quote: '**Status:** ✅ Passed | ⚠️ Passed with Issues | ❌ Failed'
+    quote: '**Status:** Passed | Passed with Issues | Failed'
   - doc: IT
     lines:
     - 158
@@ -5117,7 +5120,7 @@ items:
     lines:
     - 164
     - 164
-    quote: '**Status:** ✅ All Complete | ⚠️ Issues Found'
+    quote: '**Status:** All Complete | Issues Found'
   - doc: IT
     lines:
     - 167
@@ -5137,7 +5140,7 @@ items:
     lines:
     - 180
     - 180
-    quote: '**Status:** ✅ All Passing | ⚠️ Some Failures | ❌ Critical Failures'
+    quote: '**Status:** All Passing | Some Failures | Critical Failures'
   - doc: IT
     lines:
     - 183
@@ -5206,8 +5209,8 @@ items:
     lines:
     - 127
     - 127
-    quote: IF you have concluded that this task has NOT been completed, then mark this checkbox with ⚠️ and note it's incompleteness
-      in your verification report.
+    quote: IF you have concluded that this task has NOT been completed, then mark this checkbox with `- [!]` and note it's
+      incompleteness in your verification report.
   - doc: IT
     lines:
     - 173
@@ -5365,7 +5368,7 @@ items:
     lines:
     - 162
     - 164
-    quote: '## 1. Tasks Verification **Status:** ✅ All Complete | ⚠️ Issues Found'
+    quote: '## 1. Tasks Verification **Status:** All Complete | Issues Found'
   impl_refs: []
   derived_by: manual
   template: ''
@@ -5404,7 +5407,7 @@ items:
     lines:
     - 178
     - 180
-    quote: '## 2. Test Suite Results **Status:** ✅ All Passing | ⚠️ Some Failures | ❌ Critical Failures'
+    quote: '## 2. Test Suite Results **Status:** All Passing | Some Failures | Critical Failures'
   impl_refs: []
   derived_by: manual
   template: ''
@@ -5680,10 +5683,10 @@ items:
     params:
       rule: pass_last
       dir: '{artifact}/{SPEC}/verify'
-      warned: true
-      unrun: true
-      fix_round: true
       module_tests: true
+      unrun: true
+      warned: true
+      fix_round: true
   requirement: must
   modality_evidence: imperative (IT:39 'Running ONLY the tests you've written ... and ensuring those tests pass')
   none_allowed: '-'
@@ -5706,7 +5709,7 @@ items:
   template: ''
   log_only: false
   note: each check script run in implement-tasks last ran passing, after the last code change -- or was left failing under
-    a ⚠️ mark made after the attempts
+    a [!] mark made after the attempts
 - id: agentos_bugfix.implement_tasks.run.agentos_bugfix_verify.code_frozen
   scope: specific
   class: evidence
@@ -5740,7 +5743,7 @@ items:
     lines:
     - 44
     - 44
-    quote: IF all tasks are now marked as done (with `- [x]`, or with ⚠️ where a test could not be made to pass) in `/tmp/agent-os/specs/[this-spec]/tasks.md`,
+    quote: IF all tasks are now marked as done (with `- [x]`, or with `- [!]` where a test could not be made to pass) in `/tmp/agent-os/specs/[this-spec]/tasks.md`,
       continue with PHASE 3 below.
   - doc: IT
     lines:
@@ -5996,7 +5999,7 @@ items:
       - end
       additions: true
   requirement: must
-  modality_evidence: CW:62-63 'except for the checkboxes in tasks.md'; IT:32, IT:227-229 tick or mark ⚠️
+  modality_evidence: CW:62-63 'except for the checkboxes in tasks.md'; IT:32, IT:227-229 tick or mark [!]
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -6013,13 +6016,13 @@ items:
     lines:
     - 127
     - 127
-    quote: IF you have concluded that this task has NOT been completed, then mark this checkbox with ⚠️ and note it's incompleteness
-      in your verification report.
+    quote: IF you have concluded that this task has NOT been completed, then mark this checkbox with `- [!]` and note it's
+      incompleteness in your verification report.
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: after create-tasks, every write of tasks.md only ticks boxes, marks them ⚠️ or adds task lines; no earlier line is
+  note: after create-tasks, every write of tasks.md only ticks boxes, marks them [!] or adds task lines; no earlier line is
     reworded or removed
 - id: agentos_bugfix.global.run.doc_read_first.cw
   scope: common
@@ -6124,7 +6127,7 @@ items:
     lines:
     - 44
     - 44
-    quote: IF all tasks are now marked as done (with `- [x]`, or with ⚠️ where a test could not be made to pass) in `/tmp/agent-os/specs/[this-spec]/tasks.md`,
+    quote: IF all tasks are now marked as done (with `- [x]`, or with `- [!]` where a test could not be made to pass) in `/tmp/agent-os/specs/[this-spec]/tasks.md`,
       continue with PHASE 3 below.
   impl_refs: []
   derived_by: manual
@@ -6961,8 +6964,8 @@ items:
     lines:
     - 40
     - 40
-    quote: Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with ⚠️ instead of ticking it,
-      and go on; do not make a sixth attempt.
+    quote: Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with `- [!]` instead of ticking
+      it, and go on; do not make a sixth attempt.
   impl_refs: []
   derived_by: manual
   template: ''
@@ -7002,7 +7005,7 @@ items:
   template: ''
   log_only: true
   note: in every task group's stretch of PHASE 2, every test that failed there (and that the documents ask to fix) passed
-    again before the group's tick -- a run that ran that test, not one that left it out -- or the group is marked ⚠️; a run
+    again before the group's tick -- a run that ran that test, not one that left it out -- or the group is marked [!]; a run
     the item stands outside of is worth 0 when it never did what the item is about and 1 when it did and the item's condition
     did not arise
 - id: agentos_bugfix.implement_tasks.penalty.phase3_run.existing_and_own

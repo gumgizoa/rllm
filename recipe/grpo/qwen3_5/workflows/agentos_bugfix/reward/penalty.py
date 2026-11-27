@@ -54,6 +54,14 @@ The spec folder as a shell variable
     variable's value known (``checks.SHELL_VARS``, ``engine.evaluate``), and the items are judged inside that replay,
     so a ``cat > $SPEC_PATH/tasks.md`` is a version of tasks.md like any other.
 
+The same code under another workflow's name
+    The workflows derived from agentos_bugfix (agentos_bugfix_s3, agentos_bugfix_s7) take these items from this module as
+    it is: their ``reward/checks.py`` registers :data:`KIND`'s function under ``<workflow>.penalty`` and their
+    ``eval.py`` passes :func:`inputs` and :func:`post`. Nothing here reads the workflow's name: an item is told by its
+    ``rule``, and the signals are named without the workflow (``workflow_rubric/penalty.py``). A rubric need not hold
+    every item: agentos_bugfix_s7's, whose task list states no code change, holds the seven test items and none of the
+    three about the named files.
+
 A name matches a file when the paths are equal or one is the tail of the other (``facts.same_file``: ``slug.py``
 matches ``textkit/slug.py``). Source files only, on every side: test files, generated files and the run's own scripts
 (``facts.is_run_script``) are not counted.
@@ -76,6 +84,7 @@ from ....workflow_rubric.schema import Item
 from ...agentos_v2.reward import checks as C
 from . import penalty_tests
 
+KIND = "agentos_bugfix.penalty"  # the kind of every penalty item; a derived workflow registers it under its own name
 GROUP = "agentos_bugfix.global.penalty.plan_files"
 RULES = ("named", "named_equals_patch", "named_covers_gold")
 # judged against the reference fix: a solved rollout is not paid by these (``PEN.post(unsolved_only=...)``)
@@ -87,7 +96,7 @@ _PATH = re.compile(rf"(?<![\w/.-])[~./]*(?:[\w.-]+/)*[\w.-]+\.{_EXT}\b")
 _URL = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.I)
 _TABLES = re.compile(r"(?:^|/)\w*(?:parse|lex)tab\.py$")  # ply's generated tables
 # tasks.md: a task line (checkbox and / or number), and what a task about tests says
-_HEAD = re.compile(r"^(\s*)[-*+]\s*(?:(\[[ xX]?\]|⚠️|⚠)\s*)?(?:(\d+(?:\.\d+)+)[.:)]?\s+)?(.*)$")
+_HEAD = re.compile(r"^(\s*)[-*+]\s*(?:(\[[ xX!]?\]|⚠️|⚠)\s*)?(?:(\d+(?:\.\d+)+)[.:)]?\s+)?(.*)$")
 _WRITE_TESTS = re.compile(r"\b(write|add|create|implement|extend|update)\b[^.]*\btests?\b", re.I)
 _RUN_TESTS = re.compile(r"\b(run|re-?run|execute|ensure|verify|confirm|check)\b[^.]*\btests?\b|^tests?\b", re.I)
 _REVIEW_TESTS = re.compile(r"\b(review|analy[sz]e)\b[^.]*\b(tests?|coverage|gaps?)\b", re.I)
@@ -291,7 +300,7 @@ def measure(ctx: EvalContext) -> dict[str, Any]:
     }
 
 
-@register("agentos_bugfix.penalty", params={"rule": True}, availability=("trace", "related_tests"), common=False, choices={"rule": (*FILE_RULES, *TEST_RULES)})
+@register(KIND, params={"rule": True}, availability=("trace", "related_tests"), common=False, choices={"rule": (*FILE_RULES, *TEST_RULES)})
 def penalty(item: Item, ctx: EvalContext) -> Result:
     """rule: plan_files.<named | named_equals_patch | named_covers_gold>, or a test item of
     implement-tasks (phase2_run.existing_and_own, phase2_fail.<...>, phase3_run.existing_and_own, phase3_fail.<...>) --

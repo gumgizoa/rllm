@@ -88,9 +88,9 @@ def test_the_cut_steps_are_gone_and_the_rest_is_agentos_v2():
     assert "go back to PHASE 2 once, fix the change, then carry out PHASE 3 again from Step 1" in impl
     assert "`git stash -q && <the test command>; git stash pop -q`" in impl and "Any other failure: DO NOT attempt to fix it." in impl
     # T5: a failing test is fixed before the tick, marked after at most five attempts
-    assert "Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with ⚠️ instead of ticking it, and go on; do not make a sixth attempt. A test you wrote is wrong only when" in impl
+    assert "Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with `- [!]` instead of ticking it, and go on; do not make a sixth attempt. A test you wrote is wrong only when" in impl
     assert "After two attempts" not in impl
-    assert "before you tick the task group's last sub-task" in impl and "or with ⚠️ where a test could not be made to pass" in impl
+    assert "before you tick the task group's last sub-task" in impl and "or with `- [!]` where a test could not be made to pass" in impl
     # T3: a task the tasks miss is added to tasks.md, then implemented; the one file a later command adds to
     assert "ONLY those task(s) that have been assigned to you" in impl and "add it to `/tmp/agent-os/specs/[this-spec]/tasks.md` first" in impl
     assert "`tasks.md` is the one exception" in docs["overview.md"]
@@ -188,7 +188,7 @@ def test_overall_status_must_follow_from_the_section_statuses():
     run, col = golden.golden(rub, variant="suite_failures")  # two failures: Some Failures, Passed with Issues
     assert result(col).status == "pass"
     report = next(p for p in col.files if p.endswith("final-verification.md"))
-    col.files[report] = col.files[report].replace("**Status:** ⚠️ Passed with Issues", "**Status:** ✅ Passed", 1)
+    col.files[report] = col.files[report].replace("**Status:** Passed with Issues", "**Status:** Passed", 1)
     assert result(col).status == "fail"  # Passed over a failing suite
 
 
@@ -894,3 +894,75 @@ def test_shell_variables_known_from_outside_keep_the_shells_own_rules():
         assert op.path == "/tmp/agent-os/specs/2026-10-16-x/planning"
     finally:
         shell.KNOWN_VARS.reset(token)
+
+
+# ---- T12 (2026-11-26): the documents carry no emoji; a run that writes upstream's emoji is read as the same run ---------
+_EMOJI = re.compile("[\u2600-\u27BF\u2B00-\u2BFF\U0001F300-\U0001FAFF\uFE0F]")
+OLD_STATUS = {"Passed with Issues": "⚠️ Passed with Issues", "Passed": "✅ Passed", "Failed": "❌ Failed", "All Complete": "✅ All Complete", "Issues Found": "⚠️ Issues Found",
+              "All Passing": "✅ All Passing", "Some Failures": "⚠️ Some Failures", "Critical Failures": "❌ Critical Failures"}
+
+
+def test_the_documents_and_the_rubric_values_carry_no_emoji():
+    """The documents the agent reads, and the values the rubric holds them to. (The system prompt's one emoji is in
+    openhands-sdk's own section, which every workflow shares.)"""
+    import yaml
+
+    for path in [*sorted(SPEC.docs_dir.rglob("*.md")), SPEC.instruction_file]:
+        assert not _EMOJI.search(path.read_text(encoding="utf-8")), path
+    assert all(mark in build.FORBIDDEN for mark in ("✅", "⚠", "❌"))
+    impl = _docs()["commands/implement-tasks/implement-tasks.md"]
+    assert "**Status:** Passed | Passed with Issues | Failed" in impl and "**Status:** All Passing | Some Failures | Critical Failures" in impl
+    assert "then mark this checkbox with `- [!]` and" in impl and "a task is marked `- [!]` (Tasks Verification `Issues Found`)" in impl
+    rub = yaml.safe_load((RECIPE / "workflows" / NAME / "reward" / "rubric.yaml").read_text(encoding="utf-8"))
+    enums = [it for it in rub["items"] if it["check"]["kind"] == "field_enum" and it["check"]["params"].get("label") == "Status"]
+    assert len(enums) == 3 and all(it["check"]["params"].get("lead_mark") is True for it in enums)
+    assert not any(_EMOJI.search(str(v)) for it in enums for v in it["check"]["params"]["values"])
+    assert not any(_EMOJI.search(q["quote"]) for it in rub["items"] for q in it.get("sources") or [])
+
+
+@pytest.mark.parametrize("variant", [None, "suite_failures", "warn_task", "warn_attempts", "script_failing"])
+def test_a_report_written_with_the_emoji_scores_as_the_same_report_without(variant):
+    """Every Status of the report with upstream's emoji in front: no item changes its verdict or its score."""
+    from recipe.grpo.qwen3_5.workflow_rubric import engine
+
+    rub, run, col, rep, _own = _scored(variant)
+    path = next(p for p in col.files if p.endswith("final-verification.md"))
+    lines = col.files[path].split("\n")
+    marked = 0
+    for n, line in enumerate(lines):
+        if line.startswith("**Status:** "):
+            lines[n], marked = "**Status:** " + OLD_STATUS[line.removeprefix("**Status:** ")], marked + 1
+    assert marked == 3
+    col.files[path] = "\n".join(lines)
+    got = engine.evaluate(rub, run, col)
+    assert {i: (r.status, r.score) for i, r in got.results.items()} == {i: (r.status, r.score) for i, r in rep.results.items()}
+
+
+def test_a_leading_mark_is_not_part_of_an_allowed_value_only_where_the_item_says_so():
+    """``lead_mark`` of the common ``field_enum`` (off by default: the other workflows' items read as before)."""
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix.reward import penalty
+    from recipe.grpo.qwen3_5.workflows.agentos_v2.reward import checks as V2
+
+    rub, run, col, _rep, _own = _scored(None)
+    item = next(it for it in rub.items if it.id.endswith("final_verification.field_enum.status"))
+    path = next(p for p in col.files if p.endswith("final-verification.md"))
+    base = col.files[path]
+    from recipe.grpo.qwen3_5.workflow_rubric import engine
+
+    def status(value, **params):
+        col.files[path] = base.replace("**Status:** Passed", "**Status:** " + value, 1)
+        saved = dict(item.check.params)
+        item.check.params.update(params)
+        try:
+            return engine.evaluate(rub, run, col).results[item.id].status
+        finally:
+            item.check.params.clear()
+            item.check.params.update(saved)
+
+    assert [status(v) for v in ("Passed", "✅ Passed", "✔ Passed", "✅ Passed (all tests pass)")] == ["pass"] * 4
+    assert [status(v) for v in ("Passed | Passed with Issues | Failed", "✅ Passed | ⚠️ Passed with Issues | ❌ Failed", "Done", "✅ Passed (2 failures)")] == ["fail"] * 4
+    assert status("✅ Passed", lead_mark=False) == "fail" and status("Passed", lead_mark=False) == "pass"
+    for box in ("- [!] 2.3 Ensure the tests pass", "- [⚠️] 2.3 Ensure the tests pass"):
+        (t,) = V2.task_lines("#### Task Group 2: Tests\n" + box + "\n")
+        assert t["warned"] and not t["checked"], box
+    assert penalty._HEAD.match("  - [!] 1.2 Fix slugify in src/slug.py").group(3) == "1.2"

@@ -136,7 +136,8 @@ _WARN = "⚠"
 # a task group heading (create-tasks.md:54 ``#### Task Group 1: Data Models and Migrations``)
 _GROUP = re.compile(r"^#{2,6}\s+(?:\*\*)?Task\s+Group\s+(\d+)\b\s*[:.\-—–]?\s*(?P<title>.*?)(?:\*\*)?\s*$", re.I)
 _HEAD = re.compile(r"^#{1,6}\s+\S")
-# a task line: ``- [ ] 1.0 Complete database layer`` / ``  - [x] 1.1 Write 2-8 focused tests``; a ⚠️ mark in or after the box
+# a task line: ``- [ ] 1.0 Complete database layer`` / ``  - [x] 1.1 Write 2-8 focused tests``; a ⚠️ mark in or after the box,
+# or the box ``[!]`` (agentos_bugfix's documents name the mark so, without an emoji), marks a task left failing or not done
 _TASK = re.compile(r"^(?P<indent>\s*)[-*+]\s+(?:\[(?P<box>[^\]\n]{0,4})\]\s*)?(?P<warn>(?:⚠️?|:warning:)\s*)?(?P<id>\d+(?:\.\d+)+)\b(?P<rest>.*)$")
 _BOX = re.compile(r"^(\s*[-*+]\s+)\[[^\]\n]{0,4}\]")
 _TEST_WORD = re.compile(r"(?i)\b(?:tests?|checks?|check\s+scripts?)\b")
@@ -627,7 +628,7 @@ def task_lines(text: str | None) -> list[dict]:
         if not m:
             continue
         box = m.group("box")
-        warned = _WARN in (box or "") or bool(m.group("warn")) or _WARN in m.group("rest")[:8]
+        warned = _WARN in (box or "") or (box or "").strip() == "!" or bool(m.group("warn")) or _WARN in m.group("rest")[:8]
         out.append(
             {
                 "id": m.group("id"),
@@ -1912,6 +1913,53 @@ def _status(text: str, section: str) -> str:
     return M.clean_value(v or "")
 
 
+# The Status values of the report template (implement-tasks.md): the report's own, section 1's, the test results'.
+TOP_STATUS = ("Passed with Issues", "Passed", "Failed")
+TASKS_STATUS = ("All Complete", "Issues Found")
+SUITE_STATUS = ("All Passing", "Some Failures", "Critical Failures")
+
+
+_NEGATION = frozenset({"no", "not", "0", "zero", "without", "none", "never"})
+
+
+def _words(value: str) -> str:
+    return r"\s+".join(map(re.escape, value.split()))
+
+
+def status_value(st: str, values: tuple[str, ...]) -> str | None:
+    """The template value a Status line states: the one its words begin with, after any mark in front (an emoji, bold),
+    the longest first (``Passed with Issues`` before ``Passed``). None when it begins with none of them, and None when
+    the line goes on to state another of the values (``✅ All Passing (standalone), ⚠️ Some Failures (pytest)``): a line
+    of two values is not read here. Another value's words behind a negation -- one of the three words before them is
+    no / not / 0 / zero / without / none / never -- are a remark, not a second value (``(no issues found)``)."""
+    s = re.sub(r"^[^A-Za-z]+", "", st)
+    for v in sorted(values, key=len, reverse=True):
+        m = re.match(r"(?i)" + _words(v) + r"\b", s)
+        if not m:
+            continue
+        rest = s[m.end():]
+        for other in values:
+            if other == v:
+                continue
+            for o in re.finditer(r"(?i)\b" + _words(other) + r"\b", rest):
+                if not _NEGATION & {w.lower() for w in re.findall(r"[\w']+", rest[: o.start()])[-3:]}:
+                    return None
+        return v
+    return None
+
+
+def _says(st: str, value: str, values: tuple[str, ...], lead: bool) -> bool:
+    """Does the Status ``st`` state ``value``? By the value's words anywhere in the line; with ``lead``
+    (``leading_value``), by the value the line begins with when :func:`status_value` reads one -- what follows the
+    value is a remark, and a remark that names another value's words says nothing about the Status
+    (``✅ All Complete (no issues found)`` is All Complete, ``✅ All Passing (no critical failures)`` is All Passing)."""
+    if lead:
+        got = status_value(st, values)
+        if got is not None:
+            return got == value
+    return re.search(r"(?i)" + _words(value), st) is not None
+
+
 def _left_unfixed(ctx: EvalContext, results: list, scripts_dir: str = SCRIPTS_DIR) -> list:
     """The failure units of ``results`` (R1) the report has to list: each with its last failing result, unless a later
     passing result ran it again *after a fix* -- a repository write or a check-script write between the failure and the
@@ -1962,7 +2010,7 @@ def _report_on_scripts(item: Item, rule: str, text: str, suite: str, scripts: di
 
 @register(
     "agentos_v2.report",
-    params={"rule": True, "artifact": False, "suite_section": False, "fix_round": False, "dir": False, "issues_listed": False, "phase3_fallback": False, "script_results": False, "open_tasks": False, "standing": False, "in_section": False, "scripts_dir": False},
+    params={"rule": True, "artifact": False, "suite_section": False, "fix_round": False, "dir": False, "issues_listed": False, "phase3_fallback": False, "script_results": False, "open_tasks": False, "standing": False, "in_section": False, "scripts_dir": False, "leading_value": False},
     availability=("sandbox_file", "trace"),
     common=False,
     choices={"rule": ("test_counts", "failed_listed", "suite_status", "tasks_status", "incomplete_listed", "spec_name", "overall_status")},
@@ -1980,17 +2028,23 @@ def report(item: Item, ctx: EvalContext) -> Result:
         tasks_st, suite_st = _status(text, "1. Tasks Verification"), _status(text, suite)
         if not head:
             return Result.no(item, "no Status at the top of the report")
-        if re.search(r"(?i)critical\s+failures", suite_st) and re.search(r"(?i)issues\s+found", tasks_st):
+        # ``leading_value``: a Status is the template value it begins with; the words after it are a remark
+        # (``✅ Passed (0 failures)`` is Passed, not Failed for its "fail")
+        lead = bool(p.get("leading_value"))
+        critical, issues = _says(suite_st, "Critical Failures", SUITE_STATUS, lead), _says(tasks_st, "Issues Found", TASKS_STATUS, lead)
+        if critical and issues:
             want = ("Failed", "Passed with Issues")  # both rules of the documents hold; they do not say which wins
-        elif re.search(r"(?i)critical\s+failures", suite_st):
+        elif critical:
             want = "Failed"
-        elif re.search(r"(?i)issues\s+found", tasks_st) or re.search(r"(?i)some\s+failures", suite_st):
+        elif issues or _says(suite_st, "Some Failures", SUITE_STATUS, lead):
             want = "Passed with Issues"
-        elif re.search(r"(?i)all\s+complete", tasks_st) and re.search(r"(?i)all\s+passing", suite_st):
+        elif _says(tasks_st, "All Complete", TASKS_STATUS, lead) and _says(suite_st, "All Passing", SUITE_STATUS, lead):
             want = "Passed"
         else:
             return Result.no(item, f"section Statuses {tasks_st[:30]!r} / {suite_st[:30]!r} give no overall Status")
-        got = "Passed with Issues" if re.search(r"(?i)with\s+issues", head) else "Failed" if re.search(r"(?i)fail", head) else "Passed" if re.search(r"(?i)pass", head) else head[:30]
+        got = status_value(head, TOP_STATUS) if lead else None
+        if got is None:
+            got = "Passed with Issues" if re.search(r"(?i)with\s+issues", head) else "Failed" if re.search(r"(?i)fail", head) else "Passed" if re.search(r"(?i)pass", head) else head[:30]
         return Result.ok(item, f"Status {got}, as the sections give") if got in ((want,) if isinstance(want, str) else want) else Result.no(item, f"Status {got!r}, but the sections give {want!r}")
     if rule in ("test_counts", "failed_listed", "suite_status"):
         fallback = bool(p.get("phase3_fallback"))
@@ -2019,7 +2073,8 @@ def report(item: Item, ctx: EvalContext) -> Result:
             if not st:
                 return Result.no(item, "no Test Suite Results Status")
             bad = best.failed + best.errors
-            if re.search(r"(?i)all\s+passing", st):
+            lead = bool(p.get("leading_value"))
+            if _says(st, "All Passing", SUITE_STATUS, lead):
                 if bad:
                     return Result.no(item, f"All Passing, but step {best.step} has {bad} failures / errors")
                 if p.get("standing"):  # A-2: no failure of the verification left standing -- a run that left the test out does not clear it
@@ -2028,10 +2083,10 @@ def report(item: Item, ctx: EvalContext) -> Result:
                         (kind, what), f = left[0]
                         return Result.no(item, f"All Passing, but {what} failed at step {f.step} and no later run ran it passing ({len(left)} left)")
                 return Result.ok(item, "All Passing, no failure")
-            if re.search(r"(?i)some\s+failures|critical\s+failures", st):
+            if _says(st, "Some Failures", SUITE_STATUS, lead) or _says(st, "Critical Failures", SUITE_STATUS, lead):
                 if bad > 0:
                     return Result.ok(item, f"{st[:30]}: {bad} failures / errors")
-                if p.get("dir") and re.search(r"(?i)critical\s+failures", st):  # the Status of a failing test the agent wrote
+                if p.get("dir") and _says(st, "Critical Failures", SUITE_STATUS, lead):  # the Status of a failing test the agent wrote
                     last: dict[str, str] = {}
                     d = _expand_dir(ctx, str(p["dir"]))
                     for s_, rs in executions(ctx, set(check_scripts(ctx, d)) if d else set()).items():
@@ -2077,9 +2132,10 @@ def report(item: Item, ctx: EvalContext) -> Result:
             open_ = [t["id"] for t in ts if t["warned"] or (not t["checked"] and t["box"] is not None)]
         if rule == "tasks_status":
             st = _status(text, "1. Tasks Verification")
-            if re.search(r"(?i)all\s+complete", st):
+            lead = bool(p.get("leading_value"))
+            if _says(st, "All Complete", TASKS_STATUS, lead):
                 return Result.ok(item, "All Complete, every task ticked") if not open_ else Result.no(item, f"All Complete, but open / marked: {open_[:4]}")
-            if re.search(r"(?i)issues\s+found", st):
+            if _says(st, "Issues Found", TASKS_STATUS, lead):
                 if open_:
                     return Result.ok(item, "Issues Found")
                 if p.get("issues_listed"):  # the template's Incomplete or Issues lists tasks that "have issues" too

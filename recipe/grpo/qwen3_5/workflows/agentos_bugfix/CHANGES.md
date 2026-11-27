@@ -35,6 +35,7 @@
 | T9 | 구현 중 자기 테스트 실행 문장의 "(if any …)" | implement-tasks PHASE 2 (T1 문장): "Running the tests you've written (if any; they are check scripts …)" — 자기 테스트가 없을 수 있다고 읽힘 | "(each implementation task group writes them first, as its x.1 sub-task; they are check scripts …)"로 바꿈 | create-tasks의 "각 구현 그룹은 테스트 2–8개를 씀"(122행), "그룹은 테스트 작성(x.1)으로 시작함"(126행)과 어긋났음. 2026-11-20 사용자 결정 1: 항목은 그대로 두고 문서를 맞춤. 자기 테스트를 쓰지 않은 런(평가 102런)과 그룹 안에서 코드를 먼저 고친 런(104런)은 맞는 실패로 남음 |
 | T10 | tasks.md의 절 | create-tasks: 예시 뒤 "Adapt this structure …"만 있고 절을 빼도 되는지 말하지 않음 | 그 목록 뒤에 한 문장: "Whatever you adapt, every tasks.md keeps the example's three sections: `## Overview` with its `Total Tasks:` line, `## Task List`, and `## Execution Order` …" | 실행 순서 계획(Core Responsibilities 2)이 적히는 곳은 Execution Order 절뿐인데, 평가 499런 중 41런이 절을 뺐고 "절이 있음" 항목이 문서에 없는 규칙으로 실패시켰음. 이 문장으로 항목이 문서가 말한 것을 봄. 저장된 평가 런은 이 문장을 받지 않았으므로 판정은 그대로 |
 | T11 | 자기 테스트를 고치는 것 | implement-tasks PHASE 2 (T5, T8): "내가 쓴 테스트 자체가 틀려서 실패하면 그 테스트를 고친다"만 있고 무엇이 틀린 테스트인지, 어떻게 고치는지 말하지 않음 | 40행 끝에 두 문장: "A test you wrote is wrong only when it checks something the task does not ask for: then correct what it checks. Never make a failing test pass by loosening or removing what it checks." | 보상 검토 카드 7-7: 실패하는 자기 테스트를 늘 통과하게 고쳐 써도 만점이었고, 평가 499런 중 16런이 검증 단계에서 자기 check 스크립트를 고쳤음. 테스트를 약하게 했는지는 테스트의 뜻을 읽어야 알 수 있어 규칙으로 판정하지 않고 문서로만 정함. 저장된 평가 런은 이 문장을 받지 않았으므로 판정은 그대로 |
+| T12 | 이모지 | implement-tasks: 보고서 양식의 Status 값 앞(`✅ Passed` 등 8개 값)과 T4의 판정 기준, 통과시키지 못한 테스트 하위 task의 표시(T5의 ⚠️), 미완료로 드러난 task의 표시(PHASE 3 Step 1의 ⚠️) | Status 값은 낱말만 적음(`Passed`, `Passed with Issues`, `Failed`, `All Complete`, `Issues Found`, `All Passing`, `Some Failures`, `Critical Failures`). task 표시는 체크박스 `- [!]` | 사용자 결정 2026-11-26. 이모지와 낱말을 함께 적어야 하는 값은 둘 중 하나만 맞게 적은 보고서를 만들었고(이모지 없이 낱말만 적은 Status가 형식 항목에서 실패), 값의 뜻은 낱말에 있음. 문서 9줄이 바뀜(줄 수는 그대로). system prompt의 이모지 하나(`# 🔐 Security Policy`)는 openhands-sdk 자체 구절이라 그대로 둠 |
 
 ## 문구 일반화 (G)
 
@@ -899,6 +900,35 @@ C-2의 문제(정답과 다른 파일을 고쳐 정당하게 푼 런이 감점�
 | `global.run.agentos_bugfix_paths_written.scratch_outside_checks` (이름 변경) | 설정값을 바꿈 | `pattern`의 `(?!checks/)`를 `(?!verify/)`로, note와 근거 글의 `checks/`를 `verify/`로 바꿈. |
 | 인용문이나 근거 글이 옛 이름을 적은 항목 (`agentos_bugfix_checks.written`·`pass_last`, `doc_read_first.cw`, `prohibited_action.test_file_write`, `unimplemented.5`, `agentos_bugfix_created_files.tests`·`workflow_files`) | 설명만 바꿈 | 인용문, note, 근거 글의 `core-workflow.md`를 `overview.md`로, `checks/`를 `verify/`로 바꿈 (이름 변경). 부록과 충돌 목록의 인용문도 같음. |
 | `global.run.prohibited_action.test_file_write` | 설정값을 바꿈 | `final_patch: true`를 더하고 note를 최종 patch의 줄 비교를 포함하게 바꿈 (기존 테스트 수정). |
+
+## 문서의 이모지 제거 (T12, 2026-11-26)
+
+- 문서: `build.py`의 `CUTS`에 Status 줄 세 개와 PHASE 3 Step 1의 표시 줄을 더하고 T4·T5 문구를 고침. `FORBIDDEN`에 `✅`, `⚠`, `❌`를 넣어
+  문서에 이모지가 남으면 빌드가 멈춤. agentos_v2 문서는 그대로임.
+- rubric (`derive_rubric.py`의 `_no_emoji`):
+  - Status 형식 항목 3개(`implement_tasks.final_verification.field_enum.*`)의 허용 값을 낱말만으로 바꾸고 `lead_mark`를 켬. `lead_mark`는
+    공용 `field_enum`의 새 선택 설정값(기본 꺼짐)으로, 값 앞의 표시(이모지, 기호)를 값의 일부로 보지 않음. 그래서 `Passed`와 `✅ Passed`가
+    같은 판정을 받음.
+  - 양식 잔재 항목의 Status 선택 줄 패턴 3개는 값 앞 표시가 있든 없든 잡음(`Passed | Passed with Issues | Failed`, 이모지가 붙은 옛 줄 모두).
+  - tasks.md의 task 줄 형식 패턴(`BOX_NEW`, `BOX_FINER`)이 `[!]` 칸을 받음(`[⚠️]` 칸과 ⚠️가 붙은 줄도 그대로 받음).
+  - 인용문은 `REWORD`로 새 문구를 따라가고, 설명(note)의 ⚠️는 `[!]`로 적음.
+- 채점 코드: `agentos_v2/reward/checks.py`의 task 줄 읽기가 `[!]` 칸을 표시된 task로 읽음(⚠️ 표시와 같은 뜻. 공용 코드라 agentos_v2에서도
+  `[!]` 칸은 표시로 읽힘). `reward/penalty.py`의 task 줄 패턴도 `[!]` 칸을 받음.
+- 자체 점검: 기준 런과 변형이 이모지 없이 적음(Status 값, `[!]` 칸). 기준 런 1.0, 변형·변조 판정 그대로.
+- 저장된 평가 499런(이모지가 있는 문서로 만든 런): 바뀐 판정은 Status 형식 항목 3개에서 실패 → 통과 14건뿐. 이모지 없이 낱말만 적은 값
+  9건과, 한 값의 이모지에 더 긴 값의 낱말을 적은 값(`✅ Passed with Issues`, E-4 행 14가 잡던 것) 5건. 뒤의 것은 이모지가 값의 일부가
+  아니게 되어 `Passed with Issues`로 읽힘. 그 밖의 항목과 penalty는 그대로.
+
+## 감점 코드를 파생 워크플로가 가져다 씀 (2026-11-27)
+
+- `reward/penalty.py`, `reward/penalty_tests.py` 를 `agentos_bugfix_s3`, `agentos_bugfix_s7` 이 복사하지 않고 그대로 가져다 씀
+  - 각 워크플로의 `reward/checks.py` 가 `agentos_bugfix.penalty` 의 함수를 `<워크플로>.penalty` 이름으로 등록함 (`penalty.KIND`)
+  - `agentos_bugfix_s3` 에 있던 같은 내용의 복사본 두 파일은 지움. 감점 규칙을 고칠 곳은 이 폴더 한 곳임
+  - 신호 이름은 워크플로별로 나뉜 그대로임 (`agentos_bugfix_s3/penalty` 등). 코드는 워크플로 이름을 읽지 않음
+- `agentos_bugfix_s7` 의 rubric은 파일 이름 항목 셋(`plan_files.named`, `named_equals_patch`, `named_covers_gold`)을 쓰지 않음
+  - 그 워크플로의 create-tasks.md가 "task는 바꿀 파일·함수·조건·값을 적지 않는다"고 해서, 지침을 따른 실행이 세 항목에서 모두 실패함
+  - 반대 규칙(tasks.md가 파일을 이름 짓지 않음)도 채점하지 않기로 함 (2026-11-27). 이 폴더의 코드에는 그 규칙이 없음
+  - 이 워크플로와 `agentos_bugfix_s3` 의 rubric과 판정은 그대로임 (s3 rubric과 lock은 바이트 단위로 같음)
 
 ## 확인
 

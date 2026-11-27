@@ -2,12 +2,12 @@
  "generator": "agentos_bugfix.derive_rubric (no model)",
  "derived_from": {
   "path": "../agentos_v2/reward/rubric.yaml",
-  "sha256": "9ed5fa1df7b27dc3315f32c509795168efb9d20d30508c5783c20487111b2a50"
+  "sha256": "3689f6b679011d62993f933aeea11d6013e820eaf8d82329c88e7fb7498f6eef"
  },
- "rubric_sha256": "f1353788f2dd425bf86e17e1d2578c78862c0b61e5661bfebd2d5488e1a329ed",
+ "rubric_sha256": "c8d818db5914451c4353f303e06fe5a8a936b80cd73933587b7688ba9ddce20f",
  "sources": {
   "docs/commands/create-tasks/create-tasks.md": "68e062d7b305a606dbe989ff3e9f93e3eb0caa8efae3cc895e9b4f229b69a64f",
-  "docs/commands/implement-tasks/implement-tasks.md": "ccff70682623db698e3a6e9636202fa57b90700cd33ae2df3fea1ae46b56bf82",
+  "docs/commands/implement-tasks/implement-tasks.md": "eae8e06d84e53b8e4ac9adedcb3240518e6790d1092306c7f13ad6e4877c8ebd",
   "docs/commands/shape-spec/shape-spec.md": "0301c3615e50cfb4460fe1e2dbb5d1bb60e63edcc4eb8c22c12052e571d96d76",
   "docs/commands/write-spec/write-spec.md": "9aa88eb70133ecd64cd3b1ae2235f8d71831e9e588f63e482d36fa3b3fa8dc10",
   "docs/overview.md": "aef0466011978f9f672ab2a3af0f1cbc1c24303b92b79cf3f491611429c395ce",
@@ -323,7 +323,7 @@
    }
   ],
   "items_without_source": [],
-  "reworded_quotes": 43,
+  "reworded_quotes": 55,
   "residue_patterns_dropped": 39
  }
 }
