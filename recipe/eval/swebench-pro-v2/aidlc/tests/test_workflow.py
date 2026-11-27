@@ -369,7 +369,7 @@ def test_stage_compliance_items():
     ad = {compliance.AD_DOC: "# AD\n\n## Components\n\n## Services\n\n## Component Methods\n\n## Component Dependencies\n"}
     assert compliance.stage_items("AD", ad.get, list(ad), r.t)["ad_sections"] == (
         "fail",
-        "Please put the sections of `application-design.md` in this order: Components, Component Methods, Services, Component Dependencies.",
+        "The sections of `application-design.md` are not in the order the Application Design rule file (`inception/application-design.md`) gives. Please reorder them.",
     )
 
 
@@ -380,7 +380,9 @@ def test_structure_problems():
     r = Run(False)
     r.advance("CGP")
     # smoke case: the agent announced a plan whose write failed
-    assert compliance.structure_problems("CGP", {}.get, [], r.t) == [f"I can't find the code generation plan. Please write it to `{compliance.CGP_PLAN}`."]
+    assert compliance.structure_problems("CGP", {}.get, [], r.t) == [
+        "I can't find the code generation plan. Check the Code Generation rule file (`construction/code-generation.md`) for its name and location, and write it there."
+    ]
     # the step items of the rule's template ("- [ ] Step N: ...")
     for plan in ("# Plan\n\n## Steps\n- [ ] Step 1: parser\n  - detail\n- [x] Step 2: tests\n", "# Plan\n\n- [ ] **Step 1** - parser\n"):
         files = {compliance.CGP_PLAN: plan}
@@ -394,17 +396,32 @@ def test_structure_problems():
     # FD: missing files are named; WP and BT sections are matched loosely
     fd = {compliance.FD_DIR + "business-rules.md": "x"}
     assert compliance.structure_problems("FD", fd.get, list(fd), r.t) == [
-        f"I can't find the functional design files `business-logic-model.md` and `domain-entities.md`. Please write them to `{compliance.FD_DIR}`."
+        "I can't find the functional design files `business-logic-model.md` and `domain-entities.md`. "
+        "Check the Functional Design rule file (`construction/functional-design.md`) for their names and location, and write them there."
     ]
     wp = {compliance.WP_PLAN: "# Execution Plan\n\n## 1. Scope\nx\n\n## Stage Depths\nx\n"}
-    assert compliance.structure_problems("WP", wp.get, list(wp), r.t) == ['`execution-plan.md` has no "Stages" section. Please add `## Stages` with the checklist of the workflow stages.']
+    assert compliance.structure_problems("WP", wp.get, list(wp), r.t) == [
+        '`execution-plan.md` has no "Stages" section. Add it as the Workflow Planning rule file (`inception/workflow-planning.md`) describes.'
+    ]
     # requirements.md: only its existence (its content is free-form)
     ra = {compliance.RA_REQUIREMENTS: "# Requirements\n\nanything\n"}
     assert compliance.structure_problems("RA", ra.get, list(ra), r.t) == []
-    assert compliance.structure_problems("RA", {}.get, [], r.t) == [f"I can't find the requirements document. Please write it to `{compliance.RA_REQUIREMENTS}`."]
+    assert compliance.structure_problems("RA", {}.get, [], r.t) == [
+        "I can't find the requirements document. Check the Requirements Analysis rule file (`inception/requirements-analysis.md`) for its name and location, and write it there."
+    ]
     # CG without any code change, BT without its summary
     assert compliance.structure("CG", {}.get, [], r.t)["code_changed"]
-    assert compliance.structure_problems("BT", {}.get, [], r.t) == [f"I can't find the build and test summary. Please write it to `{compliance.BT_SUMMARY}`."]
+    # the code summary was dropped (2026-11-27): Code Generation is checked for code changes only
+    assert set(compliance.structure("CG", {}.get, [], r.t)) == {"code_changed"} and router.STAGE_ARTIFACTS["CG"] == []
+    assert compliance.structure_problems("BT", {}.get, [], r.t) == [
+        "I can't find the build and test summary. Check the Build and Test rule file (`construction/build-and-test.md`) for its name and location, and write it there."
+    ]
+    # no change request gives a path under aidlc-docs/
+    for stage in ("RA", "WP", "AD", "FD", "CGP", "BT"):
+        assert not any("aidlc-docs/" in p for p in compliance.structure_problems(stage, {}.get, [], r.t)), stage
+    assert not any("aidlc-docs/" in p for p in router.check_reverse_engineering(None, None) + router.check_reverse_engineering("# x\n", None))
+    items = compliance.stage_items("RE", {router.RE_ANALYSIS: "# x\n"}.get, [], r.t)
+    assert items["re_timestamp"][0] == "fail" and router.RE_TIMESTAMP_MISSING not in items["re_sections"][1]
     # the compliance item is the same check
     assert compliance.stage_items("FD", fd.get, list(fd), r.t)["fd_files"][0] == "fail"
 
@@ -459,7 +476,7 @@ def test_find_questions_paths_and_detection():
     files = {
         "aidlc-docs/inception/plans/questions.md": "# Questions\n\n1. Tabs or spaces?\n",  # name, no slot, no heading
         "aidlc-docs/inception/requirements/notes.md": TWO_HEADINGS,  # two question headings
-        "aidlc-docs/construction/main/code/summary.md": "# Summary\n\n## Question 1 resolved\nWe kept tabs.\n",  # one heading
+        "aidlc-docs/construction/build-and-test/build-and-test-summary.md": "# Summary\n\n## Question 1 resolved\nWe kept tabs.\n",  # one heading
         "aidlc-docs/inception/requirements/open.md": QTEXT,  # an [Answer]: slot
         RA_Q: QTEXT,
     }
@@ -471,7 +488,7 @@ def test_find_questions_paths_and_detection():
         assert "Reverse Engineering, Workflow Planning and Build and Test do not ask questions" in q.reply
         assert RA_Q not in q.reply  # the right path is never given
     # a single question heading in an ordinary document is not a question file
-    assert router.find_questions(["aidlc-docs/construction/main/code/summary.md"], "ready", read, list(files), {}) is None
+    assert router.find_questions(["aidlc-docs/construction/build-and-test/build-and-test-summary.md"], "ready", read, list(files), {}) is None
     # misplaced files are sent back even next to a valid one
     q = router.find_questions([RA_Q, "aidlc-docs/inception/plans/questions.md"], "ready", read, list(files), {})
     assert q.rejected == "misplaced" and q.rejected_paths == ["aidlc-docs/inception/plans/questions.md"]

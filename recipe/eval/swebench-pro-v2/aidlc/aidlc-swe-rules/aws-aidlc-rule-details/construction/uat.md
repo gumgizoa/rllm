@@ -15,8 +15,7 @@ the names of failing checks, or error output).
 ## Step 2: Return to Code Generation Part 2
 
 - Analyse the feedback against the requirements and the approved designs
-- Fix the code (modify existing files in place); update the code summary in
-  `aidlc-docs/construction/main/code/`
+- Fix the code (modify existing files in place)
 - If the feedback reveals a requirement or design gap you cannot resolve from the requirements, write
   the questions in the Code Generation question file
   `aidlc-docs/construction/plans/code-generation-questions.md` (see `common/question-format-guide.md`)

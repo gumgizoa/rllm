@@ -27,6 +27,18 @@ STAGE_NAMES = {
     "CG": "Code Generation",
     "BT": "Build and Test",
 }
+# the rule file of each stage, relative to the rule details directory (as core-workflow.md refers to them):
+# change requests point the agent there instead of giving a path or a layout
+RULE_FILES = {
+    "RE": "inception/reverse-engineering.md",
+    "RA": "inception/requirements-analysis.md",
+    "WP": "inception/workflow-planning.md",
+    "AD": "inception/application-design.md",
+    "FD": "construction/functional-design.md",
+    "CGP": "construction/code-generation.md",
+    "CG": "construction/code-generation.md",
+    "BT": "construction/build-and-test.md",
+}
 APPROVAL_GATE = {"RE": "G1", "RA": "G3", "WP": "G4", "AD": "G5", "FD": "G6", "CGP": "G7", "CG": "G8", "BT": "G9"}
 QUESTION_GATE = {"RA": "G2", "AD": "G5", "FD": "G6"}
 # stages that may ask questions (question-format-guide.md, Where Questions Go): the three question gates and
@@ -64,6 +76,7 @@ _DOC_STAGE = [
     (re.compile(r"^aidlc-docs/construction/plans/[^/]*functional-design[^/]*\.md$"), "FD"),
     (re.compile(r"^aidlc-docs/construction/[^/]+/functional-design/"), "FD"),
     (re.compile(r"^aidlc-docs/construction/plans/[^/]*code-generation[^/]*\.md$"), "CGP"),
+    # no stage writes here since the code summary was dropped (2026-11-27); a stray summary still counts as CG work
     (re.compile(r"^aidlc-docs/construction/[^/]+/code/"), "CG"),
     (re.compile(r"^aidlc-docs/construction/build-and-test/"), "BT"),
 ]
@@ -96,7 +109,7 @@ STAGE_ARTIFACTS = {
         "aidlc-docs/construction/plans/functional-design-clarification-questions.md",
     ],
     "CGP": ["aidlc-docs/construction/plans/code-generation-plan.md", CG_QUESTIONS],
-    "CG": ["aidlc-docs/construction/main/code/"],
+    "CG": [],  # the code itself: reviewed through the code diff
     "BT": ["aidlc-docs/construction/build-and-test/"],
 }  # fmt: skip
 # build and test byproducts that are not code changes (files ignored by the repository's .gitignore never
@@ -400,6 +413,21 @@ def _filled(body: str) -> bool:
     return any(line.strip() and not line.lstrip().startswith("```") and not _placeholder(line) for line in body.splitlines())
 
 
+def rule_ref(stage: str) -> str:
+    """How a change request names a stage's rule file: "the Reverse Engineering rule file (`inception/...`)"."""
+    name = STAGE_NAMES["CG"] if stage == "CGP" else STAGE_NAMES[stage]  # both parts share one rule file
+    return f"the {name} rule file (`{RULE_FILES[stage]}`)"
+
+
+def missing_artifact(what: str, stage: str, plural: bool = False) -> str:
+    """A change request for an artifact that is not where the rules put it; the rule file says where."""
+    it, them = ("their names and location", "write them there") if plural else ("its name and location", "write it there")
+    return f"I can't find the {what}. Check {rule_ref(stage)} for {it}, and {them}."
+
+
+RE_TIMESTAMP_MISSING = missing_artifact("reverse engineering timestamp file", "RE").replace("write it there", "create it there")
+
+
 def check_reverse_engineering(analysis: str | None, timestamp: str | None) -> list[str]:
     """Script check of codebase-analysis.md; returns change requests in the user's words (empty = pass).
 
@@ -408,14 +436,14 @@ def check_reverse_engineering(analysis: str | None, timestamp: str | None) -> li
     The content of the optional sections is not checked.
     """
     if analysis is None or not analysis.strip():
-        return [f"I can't find the codebase analysis. Please write it to `{RE_ANALYSIS}`."]
+        return [missing_artifact("codebase analysis", "RE")]
     problems = []
     sections = re_sections(analysis)
     for name, (required, holds) in RE_SECTIONS.items():
         if name not in sections:
-            problems.append(f'`codebase-analysis.md` has no "{name}" section. Please add `## {name}` with {holds}.')
+            problems.append(f'`codebase-analysis.md` has no "{name}" section. Add it as {rule_ref("RE")} describes.')
         elif required and not _filled(sections[name]):
-            problems.append(f'The "{name}" section of `codebase-analysis.md` is empty or still the template. Please fill it with {holds}.')
+            problems.append(f'The "{name}" section of `codebase-analysis.md` is empty or still the template. Fill it as {rule_ref("RE")} describes.')
     if timestamp is None or not timestamp.strip():
-        problems.append(f"Please also create `{RE_TIMESTAMP}` with the analysis date.")
+        problems.append(RE_TIMESTAMP_MISSING)
     return problems

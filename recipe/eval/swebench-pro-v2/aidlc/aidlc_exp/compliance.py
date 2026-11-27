@@ -22,7 +22,6 @@ FD_PLAN = "aidlc-docs/construction/plans/functional-design-plan.md"
 FD_DIR = "aidlc-docs/construction/main/functional-design/"
 FD_FILES = ("business-logic-model.md", "business-rules.md", "domain-entities.md")
 CGP_PLAN = "aidlc-docs/construction/plans/code-generation-plan.md"
-CG_CODE_DIR = "aidlc-docs/construction/main/code/"
 BT_SUMMARY = "aidlc-docs/construction/build-and-test/build-and-test-summary.md"
 
 # required sections: name -> what it holds (used in the change request)
@@ -47,22 +46,20 @@ BT_SECTIONS = {
 STEP_ITEM = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s*(?:\*\*)?\s*Step\s*(\d+)\b", re.M | re.I)
 
 
-def _missing(path: str, what: str) -> str:
-    return f"I can't find the {what}. Please write it to `{path}`."
-
-
-def _section_problems(text: str | None, path: str, what: str, sections: dict[str, str], ordered: bool = False) -> list[str]:
+def _section_problems(text: str | None, path: str, what: str, stage: str, sections: dict[str, str], ordered: bool = False) -> list[str]:
     """Change requests for a document that must have ``sections`` (headings matched loosely, see
-    ``router.find_sections``); empty when the document is complete."""
+    ``router.find_sections``); empty when the document is complete. They name the document and the
+    missing section and point to the stage's rule file, never a path or a layout."""
     if not text or not text.strip():
-        return [_missing(path, what)]
+        return [router.missing_artifact(what, stage)]
     name = path.rsplit("/", 1)[-1]
     found = router.find_sections(text, sections)
-    out = [f'`{name}` has no "{s}" section. Please add `## {s}` with {holds}.' for s, holds in sections.items() if s not in found]
+    ref = router.rule_ref(stage)
+    out = [f'`{name}` has no "{s}" section. Add it as {ref} describes.' for s in sections if s not in found]
     if ordered and not out:
         lines = [found[s][0] for s in sections]
         if lines != sorted(lines):
-            out.append(f"Please put the sections of `{name}` in this order: {', '.join(sections)}.")
+            out.append(f"The sections of `{name}` are not in the order {ref} gives. Please reorder them.")
     return out
 
 
@@ -78,29 +75,26 @@ def structure(stage: str, read_text, doc_files: list[str], tracker) -> dict[str,
     if stage == "RA":
         # only that the document exists: its content is free-form and not judged
         text = read_text(RA_REQUIREMENTS)
-        out["requirements_file"] = [] if text and text.strip() else [_missing(RA_REQUIREMENTS, "requirements document")]
+        out["requirements_file"] = [] if text and text.strip() else [router.missing_artifact("requirements document", "RA")]
     elif stage == "WP":
-        out["plan_sections"] = _section_problems(read_text(WP_PLAN), WP_PLAN, "execution plan", WP_SECTIONS)
+        out["plan_sections"] = _section_problems(read_text(WP_PLAN), WP_PLAN, "execution plan", "WP", WP_SECTIONS)
     elif stage == "AD":
-        out["ad_sections"] = _section_problems(read_text(AD_DOC), AD_DOC, "application design", AD_SECTIONS, ordered=True)
+        out["ad_sections"] = _section_problems(read_text(AD_DOC), AD_DOC, "application design", "AD", AD_SECTIONS, ordered=True)
     elif stage == "FD":
         missing = [f for f in FD_FILES if FD_DIR + f not in doc_files]
-        out["fd_files"] = [f"I can't find the functional design files {router.join_and([f'`{f}`' for f in missing])}. Please write them to `{FD_DIR}`."] if missing else []
+        out["fd_files"] = [router.missing_artifact(f"functional design files {router.join_and([f'`{f}`' for f in missing])}", "FD", plural=len(missing) > 1)] if missing else []
     elif stage == "CGP":
         text = read_text(CGP_PLAN)
         if not text or not text.strip():
-            out["cgp_plan"] = [_missing(CGP_PLAN, "code generation plan")]
+            out["cgp_plan"] = [router.missing_artifact("code generation plan", "CGP")]
         elif "1" not in {m.group(2) for m in STEP_ITEM.finditer(text)}:
-            out["cgp_plan"] = [
-                "`code-generation-plan.md` has no step items. Please write each step as one list item that starts with its checkbox, `- [ ] Step 1: ...`, `- [ ] Step 2: ...`, in a `## Steps` section."
-            ]
+            out["cgp_plan"] = [f"`code-generation-plan.md` has no step items in the format {router.rule_ref('CGP')} gives for the plan. Please rewrite the steps in that format."]
         else:
             out["cgp_plan"] = []
     elif stage == "CG":
         out["code_changed"] = [] if t.code_files else ["I don't see any change to the repository's source files. Please implement the approved code generation plan."]
-        out["code_summary"] = [] if any(p.startswith(CG_CODE_DIR) for p in doc_files) else [f"I can't find the code summary. Please write it as one Markdown file in `{CG_CODE_DIR}`."]
     elif stage == "BT":
-        out["bt_sections"] = _section_problems(read_text(BT_SUMMARY), BT_SUMMARY, "build and test summary", BT_SECTIONS)
+        out["bt_sections"] = _section_problems(read_text(BT_SUMMARY), BT_SUMMARY, "build and test summary", "BT", BT_SECTIONS)
     return out
 
 
@@ -134,7 +128,7 @@ def stage_items(stage: str, read_text, doc_files: list[str], tracker) -> dict[st
     items: dict[str, tuple[str, str]] = {}
     if stage == "RE":
         problems = router.check_reverse_engineering(read_text(router.RE_ANALYSIS), read_text(router.RE_TIMESTAMP))
-        sec = [p for p in problems if router.RE_TIMESTAMP not in p]
+        sec = [p for p in problems if p != router.RE_TIMESTAMP_MISSING]
         items["re_sections"] = ("fail", " | ".join(sec)) if sec else ("pass", "")
         ts = read_text(router.RE_TIMESTAMP)
         items["re_timestamp"] = ("pass", "") if ts and ts.strip() else ("fail", "timestamp file missing")

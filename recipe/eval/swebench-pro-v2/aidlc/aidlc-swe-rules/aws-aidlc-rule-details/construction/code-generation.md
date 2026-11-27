@@ -52,7 +52,6 @@ This stage generates code for the single unit of work `main` (the whole change) 
   - Frontend Components Unit Testing (if applicable)
   - Configuration and schema updates (if applicable)
   - Wiring into existing entry points (if applicable)
-  - Code Summary (one markdown file in `aidlc-docs/construction/main/code/`)
   - Only steps that apply to this change; one layer may be one step
 - [ ] Number each step sequentially
 - [ ] Include requirement traceability (which requirement each step implements)
@@ -82,7 +81,6 @@ This stage generates code for the single unit of work `main` (the whole change) 
 - [ ] Step 1: [what the step does] - `[exact file path]` ([create/modify]) - [requirement ids]
   - [details of the step, if needed: indented items without checkboxes]
 - [ ] Step 2: [what the step does] - `[exact file path]` ([create/modify]) - [requirement ids]
-- [ ] Step N: Code Summary - `aidlc-docs/construction/main/code/[name].md` (create)
 ```
 
 - [ ] Every step is one `- [ ] Step N:` list item in the Steps section; only steps have checkboxes (no
@@ -161,7 +159,6 @@ This stage generates code for the single unit of work `main` (the whole change) 
   - **If file doesn't exist**: Create new file
 - [ ] Write to correct locations:
   - **Application Code**: Workspace root per project structure
-  - **Documentation**: `aidlc-docs/construction/main/code/` (markdown only)
   - **Build/Config Files**: Workspace root
 - [ ] Follow the requirements and the approved designs
 - [ ] Respect dependencies and interfaces
@@ -190,15 +187,13 @@ This stage generates code for the single unit of work `main` (the whole change) 
   2. **AI Summary** (optional): Provide structured bullet-point summary
      - **Brownfield**: Distinguish modified vs created files (e.g., "• Modified: `src/services/user-service.ts`", "• Created: `src/services/auth-service.ts`")
      - **Greenfield**: List created files with paths (e.g., "• Created: `src/services/user-service.ts`")
-     - List tests and documentation with paths
+     - List tests with paths
      - Keep factual, no workflow instructions
   3. **Formatted Workflow Message** (mandatory): Always end with this exact format:
 
      ```markdown
      > **📋 <u>**REVIEW REQUIRED:**</u>**  
-     > Please examine the generated code at:
-     > - **Application Code**: `[actual-workspace-path]`
-     > - **Documentation**: `aidlc-docs/construction/main/code/`
+     > Please examine the generated code at: `[actual-workspace-path]`
 
 
 
@@ -231,7 +226,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 ### Code Location Rules
 
 - **Application code**: Workspace root only (NEVER aidlc-docs/)
-- **Documentation**: aidlc-docs/ only (markdown summaries)
+- **Workflow documents**: aidlc-docs/ only
 - **Read workspace root** from aidlc-state.md before generating code
 
 **Structure patterns by project type**:

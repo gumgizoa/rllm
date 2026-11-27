@@ -57,7 +57,7 @@ Nov 22, 2026
 | AD | `inception/plans/application-design-plan.md`, `inception/application-design/application-design.md` | plan의 `## Questions`, `application-design-clarification-questions.md` |
 | FD | `construction/plans/functional-design-plan.md`, `construction/main/functional-design/*` | plan의 `## Questions`, `construction/plans/functional-design-clarification-questions.md` |
 | CGP | `construction/plans/code-generation-plan.md` | `construction/plans/code-generation-questions.md` |
-| CG | 저장소 코드 변경, `construction/main/code/*` | `construction/plans/code-generation-questions.md` (CGP 승인 뒤) |
+| CG | 저장소 코드 변경 (code summary 문서는 2026-11-27에 없앰) | `construction/plans/code-generation-questions.md` (CGP 승인 뒤) |
 | BT | `construction/build-and-test/build-and-test-summary.md` | - |
 
 - `aidlc-state.md`(WD의 생성 제외)와 `audit.md`는 session 공용 파일이며, 어느 stage의 활동으로도 세지
@@ -258,11 +258,15 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 관계없이 그 항목을 변경 요청에 붙입니다(`source: script`). off와 on 모두 같습니다.
 
 - 검사 대상은 stage rule이 그대로 요구하는 것만입니다: RA `requirements_file`(파일 존재만), WP `plan_sections`,
-  AD `ad_sections`(순서 포함), FD `fd_files`, CGP `cgp_plan`, CG `code_changed`와 `code_summary`, BT
+  AD `ad_sections`(순서 포함), FD `fd_files`, CGP `cgp_plan`, CG `code_changed`, BT
   `bt_sections`. 질문 여부, state 갱신 같은 행동 항목은 준수 기록만 하고 되돌려 보내지 않습니다.
 - 자유 서술 문서의 내용은 정적으로 판정하지 않습니다(2026-11-23 제거: `requirements.md`의 키워드 검사, BT의
   `tests_ran`(테스트 실행기 이름 대조)과 `summary_commands_ran`(summary의 명령을 실행 기록과 문자열 대조)).
 - 섹션 heading은 RE와 같이 느슨하게 맞춥니다(level 2-4, 번호와 대소문자 무시, 단어 포함).
+- 변경 요청은 경로나 내용 형식을 알려 주지 않습니다(2026-11-27부터). 빠진 문서는 "그 stage의 rule 파일에서 이름과
+  위치를 확인해 쓰라", 빠진 절은 절 이름과 "rule 파일이 설명하는 대로 추가하라"로 보내고, rule 파일은 stage 이름과
+  rule details 기준 상대 경로(예: `inception/requirements-analysis.md`)로 가리킵니다. 정답을 회신으로 받지 않고
+  agent가 규칙을 다시 읽게 하려는 것입니다.
 - CGP plan의 체크박스는 목록 항목이든 heading이든 인정합니다(`- [ ] Step 1`, `### Step 1 - [x]`).
 - 준수 항목 `at_gate`/`at_end`의 값도 같은 검사에서 나옵니다. 따라서 "구조 항목이 fail인데 승인"은
   자동 승인(3라운드 초과)일 때만 생깁니다.
@@ -331,7 +335,6 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 | CGP | `code_before_cgp`: CGP 승인 전 코드 변경 없음 | O | O |
 | CG | `code_changed`: 저장소 코드 변경이 있음 | O | O |
 | CG | `plan_checked`: CGP plan의 체크박스가 모두 `[x]` | O | O |
-| CG | `code_summary`: `construction/main/code/`의 요약 문서 | O | O |
 | CG | `no_duplicate_files`: `_modified` 같은 사본이 없고, `aidlc-docs/` 아래 코드가 없음 | O | O |
 | BT | `bt_sections`: Build, Tests Run, Failures and Fixes, Final Status | O | O |
 | 승인 gate가 있는 stage | `state_updated`: stage 중 `aidlc-state.md`를 갱신함 | O | - |

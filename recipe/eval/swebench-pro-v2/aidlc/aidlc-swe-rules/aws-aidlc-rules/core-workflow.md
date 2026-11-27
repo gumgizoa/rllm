@@ -335,8 +335,7 @@ If the user replies to your finish with "Request Changes: acceptance tests faile
 │   ├── construction/               # 🟢 CONSTRUCTION PHASE
 │   │   ├── plans/
 │   │   ├── main/                   # the single unit
-│   │   │   ├── functional-design/
-│   │   │   └── code/               # Markdown summaries only
+│   │   │   └── functional-design/
 │   │   └── build-and-test/
 │   ├── aidlc-state.md
 │   └── audit.md
