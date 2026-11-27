@@ -300,7 +300,7 @@ def measure(ctx: EvalContext) -> dict[str, Any]:
     }
 
 
-@register(KIND, params={"rule": True, "last_change": False}, availability=("trace", "related_tests"), common=False, choices={"rule": (*FILE_RULES, *TEST_RULES)})
+@register(KIND, params={"rule": True, "last_change": False, "cut_checks": False}, availability=("trace", "related_tests"), common=False, choices={"rule": (*FILE_RULES, *TEST_RULES)})
 def penalty(item: Item, ctx: EvalContext) -> Result:
     """rule: plan_files.<named | named_equals_patch | named_covers_gold>, or a test item of
     implement-tasks (phase2_run.existing_and_own, phase2_fail.<...>, phase3_run.existing_and_own, phase3_fail.<...>) --
@@ -319,8 +319,11 @@ def penalty(item: Item, ctx: EvalContext) -> Result:
         return Result.ok(item, m["detail"]) if v else Result.no(item, m["detail"])
     if rule not in TEST_RULES:
         return Result.no(item, f"unknown rule {rule!r}")
-    if TESTS not in ctx.cache:  # ``last_change``: read PHASE 3 from the last code change too (``penalty_tests.Timeline``)
-        ctx.cache[TESTS] = penalty_tests.measure(ctx, last_change=bool((item.check.params or {}).get("last_change")))
+    if TESTS not in ctx.cache:  # ``last_change``: read PHASE 3 from the last code change too (``penalty_tests.Timeline``);
+        # ``cut_checks``: a check script made to pass by taking checks out of it has not passed again. One reading per
+        # run: every test item of a rubric carries the same two parameters
+        pp = item.check.params or {}
+        ctx.cache[TESTS] = penalty_tests.measure(ctx, last_change=bool(pp.get("last_change")), cut_checks=bool(pp.get("cut_checks")))
     tests = ctx.cache[TESTS]
     if tests is None:
         return Result.unavailable(item, "the code root is not known")

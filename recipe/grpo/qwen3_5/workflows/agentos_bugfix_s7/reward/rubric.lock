@@ -4,7 +4,7 @@
   "path": "../agentos_bugfix_s3/reward/rubric.yaml",
   "sha256": "94c9a66189f529bbf96487076bc34c24a5c97db5709a8bb66f84843f092514fc"
  },
- "rubric_sha256": "5a2d62315f74bada8b2c054f725009351760bc6b188d6bd3d91140dea491900d",
+ "rubric_sha256": "6ad030e17f5a7903aef291157b4d4f8bb97a20a930ad0553bd73f819a393edad",
  "sources": {
   "docs/commands/create-tasks/create-tasks.md": "1ba16d2daefe78e6dc8d84a9fe04edff566a70ae6c66b8874b1890c5d6f35492",
   "docs/commands/implement-tasks/implement-tasks.md": "6c9f91000f6fd82f1bdac3f47c391c36dc33d4dae67e7fa2e1abe653d961dbf2",
@@ -161,6 +161,21 @@
   "review_dropped": {
    "agentos_bugfix_s7.create_tasks.run.prohibited_action.repo_write": "H1: a repository write before implement-tasks.md is read is order.commands' finding as well (every one of 28 runs); its place is taken by agentos_bugfix_s7_verify.phase3_entry",
    "agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_read.tasks": "E-1: implement-tasks.md no longer asks to read tasks.md again before PHASE 2 (the run wrote it and read it back in create-tasks; 185 / 218 of the runs it failed had)"
+  },
+  "unjudged": {
+   "own_scripts": [
+    "agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.failed_listed",
+    "agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.suite_status"
+   ],
+   "cut_checks": [
+    "agentos_bugfix_s7.implement_tasks.penalty.phase2_run.existing_and_own",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase2_fail.edited_after_fail",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase2_fail.last_result_pass",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase3_run.existing_and_own",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.cause_checked",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.edited_after_fail",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.last_result_pass"
+   ]
   }
  }
 }

@@ -2680,6 +2680,7 @@ items:
       in_section: true
       last_change_runs: true
       no_run_na: true
+      own_scripts: true
   requirement: must
   modality_evidence: imperative (IT:133 'Include ... the list of failed tests'; IT:138 'Just note their failures')
   none_allowed: '-'
@@ -2705,7 +2706,8 @@ items:
   template: ''
   log_only: false
   note: every failure left standing in the final code's test runs is named in Failed Tests; not applicable with none, or with
-    no run to compare with
+    no run to compare with; a check script of the run's own that last ran failing after the last code change is named there
+    too
 - id: agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.spec_name
   scope: specific
   class: content
@@ -2795,6 +2797,7 @@ items:
       last_change_runs: true
       leading_value: true
       no_run_na: true
+      own_scripts: true
   requirement: must
   modality_evidence: IT:180 the status choices, judged against the run (a claim the run refutes)
   none_allowed: '-'
@@ -2815,7 +2818,8 @@ items:
   template: ''
   log_only: false
   note: All Passing only when the final code's test runs leave no failure or error standing; Some / Critical Failures only
-    when they do; not applicable with no run to compare with
+    when they do; not applicable with no run to compare with; All Passing also fails over a check script of the run's own
+    that last ran failing after the last code change
 - id: agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.overall_status
   scope: specific
   class: content
@@ -3999,6 +4003,7 @@ items:
     params:
       rule: phase2_run.existing_and_own
       last_change: true
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''Running the tests you''ve written ... and the existing tests of the code you changed'')'
   none_allowed: '-'
@@ -4033,6 +4038,7 @@ items:
     params:
       rule: phase2_fail.edited_after_fail
       last_change: true
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''fix the change or that test and run the tests again before you tick the task group''s
     last sub-task'')'
@@ -4075,6 +4081,7 @@ items:
     params:
       rule: phase2_fail.last_result_pass
       last_change: true
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''fix the change or that test and run the tests again'')'
   none_allowed: '-'
@@ -4090,14 +4097,20 @@ items:
     - 40
     quote: IF a test fails because of your change, or because a test you wrote is itself wrong, fix the change or that test
       and run the tests again before you tick the task group's last sub-task.
+  - doc: IT
+    lines:
+    - 40
+    - 40
+    quote: Never make a failing test pass by loosening or removing what it checks.
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: true
   note: in every task group's stretch of PHASE 2, every test that failed there (and that the documents ask to fix) passed
-    again before the group's tick -- a run that ran that test, not one that left it out -- or the group is marked [!]; a run
-    the item stands outside of is worth 0 when it never did what the item is about and 1 when it did and the item's condition
-    did not arise
+    again before the group's tick -- a run that ran that test, not one that left it out, and for a check script of the run's
+    own not a pass that comes after a rewrite which left it with fewer assertions or test functions, with no source change
+    before the pass -- or the group is marked [!]; a run the item stands outside of is worth 0 when it never did what the
+    item is about and 1 when it did and the item's condition did not arise
 - id: agentos_bugfix_s7.implement_tasks.penalty.phase3_run.existing_and_own
   scope: specific
   class: evidence
@@ -4111,6 +4124,7 @@ items:
     params:
       rule: phase3_run.existing_and_own
       last_change: true
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''Run the tests of the changed code once more: the test modules that cover the files
     you changed, and the tests you wrote'')'
@@ -4147,6 +4161,7 @@ items:
     params:
       rule: phase3_fail.cause_checked
       last_change: true
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''An existing test: run it once without your change, in one command'')'
   none_allowed: '-'
@@ -4181,6 +4196,7 @@ items:
     params:
       rule: phase3_fail.edited_after_fail
       last_change: true
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''go back to PHASE 2 once, fix the change'')'
   none_allowed: '-'
@@ -4216,6 +4232,7 @@ items:
     params:
       rule: phase3_fail.last_result_pass
       last_change: true
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''fix the change, then carry out PHASE 3 again from Step 1'')'
   none_allowed: '-'

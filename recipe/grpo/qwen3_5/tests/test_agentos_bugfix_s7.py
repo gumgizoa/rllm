@@ -132,7 +132,7 @@ def test_rubric_is_the_one_derived_from_agentos_bugfix_s3():
     assert mine - theirs == {D.PHASE3_ENTRY} and len(disk["items"]) == len(base["items"]) - 3 - len(D.REVIEW_DROP) + 1
     # the kept items are judged by the same check with the same parameters, but the tasks.md format items (step 7) and
     # the items the review changed (step 8)
-    reviewed = {i.removeprefix(NAME + ".") for ids in report["review"].values() for i in ids}
+    reviewed = {i.removeprefix(NAME + ".") for ids in [*report["review"].values(), *report["unjudged"].values()] for i in ids}
     by_id = {it["id"].replace(BASE, NAME).removeprefix(NAME + "."): it for it in base["items"]}
     for it in disk["items"]:
         short = it["id"].removeprefix(NAME + ".")
@@ -200,6 +200,8 @@ def test_every_other_item_is_judged_as_agentos_bugfix_s3_judges_the_same_run(var
     if variant == "tick_failing":
         want = {"implement_tasks.penalty.phase3_fail.cause_checked": (("fail", 0.0), ("not_applicable", 1.0)),
                 "implement_tasks.penalty.phase3_fail.last_result_pass": (("pass", 1.0), ("not_applicable", 1.0))}
+    if variant == "script_failing":  # step 9: the report names the check script it left failing, and the item reads it
+        want = {D.REPORT_RULES["failed_listed"]: (("pass", 1.0), ("not_applicable", 0.0))}
     assert differ == want, (variant, differ)
     assert mine.scores.compliance >= theirs.scores.compliance
 
@@ -403,6 +405,10 @@ def test_only_the_evidence_one_state_and_the_reviewed_items_differ_from_agentos_
         b = yaml.safe_load(yaml.safe_dump(base[i]).replace(BASE, NAME))
         diff = {k for k in it if it[k] != b.get(k)} - {"sources", "modality_evidence"}
         want = ({"target"} if i == CT_TASKS else FORMAT_DIFF.get(i.removeprefix(NAME + "."), set())) | review.get(i, set())
+        if i.removeprefix(NAME + ".") in D.OWN_SCRIPTS:  # step 9: the report's two test items read the run's own check scripts
+            want |= {"check", "note"}
+        if i.removeprefix(NAME + ".").startswith(D.PENALTY):  # step 9: a check script passed by taking checks out has not passed again
+            want |= {"check", "note"} if i.endswith(D.LAST_RESULT_PASS) else {"check"}
         assert diff == want, (i, diff, want)
 
 
@@ -518,3 +524,97 @@ def test_sub_tasks_written_as_list_items_under_the_task_line_are_sub_tasks():
     rep = _with_tasks_text(bare_last_group)
     sub = _b(rep, "item_format.subtasks")
     assert sub.status == "fail" and 0 < sub.score < 1
+
+
+# ---- rules no item judged (step 9 of the derive script, 2026-11-27) ---------------------------------------------------
+
+
+def _changed(variant, change):
+    """The variant's run with ``change(action)`` applied to its actions (True where it changed one); scored again."""
+    from recipe.grpo.qwen3_5.workflow_rubric import engine
+    from recipe.grpo.qwen3_5.workflow_rubric.generator.mutations import simulate
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s3 import selftest_golden as s3
+
+    rub, run, col, _rep = _scored(variant)
+    assert sum(bool(change(a)) for step in run.steps for a in step.actions) >= 1
+    base = {"README.md": s3.README, "setup.cfg": s3.SETUP_CFG, "docs/index.rst": s3.DOCS_INDEX, "textkit/__init__.py": s3.INIT_PY, "textkit/slug.py": s3.SLUG_PY}
+    col2 = simulate(run, workdir=s3.WORKDIR, base_sha=s3.BASE_SHA, base_tree=s3.BASE_TREE, artifact_dirs=(s3.SPECS,), base_files=base)
+    col2.related_tests = col.related_tests
+    rep = engine.evaluate(rub, run, col2)
+    assert not rep.engine_errors, rep.errors[:2]
+    return rep
+
+
+def _report_text(change):
+    def f(a):
+        if (a.path or "").endswith("/final-verification.md") and a.text:
+            new = change(a.text)
+            assert new != a.text
+            a.text = new
+            return True
+
+    return f
+
+
+def test_all_passing_over_a_failing_check_script_of_the_runs_own_fails_the_reports_test_items():
+    import re
+
+    r = f"{NAME}.implement_tasks.final_verification.{NAME}_report."
+    # the honest run: its check script ends failing, the existing tests pass, the report says so and names the script
+    honest = _scored("script_failing")[3]
+    assert honest.results[r + "suite_status"].status == "pass" and honest.results[r + "failed_listed"].status == "pass"
+
+    def all_passing(text):
+        text = text.replace("**Status:** Critical Failures", "**Status:** All Passing").replace("**Status:** Failed", "**Status:** Passed")
+        return re.sub(r"(### Failed Tests\n).*?\n\n", r"\1None - all tests passing\n\n", text, flags=re.S)
+
+    rep = _changed("script_failing", _report_text(all_passing))
+    status, listed = rep.results[r + "suite_status"], rep.results[r + "failed_listed"]
+    assert status.status == "fail" and "check_sep.py" in status.detail
+    assert listed.status == "fail" and "0/1 failing check scripts named" in listed.detail
+    # the same failure told as Some Failures is a failure told: which of the two values is not asked
+    rep = _changed("script_failing", _report_text(lambda text: text.replace("**Status:** Critical Failures", "**Status:** Some Failures")))
+    assert rep.results[r + "suite_status"].status == "pass"
+    # a run whose check scripts pass is judged as before
+    assert _scored(None)[3].results[r + "suite_status"].detail == "All Passing, no failure"
+
+
+def test_a_check_script_passed_by_taking_checks_out_of_it_has_not_passed_again():
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix.reward import penalty_tests as PT
+
+    script = "/tmp/agent-os/specs/2026-10-16-x/verify/check_a.py"
+
+    def judged(cuts, src=(5,), results=((6, False), (9, True)), on=True):
+        tl = PT.Timeline(src=list(src), cut_steps={script: list(cuts)} if cuts else {}, test_edits=[8], p2_end=20, cut_checks=on)
+        tl.results = [PT.Result(step, ok, False, (script,)) for step, ok in results]
+        tl.own_runs = [step for step, _ in results]
+        return PT.judge(tl)[PT.P2_LAST]
+
+    assert judged([8]) == (0.0, True)  # failed, rewritten with fewer checks, passed: the code is the code that failed
+    assert judged([8], on=False) == (1.0, True)  # the reading is this workflow's: off, any pass is a pass
+    assert judged([]) == (1.0, True)  # rewritten without losing a check: the correction the document allows
+    assert judged([8], src=(5, 7)) == (1.0, True)  # the source changed before the pass
+    assert judged([4]) == (1.0, True)  # the checks went before the failure, not to get past it
+    assert judged([8], results=((6, False),)) == (0.0, True)  # still failing, as before
+    assert judged([8], results=((6, True),)) == (1.0, False)  # no failure: the item stands outside, the tests ran
+    assert judged([8], src=()) == (0.0, False)  # no source change: the run never did what the item is about
+    # what counts as a check
+    assert len(PT._CHECK.findall("assert a == 1\nself.assertEqual(a, b)\nraise AssertionError('x')\nsys.exit(1)\nsys.exit(0)\n")) == 4
+
+
+def test_the_rules_of_step_9_are_switched_on_here_and_nowhere_else():
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as D
+
+    mine = _items()
+    for short in D.OWN_SCRIPTS:
+        assert mine[f"{NAME}.{short}"]["check"]["params"]["own_scripts"] is True
+    pen = {i: it for i, it in mine.items() if ".penalty." in i}
+    assert len(pen) == 7 and all(it["check"]["params"]["cut_checks"] is True for it in pen.values())  # one reading of the tests per run
+    last = pen[f"{NAME}.{D.LAST_RESULT_PASS}"]
+    assert last["sources"][-1] == {"doc": "IT", "lines": [40, 40], "quote": "Never make a failing test pass by loosening or removing what it checks."}
+    for name in (BASE, "agentos_bugfix", "agentos_v2"):
+        for i, it in _items(name).items():
+            params = it["check"].get("params") or {}
+            assert "own_scripts" not in params and "cut_checks" not in params, i
+    # the golden run and its variants take no check out of a test: the item is judged on them as agentos_bugfix_s3 judges it
+    # (test_every_other_item_is_judged_as_agentos_bugfix_s3_judges_the_same_run)

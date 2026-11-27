@@ -1089,6 +1089,24 @@ agentos_bugfix_s7만 바뀜. 공용 코드에는 기본값이 꺼진 파라미�
 - **J, K:** 기록 전용 항목과 검사 없는 문장 17개의 메모를 실제 이유로. 검사 없는 문장은 `not_applicable` 과 따로 셈
   (`scoring.split_unimplemented`)
 
+## D·F·G에서 항목이 없던 규칙 (2026-11-27)
+
+agentos_bugfix_s7만 바뀜(derive 9단계 `unjudged`). 검토 문서는
+`/home/ubuntu/agentos_bugfix_s7-rubric-검토/DFG-빠진항목-검토.md`, `DFG-빠진항목-변형계획.md`.
+
+- **보고서와 자기 테스트 결과:** `report` 의 `suite_status`, `failed_listed` 가 run의 자기 check script도 봄(`own_scripts`).
+  마지막 코드 수정 뒤 마지막 실행이 실패인 스크립트가 있는데 `All Passing` 이면 `suite_status` 실패, 그 스크립트는 Failed Tests에
+  이름이 있어야 함. `Some Failures` / `Critical Failures` 는 둘 다 통과. 다시 안 돌린 스크립트는 `checks.pass_last` 몫이라 판정하지 않음.
+  근거 implement-tasks 133행, 198행. 600건에서 `suite_status` 통과 → 실패 11 / 13건
+- **검사를 덜어내 통과시킨 자기 테스트:** 감점 항목 `phase2_fail.last_result_pass` 가 그런 통과를 "다시 통과함"으로 치지 않음
+  (`cut_checks`, `penalty_tests.passed_by_cut`). PHASE 2에서 실패한 check script를 단언문이나 test 함수 수가 줄어든 채로 고쳐 쓰고,
+  사이에 소스 수정 없이 통과시킨 경우. 근거 implement-tasks 40행 "Never make a failing test pass by loosening or removing what it
+  checks". 검사를 잃지 않은 수정은 문서가 허용하는 정정이라 판정하지 않음. 600건에서 `last_result_pass` 통과 → 실패 11 / 18건
+- **따로 둔 항목은 없앰:** 처음에는 감점 항목 `phase2_fail.checks_kept` 를 더했음. 대부분 값이 1이라 `phase2_fail` 묶음이 묽어져
+  감점 신호의 해결·미해결 차이가 0.186 → 0.143 / 0.171 → 0.156으로 줄었음. 같은 판정을 `last_result_pass` 안으로 옮긴 뒤에는
+  0.179 / 0.163, 감점 신호 평균 0.703 → 0.696 / 0.586 → 0.574
+- **더하지 않은 것:** "다섯 번까지만 시도"는 `phase2_fail.edited_after_fail` 이 이미 판정함
+
 ## 확인
 
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.build --upstream <v2.1.1 worktree> --check`

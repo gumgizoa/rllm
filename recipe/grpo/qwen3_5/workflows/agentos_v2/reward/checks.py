@@ -2154,6 +2154,23 @@ def _left_unfixed(ctx: EvalContext, results: list, scripts_dir: str = SCRIPTS_DI
     return out
 
 
+def own_scripts_failing(ctx: EvalContext, scripts_dir: str) -> list[str]:
+    """The run's own check scripts (their file names) whose last readable run after the last code change failed -- the
+    script as it stands (R4), the change in place (R3). A script not run again after that change is not among them:
+    what it gives on the final code is not known, and that it was not run again is ``checks``' ``pass_last`` to count.
+    ``report``'s ``own_scripts`` (agentos_bugfix_s7): a report that says All Passing over one of these says what the
+    run saw otherwise (implement-tasks.md 198: a test you wrote for this change fails -- Critical Failures)."""
+    w = last_change_window(ctx)
+    if w is None or w[0] is UNKNOWN or w[1] is UNKNOWN:
+        return []
+    last = comparison_script_results(ctx, _expand_dir(ctx, scripts_dir), window=(w[0] + 1, w[1]))
+    return sorted(posixpath.basename(s_) for s_, o in last.items() if o == "fail")
+
+
+def _script_named(name: str, hay: str) -> bool:
+    return name in hay or posixpath.splitext(name)[0] in hay
+
+
 def _report_on_scripts(item: Item, rule: str, text: str, suite: str, scripts: dict[str, str]) -> Result:
     """``test_counts`` / ``suite_status`` / ``failed_listed`` against the run's own check scripts' last outcomes, for a
     verification that ran no repository test: the Status and whether Failing + Errors is 0 agree with "every script
@@ -2217,7 +2234,7 @@ def _summed_counts(ctx: EvalContext, got: dict, runs: list, scripts_dir: str) ->
     "agentos_v2.report",
     params={"rule": True, "artifact": False, "suite_section": False, "fix_round": False, "dir": False, "issues_listed": False, "phase3_fallback": False,
             "script_results": False, "open_tasks": False, "standing": False, "in_section": False, "scripts_dir": False, "leading_value": False,
-            "last_change_runs": False, "sum_runs": False, "no_run_na": False, "when_issues": False},
+            "last_change_runs": False, "sum_runs": False, "no_run_na": False, "when_issues": False, "own_scripts": False},
     availability=("sandbox_file", "trace"),
     common=False,
     choices={"rule": ("test_counts", "failed_listed", "suite_status", "tasks_status", "incomplete_listed", "spec_name", "overall_status")},
@@ -2305,10 +2322,18 @@ def report(item: Item, ctx: EvalContext) -> Result:
                     if left:
                         (kind, what), f = left[0]
                         return Result.no(item, f"All Passing, but {what} failed at step {f.step} and no later run ran it passing ({len(left)} left)")
+                if p.get("own_scripts"):  # the run's own tests are tests of the report too (implement-tasks.md 133, 198)
+                    own = own_scripts_failing(ctx, str(p.get("scripts_dir") or SCRIPTS_DIR))
+                    if own:
+                        return Result.no(item, f"All Passing, but check script(s) last ran failing after the last code change: {own[:3]}")
                 return Result.ok(item, "All Passing, no failure")
             if _says(st, "Some Failures", SUITE_STATUS, lead) or _says(st, "Critical Failures", SUITE_STATUS, lead):
                 if bad > 0:
                     return Result.ok(item, f"{st[:30]}: {bad} failures / errors")
+                if p.get("own_scripts"):  # a failing check script of the run's own is a failure the Status tells of, by either value
+                    own = own_scripts_failing(ctx, str(p.get("scripts_dir") or SCRIPTS_DIR))
+                    if own:
+                        return Result.ok(item, f"{st[:30]}: check script(s) last ran failing after the last code change: {own[:3]}")
                 if p.get("dir") and _says(st, "Critical Failures", SUITE_STATUS, lead):  # the Status of a failing test the agent wrote
                     last: dict[str, str] = {}
                     d = _expand_dir(ctx, str(p["dir"]))
@@ -2326,7 +2351,11 @@ def report(item: Item, ctx: EvalContext) -> Result:
         hay = ((M.section(text, "Failed Tests", match="prefix") or M.section(text, suite, match="prefix") or "") if p.get("in_section") else text)
         if p.get("standing"):  # A-7 row 7: every failure left standing at the end of the verification, over all its runs
             left = _left_unfixed(ctx, [runner_result(r, ctx.collected.workdir, ctx) for r in runs], str(p.get("scripts_dir") or SCRIPTS_DIR))
+            own = own_scripts_failing(ctx, str(p.get("scripts_dir") or SCRIPTS_DIR)) if p.get("own_scripts") else []
             if not left:
+                if own:  # the runner runs left nothing, a check script of the run's own ended failing: it is to be listed
+                    named = [x for x in own if _script_named(x, hay)]
+                    return Result.ratio(item, len(named), len(own), f"{len(named)}/{len(own)} failing check scripts named" + (" in Failed Tests" if p.get("in_section") else ""))
                 return Result.not_applicable(item, "no failure left standing in the PHASE 3 runs")
             want = [what for (kind, what), _ in left if kind == "test"]
             if not want:  # the outputs name no failed test: Failed Tests has to list something
@@ -2334,7 +2363,9 @@ def report(item: Item, ctx: EvalContext) -> Result:
                 listed = [ln for ln in M.content_lines(sec) if ln.strip() and not M.is_none(ln.strip("-* "))]
                 return Result.ok(item, "failures named in the report") if listed else Result.no(item, f"{left[0][0][1]} failed at step {left[0][1].step}, Failed Tests lists nothing")
             good = [i for i in want if any(form in hay for form in refs.id_forms(i))]
-            return Result.ratio(item, len(good), len(want), f"{len(good)}/{len(want)} failing tests left standing named" + (" in Failed Tests" if p.get("in_section") else ""))
+            named = [x for x in own if _script_named(x, hay)]
+            detail = f"{len(good)}/{len(want)} failing tests left standing named" + (f", {len(named)}/{len(own)} failing check scripts" if own else "")
+            return Result.ratio(item, len(good) + len(named), len(want) + len(own), detail + (" in Failed Tests" if p.get("in_section") else ""))
         fails = [r for r in runs if r.failed + r.errors > 0]
         if not fails:
             return Result.not_applicable(item, "no failing test in the PHASE 3 runs")
