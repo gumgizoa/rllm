@@ -93,8 +93,14 @@ def make_budget_scaled_grouping_hook(
     penalty_signals: str | tuple[str, ...] | None = None,
     penalty_weight: float = 0.0,
     penalty_gate: str = "all",
+    verifier_only=None,
 ):
     """Return a ``traj_grouping_hook`` that applies SWE-Master's reward shaping.
+
+    ``verifier_only(episode) -> bool``, when given, marks the episodes of a ``none`` route in a workflow
+    mix: they skip the compliance and penalty terms and keep the verifier reward (budget scale still
+    applies). Without it a ``none`` rollout counts as P = 1 under ``penalty_weight``, i.e.
+    ``(1 - w) * verifier + w`` -- a binary reward squeezed to ``1 - w`` of its range.
 
     The hook runs before trajectory groups are built, so the scaled reward is
     what RLOO sees. ``is_correct`` is deliberately left alone: rejection
@@ -187,8 +193,13 @@ def make_budget_scaled_grouping_hook(
         for episode in episodes:
             exhausted = episode.termination_reason in BUDGET_EXHAUSTED
             missing = False
+            plain = verifier_only is not None and verifier_only(episode)
             for trajectory in episode.trajectories:
                 if trajectory.reward is None:
+                    continue
+                if plain:
+                    if exhausted and scale != 1.0:
+                        trajectory.reward = trajectory.reward * scale
                     continue
                 carried = trajectory.signals or {}
                 verifier = float(trajectory.reward)
@@ -345,6 +356,32 @@ def _workflow_reward(recipe: DictConfig, agent_flow) -> tuple[tuple[str, ...] | 
         penalty_weight,
         penalty_gate,
     )
+
+
+def _none_route_check(agent_flow):
+    """``episode -> True`` for an episode of the ``none`` route in a workflow mix, else ``None`` (no such route).
+
+    The route is the one the harness ran the task under (``workflow_for``: the task's pinned
+    ``metadata[WORKFLOW_KEY]``, else the hash pick), read back from ``episode.task`` -- the task's
+    metadata, which carries the row ``id``. An episode it cannot place counts as not ``none``.
+    """
+    from types import SimpleNamespace
+
+    from recipe.grpo.qwen3_5.workflows import NONE, WORKFLOW_KEY
+
+    routes = agent_flow.routes() if hasattr(agent_flow, "routes") else {}
+    if NONE not in routes or len(routes) < 2:
+        return None
+
+    def check(episode) -> bool:
+        task = episode.task
+        meta = task if isinstance(task, dict) else (getattr(task, "metadata", None) or {})
+        task_id = (task.get("id") or task.get("task_id")) if isinstance(task, dict) else getattr(task, "id", None)
+        if task_id is None and meta.get(WORKFLOW_KEY) is None:
+            return False
+        return agent_flow.workflow_for(SimpleNamespace(id=str(task_id), metadata=meta)) == NONE
+
+    return check
 
 
 def _build_hooks(
@@ -527,7 +564,11 @@ def main(config: DictConfig) -> None:
         agent_network=bool(recipe.agent_network),
         verify_network=bool(recipe.verify_network),
         # Passed through **kwargs to UnifiedTrainer (verl_launcher.py forwards them).
-        traj_grouping_hook=make_budget_scaled_grouping_hook(float(recipe.budget_reward_scale), compliance_mode, compliance_lam, reward_signal, compliance_floor, compliance_weight, penalty_signal, penalty_weight, penalty_gate),
+        # A `none` route in a rewarded mix trains on the verifier reward alone (no P = 1 for it).
+        traj_grouping_hook=make_budget_scaled_grouping_hook(
+            float(recipe.budget_reward_scale), compliance_mode, compliance_lam, reward_signal, compliance_floor, compliance_weight, penalty_signal, penalty_weight, penalty_gate,
+            verifier_only=_none_route_check(agent_flow) if compliance_mode is not None else None,
+        ),
     )
     trainer.train()
 
