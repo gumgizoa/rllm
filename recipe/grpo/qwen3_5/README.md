@@ -587,7 +587,7 @@ $RLLM_HOME/datasets/swegym293/<instance_id>/
 ├── task.toml            # [environment] docker_image, workdir=/testbed, cpus, memory_mb; [agent]/[verifier] timeout_sec
 ├── instruction.md
 ├── tests/
-│   ├── test.sh          # verifier entry: eval.sh -> grade.py -> /logs/verifier/reward.json (+ eval_output.log, report.json)
+│   ├── test.sh          # verifier entry: rm of the files the test patch creates -> eval.sh -> grade.py -> /logs/verifier/reward.json (+ eval_output.log, report.json)
 │   ├── eval.sh          # swegym eval_script for this instance (restores the gold test files, applies the test patch, runs the tests)
 │   ├── grade.py         # swegym grading, stdlib only, run with the image's /opt/miniconda3/bin/python
 │   └── instance.json    # FAIL_TO_PASS / PASS_TO_PASS / log parser
@@ -616,7 +616,13 @@ harness). The same rules are reproduced without putting `swegym` and its depende
 One difference from SkyRL: SkyRL extracted the agent's `git diff` and applied it in a fresh
 container; here `eval.sh` runs in the container the agent worked in (the native path). Because
 `eval.sh` itself resets the test files to `base_commit` before applying the test patch, an agent
-that edited tests is graded the same way, and "patch failed to apply" cannot occur. Checked on
+that edited tests is graded the same way, and "patch failed to apply" cannot occur. That reset
+reaches only files `base_commit` has: a file the test patch creates is not among them, and
+`git apply` takes nothing from the test patch when the agent left a file at that path. So
+`tests/test.sh` removes those paths before it runs `eval.sh` (`render_test_sh` in
+`prepare_swegym.py`; 3 of the 23 validation instances have such a file), and `eval.sh` stays as
+swegym wrote it. Task directories built before this have no such step: run `prepare_swegym.py`
+again to get it. Checked on
 two real images (`getmoto__moto-7365`, `pylint-dev__astroid-1978`): gold patch → 1.0, untouched
 repo → 0.0. The rest of the pool has not been oracle-screened yet — run
 `rllm eval swegym293 --agent oracle --split train ...` as in

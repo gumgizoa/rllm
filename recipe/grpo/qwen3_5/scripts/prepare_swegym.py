@@ -17,7 +17,7 @@ root every Task at its directory::
         ├── task.toml            # [environment] docker_image + workdir=/testbed, timeouts, resources
         ├── instruction.md       # SkyRL-v0's SWE-Gym prompt (= OpenHands' SWE-bench prompt), paths rewritten to /testbed (--instruction aidlc: without its six-step procedure)
         ├── tests/
-        │   ├── test.sh          # verifier entry: runs eval.sh, then grade.py -> /logs/verifier/reward.json
+        │   ├── test.sh          # verifier entry: removes what sits where the test patch creates a file, runs eval.sh, then grade.py -> /logs/verifier/reward.json
         │   ├── eval.sh          # swegym eval_script (byte-identical; see scripts/swegym_eval.py)
         │   ├── grade.py         # swegym grading rules, stdlib only
         │   ├── instance.json    # F2P / P2P / parser for grade.py
@@ -58,6 +58,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -189,6 +191,15 @@ INSTRUCTION_TEMPLATES = {"skyrl": INSTRUCTION_TEMPLATE, "aidlc": INSTRUCTION_TEM
 # script: it restores the gold test files, applies the test patch, runs the
 # repo's test command and restores the test files again. Its output is what
 # grade.py parses. ``timeout`` is the evaluator's job ([verifier] timeout_sec).
+#
+# eval.sh's ``git checkout`` restores only files base_commit has. A file the test
+# patch creates is not one of them, and ``git apply`` takes nothing from the test
+# patch when such a file is already there: an agent that wrote its own tests to
+# that path would get 0 for a correct fix. ``render_test_sh`` puts an ``rm`` of
+# those paths at REMOVE_CREATED (Harbor's swebench-verified test.sh has ``git clean``
+# there; ``rm`` also takes a file the agent staged or committed). eval.sh stays
+# swegym's, byte for byte.
+REMOVE_CREATED = "@@REMOVE_CREATED@@\n"
 TEST_SH = r"""#!/bin/bash
 # SWE-Gym verifier (rLLM native path). See prepare_swegym.py for the contract.
 set -uo pipefail
@@ -199,6 +210,7 @@ if ! cd /testbed 2>/dev/null; then
     exit 0
 fi
 git config --global --add safe.directory /testbed >/dev/null 2>&1 || true
+@@REMOVE_CREATED@@
 chmod +x /tests/eval.sh
 # eval.sh has no `set -e` (swegym: keep going so the test files are restored).
 bash /tests/eval.sh > /logs/verifier/eval_output.log 2>&1
@@ -217,6 +229,35 @@ cd /testbed
 git config --global --add safe.directory /testbed 2>/dev/null || true
 git apply -v /solution/gold.patch
 """
+
+
+def created_by_test_patch(test_patch: str) -> list[str]:
+    """Repository paths the test patch creates (``new file mode``), in patch order."""
+    created: list[str] = []
+    current: str | None = None
+    for line in test_patch.split("\n"):
+        if line.startswith("diff --git "):
+            m = re.match(r"diff --git a/.* b/(.*)$", line)
+            current = m.group(1) if m else None
+        elif line.startswith("@@"):
+            current = None  # past the file's header lines
+        elif current is not None and line.startswith("new file mode"):
+            created.append(current)
+            current = None
+    return created
+
+
+def render_test_sh(inst: dict) -> str:
+    """``tests/test.sh`` for *inst*: ``TEST_SH`` with the files its test patch creates removed before eval.sh."""
+    paths = created_by_test_patch(inst["test_patch"])
+    bad = [p for p in paths if not p or p.startswith("/") or ".." in p.split("/")]
+    if bad:
+        raise ValueError(f"{inst.get('instance_id')}: test patch creates a path outside the repository: {bad}")
+    step = ""
+    if paths:
+        step = "# The test patch creates these; what the agent left there would make its `git apply` fail.\n" + "rm -rf -- " + " ".join(shlex.quote(p) for p in paths) + "\n"
+    assert TEST_SH.count(REMOVE_CREATED) == 1
+    return TEST_SH.replace(REMOVE_CREATED, step)
 
 
 def image_for(instance_id: str, prefix: str) -> str:
@@ -296,7 +337,7 @@ def materialize(task_dir: Path, inst: dict, image: str, name: str, specs: dict, 
     (task_dir / "instruction.md").write_text(render_instruction(inst, instruction), encoding="utf-8")
     tests = task_dir / "tests"
     tests.mkdir()
-    (tests / "test.sh").write_text(TEST_SH, encoding="utf-8")
+    (tests / "test.sh").write_text(render_test_sh(inst), encoding="utf-8")
     (tests / "test.sh").chmod(0o755)
     (tests / "eval.sh").write_text(swegym_eval.make_eval_script(inst, specs), encoding="utf-8")
     (tests / "eval.sh").chmod(0o755)
