@@ -466,7 +466,9 @@ def repo_read(item: Item, ctx: EvalContext) -> Result:
 
 @register("agentos_v2.spec_folder", params={"root": False}, availability=("sandbox_file",), common=False)
 def spec_folder(item: Item, ctx: EvalContext) -> Result:
-    """Exactly one directory directly under the artifact root (``root``, default ``{artifact}``) at the end of the run."""
+    """Exactly one directory directly under the artifact root (``root``, default ``{artifact}``) at the end of the run.
+    A saved episode whose record lists no directories (``Collected.unknown``) shows only the folders that hold a file:
+    two of those is still a failure, fewer is ``unavailable`` (an empty folder beside or instead of them is not seen)."""
     root = _expand_dir(ctx, str((item.check.params or {}).get("root") or "{artifact}"))
     if not root:
         return Result.no(item, "no artifact root")
@@ -474,6 +476,8 @@ def spec_folder(item: Item, ctx: EvalContext) -> Result:
     pre = root.rstrip("/") + "/"
     found = sorted({pre + d[len(pre) :].split("/", 1)[0] for d in pool if d.startswith(pre) and d[len(pre) :]})
     names = [posixpath.basename(d) for d in found]
+    if len(found) < 2 and "dirs" in (getattr(ctx.collected, "unknown", None) or ()):
+        return Result.unavailable(item, f"the record lists no directories: {len(found)} spec folder(s) hold a file, an empty one would not show")
     if len(found) == 1:
         return Result.ok(item, names[0])
     return Result.no(item, f"{len(found)} spec folders: {names[:5]}")

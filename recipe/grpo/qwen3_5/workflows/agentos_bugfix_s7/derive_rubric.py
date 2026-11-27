@@ -22,12 +22,23 @@ functions (``Doc``, ``sources``, ``conflicts``, ``appendix``, ``finish``).
    this workflow changed is retried with :data:`REWORD`; a quote that is gone is dropped (listed in the lock);
 4. the conflicts and the appendix: an entry whose text agentos_bugfix_s3's documents hold and this workflow's do not is
    dropped, the rest is kept as it is;
-5. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
+5. :data:`STAGE_END`: create-tasks' "tasks.md exists" reads the file as it stood when create-tasks ended, where
+   agentos_bugfix_s3's reads the file the run left. Both stages gate on tasks.md, and both read the same end-of-run
+   file, so the two items were one check under two names (the same verdict on each of 600 saved runs, 2026-11-27).
+   The create-tasks item now asks create-tasks' own question -- was the task list written before the stage ended --
+   and implement-tasks' item keeps the end-of-run file it works from;
+6. :func:`evidence`: the line numbers inside ``modality_evidence`` are rewritten to this workflow's documents. That
+   text was written against agentos_v2's documents (a few lines against agentos_bugfix's) and no derive step touched
+   it, so ``IT:247`` named line 247 of a 311-line file while this workflow's has 199. ``sources`` was always right;
+   this is the second place an item names a line. Nothing is scored from it;
+7. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
 """
 
 from __future__ import annotations
 
 import argparse
+import difflib
+import re
 import sys
 from pathlib import Path
 
@@ -53,6 +64,143 @@ REWORD = (
 )
 
 
+# Items (ids without the workflow prefix) that read their file as it stood at the end of their stage.
+STAGE_END = {"create_tasks.tasks.artifact_exists"}
+# The workflows whose documents ``modality_evidence`` may count its lines in, the one it was written against first.
+EVIDENCE_ORIGINS = ("agentos_v2", "agentos_bugfix", "agentos_bugfix_s3")
+# what a line reference gets when its line is not found in this workflow's documents
+EVIDENCE_ELSEWHERE = " (line of an earlier document)"
+
+
+class Evidence:
+    """Rewrites ``<doc>:<line>[-<line>]`` inside an item's ``modality_evidence`` to this workflow's documents.
+
+    A reference followed by a quote (``IT:247 'Create your final verification report'``) stands where the quote does
+    (the parts of a quote with ``...`` within :data:`QUOTE_LINES` lines). Without one, or with words these documents
+    no longer hold, the line it named in a document it may have been written against (:data:`EVIDENCE_ORIGINS`) is
+    looked for here: as the same text, then as the line that reads most like it when one clearly does. Of those, the
+    first inside a line range the item's own ``sources`` give for that document is taken: the item cites that text.
+    Otherwise the line of the origin that a quote shows the number was counted in (``CT:42
+    'The following is an example format'`` tells which document ``CT:42 the example format`` meant); else the item's
+    only source in that document. A reference none of these places -- or one to a document this workflow does not
+    have -- keeps its number and is marked :data:`EVIDENCE_ELSEWHERE`, so no bare number is left that is not a line
+    of these documents.
+    """
+
+    QUOTE_LINES = 3
+
+    def __init__(self, docs: dict[str, S3.Doc], items: list[dict], reword=()):
+        self.docs, self.reword = docs, tuple(reword)
+        self.lines = {k: [S3.ws(x) for x in d.raw.split("\n")] for k, d in docs.items()}
+        self.origins: list[dict[str, list[str]]] = []
+        ids, paths = set(docs), {}
+        for wf in EVIDENCE_ORIGINS:
+            pkg = HERE.parent / wf
+            srcs = yaml.safe_load((pkg / "reward" / "rubric.yaml").read_text(encoding="utf-8"))["sources"]
+            self.origins.append({x["id"]: [S3.ws(ln) for ln in (pkg / x["path"]).read_text(encoding="utf-8").split("\n")] for x in srcs})
+            ids |= {x["id"] for x in srcs}
+            paths.update({x["path"]: x["id"] for x in srcs if x["path"].endswith(".md")})
+        self.paths = paths
+        doc = "|".join([*(re.escape(q) for q in sorted(paths, key=len, reverse=True)), r"\b(?:" + "|".join(sorted(ids, key=len, reverse=True)) + ")"])
+        # the quote ends at the apostrophe before the end, a closing bracket, a separator or a bracketed remark
+        self.ref = re.compile(rf"(?P<doc>{doc}):(?P<a>\d+)(?:-(?P<b>\d+))?(?P<q>\s+'(?P<quote>.+?)'(?=$|[);,]|\s\())?")
+        # (document, line) -> the origin a quoted reference shows that number was counted in
+        self.counted_in: dict[tuple[str, int], int] = {}
+        for it in items:
+            for m in self.ref.finditer(it.get("modality_evidence") or ""):
+                did, a, b = self.paths.get(m["doc"], m["doc"]), int(m["a"]), int(m["b"] or m["a"])
+                head = S3.ws(re.split(r"\.\.\.|…", m["quote"] or "")[0])
+                if not head:
+                    continue
+                for k, o in enumerate(self.origins):
+                    if did in o and head in " ".join(o[did][a - 1 : b + 1]):
+                        self.counted_in.setdefault((did, a), k)
+                        break
+
+    def _quote(self, did: str, quote: str):
+        doc = self.docs[did]
+        for q in [quote, *(quote.replace(old, new) for old, new in self.reword if old in quote)]:
+            parts = [p for p in re.split(r"\s*(?:\.\.\.|…)\s*", S3.ws(q)) if p]
+            start = 0
+            while parts and (i := doc.text.find(parts[0], start)) >= 0:  # every place the quote may begin
+                pos, ok = i + len(parts[0]), True
+                for p in parts[1:]:
+                    k = doc.text.find(p, pos)
+                    if k < 0:
+                        ok = False
+                        break
+                    pos = k + len(p)
+                if ok and doc.line_at[pos - 1] - doc.line_at[i] < self.QUOTE_LINES:
+                    return doc.line_at[i], doc.line_at[pos - 1]
+                start = i + 1
+        return None
+
+    def _same(self, did: str, k: int, n: int, ranges) -> int | None:
+        """Line ``n`` of origin ``k``, found here as the same text: its one place, or its one place inside ``ranges``."""
+        o = self.origins[k].get(did)
+        if not o or not 0 < n <= len(o) or not o[n - 1]:
+            return None
+        hits = [j + 1 for j, x in enumerate(self.lines[did]) if x == o[n - 1]]
+        if len(hits) > 1:
+            hits = [h for h in hits if any(lo <= h <= hi for lo, hi in ranges)]
+        return hits[0] if len(hits) == 1 else None
+
+    def _like(self, did: str, k: int, n: int) -> int | None:
+        """Line ``n`` of origin ``k``, found here as the line that reads most like it, by a clear margin."""
+        o = self.origins[k].get(did)
+        if not o or not 0 < n <= len(o) or not o[n - 1]:
+            return None
+        scored = sorted(((difflib.SequenceMatcher(None, o[n - 1], x).ratio(), j + 1) for j, x in enumerate(self.lines[did]) if x), reverse=True)[:2]
+        if scored and scored[0][0] >= 0.6 and (len(scored) == 1 or scored[0][0] - scored[1][0] >= 0.1):
+            return scored[0][1]
+        return None
+
+    def _span(self, fn, did: str, k: int, a: int, b: int, *args):
+        na = fn(did, k, a, *args)
+        nb = fn(did, k, b, *args) if b != a else na
+        if na is None:
+            return None
+        return (na, nb) if nb is not None and nb >= na else (na, na)
+
+    def place(self, did: str, a: int, b: int, quote: str | None, ranges: list[tuple[int, int]]):
+        """(first line, last line, how) of the reference here, or None."""
+        if did not in self.docs:
+            return None
+        inside = lambda sp: any(lo <= sp[0] <= hi for lo, hi in ranges)  # noqa: E731
+        quoted = self._quote(did, quote) if quote else None
+        same = {k: sp for k in range(len(self.origins)) if (sp := self._span(self._same, did, k, a, b, ranges))}
+        like = {k: sp for k in range(len(self.origins)) if (sp := self._span(self._like, did, k, a, b))}
+        if quoted:
+            return (*quoted, "quote")  # where the words are
+        for how, sp in [*(("line", sp) for sp in same.values()), *(("like", sp) for sp in like.values())]:
+            if inside(sp):
+                return (*sp, how + ", in the item's sources")
+        k = self.counted_in.get((did, a))
+        if k is not None and (sp := same.get(k) or like.get(k)):
+            return (*sp, "line of the origin a quote names")
+        if len(ranges) == 1:
+            return (*ranges[0], "the item's only source there")
+        return None  # one origin's line alone is not taken: which document the number was counted in is not known
+
+    def rewrite(self, it: dict, report: dict) -> None:
+        stats = report.setdefault("evidence_lines", {"rewritten": 0, "unchanged": 0, "by": {}, "elsewhere": []})
+
+        def sub(m: re.Match) -> str:
+            did, a, b = self.paths.get(m["doc"], m["doc"]), int(m["a"]), int(m["b"] or m["a"])
+            got = self.place(did, a, b, m["quote"], [tuple(x["lines"]) for x in it["sources"] if x["doc"] == did])
+            if got is None:
+                stats["elsewhere"].append(f"{it['id']}: {m['doc']}:{m['a']}" + (f"-{m['b']}" if m["b"] else ""))
+                return f"{m['doc']}:{m['a']}" + (f"-{m['b']}" if m["b"] else "") + EVIDENCE_ELSEWHERE + (m["q"] or "")
+            na, nb, how = got
+            if not m["b"]:
+                nb = na  # a reference to one line stays one line
+            stats["unchanged" if (na, nb) == (a, b) else "rewritten"] += 1
+            stats["by"][how] = stats["by"].get(how, 0) + 1
+            return f"{m['doc']}:{na}" + (f"-{nb}" if m["b"] else "") + (m["q"] or "")
+
+        it["modality_evidence"] = self.ref.sub(sub, it.get("modality_evidence") or "")
+
+
 def _base_text() -> str:
     """Every document of agentos_bugfix_s3 as one string, whitespace collapsed (what was said there and is not said here)."""
     paths = [*sorted((BASE / "docs").rglob("*.md")), BASE / "instruction.md", BASE / "system-prompt.j2"]
@@ -72,13 +220,23 @@ def derive() -> tuple[dict, dict]:
     missing = sorted(set(DROP) - known)
     if missing:
         raise SystemExit(f"DROP names items agentos_bugfix_s3's rubric does not have: {missing}")
+    missing = sorted(STAGE_END - known)
+    if missing:
+        raise SystemExit(f"STAGE_END names items agentos_bugfix_s3's rubric does not have: {missing}")
+    ev = Evidence(docs, rub["items"], REWORD)
     items = []
     for it in rub["items"]:
         short = it["id"].removeprefix(NEW + ".")
         if short in DROP:
             report["dropped_items"].append(it["id"])
             continue
+        if short in STAGE_END:
+            if it["target"]["state"] != "final":
+                raise SystemExit(f"{it['id']}: STAGE_END expects an item that reads the final file, not {it['target']['state']!r}")
+            it["target"]["state"] = "stage_end"
+            report.setdefault("stage_end_items", []).append(it["id"])
         S3.sources(it, docs, report, REWORD)
+        ev.rewrite(it, report)
         if not it["sources"] and it["check"]["kind"] == "unimplemented":
             report["dropped_items"].append(it["id"])  # a statement without a check whose text is gone
             report["items_without_source"].remove(it["id"])

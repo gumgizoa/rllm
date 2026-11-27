@@ -55,7 +55,11 @@ class Collected:
     base_sha      HEAD at reset time (resolve), or None
     errors        collection problems; in online mode they make dependent checks *fail*, never skip
     mode          ``online`` (training / rllm eval, live sandbox) or ``offline`` (harbor replay):
-                  only offline may mark checks ``unavailable``
+                  only offline may mark checks ``unavailable``, but for what ``unknown`` names
+    unknown       what a saved episode's record does not hold, of the things the live sandbox gave: ``dirs`` (the
+                  directories that hold no file) and ``today``. A verdict that hangs on one of them is ``unavailable``
+                  instead of a fail or a pass the sandbox might not have given (``evaluation.restore_saved``). Empty
+                  online and in a harbor replay.
     inputs        what the task and the recorded episode give besides the sandbox, for a workflow's own
                   checks (the evaluation policy's ``inputs`` hook fills it; the common kinds never read it)
     snapshot      offline roots whose ``files`` are the real end-of-run tree (harbor ``artifacts:``),
@@ -79,6 +83,7 @@ class Collected:
     inputs: dict[str, Any] = field(default_factory=dict)
     related_tests: dict[str, list[str]] | None = None
     today: str | None = None  # the sandbox's date when the rollout began (``collect.TaskInfo.today``); None offline
+    unknown: frozenset[str] = frozenset()
 
 
 # --------------------------------------------------------------------------------------------

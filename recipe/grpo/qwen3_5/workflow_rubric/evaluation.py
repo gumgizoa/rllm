@@ -130,6 +130,32 @@ def _task_workdir(task) -> str | None:
     return None
 
 
+def restore_saved(collected: Collected, episode) -> None:
+    """Give ``collected`` what a saved episode recorded of the sandbox besides its files (``run_artifacts.py``): the
+    directories under the output dirs (``workflow_output_dirs``) and the date the agent started on (``sandbox_date``).
+
+    A record made before those were kept has neither. The files then say nothing of a directory left empty, and
+    nothing says which day it was; ``Collected.unknown`` names what is missing, and a check whose verdict hangs on it
+    answers ``unavailable``: an empty ``verifications/`` is not "absent", a folder dated two years back is not "today's".
+    """
+    art = getattr(episode, "artifacts", None)
+    art = art if isinstance(art, dict) else {}
+    unknown = set(collected.unknown)
+    dirs = art.get("workflow_output_dirs")
+    if isinstance(dirs, list) and not art.get("workflow_output_dirs_truncated"):
+        collected.dirs = set(collected.dirs) | {str(d) for d in dirs}
+        unknown.discard("dirs")
+    elif not collected.dirs:
+        unknown.add("dirs")
+    day = art.get("sandbox_date")
+    if isinstance(day, str) and day:
+        collected.today = day
+        unknown.discard("today")
+    elif collected.today is None:
+        unknown.add("today")
+    collected.unknown = frozenset(unknown)
+
+
 def _episode_diff(episode) -> dict[str, str] | None:
     """The repository diff a saved episode recorded as its patch (``episode.artifacts["patch"]``), as path -> status
     (``A`` added, ``D`` deleted, ``M`` changed), so an offline replay knows the final change as the live run did;
@@ -265,7 +291,8 @@ class RubricEvaluation(ComplianceEvaluation):
 
     A saved episode is scored offline (``scripts/rescore_compliance.py``) through ``from_outputs`` and
     ``score``: the collected ``workflow_outputs`` stand for the sandbox's files (online semantics: a
-    file missing there is missing), and each extra scorer with a ``from_outputs`` gets its own data.
+    file missing there is missing), its directories and its date come from the same record
+    (:func:`restore_saved`), and each extra scorer with a ``from_outputs`` gets its own data.
     """
 
     def __init__(self, rubric_path: str | Path, prefix: str, plugins: Iterable[Any] = (), extra: Iterable[Extra] = (), inputs: Inputs | None = None, post: Post | None = None):
@@ -299,6 +326,7 @@ class RubricEvaluation(ComplianceEvaluation):
     def _offline_score(self, task, episode, data) -> dict[str, float]:
         """A saved episode's signals: the rubric's, then each extra scorer's (never overriding)."""
         collected, extra = data
+        restore_saved(collected, episode)
         if self.inputs is not None:
             collected.inputs = self.inputs(task, episode)
         if collected.workdir is None:

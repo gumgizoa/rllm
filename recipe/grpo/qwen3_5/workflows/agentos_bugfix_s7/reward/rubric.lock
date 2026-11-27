@@ -4,7 +4,7 @@
   "path": "../agentos_bugfix_s3/reward/rubric.yaml",
   "sha256": "94c9a66189f529bbf96487076bc34c24a5c97db5709a8bb66f84843f092514fc"
  },
- "rubric_sha256": "e64f499274253a48fc115c6a8504d9dd45e408a8032ba60f75dc10a5fed9cff8",
+ "rubric_sha256": "cc013d021b0b4353a29469ec701b47ee648dbb13b615e2d6afcb8d2a9bc4a5aa",
  "sources": {
   "docs/commands/create-tasks/create-tasks.md": "1ba16d2daefe78e6dc8d84a9fe04edff566a70ae6c66b8874b1890c5d6f35492",
   "docs/commands/implement-tasks/implement-tasks.md": "eecacfb640ac4cbe01c4b0af5d3ffc17cf39da33cef20630852c22321785a4a2",
@@ -23,6 +23,24 @@
   "items_without_source": [],
   "reworded_quotes": 1,
   "dropped_conflicts": [],
-  "dropped_appendix": 0
+  "dropped_appendix": 0,
+  "evidence_lines": {
+   "rewritten": 103,
+   "unchanged": 13,
+   "by": {
+    "line of the origin a quote names": 2,
+    "quote": 47,
+    "line, in the item's sources": 48,
+    "like, in the item's sources": 18,
+    "the item's only source there": 1
+   },
+   "elsewhere": [
+    "agentos_bugfix_s7.create_tasks.run.doc_read.ct: WS:105",
+    "agentos_bugfix_s7.global.run.agentos_bugfix_s7_paths_written.scratch_outside_checks: CW:87"
+   ]
+  },
+  "stage_end_items": [
+   "agentos_bugfix_s7.create_tasks.tasks.artifact_exists"
+  ]
  }
 }

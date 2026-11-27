@@ -258,3 +258,89 @@ def test_no_item_is_about_the_files_tasks_md_names():
     for name in ("agentos_bugfix", BASE):
         assert "plan_files.named" in (RECIPE / "workflows" / name / "reward" / "rubric.yaml").read_text(encoding="utf-8"), name
     assert "plan_files" not in (PKG / "reward" / "rubric.yaml").read_text(encoding="utf-8")
+
+
+# ---- the A-group review of 2026-11-27: when create-tasks' tasks.md is read, and the lines the evidence names ----------
+CT_TASKS, IT_TASKS = f"{NAME}.create_tasks.tasks.artifact_exists", f"{NAME}.implement_tasks.tasks.artifact_exists"
+_BARE_REF = r"\b(CT|IT|CW|INS|SP):(\d+)(?!\d)(?:-(\d+)(?!\d))?(?! \(line of an earlier document\))"
+
+
+def _items(name=NAME):
+    return {it["id"].replace(name, NAME): it for it in yaml.safe_load((RECIPE / "workflows" / name / "reward" / "rubric.yaml").read_text())["items"]}
+
+
+def test_create_tasks_reads_tasks_md_at_the_end_of_its_stage_and_implement_tasks_at_the_end_of_the_run():
+    mine, base = _items(), _items(BASE)
+    assert mine[CT_TASKS]["target"]["state"] == "stage_end" and base[CT_TASKS]["target"]["state"] == "final"
+    assert mine[IT_TASKS]["target"]["state"] == "final"
+    assert mine[CT_TASKS]["gate"] == mine[IT_TASKS]["gate"] == {"zero_stage": True}
+    # the other items about tasks.md as create-tasks wrote it already read it there
+    states = {it["target"]["state"] for i, it in mine.items() if ".create_tasks.tasks." in i and it["check"]["kind"] != "unimplemented"}
+    assert states == {"stage_end"}
+
+
+def test_a_task_list_removed_after_create_tasks_fails_implement_tasks_only():
+    import dataclasses
+
+    from recipe.grpo.qwen3_5.workflow_rubric import engine
+
+    rub, run, col, live = _scored(None)
+    assert [live.results[i].status for i in (CT_TASKS, IT_TASKS)] == ["pass", "pass"]
+    gone = dataclasses.replace(col, files={p: t for p, t in col.files.items() if not p.endswith("/tasks.md")})
+    rep = engine.evaluate(rub, run, gone)
+    assert not rep.engine_errors, rep.errors[:2]
+    assert [rep.results[i].status for i in (CT_TASKS, IT_TASKS)] == ["pass", "fail"]
+    assert rep.results[CT_TASKS].detail == "written by stage end"
+    assert rep.scores.signals["stage.create_tasks"] > 0 and rep.scores.signals["stage.implement_tasks"] == 0
+
+
+def test_the_evidence_names_lines_of_this_workflows_documents():
+    import re
+
+    srcs = {s["id"]: (PKG / s["path"]).read_text().split("\n") for s in yaml.safe_load((PKG / "reward" / "rubric.yaml").read_text())["sources"]}
+    seen = 0
+    for it in _items().values():
+        for m in re.finditer(_BARE_REF, it.get("modality_evidence") or ""):
+            seen += 1
+            first, last = int(m[2]), int(m[3] or m[2])
+            assert 1 <= first <= last <= len(srcs[m[1]]), (it["id"], m[0])
+            assert any(srcs[m[1]][n - 1].strip() for n in range(first, last + 1)), (it["id"], m[0])  # not a blank line
+    assert seen >= 90  # the 23 written with the file's path are read by the next test's pattern
+    # agentos_bugfix_s3's rubric still counts in agentos_v2's files: a line past the end of its own document
+    base_pkg = RECIPE / "workflows" / BASE
+    base_len = {s["id"]: len((base_pkg / s["path"]).read_text().split("\n")) for s in yaml.safe_load((base_pkg / "reward" / "rubric.yaml").read_text())["sources"]}
+    assert any(int(m[2]) > base_len[m[1]] for it in _items(BASE).values() for m in re.finditer(_BARE_REF, it.get("modality_evidence") or ""))
+
+
+def test_a_quoted_reference_stands_where_its_words_are():
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as D
+
+    docs = {s["id"]: D.S3.Doc(PKG / s["path"]) for s in yaml.safe_load((PKG / "reward" / "rubric.yaml").read_text())["sources"]}
+    ev = D.Evidence(docs, [], D.REWORD)
+    placed = 0
+    for it in _items().values():
+        for m in ev.ref.finditer(it.get("modality_evidence") or ""):
+            did = ev.paths.get(m["doc"], m["doc"])
+            if did in docs and m["quote"] and (span := ev._quote(did, m["quote"])):
+                placed += 1
+                assert int(m["a"]) == span[0], (it["id"], m.group(0))
+    assert placed >= 40
+    assert next(i for i in _items().values() if i["id"].endswith("final_verification.artifact_exists"))["modality_evidence"] == "imperative (IT:142 'Create your final verification report'); CW:83-84"
+
+
+def test_a_reference_that_cannot_be_placed_is_marked_not_renumbered():
+    import json
+
+    lock = json.loads((PKG / "reward" / "rubric.lock").read_text())["report"]
+    marked = [it["id"] for it in _items().values() if "(line of an earlier document)" in (it.get("modality_evidence") or "")]
+    assert sorted(marked) == sorted(e.split(":")[0] for e in lock["evidence_lines"]["elsewhere"]) and len(marked) == 2
+    assert lock["evidence_lines"]["rewritten"] + lock["evidence_lines"]["unchanged"] == sum(lock["evidence_lines"]["by"].values())
+    assert lock["stage_end_items"] == [CT_TASKS]
+
+
+def test_only_the_evidence_and_one_state_differ_from_agentos_bugfix_s3_beyond_names_and_lines():
+    mine, base = _items(), _items(BASE)
+    for i, it in mine.items():
+        b = yaml.safe_load(yaml.safe_dump(base[i]).replace(BASE, NAME))
+        diff = {k for k in it if it[k] != b.get(k)} - {"sources", "modality_evidence"}
+        assert diff == ({"target"} if i == CT_TASKS else set()), (i, diff)

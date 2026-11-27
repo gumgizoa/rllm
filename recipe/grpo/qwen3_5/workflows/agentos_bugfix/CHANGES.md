@@ -930,6 +930,73 @@ C-2의 문제(정답과 다른 파일을 고쳐 정당하게 푼 런이 감점�
   - 반대 규칙(tasks.md가 파일을 이름 짓지 않음)도 채점하지 않기로 함 (2026-11-27). 이 폴더의 코드에는 그 규칙이 없음
   - 이 워크플로와 `agentos_bugfix_s3` 의 rubric과 판정은 그대로임 (s3 rubric과 lock은 바이트 단위로 같음)
 
+## A그룹(산출물 존재·위치) 검토 반영 (2026-11-27)
+
+`agentos_bugfix_s7` rubric의 A그룹 7개 항목을 저장된 실행 600건(학습 모델 300, 학습 전 300)의 원본 명령과 대조해 검토하고,
+아래 셋을 반영함. 1번은 공용 코드라 모든 워크플로에 적용되고, 2번과 3번은 `agentos_bugfix_s7` 에만 적용됨
+(`agentos_bugfix_s7/derive_rubric.py`). 이 워크플로와 `agentos_bugfix_s3` 의 rubric은 그대로임.
+
+### 1. 저장 기록에 폴더 목록과 샌드박스 날짜를 넣음 (공용)
+
+- 문제: 저장 기록(`episode.artifacts["workflow_outputs"]`)에는 파일 내용만 있어서, 재채점할 때 세 항목의 판정이 샌드박스 채점과 달랐음
+  - `verifications_dir.artifact_exists`: 만들어 두고 비워 둔 폴더가 안 보여 실패 처리됨 (11건 / 25건)
+  - `spec_dir.path_match.dated`: 날짜 기록이 없어 날짜 검사를 건너뛰고, 틀린 날짜의 폴더가 통과함 (2건 / 6건)
+  - `spec_folder.single`: 비어 있는 두 번째 spec 폴더가 안 보여 통과함 (1건 / 0건)
+- 저장 (`run_artifacts.py`): 산출물 폴더 아래의 모든 폴더(`workflow_output_dirs`, 최대 2000개)와 에이전트 시작 시점의 샌드박스
+  날짜(`sandbox_date`)를 기록함
+- 복원 (`workflow_rubric/evaluation.py` 의 `restore_saved`): 재채점할 때 두 값을 읽어 넣음. 기록에 없으면 `Collected.unknown` 에
+  `dirs`, `today` 로 표시함
+- 검사: 기록에 없는 정보에 판정이 달려 있으면 통과·실패 대신 판정 불가(`unavailable`)로 답함
+  - `artifact_exists` (폴더): 폴더가 안 보이는데 폴더 목록이 없는 경우
+  - `path_match` (`today`): 이름 형식은 맞는데 날짜 기록이 없는 경우. 형식이 틀리면 그대로 실패
+  - `agentos_v2.spec_folder`: 파일이 든 폴더가 1개 이하로 보이는데 폴더 목록이 없는 경우. 2개 이상이면 그대로 실패
+  - `speckit.feature_json` 의 `single` 규칙도 같은 구조라 같이 고침
+- 예전 기록 600건 재채점: 달라진 항목은 위 넷뿐이고 나머지 100개 항목은 건수가 같음. 날짜와 폴더 하나 항목은 거의 전부 판정 불가가 됨
+  (기록에 근거가 없음). 평균 compliance 0.8534 → 0.8526 (학습 모델), 0.7182 → 0.7217 (학습 전)
+- 실시간 채점(샌드박스에서 직접 읽는 경로)은 바뀌지 않음. 새 필드는 이 수정 뒤에 시작한 실행부터 기록됨
+
+### 2. create-tasks의 "tasks.md가 있음"을 단계 종료 시점으로 읽음 (s7)
+
+- 문제: `create_tasks.tasks.artifact_exists` 와 `implement_tasks.tasks.artifact_exists` 가 둘 다 실행이 끝났을 때의 파일을 봐서,
+  이름만 다른 같은 검사였음 (600건 모두 같은 판정). tasks.md 하나가 없으면 두 단계 게이트가 같은 이유로 함께 걸림
+- 변경: create-tasks 쪽만 `target.state` 를 `final` → `stage_end` 로 바꿈 (`STAGE_END`). create-tasks가 끝나기 전에 tasks.md를
+  썼는지를 묻고, implement-tasks 쪽은 실행이 끝났을 때의 파일을 그대로 봄
+  - create-tasks 단계의 다른 tasks.md 항목은 이미 단계 종료 시점을 읽고 있었음. 이제 존재 항목도 같은 시점을 봄
+- 600건에서 판정이 달라진 실행은 2건
+  - 실패 → 통과 1건: tasks.md, 테스트, 보고서를 다 쓰고 마지막에 spec 폴더를 지운 실행. create-tasks 단계는 점수를 받고
+    (compliance 0.062 → 0.322), implement-tasks 게이트는 그대로 걸림
+  - 통과 → 실패 1건: tasks.md를 create-tasks 구간이 끝난 뒤에 쓴 실행. 다른 tasks.md 항목이 이미 "단계 종료 시점에 없음"으로 실패해
+    단계 점수가 0이었고 compliance는 그대로임 (0.192)
+- 기준 런 1.0, 자체 점검의 변형·변조 판정은 그대로
+
+### 3. `modality_evidence` 의 줄 번호를 이 워크플로 문서의 줄로 고침 (s7)
+
+- 문제: 항목의 근거 문구(`modality_evidence`)에 적힌 줄 번호가 agentos_v2 문서 기준이었음 (일부는 이 워크플로 문서 기준).
+  예: `IT:247` 은 311줄짜리 파일의 줄이고 s7의 implement-tasks.md는 199줄임. `sources` 의 줄 번호는 파생할 때마다 다시 찾아 맞았고,
+  근거 문구만 어느 파생 단계도 건드리지 않았음. 점수에는 쓰이지 않는 필드임
+- 변경 (`Evidence`): 근거 문구 안의 `<문서>:<줄>` 116개를 s7 문서의 줄로 다시 적음. 103개가 바뀌고 13개는 같은 번호임
+  - 인용문이 붙은 것은 인용문이 있는 줄 (47개)
+  - 인용문이 없거나 문구가 바뀐 것은, 예전 문서의 그 줄을 s7 문서에서 찾아 항목의 `sources` 범위 안에 드는 것 (같은 문장 48개, 가장 비슷한 줄 18개)
+  - 그 밖에: 다른 항목의 인용문으로 어느 문서 기준인지 알 수 있는 것 2개, 항목이 그 문서에서 인용한 곳이 하나뿐인 것 1개
+- 찾지 못한 2개는 번호를 고치지 않고 `(line of an earlier document)` 를 붙임: `WS:105` (s7에 없는 write-spec 문서),
+  `CW:87` (문구가 바뀌어 위치를 정할 수 없음). 표시 없는 번호는 모두 s7 문서의 실제 줄임
+- 결과와 방법별 건수는 `agentos_bugfix_s7/reward/rubric.lock` 의 `evidence_lines` 에 남음
+
+### 검토했지만 반영하지 않은 것
+
+- 보고서가 없으면 구현 단계가 0점: 구조 항목 13개가 전부 보고서 항목이라 구조 통과율이 0이 되고, 단계 점수는 구조 × 내용의 곱임
+  (36건). 템플릿 잔여 게이트를 없애면 템플릿을 복사한 보고서가 구현 단계 0.68점을 받아 자체 점검이 실패함. 집계식을 가중 평균으로 바꾸는 안은
+  보류함
+- `dated`, `verifications_dir` 한 항목이 compliance 약 0.11을 차지함: 그대로 둠
+- `spec_dir.artifact_exists` (점수에 독립 효과가 없음), `spec_folder.single`: 그대로 둠
+- 폴더 이름에 `select_related` 같은 식별자가 들어가면 kebab-case 검사에 실패함: 문서 문장대로의 판정이라 그대로 둠
+
+### 확인
+
+- `pytest recipe/grpo/qwen3_5/tests` 전체 통과
+- 새 테스트: `tests/test_saved_record_dirs_date.py` (16개), `tests/test_run_artifacts.py` (2개 추가), `tests/test_agentos_bugfix_s7.py` (6개 추가)
+- `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7.derive_rubric --check`
+
 ## 확인
 
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.build --upstream <v2.1.1 worktree> --check`

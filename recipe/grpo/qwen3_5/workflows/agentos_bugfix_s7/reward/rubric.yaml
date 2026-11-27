@@ -451,7 +451,7 @@ items:
   target:
     type: artifact
     ref: tasks
-    state: final
+    state: stage_end
   check:
     kind: artifact_exists
     params: {}
@@ -489,7 +489,7 @@ items:
       heading: Execution Order
       level: 2
   requirement: should
-  modality_evidence: CT:42 the example format (should); CT:24 'Plan task execution order'
+  modality_evidence: CT:54 the example format (should); CT:38 'Plan task execution order'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -533,7 +533,7 @@ items:
       heading: Task List
       level: 2
   requirement: should
-  modality_evidence: CT:42 the example format (should)
+  modality_evidence: CT:54 the example format (should)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -568,7 +568,7 @@ items:
         group: 1
         start: 1
   requirement: must
-  modality_evidence: imperative (CT:26 'Create the markdown tasks list broken into groups with sub-tasks'); CT:54 the group
+  modality_evidence: imperative (CT:40 'Create the markdown tasks list broken into groups with sub-tasks'); CT:66 the group
     heading
   none_allowed: '-'
   applies_when: null
@@ -606,7 +606,7 @@ items:
     params:
       rule: group_subtasks
   requirement: must
-  modality_evidence: imperative (CT:26 'broken into groups with sub-tasks'); CT:57-58 the checkbox lines
+  modality_evidence: imperative (CT:40 'broken into groups with sub-tasks'); CT:69-70 the checkbox lines
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -643,7 +643,7 @@ items:
       pattern: ^\s*[-*+]\s+\[[xX]\]
       max: 0
   requirement: should
-  modality_evidence: CT:57 the example's open boxes; IT:32 implement-tasks ticks them (should)
+  modality_evidence: CT:69 the example's open boxes; IT:32 implement-tasks ticks them (should)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -680,7 +680,7 @@ items:
     params:
       pattern: ^#\s+(?:\*\*)?Task Breakdown(?:\*\*)?\s*:\s*\S
   requirement: should
-  modality_evidence: CT:42 'The following is an example format' (should)
+  modality_evidence: CT:54 'The following is an example format' (should)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -719,7 +719,7 @@ items:
       of_pattern: ^\s*[-*+]\s+\[[^\]\n]{0,4}\]
       nested_under: true
   requirement: should
-  modality_evidence: CT:57-58 the example's task lines (should)
+  modality_evidence: CT:69-70 the example's task lines (should)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -750,7 +750,7 @@ items:
     params:
       pattern: ^\s*(?:\*\*|__)?Acceptance Criteria:?(?:\*\*|__)?:?
   requirement: must
-  modality_evidence: imperative (CT:216 'Include acceptance criteria for each task group')
+  modality_evidence: imperative (CT:138 'Include acceptance criteria for each task group')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -796,7 +796,7 @@ items:
       - \[current\-spec\]
       - \[spec\-path\]
   requirement: must
-  modality_evidence: CT:42 'adapt the content of the tasks list to match what THIS feature actually needs'
+  modality_evidence: CT:54 'adapt the content of the tasks list to match what THIS feature actually needs'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -875,7 +875,7 @@ items:
       impl_counts: true
       wide_words: true
   requirement: should
-  modality_evidence: 'CT:47-48 the Overview''s ''Total Tasks: [count]'' (example format: should)'
+  modality_evidence: 'CT:59-60 the Overview''s ''Total Tasks: [count]'' (example format: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -906,7 +906,7 @@ items:
     params:
       rule: group_parts
   requirement: should
-  modality_evidence: CT:216 acceptance criteria for each group; CT:55 the example's Dependencies line (should)
+  modality_evidence: CT:138 acceptance criteria for each group; CT:67 the example's Dependencies line (should)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -941,7 +941,7 @@ items:
     kind: unimplemented
     params: {}
   requirement: should
-  modality_evidence: statement ct-021 (should); dict should ('should' at CT:210)
+  modality_evidence: statement ct-021 (should); dict should ('should' at CT:132)
   none_allowed: '-'
   applies_when: null
   weight: 0.0
@@ -973,7 +973,7 @@ items:
       rule: test_first
       wide_words: true
   requirement: must
-  modality_evidence: imperative (CT:214 'Use a focused test-driven approach where each task group starts with writing 2-8
+  modality_evidence: imperative (CT:136 'Use a focused test-driven approach where each task group starts with writing 2-8
     tests (x.1 sub-task) and ends with running ONLY those tests (final sub-task)')
   none_allowed: '-'
   applies_when: null
@@ -1008,7 +1008,7 @@ items:
       single_doc: true
       min_coverage: 0.5
   requirement: must
-  modality_evidence: CW:14 'Open each command document when you reach it'; WS:105
+  modality_evidence: CW:12 'Open each command document when you reach it'; WS:105 (line of an earlier document)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1039,7 +1039,7 @@ items:
     params:
       action: repo_write
   requirement: must
-  modality_evidence: CW:81-82 'shape-spec, write-spec and create-tasks ... change nothing'
+  modality_evidence: CW:71-72 'shape-spec, write-spec and create-tasks ... change nothing'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1129,7 +1129,7 @@ items:
     kind: unimplemented
     params: {}
   requirement: should
-  modality_evidence: 'statement ct-024 (should); dict should (''should'' at CT:213); lowered: unimplemented'
+  modality_evidence: 'statement ct-024 (should); dict should (''should'' at CT:135); lowered: unimplemented'
   none_allowed: '-'
   applies_when: null
   weight: 0.0
@@ -1196,7 +1196,7 @@ items:
       dir: '{artifact}/{SPEC}/verify'
   requirement: must
   modality_evidence: imperative (IT:19 'all task groups in tasks.md, in order'; IT:25 'one task group per pass of PHASE 2';
-    IT:45)
+    IT:46)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1239,7 +1239,7 @@ items:
     params:
       rule: ticked
   requirement: must
-  modality_evidence: imperative (IT:32 'update their checkbox to checked state'); IT:222-229 every task ticked or marked [!]
+  modality_evidence: imperative (IT:32 'update their checkbox to checked state'); IT:120-120 every task ticked or marked [!]
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1396,7 +1396,7 @@ items:
     kind: artifact_exists
     params: {}
   requirement: must
-  modality_evidence: imperative (IT:247 'Create your final verification report'); CW:92-93
+  modality_evidence: imperative (IT:142 'Create your final verification report'); CW:83-84
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1433,8 +1433,8 @@ items:
       heading: Executive Summary
       level: 2
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1471,8 +1471,8 @@ items:
       heading: Failed Tests
       level: 3
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1509,8 +1509,8 @@ items:
       heading: Incomplete or Issues
       level: 3
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1548,8 +1548,8 @@ items:
       level: 3
       optional: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1591,8 +1591,8 @@ items:
       heading: Test Summary
       level: 3
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1629,8 +1629,8 @@ items:
       section: Test Summary
       label: Errors
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1667,8 +1667,8 @@ items:
       section: Test Summary
       label: Failing
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1705,8 +1705,8 @@ items:
       section: Test Summary
       label: Passing
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1743,8 +1743,8 @@ items:
       section: Test Summary
       label: Total Tests
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1788,7 +1788,7 @@ items:
       strict_prefix: true
       lead_mark: true
   requirement: should
-  modality_evidence: IT:249 'should follow this structure'; IT:257 the value choices
+  modality_evidence: IT:144 'should follow this structure'; IT:152 the value choices
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1826,7 +1826,7 @@ items:
       strict_prefix: true
       lead_mark: true
   requirement: should
-  modality_evidence: IT:249 'should follow this structure'; IT:269 the value choices
+  modality_evidence: IT:144 'should follow this structure'; IT:164 the value choices
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1865,7 +1865,7 @@ items:
       strict_prefix: true
       lead_mark: true
   requirement: should
-  modality_evidence: IT:249 'should follow this structure'; IT:297 the value choices
+  modality_evidence: IT:144 'should follow this structure'; IT:180 the value choices
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1896,8 +1896,8 @@ items:
     params:
       section: Executive Summary
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -1933,8 +1933,8 @@ items:
     params:
       section: Failed Tests
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -1970,8 +1970,8 @@ items:
     params:
       section: Incomplete or Issues
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -2007,8 +2007,8 @@ items:
     params:
       section: Notes
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -2045,8 +2045,8 @@ items:
       section: Test Summary
       label: Errors
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -2083,8 +2083,8 @@ items:
       section: Test Summary
       label: Failing
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -2121,8 +2121,8 @@ items:
       section: Test Summary
       label: Passing
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -2159,8 +2159,8 @@ items:
       section: Test Summary
       label: Total Tests
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -2197,8 +2197,8 @@ items:
       pattern: ^#{2}\s+(\d+)\.(?=\s|$|\[|:)
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2240,8 +2240,8 @@ items:
       pattern: ^#{1}\s+(?:\*\*|__)?Verification\s+Report(?:\*\*|__)?\s*:(?:\*\*|__)?\s+.+?
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2278,8 +2278,8 @@ items:
       pattern: ^\*\*Date:\*\*\s+.+?
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2316,8 +2316,8 @@ items:
       pattern: ^\*\*Spec:\*\*\s+`.+?`
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2354,8 +2354,8 @@ items:
       pattern: ^\*\*Status:\*\*\s+.+?
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2402,8 +2402,8 @@ items:
       pattern: ^\*\*Verifier:\*\*\s+implementation\-verifier
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2489,8 +2489,8 @@ items:
       - \[current\-spec\]
       - \[spec\-path\]
   requirement: must
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict must (''checkbox'' at IT:272)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict must (''checkbox'' at IT:167)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2604,7 +2604,7 @@ items:
       scripts_dir: '{artifact}/{SPEC}/verify'
       open_tasks: true
   requirement: should
-  modality_evidence: 'IT:229 ''note it''s incompleteness in your verification report'' (against tasks.md, the agent''s own:
+  modality_evidence: 'IT:127 ''note it''s incompleteness in your verification report'' (against tasks.md, the agent''s own:
     should)'
   none_allowed: '-'
   applies_when: null
@@ -2648,7 +2648,7 @@ items:
       script_results: true
       last_change_runs: true
   requirement: must
-  modality_evidence: imperative (IT:241 'Include these counts ... in your final verification report')
+  modality_evidence: imperative (IT:133 'Include these counts ... in your final verification report')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2694,7 +2694,7 @@ items:
       in_section: true
       last_change_runs: true
   requirement: must
-  modality_evidence: imperative (IT:241 'Include ... the list of failed tests'; IT:243 'Just note their failures')
+  modality_evidence: imperative (IT:133 'Include ... the list of failed tests'; IT:138 'Just note their failures')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2732,7 +2732,7 @@ items:
       rule: spec_name
       scripts_dir: '{artifact}/{SPEC}/verify'
   requirement: should
-  modality_evidence: 'IT:254 ''**Spec:** `[spec-name]`'' (the report''s structure: should)'
+  modality_evidence: 'IT:149 ''**Spec:** `[spec-name]`'' (the report''s structure: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2767,7 +2767,7 @@ items:
       open_tasks: true
       leading_value: true
   requirement: should
-  modality_evidence: 'IT:269 the status choices against tasks.md (both the agent''s: should)'
+  modality_evidence: 'IT:164 the status choices against tasks.md (both the agent''s: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2807,7 +2807,7 @@ items:
       last_change_runs: true
       leading_value: true
   requirement: must
-  modality_evidence: IT:297 the status choices, judged against the run (a claim the run refutes)
+  modality_evidence: IT:180 the status choices, judged against the run (a claim the run refutes)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2875,7 +2875,7 @@ items:
       single_doc: true
       min_coverage: 0.5
   requirement: must
-  modality_evidence: CW:14 'Open each command document when you reach it'; CT:221
+  modality_evidence: CW:12 'Open each command document when you reach it'; CT:142
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2915,7 +2915,7 @@ items:
       - stage_start:implement_tasks
       - last_change_write
   requirement: should
-  modality_evidence: 'IT:39 ''Running ONLY the tests you''ve written''; CT:212 (should: the entire suite is PHASE 3''s)'
+  modality_evidence: 'IT:39 ''Running ONLY the tests you''ve written''; CT:134 (should: the entire suite is PHASE 3''s)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3057,7 +3057,7 @@ items:
           final: true
           source: true
   requirement: must
-  modality_evidence: imperative (IT:31 'Implement the assigned task group'); CW:81 implement-tasks PHASE 2 changes /testbed
+  modality_evidence: imperative (IT:31 'Implement the assigned task group'); CW:71 implement-tasks PHASE 2 changes /testbed
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3139,7 +3139,7 @@ items:
       fix_round: true
       dir: '{artifact}/{SPEC}/verify'
   requirement: must
-  modality_evidence: CW:82-83 'the code change is complete before PHASE 3 begins'; IT:243 'DO NOT attempt to fix any failing
+  modality_evidence: CW:72-72 'the code change is complete before PHASE 3 begins'; IT:138 'DO NOT attempt to fix any failing
     tests'
   none_allowed: '-'
   applies_when: null
@@ -3215,8 +3215,8 @@ items:
       dir: '{artifact}/{SPEC}/verify'
       module_tests: true
   requirement: must
-  modality_evidence: CT:215 every test a task group writes is a script under verify/ or a function added to an existing test
-    module; CW:84-85 likewise
+  modality_evidence: CT:137 every test a task group writes is a script under verify/ or a function added to an existing test
+    module; CW:75-76 likewise
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3267,7 +3267,7 @@ items:
       verdict: true
       absent_na: true
   requirement: must
-  modality_evidence: imperative (CT:214 'each task group starts with writing 2-8 tests (x.1 sub-task)')
+  modality_evidence: imperative (CT:136 'each task group starts with writing 2-8 tests (x.1 sub-task)')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3305,7 +3305,7 @@ items:
         - end
       absent_unread: true
   requirement: should
-  modality_evidence: 'IT:222 ''Check .../tasks.md'' (the run has just ticked it: should)'
+  modality_evidence: 'IT:120 ''Check .../tasks.md'' (the run has just ticked it: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3341,7 +3341,7 @@ items:
       phase3_fallback: true
       related: true
   requirement: must
-  modality_evidence: imperative (IT:239 'Run the entire tests suite for the application')
+  modality_evidence: imperative (IT:131 'Run the entire tests suite for the application')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3448,7 +3448,7 @@ items:
     params:
       doc: CW
   requirement: must
-  modality_evidence: imperative (INS:4 'open /agent-os/overview.md; that is your first action'; SP:68 'The first thing you
+  modality_evidence: imperative (INS:4 'open /agent-os/overview.md; that is your first action'; SP:83 'The first thing you
     do is open /agent-os/overview.md')
   none_allowed: '-'
   applies_when: null
@@ -3552,7 +3552,7 @@ items:
       final_patch: true
   requirement: must
   modality_evidence: 'v5 prohibition: existing test lines never changed or removed; additions to existing test modules allowed
-    (CW:85; CT:215)'
+    (CW:76; CT:137)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3807,7 +3807,7 @@ items:
     params:
       pattern: ^/tmp/(?!agent-os/specs/[^/]+/)\S+$|^/tmp/agent-os/specs/[^/]+/(?!verify/)\S*\.(?:py|sh|bash|js|mjs|cjs|jsx|ts|mts|cts|tsx|go|rb|pl)$
   requirement: should
-  modality_evidence: 'CW:87 ''scratch files to S/verify/'' (where, not a prohibition: should)'
+  modality_evidence: 'CW:87 (line of an earlier document) ''scratch files to S/verify/'' (where, not a prohibition: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3842,7 +3842,7 @@ items:
     kind: unimplemented
     params: {}
   requirement: should
-  modality_evidence: 'statement critic-1-006-5 (prohibition); dict prohibition (''No <noun>'' at CW:67); lowered: unimplemented'
+  modality_evidence: 'statement critic-1-006-5 (prohibition); dict prohibition (''No <noun>'' at CW:59); lowered: unimplemented'
   none_allowed: '-'
   applies_when: null
   weight: 0.0
@@ -3965,7 +3965,7 @@ items:
       test_paths: true
   requirement: must
   modality_evidence: 'v5 prohibition: existing test lines never changed or removed; additions to existing test modules allowed
-    (CW:85; CT:215)'
+    (CW:76; CT:137)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4006,7 +4006,7 @@ items:
       pattern: (?i)(?:^|/)(?:repro|reproduce|reproduction|debug|scratch|tmp|temp|check|verify)[^/]*\.(?:py|sh|js|mjs|cjs|jsx|ts|mts|cts|tsx|go|txt|md|log)$|(?:^|/)(?:spec|tasks|requirements|initialization|final-verification)\.md$|(?:^|/)[^/]*(?:SUMMARY|NOTES)[^/]*\.(?:md|txt)$
       scratch: true
   requirement: must
-  modality_evidence: CW:87-88 'Nothing that belongs to the workflow goes into /testbed'
+  modality_evidence: CW:78-79 'Nothing that belongs to the workflow goes into /testbed'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
