@@ -86,7 +86,7 @@
 
 Analyze whatever the user has provided:
 
-- Intent statements or descriptions (already logged in audit.md)
+- Intent statements or descriptions (in the first user message)
 - Existing requirements documents (search workspace if mentioned)
 - Pasted content or file references
 - Convert any non-markdown documents to markdown format
@@ -161,21 +161,8 @@ packages it depends on. Omit this section for a change to a single package]
   - **comprehensive**: complex or high-risk change; detailed artifacts, alternatives considered
 - Every stage creates all its defined artifacts at any depth; the depth sets their level of detail
 
-### Step 8: Update State Tracking
+### Step 8: Log and Proceed
 
-Update `aidlc-docs/aidlc-state.md`:
-
-```markdown
-## Stage Progress
-### 🔵 INCEPTION PHASE
-- [x] Workspace Detection
-- [x] Reverse Engineering (if applicable)
-- [x] Requirements Analysis
-```
-
-### Step 9: Log and Proceed
-
-- Log approval prompt with timestamp in `aidlc-docs/audit.md`
 - Present completion message in this structure:
   1. **Completion Announcement** (mandatory): Always start with this:
 
@@ -209,5 +196,5 @@ Update `aidlc-docs/aidlc-state.md`:
      ```
 
 - Wait for explicit user approval before proceeding
-- Record approval response with timestamp
-- Update Requirements Analysis stage complete in aidlc-state.md
+- Log the user's response in `aidlc-docs/audit.md` (its complete raw text)
+- When the user approves, tick Requirements Analysis in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit

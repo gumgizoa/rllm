@@ -20,7 +20,7 @@ the names of failing checks, or error output).
   the questions in the Code Generation question file
   `aidlc-docs/construction/plans/code-generation-questions.md` (see `common/question-format-guide.md`)
   and end your turn
-- Present the Code Generation completion message (code-generation.md Step 14) and wait for approval
+- Present the Code Generation completion message (code-generation.md Step 13) and wait for approval
 
 ## Step 3: Build and Test Again
 

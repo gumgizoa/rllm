@@ -336,7 +336,7 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 | CG | `plan_checked`: CGP plan의 체크박스가 모두 `[x]` | O | O |
 | CG | `no_duplicate_files`: `_modified` 같은 사본이 없고, `aidlc-docs/` 아래 코드가 없음 | O | O |
 | BT | `bt_sections`: Build, Tests Run, Failures and Fixes, Final Status | O | O |
-| 승인 gate가 있는 stage | `state_updated`: stage 중 `aidlc-state.md`를 갱신함 | O | - |
+| 승인 gate가 있는 stage | `state_updated`: `aidlc-state.md` 체크리스트가 승인된 stage를 체크함(2026-11-27부터 state 파일은 승인 때 한 번만 갱신하므로 gate에서는 n/a; 그 전에는 stage 중 갱신 여부) | n/a | O |
 
 현재 `analyze.py`와의 차이:
 
@@ -562,7 +562,7 @@ turn마다 `turn-N.record.json`을 씁니다.
   뒤에는 CG와 BT의 변경 요청 횟수를 0으로 되돌립니다.
 - **부산물**: `.gitignore` 대상(shadow git이 보지 않음), 이번 turn에 새로 생긴 바이너리, 알려진 이름
   (`dump.rdb`, `go.work.sum`, coverage 파일, `*.test`, `*.pyc` 등)입니다.
-- **`at_end`의 누적 항목**: `no_code_in_re`, `state_updated`는 5.2절 표에서 `at_end`가 없지만, 누적 카운터라 끝에서도
+- **`at_end`의 누적 항목**: `no_code_in_re`는 5.2절 표에서 `at_end`가 없지만, 누적 카운터라 끝에서도
   같은 값으로 기록합니다.
 - **G9 승인 뒤 BT를 다시 제시**: on에서는 finish 안내, off에서는 "already approved"입니다.
 - **보관 로그 재생**(최종 실행 270개 rollout, 이전 rule): 오류 없이 처리. judge 호출은 turn의 약 3%(off

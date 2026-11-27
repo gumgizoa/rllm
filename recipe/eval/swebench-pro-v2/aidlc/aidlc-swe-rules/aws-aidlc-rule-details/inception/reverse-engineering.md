@@ -15,7 +15,7 @@ This stage never asks questions: record any assumption in `codebase-analysis.md`
 
 ## Step 1: Discovery
 
-The initial request is logged in `aidlc-docs/audit.md`. Work from the whole repository down to the
+The initial request is the first user message. Work from the whole repository down to the
 parts the request touches:
 
 ### 1.1 Map the Whole Repository (shallow)
@@ -82,17 +82,7 @@ out. Write repository paths in backticks, relative to the repository root (for e
 
 Keep it compact: one line per item.
 
-## Step 3: Update State Tracking
-
-Update `aidlc-docs/aidlc-state.md`:
-
-```markdown
-## Reverse Engineering Status
-- [x] Reverse Engineering - Completed on [timestamp]
-- **Artifacts Location**: aidlc-docs/inception/reverse-engineering/
-```
-
-## Step 4: Present Completion Message to User
+## Step 3: Present Completion Message to User
 
 ```markdown
 # 🔍 Reverse Engineering Complete
@@ -111,24 +101,14 @@ to follow, and the test command]
 > ✅ **Approve & Continue** - Approve analysis and proceed to **Requirements Analysis**
 ```
 
-## Step 5: Wait for User Approval
+## Step 4: Wait for User Approval
 
 - **MANDATORY**: Do not proceed until user explicitly approves
 - **MANDATORY**: Log user's response in audit.md with complete raw input
+- When the user approves, tick Reverse Engineering in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit
 
 ## Keeping the Analysis Current
 
 Later stages read `codebase-analysis.md`. When a later stage finds it wrong or incomplete (a related
 package or file was missed, a signature or convention is wrong), update the affected section, keep
-its format, and append the correction to `aidlc-docs/audit.md`:
-
-```markdown
-## Codebase Analysis Update
-**Timestamp**: [ISO timestamp]
-**Stage**: [the stage that found it, e.g. Functional Design]
-**Section**: [the section changed, e.g. Existing Files]
-**Change**: [what was wrong or missing, and what it says now]
-**Evidence**: [the file or code that showed it]
-
----
-```
+its format, and continue (no separate log entry).

@@ -168,6 +168,5 @@ requirements in `requirements.md`.
 
 ### Step 9: Record Approval and Update Progress
 
-- Log approval in audit.md with timestamp
-- Record the user's approval response with timestamp
-- Mark Functional Design stage complete in aidlc-state.md
+- Log the user's response in `aidlc-docs/audit.md` (its complete raw text)
+- When the user approves, tick Functional Design in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit

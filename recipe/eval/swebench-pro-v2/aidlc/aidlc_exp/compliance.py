@@ -114,6 +114,35 @@ def _unpresented(stage: str, read_text, doc_files: list[str]) -> tuple[str, str]
     return ("fail", ", ".join(open_files)) if open_files else ("pass", "")
 
 
+# aidlc-state.md checklist (inception/workspace-detection.md): a ticked line names its stage
+TICKED_RE = re.compile(r"^\s*[-*+]\s*\[[xX]\]\s*(.+)$", re.M)
+
+
+def _ticked(text: str | None, stage: str) -> bool:
+    """Whether the state file's checklist ticks ``stage`` (names matched loosely: the two Code Generation
+    parts by "Part 1" / "Planning" and "Part 2" / "Generation")."""
+    for m in TICKED_RE.finditer(text or ""):
+        line = m.group(1).lower()
+        if stage == "CGP":
+            hit = "code generation" in line and ("part 1" in line or "planning" in line)
+        elif stage == "CG":
+            hit = "code generation" in line and ("part 2" in line or not ("part 1" in line or "planning" in line))
+        else:
+            hit = router.STAGE_NAMES[stage].lower() in line
+        if hit:
+            return True
+    return False
+
+
+def _state_item(stage: str, read_text, tracker) -> tuple[str, str]:
+    """``state_updated``: the checklist ticks exactly the approved stages. The state file is updated once,
+    when a stage is approved (2026-11-27), so the item is n/a before the approval (at its gate)."""
+    approved, ticked = tracker.stages[stage].approved, _ticked(read_text(router.STATE_FILE), stage)
+    if approved:
+        return ("pass", "") if ticked else ("fail", "approved but not ticked in aidlc-state.md")
+    return ("fail", "ticked in aidlc-state.md but not approved") if ticked else ("n/a", "")
+
+
 def _plan_has_questions(text: str | None) -> bool:
     return bool(text) and bool(qfile.parse("plan-plan.md", text).questions)
 
@@ -145,5 +174,5 @@ def stage_items(stage: str, read_text, doc_files: list[str], tracker) -> dict[st
         items["no_duplicate_files"] = ("fail", ", ".join(dup[:10])) if dup else ("pass", "")
     items.update({k: _item(v) for k, v in structure(stage, read_text, doc_files, t).items()})
     if stage != "WD":
-        items["state_updated"] = ("pass", "") if rec.counters["state_turns"] else ("fail", "aidlc-state.md not updated")
+        items["state_updated"] = _state_item(stage, read_text, t)
     return items

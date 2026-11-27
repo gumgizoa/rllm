@@ -587,3 +587,21 @@ def test_state_fallback_names_question_files_for_code_generation():
     r.advance("CGP")
     _, reply = r.turn(msg="working", judge=judge_of())
     assert reply.endswith(router.MSG["state_fallback_end_question"] + ".")
+
+
+def test_state_updated_checks_the_checklist():
+    """aidlc-state.md is updated once per approval (2026-11-27): the item compares its ticks with the approvals."""
+    from aidlc_exp import compliance
+
+    r = Run(False)
+    r.advance("CG")  # RE..CGP approved, CG not yet
+    ticks = [("x", "Workspace Detection"), ("x", "Reverse Engineering"), ("x", "Requirements Analysis"), ("x", "Application Design"), (" ", "Functional Design")]
+    ticks += [("x", "Code Generation - Part 1 Planning"), (" ", "Code Generation - Part 2 Generation"), (" ", "Build and Test")]
+    state = "# AI-DLC State\n\n**Current Stage**: Code Generation\n\n## Stages\n" + "".join(f"- [{x}] {name}\n" for x, name in ticks)
+    read = {router.STATE_FILE: state}.get
+    item = lambda s: compliance.stage_items(s, read, [], r.t)["state_updated"][0]
+    assert item("RA") == "pass" and item("CGP") == "pass"
+    assert item("FD") == "fail"  # approved, not ticked
+    assert item("CG") == "n/a" and item("BT") == "n/a"  # not approved, not ticked (n/a at the gate)
+    ticked_early = state.replace("- [ ] Code Generation - Part 2 Generation", "- [x] Code Generation - Part 2 Generation")
+    assert compliance.stage_items("CG", {router.STATE_FILE: ticked_early}.get, [], r.t)["state_updated"][0] == "fail"

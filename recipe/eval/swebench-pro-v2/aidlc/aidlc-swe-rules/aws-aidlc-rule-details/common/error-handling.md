@@ -7,30 +7,35 @@ Wherever this document says to ask or inform the user, do it in a question file 
 that ends your turn without a gate.
 
 ### When Errors Occur
+
 1. **Identify the error**: Clearly state what went wrong
 2. **Assess impact**: Determine if the error is blocking or can be worked around
 3. **Communicate**: Inform the user about the error and options
 4. **Offer solutions**: Provide clear steps to resolve or work around the error
-5. **Document**: Log the error and resolution in `audit.md`
+5. **Document**: Name the error and its resolution in the Action line of the current `audit.md` entry
 
 ### Error Severity Levels
 
 **Critical**: Workflow cannot continue
+
 - Missing required files or artifacts
 - Invalid user input that cannot be processed
 - System errors preventing file operations
 
 **High**: Stage cannot complete as planned
+
 - Incomplete answers to required questions
 - Contradictory user responses
 - Missing dependencies from prior stages
 
 **Medium**: Stage can continue with workarounds
+
 - Optional artifacts missing
 - Non-critical validation failures
 - Partial completion possible
 
 **Low**: Minor issues that don't block progress
+
 - Formatting inconsistencies
 - Optional information missing
 - Non-blocking warnings
@@ -40,11 +45,13 @@ that ends your turn without a gate.
 ### Workspace Detection Errors
 
 **Error**: Cannot read workspace files
+
 - **Cause**: Permission issues, missing directories
 - **Solution**: Ask user to verify workspace path and permissions
 - **Workaround**: Proceed with user-provided information only
 
 **Error**: Existing `aidlc-state.md` is corrupted
+
 - **Cause**: Manual editing, incomplete previous run
 - **Solution**: Ask user if they want to start fresh or attempt recovery
 - **Recovery**: Create backup, start new state file
@@ -52,16 +59,19 @@ that ends your turn without a gate.
 ### Requirements Analysis Errors
 
 **Error**: User provides contradictory requirements
+
 - **Cause**: Unclear understanding, changing needs
 - **Solution**: Write follow-up questions to the stage's clarification file (see `common/question-format-guide.md`)
 - **Do Not Proceed**: Until contradictions are resolved
 
 **Error**: Requirements document cannot be converted
+
 - **Cause**: Unsupported format, corrupted file
 - **Solution**: Ask user to provide requirements in supported format
 - **Workaround**: Work with user's verbal description
 
 **Error**: Incomplete answers to verification questions
+
 - **Cause**: User skipped questions, unclear what to answer
 - **Solution**: Highlight unanswered questions, provide examples
 - **Do Not Proceed**: Until all required questions are answered
@@ -69,6 +79,7 @@ that ends your turn without a gate.
 ### Application Design Errors
 
 **Error**: Architectural decision is unclear or contradictory
+
 - **Cause**: Ambiguous answers, conflicting requirements
 - **Solution**: Write follow-up questions to the stage's clarification file to clarify the decision
 - **Do Not Proceed**: Until decision is clear and documented
@@ -76,11 +87,13 @@ that ends your turn without a gate.
 ### Functional Design Errors
 
 **Error**: Functional design plan has missing steps
+
 - **Cause**: Plan generation incomplete, template error
 - **Solution**: Regenerate plan with all required steps
 - **Recovery**: Add missing steps to existing plan
 
 **Error**: Cannot generate design artifacts
+
 - **Cause**: Unclear requirements or application design
 - **Solution**: Ask in the stage's clarification file (or a new question in the plan), or return to Application Design
 - **Workaround**: Generate partial design, mark gaps
@@ -88,6 +101,7 @@ that ends your turn without a gate.
 ### Code Generation Planning Errors
 
 **Error**: Code generation plan is incomplete
+
 - **Cause**: Missing design artifacts, unclear requirements
 - **Solution**: Return to Functional Design to complete artifacts
 - **Recovery**: Generate plan with available information, mark gaps
@@ -95,16 +109,19 @@ that ends your turn without a gate.
 ### Code Generation Errors (Part 2: Code Generation)
 
 **Error**: Cannot generate code for a step
+
 - **Cause**: Insufficient design information, unclear requirements
 - **Solution**: Skip step, document as incomplete, continue
 - **Recovery**: Return to step after gathering more information
 
 **Error**: Generated code has syntax errors
+
 - **Cause**: Template issues, language-specific problems
 - **Solution**: Fix syntax errors, regenerate if needed
 - **Validation**: Verify code compiles before proceeding
 
 **Error**: Test generation fails
+
 - **Cause**: Complex logic, missing test framework setup
 - **Solution**: Set up the test framework the repository already uses, then write the tests
 - **Validation**: Run the tests in Build and Test
@@ -112,11 +129,13 @@ that ends your turn without a gate.
 ### Build and Test Errors
 
 **Error**: Cannot determine how to build or run the tests
+
 - **Cause**: Unusual project structure, multiple build systems
 - **Solution**: Look for the commands in the repository (CI configuration, Makefile, package manifest, README)
 - **Workaround**: Ask in a question file
 
 **Error**: Existing tests fail
+
 - **Cause**: The change broke existing behavior, or the test failed before the change
 - **Solution**: Fix the code if the change caused the failure; otherwise record the failure and its cause in the build and test summary
 
@@ -127,6 +146,7 @@ that ends your turn without a gate.
 **Scenario**: Stage was interrupted mid-execution
 
 **Recovery Steps**:
+
 1. Load the stage plan file
 2. Identify last completed step (last [x] checkbox)
 3. Resume from next uncompleted step
@@ -138,6 +158,7 @@ that ends your turn without a gate.
 **Scenario**: `aidlc-state.md` is corrupted or inconsistent
 
 **Recovery Steps**:
+
 1. Create backup: `aidlc-state.backup-[YYYYMMDDTHHMMSSZ].md`
 2. Determine the current stage from the existing artifacts and the approvals logged in `audit.md`
 3. Regenerate state file from scratch
@@ -149,11 +170,12 @@ that ends your turn without a gate.
 **Scenario**: Required artifacts from prior stage are missing
 
 **Recovery Steps**:
+
 1. Identify which artifacts are missing
 2. Determine if they can be regenerated
 3. If yes: Return to that stage, regenerate artifacts
 4. If no: Ask the user for the information in a question file
-5. Document the gap in `audit.md`
+5. Name the gap in the Action line of the current `audit.md` entry
 
 ### User Requests Changes to a Stage
 
@@ -169,12 +191,14 @@ consistent, log them, and present the stage's completion message again.
 Ask in a question file (see `common/question-format-guide.md`), never in chat.
 
 **Immediately**:
+
 - Contradictory or ambiguous user input
 - Missing required information
 - Technical constraints AI cannot resolve
 - Decisions requiring business judgment
 
 **After Attempting Resolution**:
+
 - Repeated errors in same step
 - Complex technical issues
 - Unusual project structures
@@ -185,8 +209,9 @@ Ask in a question file (see `common/question-format-guide.md`), never in chat.
 ### Missing Artifacts During Resumption
 
 **Error**: Required artifacts from previous stages are missing
+
 - **Cause**: Files deleted, moved, or never created
-- **Solution**: 
+- **Solution**:
   1. Identify which stage created the missing artifacts
   2. Check if stage was marked complete in aidlc-state.md
   3. If marked complete but artifacts missing: Regenerate that stage
@@ -194,6 +219,7 @@ Ask in a question file (see `common/question-format-guide.md`), never in chat.
 - **Recovery**: Return to the stage that creates missing artifacts and re-execute
 
 **Error**: Artifact file exists but is empty or corrupted
+
 - **Cause**: Interrupted write, manual editing, file system issues
 - **Solution**:
   1. Create backup of corrupted file (`[name].backup-[YYYYMMDDTHHMMSSZ].md`)
@@ -204,6 +230,7 @@ Ask in a question file (see `common/question-format-guide.md`), never in chat.
 ### Inconsistent State During Resumption
 
 **Error**: aidlc-state.md shows stage complete but artifacts don't exist
+
 - **Cause**: State file updated but artifact generation failed
 - **Solution**:
   1. Mark stage as incomplete in aidlc-state.md
@@ -212,6 +239,7 @@ Ask in a question file (see `common/question-format-guide.md`), never in chat.
 - **Recovery**: Reset stage status and re-execute
 
 **Error**: Artifacts exist but aidlc-state.md shows stage incomplete
+
 - **Cause**: Artifact generation succeeded but state update failed
 - **Solution**:
   1. Verify artifacts are complete and valid
@@ -220,6 +248,7 @@ Ask in a question file (see `common/question-format-guide.md`), never in chat.
 - **Recovery**: Update state file to reflect actual completion
 
 **Error**: Multiple stages marked as "current" in aidlc-state.md
+
 - **Cause**: State file corruption, manual editing
 - **Solution**:
   1. Review artifacts to determine actual progress
@@ -230,6 +259,7 @@ Ask in a question file (see `common/question-format-guide.md`), never in chat.
 ### Context Loading Errors
 
 **Error**: Cannot load required context from previous stages
+
 - **Cause**: Missing files, corrupted content, wrong file paths
 - **Solution**:
   1. List which artifacts are needed for current stage
@@ -238,6 +268,7 @@ Ask in a question file (see `common/question-format-guide.md`), never in chat.
 - **Recovery**: Complete prerequisite stages before resuming current stage
 
 **Error**: Loaded artifacts contain contradictory information
+
 - **Cause**: Manual editing, multiple people working, incomplete updates
 - **Solution**:
   1. Identify contradictions and present to user
@@ -252,7 +283,7 @@ Ask in a question file (see `common/question-format-guide.md`), never in chat.
 3. **Fail fast**: Stop immediately if critical artifacts are missing
 4. **Communicate clearly**: Tell user exactly what's missing and why it's needed
 5. **Offer options**: Regenerate, provide manually, or start fresh
-6. **Document recovery**: Log all recovery actions in audit.md
+6. **Document recovery**: Name the recovery in the Action line of the current audit.md entry
 
 ## Logging Requirements
 
@@ -289,4 +320,4 @@ Ask in a question file (see `common/question-format-guide.md`), never in chat.
 2. **Checkpoint Often**: Update checkboxes immediately after completing steps
 3. **Communicate Clearly**: Explain what you're doing and why
 4. **Ask Questions**: Don't assume - clarify ambiguities immediately
-5. **Document Everything**: Log all decisions and changes in `audit.md`
+5. **Document Decisions**: Record decisions in the stage artifacts; audit.md holds the user inputs

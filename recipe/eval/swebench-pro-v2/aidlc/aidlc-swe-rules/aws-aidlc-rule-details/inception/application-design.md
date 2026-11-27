@@ -154,13 +154,7 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
     - Communication patterns between components
     - Data flow diagrams
 
-### 11. Log Approval
-
-- Log approval prompt with timestamp in `aidlc-docs/audit.md`
-- Include complete approval prompt text
-- Use ISO 8601 timestamp format
-
-### 12. Present Completion Message
+### 11. Present Completion Message
 
 ```markdown
 # 🏗️ Application Design Complete
@@ -178,20 +172,16 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
 > ✅ **Approve & Continue** - Approve design and proceed to **Functional Design**
 ```
 
-### 13. Wait for Explicit Approval
+### 12. Wait for Explicit Approval
 
 - Do not proceed until the user explicitly approves the application design
 - Approval must be clear and unambiguous
 - If user requests changes, update the design and repeat the approval process
 
-### 14. Record Approval Response
+### 13. Record Approval Response
 
-- Log the user's approval response with timestamp in `aidlc-docs/audit.md`
-- Include the exact user response text
-- Mark the approval status clearly
+- Log the user's response in `aidlc-docs/audit.md` (its complete raw text)
 
-### 15. Update Progress
+### 14. Update Progress
 
-- Mark Application Design stage complete in `aidlc-docs/aidlc-state.md`
-- Update the "Current Status" section
-- Prepare for transition to next stage
+- When the user approves, tick Application Design in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit

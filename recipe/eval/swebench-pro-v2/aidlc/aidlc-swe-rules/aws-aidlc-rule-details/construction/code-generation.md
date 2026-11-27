@@ -36,7 +36,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 
 ### Step 2: Create Detailed Unit Code Generation Plan
 
-- [ ] Read workspace root and project type from `aidlc-docs/aidlc-state.md`
+- [ ] The workspace root is the repository root (the working directory)
 - [ ] Determine code location (see Critical Rules for structure patterns)
 - [ ] Review the Existing Files, Conventions and Build and Test sections of `codebase-analysis.md`
 - [ ] If several packages change, order the steps by the Package Change Sequence in `aidlc-docs/inception/requirements/requirements.md`
@@ -95,13 +95,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 - [ ] Explain step sequence and requirement coverage
 - [ ] Note total number of steps and estimated scope
 
-### Step 6: Log Approval Prompt
-
-- [ ] Before asking for approval, log the prompt with timestamp in `aidlc-docs/audit.md`
-- [ ] Include reference to the complete unit code generation plan
-- [ ] Use ISO 8601 timestamp format
-
-### Step 7: Present Plan Completion Message and Wait for Explicit Approval
+### Step 6: Present Plan Completion Message and Wait for Explicit Approval
 
 - [ ] Present the plan completion message in this structure, then end your turn:
 
@@ -128,29 +122,25 @@ This stage generates code for the single unit of work `main` (the whole change) 
 - [ ] Approval must cover the entire plan and generation sequence
 - [ ] If user requests changes, update the plan and repeat approval process
 
-### Step 8: Record Approval Response
+### Step 7: Record Approval Response
 
-- [ ] Log the user's approval response with timestamp in `aidlc-docs/audit.md`
-- [ ] Include the exact user response text
-- [ ] Mark the approval status clearly
+- [ ] Log the user's response in `aidlc-docs/audit.md` (its complete raw text)
 
-### Step 9: Update Progress
+### Step 8: Update Progress
 
-- [ ] Mark Code Generation Part 1 (Planning) complete in `aidlc-state.md`
-- [ ] Update the "Current Status" section
-- [ ] Prepare for transition to Code Generation
+- [ ] When the user approves, tick Code Generation - Part 1 Planning in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit
 
 ---
 
 ## PART 2: GENERATION
 
-### Step 10: Load Unit Code Generation Plan
+### Step 9: Load Unit Code Generation Plan
 
 - [ ] Read the complete plan from `aidlc-docs/construction/plans/code-generation-plan.md`
 - [ ] Identify the next uncompleted step (first [ ] checkbox)
 - [ ] Load the context for that step (unit, dependencies, requirements)
 
-### Step 11: Execute Current Step
+### Step 10: Execute Current Step
 
 - [ ] Verify target directory from plan (never aidlc-docs/)
 - [ ] Check if target file exists
@@ -163,19 +153,18 @@ This stage generates code for the single unit of work `main` (the whole change) 
 - [ ] Follow the requirements and the approved designs
 - [ ] Respect dependencies and interfaces
 
-### Step 12: Update Progress
+### Step 11: Update Progress
 
 - [ ] Mark the completed step as [x] in the unit code generation plan (change its `- [ ]` to `- [x]`)
-- [ ] Update `aidlc-docs/aidlc-state.md` current status
 - [ ] Verify no duplicate files created (e.g., no `ClassName_modified.java` alongside `ClassName.java`)
 - [ ] Save all generated artifacts
 
-### Step 13: Continue or Complete Generation
+### Step 12: Continue or Complete Generation
 
-- [ ] If more steps remain, return to Step 10
+- [ ] If more steps remain, return to Step 9
 - [ ] If all steps complete, proceed to present completion message
 
-### Step 14: Present Completion Message
+### Step 13: Present Completion Message
 
 - Present completion message in this structure:
   1. **Completion Announcement** (mandatory): Always start with this:
@@ -207,17 +196,16 @@ This stage generates code for the single unit of work `main` (the whole change) 
      ---
      ```
 
-### Step 15: Wait for Explicit Approval
+### Step 14: Wait for Explicit Approval
 
 - Do not proceed until the user explicitly approves the generated code
 - Approval must be clear and unambiguous
 - If user requests changes, update the code and repeat the approval process
 
-### Step 16: Record Approval and Update Progress
+### Step 15: Record Approval and Update Progress
 
-- Log approval in audit.md with timestamp
-- Record the user's approval response with timestamp
-- Mark Code Generation stage as complete for this unit in aidlc-state.md
+- Log the user's response in `aidlc-docs/audit.md` (its complete raw text)
+- When the user approves, tick Code Generation - Part 2 Generation in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit
 
 ---
 
@@ -227,7 +215,6 @@ This stage generates code for the single unit of work `main` (the whole change) 
 
 - **Application code**: Workspace root only (NEVER aidlc-docs/)
 - **Workflow documents**: aidlc-docs/ only
-- **Read workspace root** from aidlc-state.md before generating code
 
 **Structure patterns by project type**:
 
@@ -239,7 +226,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 - Check if file exists before generating
 - If exists: Modify in-place (never create copies like `ClassName_modified.java`)
 - If doesn't exist: Create new file
-- Verify no duplicate files after generation (Step 12)
+- Verify no duplicate files after generation (Step 11)
 
 ### Planning Phase Rules
 

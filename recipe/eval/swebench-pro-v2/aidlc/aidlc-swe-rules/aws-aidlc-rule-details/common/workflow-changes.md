@@ -99,17 +99,8 @@ If it is unclear how to apply it, ask in a question file.
 
 ## Logging
 
-Append to `aidlc-docs/audit.md`:
-
-```markdown
-## Change Request - [Stage Name]
-**Timestamp**: [ISO timestamp]
-**User Input**: "[Complete raw change request]"
-**Action Taken**: [What was changed]
-**Artifacts Affected**: [List of files changed]
-
----
-```
+A change request is a user message: log it in `aidlc-docs/audit.md` like every user input (core-workflow.md,
+Audit Log Format), with its complete raw text and, in the Action line, the artifacts you change.
 
 ---
 

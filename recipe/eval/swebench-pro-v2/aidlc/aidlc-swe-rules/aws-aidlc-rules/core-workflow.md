@@ -107,7 +107,7 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
 
 ### Workspace Detection (ALWAYS EXECUTE)
 
-1. **MANDATORY**: Log initial user request in audit.md with complete raw input
+1. **MANDATORY**: Log the initial request in audit.md as the first entry (see workspace-detection.md)
 2. Load all steps from `inception/workspace-detection.md`
 3. Execute workspace detection:
    - Check for existing aidlc-state.md (resume if found)
@@ -115,7 +115,7 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
    - Determine if brownfield or greenfield
    - Check for existing reverse engineering artifacts
 4. Determine next stage: Reverse Engineering (if brownfield and no artifacts) OR Requirements Analysis
-5. **MANDATORY**: Log findings in audit.md
+5. Create `aidlc-state.md` (see workspace-detection.md)
 6. Automatically proceed to the next stage in the same turn (no user approval; do not end your turn)
 
 ### Reverse Engineering (Brownfield)
@@ -127,15 +127,14 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
 
 **Execution**:
 
-1. **MANDATORY**: Log start of reverse engineering in audit.md
-2. Load all steps from `inception/reverse-engineering.md`
-3. Execute reverse engineering (see the rule file):
+1. Load all steps from `inception/reverse-engineering.md`
+2. Execute reverse engineering (see the rule file):
    - Survey the top-level directories of the repository
    - Identify the packages the request touches, and the ones considered and excluded
    - Analyze the related packages in depth: files, interfaces, dependencies, conventions, test commands
    - Write `codebase-analysis.md` in the fixed section format of the rule file
-4. **Wait for Explicit Approval**: Present detailed completion message (see reverse-engineering.md for message format) - DO NOT PROCEED until user confirms
-5. **MANDATORY**: Log user's response in audit.md with complete raw input
+3. **Wait for Explicit Approval**: Present detailed completion message (see reverse-engineering.md for message format) - DO NOT PROCEED until user confirms
+4. **MANDATORY**: Log user's response in audit.md with complete raw input
 
 ### Requirements Analysis (ALWAYS EXECUTE - Adaptive Depth)
 
@@ -249,11 +248,11 @@ If the user replies to your finish with "Request Changes: acceptance tests faile
 - **Fixed Stages**: Every stage listed above executes; there are no other stages
 - **Current Codebase Analysis**: When a later stage finds `codebase-analysis.md` wrong or incomplete, update it (see reverse-engineering.md)
 - **Transparent Planning**: Always write the stage's plan before executing it
-- **Progress Tracking**: Update aidlc-state.md as stages complete
-- **Complete Audit Trail**: Log ALL user inputs and AI responses in audit.md with timestamps
+- **Progress Tracking**: When a stage is approved, tick it in aidlc-state.md and set its Current Stage, in one edit
+- **Complete Audit Trail**: Log EVERY user input in audit.md with a timestamp (the initial request by
+  reference, see Prompts Logging Requirements)
   - **CRITICAL**: Capture user's COMPLETE RAW INPUT exactly as provided
   - **CRITICAL**: Never summarize or paraphrase user input in audit log
-  - **CRITICAL**: Log every interaction, not just approvals
 - **Quality Focus**: Complex changes get full treatment, simple changes stay efficient
 - **Content Validation**: Validate every diagram per content-validation.md rules
 - **NO EMERGENT BEHAVIOR**: Stages MUST use the standardized completion messages as defined in their respective rule files. DO NOT create 3-option menus or other emergent navigation patterns.
@@ -275,38 +274,31 @@ If the user replies to your finish with "Request Changes: acceptance tests faile
 
 ## Prompts Logging Requirements
 
-- **MANDATORY**: Log EVERY user input (prompts, questions, responses) with timestamp in audit.md
-- **MANDATORY**: Capture user's COMPLETE RAW INPUT exactly as provided (never summarize)
-- **MANDATORY**: Log every approval prompt with timestamp before asking the user
-- **MANDATORY**: Record every user response with timestamp after receiving it
-- **CRITICAL**: ALWAYS append changes to EDIT audit.md file, NEVER use tools and commands that completely overwrite its contents
-- **CRITICAL**: NEVER use file writing tools and commands that overwrite the entire contents of audit.md, as this causes duplication
+- **MANDATORY**: Every user message gets one entry in audit.md, written when you receive it: the
+  stage, a timestamp, the user's COMPLETE RAW INPUT exactly as provided (never summarize), and one line
+  on what you do in response. The one exception is the initial request (the first user message, which
+  stays in the conversation): its entry refers to it instead of copying it
+- Write no other entries: not your own messages, completion messages, approval prompts or summaries of
+  your work (they are in the conversation and in the stage artifacts)
+- **CRITICAL**: Only append to audit.md; NEVER overwrite or rewrite its earlier contents
 - Use ISO 8601 format for timestamps (YYYY-MM-DDTHH:MM:SSZ)
-- Include stage context for each entry
 
 ### Audit Log Format
 
 ```markdown
-## [Stage Name or Interaction Type]
+## [Stage Name] - [what the user sent, e.g. Answers received / Approved / Changes requested]
 **Timestamp**: [ISO timestamp]
 **User Input**: "[Complete raw user input - never summarized]"
-**AI Response**: "[AI's response or action taken]"
-**Context**: [Stage, action, or decision made]
+**Action**: [one line: what you do in response]
 
 ---
 ```
 
 ### Correct Tool Usage for audit.md
 
-✅ CORRECT:
+✅ CORRECT: add the new entry at the end of the file, without reading or rewriting the rest
 
-1. Read the audit.md file
-2. Append/Edit the file to make changes
-
-❌ WRONG:
-
-1. Read the audit.md file
-2. Completely overwrite the audit.md with the contents of what you read, plus the new changes you want to add to it
+❌ WRONG: read audit.md and write it back whole with the new entry added (this rewrites earlier entries)
 
 ## Directory Structure
 

@@ -70,16 +70,7 @@ Record only commands you actually ran, with their real results.
 
 ---
 
-## Step 5: Update State Tracking
-
-Update `aidlc-docs/aidlc-state.md`:
-
-- Mark Build and Test stage as complete
-- Update current status
-
----
-
-## Step 6: Present Results to User
+## Step 5: Present Results to User
 
 Present completion message in this structure:
 
@@ -115,23 +106,8 @@ Present completion message in this structure:
 
 ---
 
-## Step 7: Log Interaction
+## Step 6: After Approval
 
-**MANDATORY**: Log the stage completion in `aidlc-docs/audit.md`:
-
-```markdown
-## Build and Test Stage
-**Timestamp**: [ISO timestamp]
-**Build Status**: [Success/Failed]
-**Test Status**: [Pass/Fail]
-**Files Generated**:
-- build-and-test-summary.md
-
----
-```
-
-## Step 8: After Approval
-
-- Log the user's approval in `aidlc-docs/audit.md`
-- Mark the workflow complete in `aidlc-docs/aidlc-state.md`
+- Log the user's response in `aidlc-docs/audit.md` (its complete raw text)
+- Tick Build and Test in `aidlc-docs/aidlc-state.md` and set Current Stage to Complete, in one edit
 - Call the finish tool with a short summary of the change

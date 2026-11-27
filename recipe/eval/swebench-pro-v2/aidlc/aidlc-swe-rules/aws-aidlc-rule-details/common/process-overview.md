@@ -60,5 +60,5 @@ flowchart TD
 • **Fixed stages**: every stage above executes
 • **Questions only in question files**: never ask questions in chat
 • **Wait at every gate**: do not proceed without explicit approval
-• **Audit trail**: log every user input verbatim in `aidlc-docs/audit.md`
+• **Audit trail**: log every user input verbatim in `aidlc-docs/audit.md` (the initial request by reference)
 • **Code in the repository, documents in `aidlc-docs/`**

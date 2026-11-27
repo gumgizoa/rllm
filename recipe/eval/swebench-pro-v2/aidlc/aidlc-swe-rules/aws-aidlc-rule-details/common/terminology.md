@@ -130,7 +130,7 @@ Generated outputs from executing plans.
 Files tracking workflow progress and status.
 
 - `aidlc-state.md`: Overall workflow state
-- `audit.md`: Complete audit trail of all interactions
+- `audit.md`: Audit trail of every user input (verbatim), one entry per user message
 
 ## Common Abbreviations
 
