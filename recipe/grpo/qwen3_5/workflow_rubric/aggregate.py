@@ -235,16 +235,22 @@ def _diagnostics(rubric: Rubric, results: dict[str, Result], engine_errors: int)
         rs = [results[i.id] for i in its if results.get(i.id) and results[i.id].status in SCORED]
         return sum(r.score for r in rs) / len(rs) if rs else 0.0
 
-    return {
+    na = [i for i, r in results.items() if r.status == "not_applicable"]
+    split = bool((rubric.scoring or {}).get("split_unimplemented"))  # agentos_bugfix_s7: a statement without a check is no item that did not apply
+    kinds = {i.id: i.check.kind for i in rubric.items} if split else {}
+    out = {
         "must_rate": rate("must"),
         "should_rate": rate("should"),
         "adapter_rate": rate(pick=lambda i: i.derived_by == "adapter"),
         "log_only_rate": rate(pick=lambda i: i.log_only),
         "unavailable": float(sum(1 for r in results.values() if r.status == "unavailable")),
-        "not_applicable": float(sum(1 for r in results.values() if r.status == "not_applicable")),
+        "not_applicable": float(sum(1 for i in na if kinds.get(i) != "unimplemented")),
         "engine_errors": float(engine_errors),
         "items_scored": float(sum(1 for r in results.values() if r.status in SCORED)),
     }
+    if split:
+        out["unimplemented"] = float(sum(1 for i in na if kinds.get(i) == "unimplemented"))
+    return out
 
 
 def _process_scale(scoring: dict, stages: dict[str, StageScore]) -> float:

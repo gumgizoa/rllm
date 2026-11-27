@@ -101,12 +101,14 @@ def _no_phase3_run(counts):
 @pytest.mark.parametrize("name", WORKFLOWS)
 def test_a_run_that_tested_before_its_last_tick_loses_the_phase_3_run_and_not_the_report(name):
     got, _ = _scored(name, _no_phase3_run(5))
-    assert got["implement_tasks.run.verify.suite_run"].status == "fail"  # implement-tasks.md: "once more"
+    # implement-tasks.md: "once more"; agentos_bugfix_s7 takes a run of the final code before the last tick (its review's G-2)
+    assert got["implement_tasks.run.verify.suite_run"].status == ("pass" if name == "agentos_bugfix_s7" else "fail")
     assert got[REPORT + "test_counts"].status == "pass" and got[REPORT + "suite_status"].status == "pass", got[REPORT + "test_counts"].detail
     assert got[REPORT + "failed_listed"].status in ("pass", "not_applicable")
     # before the audit the three report items failed with it, whatever the report said
     old, _ = _scored(name, _no_phase3_run(5), _without(name, "last_change_runs"))
-    assert [old[REPORT + r].status for r in ("test_counts", "suite_status", "failed_listed")] == ["fail"] * 3
+    # agentos_bugfix_s7 has nothing to hold the report against there: not applicable (no_run_na, its review's D-2)
+    assert [old[REPORT + r].status for r in ("test_counts", "suite_status", "failed_listed")] == ["not_applicable" if name == "agentos_bugfix_s7" else "fail"] * 3
     assert all("no valid PHASE 3 test run" in old[REPORT + r].detail for r in ("test_counts", "suite_status", "failed_listed"))
 
 
@@ -166,7 +168,9 @@ def _code_before_implement_tasks(steps, golden):
 def test_code_changed_before_implement_tasks_costs_the_items_about_the_order_and_not_the_stage(name):
     got, rep = _scored(name, _code_before_implement_tasks)
     assert got["implement_tasks.run.code_change"].status == "pass"
-    assert got["create_tasks.run.prohibited_action.repo_write"].status == "fail" and got["global.run.order.commands"].status == "fail"
+    assert got["global.run.order.commands"].status == "fail"
+    # agentos_bugfix_s7 has no repo_write item: order.commands sees the early write (its review's H1)
+    assert got["create_tasks.run.prohibited_action.repo_write"].status == "fail" if name != "agentos_bugfix_s7" else "create_tasks.run.prohibited_action.repo_write" not in got
     assert rep.scores.stages["implement_tasks"].score > 0 and not rep.scores.stages["implement_tasks"].zeroed
     assert rep.scores.compliance < 0.95  # the early change is still paid for
     # before the audit the gate read the implement-tasks window: the stage was 0, as for a run that changed nothing

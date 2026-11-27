@@ -231,13 +231,21 @@ def _event(ctx: EvalContext, ev: str, inv: set[str], substantive: float, prev_wr
     return step, step, ""
 
 
-@register("order", params={"chain": False, "before": False, "after": False, "invalidate": False, "substantive": False}, availability=("trace",), choices={"invalidate": INVALIDATIONS})
+@register(
+    "order",
+    params={"chain": False, "before": False, "after": False, "invalidate": False, "substantive": False, "read_ahead_pairs": False},
+    availability=("trace",),
+    choices={"invalidate": INVALIDATIONS, "read_ahead_pairs": ("both", "one")},
+)
 def order(item: Item, ctx: EvalContext) -> Result:
     """Share of adjacent ``chain`` pairs (or ``before`` x ``after`` pairs) with both events resolved,
     neither at an unknown time, the first strictly earlier. ``write:A`` resolves only when A is
     substantive (``ctx.quality`` >= ``substantive``; artifacts no item grades are exempt) and, with
     ``invalidate: [rewrite]``, written once and matching the sandbox. ``invalidate: [multi_read]``
-    skips reads in multi-read steps; ``[read_ahead]`` voids a read first seen before the previous write."""
+    skips reads in multi-read steps; ``[read_ahead]`` voids a read first seen before the previous write.
+    ``read_ahead_pairs: one``: a read voided so fails only the pair it closes (the document opened before the previous
+    write); the pair it opens is judged by the step the read was first seen -- it did come before what follows it. The
+    default (``both``) fails both pairs."""
     p = _params(item)
     if p.get("chain"):
         seq = [str(e) for e in p["chain"]]
@@ -253,16 +261,19 @@ def order(item: Item, ctx: EvalContext) -> Result:
     inv = {str(x) for x in _as_list(p.get("invalidate"))}
     sub = float(p.get("substantive", aggregate.scoring_of(ctx.rubric).get("substantive_threshold", 0.5)))
     steps: list = []
+    opens: list = []  # the step each event opens its next pair with
     notes: list[str] = []
     prev_write = None
+    one = p.get("read_ahead_pairs") == "one"
     for ev in seq:
         step, raw, why = _event(ctx, ev, inv, sub, prev_write)
         steps.append(step)
+        opens.append(raw if one and step is None and "before the previous write" in why else step)
         if why:
             notes.append(why)
         if ev.partition(":")[0] in ("write", "first_write", "last_write"):
             prev_write = raw
-    good = [(a, b) for a, b in pairs if steps[a] is not None and steps[b] is not None and steps[a] is not UNKNOWN and steps[b] is not UNKNOWN and steps[a] < steps[b]]
+    good = [(a, b) for a, b in pairs if opens[a] is not None and steps[b] is not None and opens[a] is not UNKNOWN and steps[b] is not UNKNOWN and opens[a] < steps[b]]
     shown = ", ".join(f"{seq[i]}={'?' if s is UNKNOWN else s}" for i, s in enumerate(steps))
     detail = f"{len(good)}/{len(pairs)}: {shown}" + (f" ({'; '.join(notes[:3])})" if notes else "")
     return Result.ratio(item, len(good), len(pairs), detail[:400])

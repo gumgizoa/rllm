@@ -4,16 +4,18 @@
   "path": "../agentos_bugfix_s3/reward/rubric.yaml",
   "sha256": "94c9a66189f529bbf96487076bc34c24a5c97db5709a8bb66f84843f092514fc"
  },
- "rubric_sha256": "b2f36dbbf2584eec46207786bc44da9654bc40d955506e7dbb17756cb5def937",
+ "rubric_sha256": "5a2d62315f74bada8b2c054f725009351760bc6b188d6bd3d91140dea491900d",
  "sources": {
   "docs/commands/create-tasks/create-tasks.md": "1ba16d2daefe78e6dc8d84a9fe04edff566a70ae6c66b8874b1890c5d6f35492",
-  "docs/commands/implement-tasks/implement-tasks.md": "eecacfb640ac4cbe01c4b0af5d3ffc17cf39da33cef20630852c22321785a4a2",
+  "docs/commands/implement-tasks/implement-tasks.md": "6c9f91000f6fd82f1bdac3f47c391c36dc33d4dae67e7fa2e1abe653d961dbf2",
   "docs/overview.md": "74c977de5e7f9dd47cc26f41de32ebe5f921d6a67440e7adbb53506f41c4f58f",
   "instruction.md": "c8b8a8b44e9b4e6482c537c9704b8bdad498c44d8b2189951a7ebeffbb746beb",
   "system-prompt.j2": "f855a486892d45f5a6031c0638b6ef3d51b06191e386c459c693778e93072d84"
  },
  "report": {
   "dropped_items": [
+   "agentos_bugfix_s7.create_tasks.run.prohibited_action.repo_write",
+   "agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_read.tasks",
    "agentos_bugfix_s7.global.penalty.plan_files.named",
    "agentos_bugfix_s7.global.penalty.plan_files.named_equals_patch",
    "agentos_bugfix_s7.global.penalty.plan_files.named_covers_gold"
@@ -21,7 +23,7 @@
   "moved_items": [],
   "dropped_sources": [],
   "items_without_source": [],
-  "reworded_quotes": 1,
+  "reworded_quotes": 3,
   "dropped_conflicts": [],
   "dropped_appendix": 0,
   "tasks_format": {
@@ -44,14 +46,108 @@
     "kept": 3
    }
   },
+  "review": {
+   "skip_code": [
+    "agentos_bugfix_s7.create_tasks.tasks.no_template_residue",
+    "agentos_bugfix_s7.create_tasks.tasks.no_template_residue.fill_marks",
+    "agentos_bugfix_s7.implement_tasks.final_verification.no_template_residue.fill_marks",
+    "agentos_bugfix_s7.implement_tasks.final_verification.no_template_residue"
+   ],
+   "unscored_note": [
+    "agentos_bugfix_s7.create_tasks.tasks.unimplemented",
+    "agentos_bugfix_s7.create_tasks.unimplemented.unimplemented",
+    "agentos_bugfix_s7.create_tasks.unimplemented.unimplemented.3",
+    "agentos_bugfix_s7.create_tasks.unimplemented.unimplemented.4",
+    "agentos_bugfix_s7.implement_tasks.unimplemented.unimplemented",
+    "agentos_bugfix_s7.implement_tasks.unimplemented.unimplemented.2",
+    "agentos_bugfix_s7.implement_tasks.unimplemented.unimplemented.8",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.2",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.3",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.4",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.5",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.6",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.9",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.10",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.12",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.13"
+   ],
+   "unread_na": [
+    "agentos_bugfix_s7.implement_tasks.tasks.agentos_bugfix_s7_tasks.ticked_passing"
+   ],
+   "any_level": [
+    "agentos_bugfix_s7.implement_tasks.final_verification.section_present.executive_summary",
+    "agentos_bugfix_s7.implement_tasks.final_verification.section_present.failed_tests",
+    "agentos_bugfix_s7.implement_tasks.final_verification.section_present.incomplete_or_issues",
+    "agentos_bugfix_s7.implement_tasks.final_verification.section_present.notes",
+    "agentos_bugfix_s7.implement_tasks.final_verification.section_present.test_summary"
+   ],
+   "absent_na": [
+    "agentos_bugfix_s7.implement_tasks.final_verification.label_present.errors",
+    "agentos_bugfix_s7.implement_tasks.final_verification.label_present.failing",
+    "agentos_bugfix_s7.implement_tasks.final_verification.label_present.passing",
+    "agentos_bugfix_s7.implement_tasks.final_verification.label_present.total_tests",
+    "agentos_bugfix_s7.implement_tasks.final_verification.field_filled.executive_summary",
+    "agentos_bugfix_s7.implement_tasks.final_verification.field_filled.failed_tests",
+    "agentos_bugfix_s7.implement_tasks.final_verification.field_filled.incomplete_or_issues",
+    "agentos_bugfix_s7.implement_tasks.final_verification.field_filled.notes",
+    "agentos_bugfix_s7.implement_tasks.final_verification.field_filled.errors",
+    "agentos_bugfix_s7.implement_tasks.final_verification.field_filled.failing",
+    "agentos_bugfix_s7.implement_tasks.final_verification.field_filled.passing",
+    "agentos_bugfix_s7.implement_tasks.final_verification.field_filled.total_tests"
+   ],
+   "spec_line": [
+    "agentos_bugfix_s7.implement_tasks.final_verification.item_format.line.4"
+   ],
+   "log_only": [
+    "agentos_bugfix_s7.implement_tasks.final_verification.item_format.line.6"
+   ],
+   "fill_marks_source": [
+    "agentos_bugfix_s7.implement_tasks.final_verification.no_template_residue.fill_marks"
+   ],
+   "when_issues": [
+    "agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.incomplete_listed"
+   ],
+   "sum_runs": [
+    "agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.test_counts"
+   ],
+   "no_run_na": [
+    "agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.failed_listed",
+    "agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.suite_status"
+   ],
+   "no_phase3_na": [
+    "agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_verify.code_frozen"
+   ],
+   "write_counts": [
+    "agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_read.tasks_phase3"
+   ],
+   "last_change_runs": [
+    "agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_verify.suite_run"
+   ],
+   "task_lines_only": [
+    "agentos_bugfix_s7.global.tasks.agentos_bugfix_s7_tasks.later_edits"
+   ],
+   "read_ahead_pairs": [
+    "agentos_bugfix_s7.global.run.order.commands"
+   ],
+   "penalty_last_change": [
+    "agentos_bugfix_s7.implement_tasks.penalty.phase2_run.existing_and_own",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase2_fail.edited_after_fail",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase2_fail.last_result_pass",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase3_run.existing_and_own",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.cause_checked",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.edited_after_fail",
+    "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.last_result_pass"
+   ]
+  },
   "evidence_lines": {
-   "rewritten": 101,
-   "unchanged": 15,
+   "rewritten": 100,
+   "unchanged": 18,
    "by": {
     "line of the origin a quote names": 2,
-    "quote": 49,
-    "line, in the item's sources": 46,
-    "like, in the item's sources": 18,
+    "quote": 51,
+    "line, in the item's sources": 43,
+    "like, in the item's sources": 21,
     "the item's only source there": 1
    },
    "elsewhere": [
@@ -61,6 +157,10 @@
   },
   "stage_end_items": [
    "agentos_bugfix_s7.create_tasks.tasks.artifact_exists"
-  ]
+  ],
+  "review_dropped": {
+   "agentos_bugfix_s7.create_tasks.run.prohibited_action.repo_write": "H1: a repository write before implement-tasks.md is read is order.commands' finding as well (every one of 28 runs); its place is taken by agentos_bugfix_s7_verify.phase3_entry",
+   "agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_read.tasks": "E-1: implement-tasks.md no longer asks to read tasks.md again before PHASE 2 (the run wrote it and read it back in create-tasks; 185 / 218 of the runs it failed had)"
+  }
  }
 }

@@ -16,7 +16,11 @@ open.
 The documents are the ``agentos_bugfix_s7noplan`` variant of the structure experiment (branch
 ``feat/agentos-bugfix-instruction-variants``, ``agentos_bugfix_variants/build.py``: s3tasks with ``S7_EDITS`` and, since
 2026-11-27, ``NO_EMOJI_EDITS``), copied as built: seven places differ from agentos_bugfix_s3's documents, and like those
-they carry no emoji. The rubric is agentos_bugfix_s3's without the three penalty items that asked every code-changing
+they carry no emoji. Since the rubric review of 2026-11-27 three lines of implement-tasks.md differ from the variant as
+built: PHASE 1 no longer asks to read tasks.md again before PHASE 2 (the run wrote it and read it back in create-tasks),
+and PHASE 2's and PHASE 3's test runs are told to keep the result summary visible (``| tail``, not ``| head``: a cut
+summary left 18% of the saved runs' test calls unreadable). The 600 runs of the variant were made with the documents as
+built. The rubric is agentos_bugfix_s3's without the three penalty items that asked every code-changing
 sub-task for a file path; whether tasks.md names a file is not judged here, either way. ``reward/`` holds no rule of
 its own: the plugin kinds are agentos_v2's and the penalty items are
 agentos_bugfix's code, both registered under this workflow's name.

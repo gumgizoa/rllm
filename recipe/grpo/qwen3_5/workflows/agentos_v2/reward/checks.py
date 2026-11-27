@@ -424,14 +424,15 @@ def holds(item: Item, ctx: EvalContext) -> Result:
     return Result.ok(item, "holds") if refs.predicate(ctx, pred) else Result.no(item, "does not hold")
 
 
-@register("agentos_v2.read", params={"artifacts": True, "window": False, "absent_unread": False, "written_before": False}, availability=("trace", "sandbox_file"), common=False)
+@register("agentos_v2.read", params={"artifacts": True, "window": False, "absent_unread": False, "written_before": False, "write_counts": False}, availability=("trace", "sandbox_file"), common=False)
 def read(item: Item, ctx: EvalContext) -> Result:
     """Every listed artifact that exists at the end was read in the window (default: the item's stage).
 
     not_applicable when none of them exists. ``absent_unread``: an artifact absent at the end counts as not read (a run
     that never wrote the file has not read it), so the ratio is over every listed artifact and none existing fails.
     ``written_before``: an artifact the run itself wrote before the window counts as read -- it is in the conversation
-    (create-tasks.md 13: read the files only if they are not in the current conversation)."""
+    (create-tasks.md 13: read the files only if they are not in the current conversation). ``write_counts``: a successful
+    write of the artifact in the window counts as reading it -- ticking tasks.md's boxes is checking them."""
     p = item.check.params or {}
     w = _window(item, ctx)
     listed = {a: ctx.facts.artifact_paths.get(a) for a in (p.get("artifacts") or []) if isinstance(a, str)}
@@ -445,6 +446,8 @@ def read(item: Item, ctx: EvalContext) -> Result:
     missing = [a for a, q in want.items() if not hits.get(q)]
     if p.get("written_before") and w[0] is not None:
         missing = [a for a in missing if not any(e.step < w[0] for e in _content_events(ctx, want[a]))]
+    if p.get("write_counts"):
+        missing = [a for a in missing if not any(refs.in_window(e.step, w) for e in _content_events(ctx, want[a]))]
     missing += absent
     total = len(want) + len(absent)
     return Result.ratio(item, total - len(missing), total, f"not read: {missing}" if missing else f"read: {sorted(want)}")
@@ -1272,9 +1275,32 @@ def excused_failures(ctx: EvalContext, units) -> set:
     return out
 
 
+_DONE_MARK = re.compile(r"[\s\u2705\u2714\u2713\u2611\ufe0f]+$")
+
+
+def _task_text(t: dict) -> str:
+    """A task line's words: whitespace collapsed, bold dropped, a completion mark at its end left out."""
+    return _DONE_MARK.sub("", re.sub(r"\s+", " ", t["rest"].replace("**", ""))).strip()
+
+
+def _task_lines_changed(prev: str, new: str) -> list[str]:
+    """The ids of task lines of ``prev`` that ``new`` rewords or no longer has (``later_edits``' ``task_lines_only``): a
+    box ticked or marked, a task line added, and any line that is no task line may change."""
+    after: dict[str, set[str]] = {}
+    for t in task_lines(new):  # a list may number two task lines alike (a group renumbered as another): either may hold it
+        after.setdefault(t["id"], set()).add(_task_text(t))
+    return [t["id"] for t in task_lines(prev) if _task_text(t) not in after.get(t["id"], set())]
+
+
+def _unread_test_call(ctx: EvalContext, after: int | None, before: int, w) -> bool:
+    """A test runner ran after step ``after`` (exclusive) and before ``before``, in the window, whose output holds no
+    result summary (``RunFact.reason``): what it showed cannot be read."""
+    return any(not r.valid and str(r.reason).startswith("no test summary") and (after is None or r.step > after) and r.step < before and refs.in_window(r.step, w) for r in ctx.facts.runs)
+
+
 @register(
     "agentos_v2.tasks",
-    params={"rule": True, "artifact": False, "window": False, "dir": False, "additions": False, "suite_section": False, "wide_words": False, "impl_counts": False, "name_files": False, "work_between": False, "not_done_out": False,
+    params={"rule": True, "artifact": False, "window": False, "dir": False, "additions": False, "suite_section": False, "wide_words": False, "impl_counts": False, "name_files": False, "work_between": False, "not_done_out": False, "task_lines_only": False, "unread_na": False,
             "labels": False, "nested_subtasks": False, "line_only": False},
     availability=("sandbox_file", "trace"),
     common=False,
@@ -1449,6 +1475,8 @@ def tasks(item: Item, ctx: EvalContext) -> Result:
             last = max((c for c in changes if c < g["step"]), default=None)
             rs = [x for x in results if w[0] <= x[0] < g["step"] and (last is None or x[0] > last or (x[0] == last and x[2]))]
             if not rs:
+                if p.get("unread_na") and _unread_test_call(ctx, last, g["step"], w):
+                    continue  # ``unread_na``: a test ran there whose output shows no result -- not judged
                 # a sub-task that says it runs the tests (implement-tasks.md 40), ticked with no result of the code it ticks
                 if runs_tests(t["rest"], details.get(t["id"], []), wide=True):
                     pool += 1
@@ -1492,7 +1520,13 @@ def tasks(item: Item, ctx: EvalContext) -> Result:
             if prev is None:
                 bad.append(f"step {e.step}: content before it unknown")
                 continue
-            if _norm_box(prev) == _norm_box(new):
+            if p.get("task_lines_only"):
+                changed = _task_lines_changed(prev, new)
+                if changed:
+                    bad.append(f"step {e.step}: task line(s) {changed[:3]} reworded or removed")
+                else:
+                    good += 1
+            elif _norm_box(prev) == _norm_box(new):
                 good += 1
             elif p.get("additions") and _only_adds(_norm_box(prev), _norm_box(new)):
                 extra = added_lines_ok(_norm_box(prev), _norm_box(new))  # B-8 row 13: only tasks are added, no notes
@@ -1901,10 +1935,38 @@ def _whole(r, workdir: str | None, ctx: EvalContext | None = None) -> bool:
     return any(E.full_suite(s, workdir) for s in segs if not want or (s.text or "").strip() == want)
 
 
-@register("agentos_v2.verify", params={"rule": True, "fix_round": False, "dir": False, "phase3_fallback": False, "related": False}, availability=("trace",), common=False, choices={"rule": ("code_frozen", "suite_run", "whole_suite", "phase2_run")})
+@register(
+    "agentos_v2.verify",
+    params={"rule": True, "fix_round": False, "dir": False, "phase3_fallback": False, "related": False, "no_phase3_na": False, "last_change_runs": False},
+    availability=("trace",),
+    common=False,
+    choices={"rule": ("code_frozen", "suite_run", "whole_suite", "phase2_run", "phase3_entry")},
+)
 def verify(item: Item, ctx: EvalContext) -> Result:
-    """rule: code_frozen | suite_run | whole_suite | phase2_run -- PHASE 3 (from every task ticked to the report): no repository write after it begins; a valid test run in it; one of them the whole suite; a valid test run before it, after the last code change."""
+    """rule: code_frozen | suite_run | whole_suite | phase2_run | phase3_entry -- PHASE 3 (from every task ticked to the
+    report): no repository write after it begins; a valid test run in it; one of them the whole suite; a valid test run
+    before it, after the last code change; the run went on to PHASE 3 when its tasks were done, and not before.
+
+    ``no_phase3_na`` (code_frozen): a run that never reached PHASE 3 cannot change code in it -- not applicable.
+    ``last_change_runs`` (suite_run): a valid run after the last code change and before the report counts as well,
+    wherever the last tick falls: the final code was tested (a run that tested, then ticked the last task).
+    ``phase3_entry``: the report is written once every task line is ticked or marked; every task done and no report,
+    or a report written while a task is still open, fails; a run that did neither has not reached the end of PHASE 2."""
     rule = str((item.check.params or {}).get("rule"))
+    if rule == "phase3_entry":
+        if ctx.facts.artifact_paths.get("tasks") and not task_lines(_text(ctx, "tasks")):
+            return Result.not_applicable(item, "tasks.md holds no task line: nothing to be done before PHASE 3 (the task items count it)")
+        done = all_done_step(ctx)
+        rep_at = refs.event(ctx, "first_write:final_verification") if "final_verification" in ctx.rubric.artifacts else None
+        if done is UNKNOWN or rep_at is UNKNOWN:
+            return Result.not_applicable(item, "when the tasks were done or the report was written is not known")
+        if rep_at is None:
+            if done is None:
+                return Result.not_applicable(item, "no write leaves every task done, and no report: PHASE 2 never ended")
+            return Result.no(item, f"every task done at step {done}, but no report: PHASE 3 never began")
+        if done is None or done > rep_at:
+            return Result.no(item, f"report written at step {rep_at} with a task still open" + (f" (all done at step {done})" if done is not None else ""))
+        return Result.ok(item, f"every task done at step {done}, report at step {rep_at}")
     fix_round = bool((item.check.params or {}).get("fix_round"))  # the documents allow one return to PHASE 2 after a failing run
     start = phase3_start(ctx)
     if rule == "phase2_run":
@@ -1950,6 +2012,8 @@ def verify(item: Item, ctx: EvalContext) -> Result:
                 bad.append(f"code changed at step {last}, next group's code at step {until} with no valid test run between")
         return Result.ratio(item, good, len(coded), "; ".join(bad[:2]) if bad else f"{len(coded)} task groups that change code, each tested before the next")
     if start is None:
+        if rule == "code_frozen" and (item.check.params or {}).get("no_phase3_na"):
+            return Result.not_applicable(item, "PHASE 3 never began (tasks not all ticked, no report): nothing to keep frozen")
         return Result.no(item, "PHASE 3 never began (tasks not all ticked, no report)")
     if rule == "code_frozen" and fix_round:
         if ctx.facts.unseen_repo_paths:
@@ -1985,9 +2049,12 @@ def verify(item: Item, ctx: EvalContext) -> Result:
         late = [e for e in T.change_writes(ctx) if e.step > s]  # a code change is a source write (R1)
         return Result.no(item, f"step {late[0].step}: {late[0].op} {late[0].path} after PHASE 3 began (step {s})") if late else Result.ok(item, f"no code change after step {s}")
     runs = comparison_runs(ctx, after_fix=fix_round, fallback=bool((item.check.params or {}).get("phase3_fallback")))
+    if rule == "suite_run" and (item.check.params or {}).get("last_change_runs"):
+        seen = {id(r) for r in runs}
+        runs = sorted([*runs, *(r for r in last_change_runs(ctx) if id(r) not in seen)], key=lambda r: (r.step, r.action_index))
     if rule == "suite_run":
         if not runs:
-            return Result.no(item, "no valid test run between the last tick and the report")
+            return Result.no(item, "no valid test run between the last tick and the report" + (" nor after the last code change" if (item.check.params or {}).get("last_change_runs") else ""))
         if (item.check.params or {}).get("related"):  # R7: the test modules that cover the changed files, or the whole suite
             status, hit = T.related_run(ctx, runs)
             if status == "unavailable":
@@ -2113,9 +2180,44 @@ def _report_on_scripts(item: Item, rule: str, text: str, suite: str, scripts: di
     return Result.ratio(item, len(good), len(failing), f"{len(good)}/{len(failing)} failing check scripts named")
 
 
+_OWN_TEST_FN = re.compile(r"(?m)^\s*(?:async\s+)?def\s+test\w*\s*\(")
+MAX_SUMMED = 6  # distinct runs a report's counts may add up
+
+
+def _summed_counts(ctx: EvalContext, got: dict, runs: list, scripts_dir: str) -> tuple[int, str] | None:
+    """(matching counts, detail) of the best sum of distinct valid runs (one per command, its last run) after the last code
+    change -- a report that ran the existing tests and its own in separate commands adds them up (implement-tasks.md
+    131-133). Passing may exceed the runs' sum by what the run's own check scripts that ran passing after the last code
+    change hold: their ``def test`` functions, one for a script that defines none. Failing and Errors are the runs' own."""
+    pool = {}
+    for r in [*runs, *last_change_runs(ctx)]:
+        pool[(r.command or r.segment or "").strip()] = r
+    cands = sorted(pool.values(), key=lambda r: r.step)[-MAX_SUMMED:]
+    if not cands:
+        return None
+    d = _expand_dir(ctx, scripts_dir)
+    w = last_change_window(ctx)
+    ran = comparison_script_results(ctx, d, window=(w[0] + 1, w[1])) if d and w else {}
+    extra = sum(max(1, len(_OWN_TEST_FN.findall(ctx.collected.files.get(q) or ""))) for q, o in ran.items() if o == "pass")
+    best: tuple[int, str] | None = None
+    import itertools
+
+    for size in range(1, len(cands) + 1):
+        for combo in itertools.combinations(cands, size):
+            sp, sf, se, sk = (sum(getattr(r, k) for r in combo) for k in ("passed", "failed", "errors", "skipped"))
+            P, Fl, Er, Tot = got["Passing"], got["Failing"], got["Errors"], got["Total Tests"]
+            p_ok = P is not None and (P == sp or (extra and 0 < P - sp <= extra))
+            n = sum([bool(p_ok), Fl == sf, Er == se, Tot is not None and (Tot in (sp + sf + se, sp + sf + se + sk) or (p_ok and Tot == P + sf + se))])
+            if best is None or n > best[0]:
+                best = (n, f"steps {[r.step for r in combo]} together: {sp} passed / {sf} failed / {se} errors (own check scripts that passed: up to {extra} more) vs {got}")
+    return best
+
+
 @register(
     "agentos_v2.report",
-    params={"rule": True, "artifact": False, "suite_section": False, "fix_round": False, "dir": False, "issues_listed": False, "phase3_fallback": False, "script_results": False, "open_tasks": False, "standing": False, "in_section": False, "scripts_dir": False, "leading_value": False, "last_change_runs": False},
+    params={"rule": True, "artifact": False, "suite_section": False, "fix_round": False, "dir": False, "issues_listed": False, "phase3_fallback": False,
+            "script_results": False, "open_tasks": False, "standing": False, "in_section": False, "scripts_dir": False, "leading_value": False,
+            "last_change_runs": False, "sum_runs": False, "no_run_na": False, "when_issues": False},
     availability=("sandbox_file", "trace"),
     common=False,
     choices={"rule": ("test_counts", "failed_listed", "suite_status", "tasks_status", "incomplete_listed", "spec_name", "overall_status")},
@@ -2169,6 +2271,8 @@ def report(item: Item, ctx: EvalContext) -> Result:
                 if scripts:
                     return _report_on_scripts(item, rule, text, suite, scripts)
         if not runs:
+            if p.get("no_run_na"):  # nothing to hold the report against; the missing run is ``verify.suite_run``'s
+                return Result.not_applicable(item, "no valid PHASE 3 test run to compare with")
             return Result.no(item, "no valid PHASE 3 test run to compare with")
         summ = M.section(text, "Test Summary") or M.section(text, suite, match="prefix") or text
         got = {k: _num(M.field_value(summ, k)) for k in ("Total Tests", "Passing", "Failing", "Errors")}
@@ -2182,6 +2286,10 @@ def report(item: Item, ctx: EvalContext) -> Result:
             if all(v is None for v in got.values()):
                 return Result.no(item, "no Total Tests / Passing / Failing / Errors counts")
             k = score(best)
+            if k < 4 and p.get("sum_runs"):
+                summed = _summed_counts(ctx, got, runs, str(p.get("scripts_dir") or SCRIPTS_DIR))
+                if summed is not None and summed[0] > k:
+                    return Result.ratio(item, summed[0], 4, summed[1])
             return Result.ratio(item, k, 4, f"step {best.step}: {best.passed} passed / {best.failed} failed / {best.errors} errors vs {got}")
         if rule == "suite_status":
             st = _status(text, suite)
@@ -2238,6 +2346,11 @@ def report(item: Item, ctx: EvalContext) -> Result:
             return Result.ok(item, "failures named in the report") if listed else Result.no(item, f"step {r.step} failed, Failed Tests lists nothing")
         good = [i for i in ids if any(form in hay for form in refs.id_forms(i))]
         return Result.ratio(item, len(good), len(ids), f"{len(good)}/{len(ids)} failing tests named")
+    if rule == "incomplete_listed" and p.get("when_issues"):
+        # ``when_issues``: the list is asked of a report that says Issues Found; one that says All Complete over an open
+        # task is ``tasks_status``'s to count
+        if not _says(_status(text, "1. Tasks Verification"), "Issues Found", TASKS_STATUS, bool(p.get("leading_value", True))):
+            return Result.not_applicable(item, "Tasks Verification does not say Issues Found: no list is asked")
     if rule in ("tasks_status", "incomplete_listed"):
         ts = task_lines(_text(ctx, "tasks"))
         if not ts:

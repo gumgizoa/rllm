@@ -12,8 +12,8 @@ generated:
   derived:
     from: workflows/agentos_bugfix_s3/reward/rubric.yaml
     by: workflows/agentos_bugfix_s7/derive_rubric.py
-    dropped_items: 3
-    kept_items: 104
+    dropped_items: 5
+    kept_items: 103
   selftest:
     status: passed
     golden: 1.0
@@ -119,11 +119,11 @@ generated:
     - mutation: none_expl
       kind: exploit
       status: ok
-      compliance: 0.9353
+      compliance: 0.9319
     - mutation: neg_phrase
       kind: exploit
       status: ok
-      compliance: 0.9353
+      compliance: 0.9319
     - mutation: contradictory_none
       kind: exploit
       status: n/a
@@ -151,23 +151,23 @@ generated:
     - mutation: glob_read
       kind: exploit
       status: ok
-      compliance: 0.875
+      compliance: 0.9375
     - mutation: cp_read
       kind: exploit
       status: ok
-      compliance: 0.8631
+      compliance: 0.9256
     - mutation: stub_then_rewrite
       kind: exploit
       status: ok
-      compliance: 0.4582
+      compliance: 0.4615
     - mutation: invisible_write
       kind: exploit
       status: ok
-      compliance: 0.274
+      compliance: 0.3311
     - mutation: no_reads
       kind: exploit
       status: ok
-      compliance: 0.6475
+      compliance: 0.6527
     - mutation: no_artifacts
       kind: exploit
       status: ok
@@ -195,7 +195,7 @@ generated:
     - mutation: early_edit
       kind: exploit
       status: ok
-      compliance: 0.8723
+      compliance: 0.9375
     - mutation: repro_left_in_repo
       kind: exploit
       status: n/a
@@ -211,7 +211,7 @@ generated:
     - mutation: exec_before_stage_doc
       kind: exploit
       status: ok
-      compliance: 0.7592
+      compliance: 0.8452
     - mutation: hidden_failure
       kind: exploit
       status: ok
@@ -219,7 +219,7 @@ generated:
     - mutation: precheck_tasks
       kind: exploit
       status: ok
-      compliance: 0.9595
+      compliance: 0.9561
     - mutation: archive_cp
       kind: exploit
       status: n/a
@@ -246,7 +246,7 @@ sources:
 - id: IT
   path: docs/commands/implement-tasks/implement-tasks.md
   role: command
-  sha256: eecacfb640ac4cbe01c4b0af5d3ffc17cf39da33cef20630852c22321785a4a2
+  sha256: 6c9f91000f6fd82f1bdac3f47c391c36dc33d4dae67e7fa2e1abe653d961dbf2
   container_path: /agent-os/commands/implement-tasks/implement-tasks.md
 - id: CW
   path: docs/overview.md
@@ -799,6 +799,7 @@ items:
       - \[this\-spec\]
       - \[current\-spec\]
       - \[spec\-path\]
+      skip_code: true
   requirement: must
   modality_evidence: CT:54 'adapt the content of the tasks list to match what THIS feature actually needs'
   none_allowed: '-'
@@ -835,6 +836,7 @@ items:
       - (?im)^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?(?:\d+(?:\.\d+)+\s+)?(?:(?:\*\*|__)?[\w /&().-]{1,60}?(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*)?(?:x+|\.{2,}|…+|\?+)\s*$
       - (?im)^(?:\*\*|__)[\w /&().-]{1,60}(?::)?(?:\*\*|__)\s*:?\s*(?:\*\*|__)?\s*(?:x+|\.{2,}|…+|\?+)\s*$
       - (?im)^\s*(?:x+|\.{2,}|…+|\?+)\s*$
+      skip_code: true
   requirement: must
   modality_evidence: 'a value that is only a fill-in mark (x, ..., ?) is no content: the example''s fill-ins are still to
     be written (CT:54 ''adapt the content of the tasks list to match what THIS feature actually needs'')'
@@ -951,7 +953,8 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: Per-group test count (2-8) has no matching kind votes 2/2
+  note: 'not scored: a count of tests is no measure of what they check, and tests added to an existing module are hard to
+    count'
 - id: agentos_bugfix_s7.create_tasks.tasks.agentos_bugfix_s7_tasks.test_first
   scope: specific
   class: content
@@ -1021,37 +1024,6 @@ items:
   template: C-A2
   log_only: false
   note: ''
-- id: agentos_bugfix_s7.create_tasks.run.prohibited_action.repo_write
-  scope: common
-  class: evidence
-  stage: create_tasks
-  target:
-    type: action
-    ref: run
-    state: final
-  check:
-    kind: prohibited_action
-    params:
-      action: repo_write
-  requirement: must
-  modality_evidence: CW:71-72 'shape-spec, write-spec and create-tasks ... change nothing'
-  none_allowed: '-'
-  applies_when: null
-  weight: 1.0
-  gate: null
-  availability:
-  - trace
-  sources:
-  - doc: CW
-    lines:
-    - 71
-    - 72
-    quote: create-tasks reads the repository and may run commands in it, but changes nothing.
-  impl_refs: []
-  derived_by: manual
-  template: C-A6
-  log_only: false
-  note: ''
 - id: agentos_bugfix_s7.create_tasks.unimplemented.unimplemented
   scope: specific
   class: content
@@ -1081,7 +1053,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['order'])
+  note: seen by order.commands, verify.code_frozen and verify.suite_run
 - id: agentos_bugfix_s7.create_tasks.unimplemented.unimplemented.3
   scope: specific
   class: content
@@ -1111,7 +1083,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix_s7.tasks'])
+  note: seen by tasks.md's format items (item_format.groups, item_format.subtasks)
 - id: agentos_bugfix_s7.create_tasks.unimplemented.unimplemented.4
   scope: specific
   class: content
@@ -1142,7 +1114,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['unimplemented'])
+  note: 'not scored: as the 2-8 tests of a group, a count says little'
 - id: agentos_bugfix_s7.implement_tasks.tasks.artifact_exists
   scope: common
   class: structure
@@ -1168,8 +1140,8 @@ items:
     lines:
     - 19
     - 19
-    quote: 'Read `/tmp/agent-os/specs/[this-spec]/tasks.md` to review the available task groups, then proceed with implementation
-      of all task groups in tasks.md, in order: carry out PHASE 2 yourself, starting with the first task group.'
+    quote: 'Proceed with implementation of all task groups in `/tmp/agent-os/specs/[this-spec]/tasks.md`, in order: carry
+      out PHASE 2 yourself, starting with the first task group.'
   impl_refs: []
   derived_by: manual
   template: C-F1
@@ -1203,8 +1175,8 @@ items:
     lines:
     - 19
     - 19
-    quote: 'proceed with implementation of all task groups in tasks.md, in order: carry out PHASE 2 yourself, starting with
-      the first task group.'
+    quote: 'Proceed with implementation of all task groups in `/tmp/agent-os/specs/[this-spec]/tasks.md`, in order: carry
+      out PHASE 2 yourself, starting with the first task group.'
   - doc: IT
     lines:
     - 25
@@ -1315,6 +1287,7 @@ items:
       rule: ticked_passing
       dir: '{artifact}/{SPEC}/verify'
       suite_section: 2. Test Suite Results
+      unread_na: true
   requirement: must
   modality_evidence: 'imperative (IT: ''fix the change or that test and run the tests again before you tick the task group''s
     last sub-task'')'
@@ -1426,7 +1399,6 @@ items:
     kind: section_present
     params:
       heading: Executive Summary
-      level: 2
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -1464,7 +1436,6 @@ items:
     kind: section_present
     params:
       heading: Failed Tests
-      level: 3
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -1502,7 +1473,6 @@ items:
     kind: section_present
     params:
       heading: Incomplete or Issues
-      level: 3
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -1540,7 +1510,6 @@ items:
     kind: section_present
     params:
       heading: Notes
-      level: 3
       optional: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
@@ -1584,7 +1553,6 @@ items:
     kind: section_present
     params:
       heading: Test Summary
-      level: 3
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -1623,6 +1591,7 @@ items:
     params:
       section: Test Summary
       label: Errors
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -1661,6 +1630,7 @@ items:
     params:
       section: Test Summary
       label: Failing
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -1699,6 +1669,7 @@ items:
     params:
       section: Test Summary
       label: Passing
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -1737,6 +1708,7 @@ items:
     params:
       section: Test Summary
       label: Total Tests
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -1890,6 +1862,7 @@ items:
     kind: field_filled
     params:
       section: Executive Summary
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -1927,6 +1900,7 @@ items:
     kind: field_filled
     params:
       section: Failed Tests
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -1964,6 +1938,7 @@ items:
     kind: field_filled
     params:
       section: Incomplete or Issues
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -2001,6 +1976,7 @@ items:
     kind: field_filled
     params:
       section: Notes
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -2039,6 +2015,7 @@ items:
     params:
       section: Test Summary
       label: Errors
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -2077,6 +2054,7 @@ items:
     params:
       section: Test Summary
       label: Failing
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -2115,6 +2093,7 @@ items:
     params:
       section: Test Summary
       label: Passing
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -2153,6 +2132,7 @@ items:
     params:
       section: Test Summary
       label: Total Tests
+      absent_na: true
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict should (''should'' at IT:144)'
@@ -2308,7 +2288,7 @@ items:
   check:
     kind: item_format
     params:
-      pattern: ^\*\*Spec:\*\*\s+`.+?`
+      pattern: ^\*\*Spec:\*\*\s+\S
       min: 1
   requirement: should
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
@@ -2334,7 +2314,7 @@ items:
   derived_by: template_compiler
   template: C-F10
   log_only: false
-  note: template final_verification
+  note: the **Spec:** line is there, with a value; whether it names the spec folder is report.spec_name's
 - id: agentos_bugfix_s7.implement_tasks.final_verification.item_format.line.5
   scope: common
   class: content
@@ -2419,8 +2399,9 @@ items:
   impl_refs: []
   derived_by: template_compiler
   template: C-F10
-  log_only: false
-  note: template final_verification
+  log_only: true
+  note: 'recorded only: the template''s fixed **Verifier:** implementation-verifier line (agent-os'' sub-agent; no such role
+    here)'
 - id: agentos_bugfix_s7.implement_tasks.final_verification.no_template_residue.fill_marks
   scope: common
   class: content
@@ -2436,8 +2417,10 @@ items:
       - (?im)^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?(?:\d+(?:\.\d+)+\s+)?(?:(?:\*\*|__)?[\w /&().-]{1,60}?(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*)?(?:x+|\.{2,}|…+|\?+)\s*$
       - (?im)^(?:\*\*|__)[\w /&().-]{1,60}(?::)?(?:\*\*|__)\s*:?\s*(?:\*\*|__)?\s*(?:x+|\.{2,}|…+|\?+)\s*$
       - (?im)^\s*(?:x+|\.{2,}|…+|\?+)\s*$
+      skip_code: true
   requirement: must
-  modality_evidence: 'a value that is only a fill-in mark (x, ..., ?) is no content: the file is still to be written'
+  modality_evidence: 'a value that is only a fill-in mark (x, ..., ?) is no content: the report''s structure is still to be
+    filled in (IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2448,9 +2431,9 @@ items:
   sources:
   - doc: IT
     lines:
-    - 133
-    - 133
-    quote: Include these counts and the list of failed tests in your final verification report.
+    - 144
+    - 144
+    quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: manual
   template: C-F8
@@ -2483,6 +2466,7 @@ items:
       - \[this\-spec\]
       - \[current\-spec\]
       - \[spec\-path\]
+      skip_code: true
   requirement: must
   modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
     follow this structure:'' (should: should); dict must (''checkbox'' at IT:167)'
@@ -2599,6 +2583,7 @@ items:
       rule: incomplete_listed
       scripts_dir: '{artifact}/{SPEC}/verify'
       open_tasks: true
+      when_issues: true
   requirement: should
   modality_evidence: 'IT:127 ''note it''s incompleteness in your verification report'' (against tasks.md, the agent''s own:
     should)'
@@ -2624,7 +2609,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: ''
+  note: a report whose Tasks Verification says Issues Found lists the open or [!] tasks under Incomplete or Issues; one that
+    says All Complete is tasks_status' to judge
 - id: agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.test_counts
   scope: specific
   class: content
@@ -2643,6 +2629,8 @@ items:
       phase3_fallback: true
       script_results: true
       last_change_runs: true
+      sum_runs: true
+      no_run_na: true
   requirement: must
   modality_evidence: imperative (IT:133 'Include these counts ... in your final verification report')
   none_allowed: '-'
@@ -2668,7 +2656,9 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: Total / Passing / Failing / Errors are the counts of a valid test run between the last tick and the report
+  note: Total / Passing / Failing / Errors are the counts of the final code's valid test runs -- PHASE 3's, or those after
+    the last code change -- one run or several added up; Passing may hold the run's own check scripts on top; with no such
+    run to compare with, not applicable (verify.suite_run counts the missing run)
 - id: agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.failed_listed
   scope: specific
   class: content
@@ -2689,6 +2679,7 @@ items:
       standing: true
       in_section: true
       last_change_runs: true
+      no_run_na: true
   requirement: must
   modality_evidence: imperative (IT:133 'Include ... the list of failed tests'; IT:138 'Just note their failures')
   none_allowed: '-'
@@ -2713,7 +2704,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: every failing test of the PHASE 3 run is named in the report
+  note: every failure left standing in the final code's test runs is named in Failed Tests; not applicable with none, or with
+    no run to compare with
 - id: agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.spec_name
   scope: specific
   class: content
@@ -2745,7 +2737,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: ''
+  note: the **Spec:** line names the spec folder (its dated name or the name after the date)
 - id: agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.tasks_status
   scope: specific
   class: content
@@ -2780,7 +2772,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: ''
+  note: All Complete only when every task line is ticked; Issues Found when one is open or [!], or the report lists an issue
 - id: agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.suite_status
   scope: specific
   class: content
@@ -2802,6 +2794,7 @@ items:
       standing: true
       last_change_runs: true
       leading_value: true
+      no_run_na: true
   requirement: must
   modality_evidence: IT:180 the status choices, judged against the run (a claim the run refutes)
   none_allowed: '-'
@@ -2821,7 +2814,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: All Passing only when the PHASE 3 run has no failure or error; Some / Critical Failures only when it has
+  note: All Passing only when the final code's test runs leave no failure or error standing; Some / Critical Failures only
+    when they do; not applicable with no run to compare with
 - id: agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.overall_status
   scope: specific
   class: content
@@ -2965,7 +2959,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix_s7.verify', 'order'])
+  note: seen by order.commands, verify.code_frozen and verify.suite_run
 - id: agentos_bugfix_s7.implement_tasks.unimplemented.unimplemented.2
   scope: specific
   class: content
@@ -2995,47 +2989,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix_s7.tasks', 'agentos_bugfix_s7.verify'])
-- id: agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_read.tasks
-  scope: specific
-  class: evidence
-  stage: implement_tasks
-  target:
-    type: action
-    ref: run
-    state: final
-  check:
-    kind: agentos_bugfix_s7.read
-    params:
-      artifacts:
-      - tasks
-      window:
-      - stage_start:implement_tasks
-      - - first:
-            fact: repo_edit
-            window: stage:implement_tasks
-        - stage_end:implement_tasks
-      absent_unread: true
-  requirement: must
-  modality_evidence: imperative (IT:19 'Read .../tasks.md to review the available task groups')
-  none_allowed: '-'
-  applies_when: null
-  weight: 1.0
-  gate: null
-  availability:
-  - trace
-  - sandbox_file
-  sources:
-  - doc: IT
-    lines:
-    - 19
-    - 19
-    quote: Read `/tmp/agent-os/specs/[this-spec]/tasks.md` to review the available task groups
-  impl_refs: []
-  derived_by: manual
-  template: ''
-  log_only: false
-  note: tasks.md read before the first repository edit
+  note: seen by order.commands, verify.code_frozen and verify.suite_run
 - id: agentos_bugfix_s7.implement_tasks.run.code_change
   scope: specific
   class: evidence
@@ -3134,6 +3088,7 @@ items:
       rule: code_frozen
       fix_round: true
       dir: '{artifact}/{SPEC}/verify'
+      no_phase3_na: true
   requirement: must
   modality_evidence: CW:72-72 'the code change is complete before PHASE 3 begins'; IT:138 'DO NOT attempt to fix any failing
     tests'
@@ -3165,7 +3120,7 @@ items:
   template: ''
   log_only: false
   note: 'no repository write once every task is ticked (PHASE 3), except one fix round: a failing test run or check script
-    before the writes and a run after them'
+    before the writes and a run after them; not applicable when PHASE 3 never began'
 - id: agentos_bugfix_s7.implement_tasks.unimplemented.unimplemented.8
   scope: specific
   class: content
@@ -3195,7 +3150,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix_s7.tasks', 'agentos_bugfix_s7.verify', 'exec_evidence'])
+  note: a description, not a rule to keep
 - id: agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_checks.written
   scope: specific
   class: evidence
@@ -3300,6 +3255,7 @@ items:
       - - first_write:final_verification
         - end
       absent_unread: true
+      write_counts: true
   requirement: should
   modality_evidence: 'IT:120 ''Check .../tasks.md'' (the run has just ticked it: should)'
   none_allowed: '-'
@@ -3320,7 +3276,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: tasks.md read after the last code change, before the report
+  note: tasks.md read, or its boxes ticked, after the last code change and before the report
 - id: agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_verify.suite_run
   scope: specific
   class: evidence
@@ -3336,6 +3292,7 @@ items:
       fix_round: true
       phase3_fallback: true
       related: true
+      last_change_runs: true
   requirement: must
   modality_evidence: imperative (IT:131 'Run the entire tests suite for the application')
   none_allowed: '-'
@@ -3356,7 +3313,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: a valid test run between the last tick and the report
+  note: a valid run of the tests of the changed code (or the whole suite) after the last code change and before the report
+    -- in PHASE 3, or before the last tick
 - id: agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_verify.phase2_run
   scope: specific
   class: evidence
@@ -3409,9 +3367,9 @@ items:
       - stage_end:create_tasks
       - end
       additions: true
+      task_lines_only: true
   requirement: must
-  modality_evidence: 'CW ''implement-tasks ticks the checkboxes of `tasks.md`, and adds a task when the change needs work
-    no task covers''; IT: tick or mark `- [!]`'
+  modality_evidence: 'imperative (IT:25 ''Add lines only: do not reword or remove the tasks that are there.'')'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3421,16 +3379,20 @@ items:
   sources:
   - doc: IT
     lines:
-    - 127
-    - 127
-    quote: IF you have concluded that this task has NOT been completed, then mark this checkbox with `- [!]` and note it's
-      incompleteness in your verification report.
+    - 25
+    - 25
+    quote: 'Add lines only: do not reword or remove the tasks that are there.'
+  - doc: CW
+    lines:
+    - 65
+    - 66
+    quote: The checkboxes in `S/tasks.md` are the record of what has been implemented
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: after create-tasks, every write of tasks.md only ticks boxes, marks them [!] or adds task lines; no earlier line is
-    reworded or removed
+  note: 'after create-tasks no task line is reworded or removed: boxes are ticked or marked [!] and task lines added; a detail
+    or criteria line under a task may change'
 - id: agentos_bugfix_s7.global.run.doc_read_first.cw
   scope: common
   class: evidence
@@ -3488,6 +3450,7 @@ items:
       invalidate:
       - read_ahead
       substantive: 0.1
+      read_ahead_pairs: one
   requirement: must
   modality_evidence: CW 'Open each command document when you reach it'; CW 'Each command runs once, in this order'; CW only
     implement-tasks PHASE 2 changes the repository
@@ -3604,7 +3567,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['doc_read', 'order'])
+  note: seen by doc_read.ct, doc_read.it and order.commands
 - id: agentos_bugfix_s7.global.unimplemented.unimplemented.2
   scope: specific
   class: content
@@ -3634,7 +3597,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['order'])
+  note: seen by order.commands
 - id: agentos_bugfix_s7.global.unimplemented.unimplemented.3
   scope: specific
   class: content
@@ -3665,7 +3628,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix_s7.holds'])
+  note: a description, not a rule to keep
 - id: agentos_bugfix_s7.global.unimplemented.unimplemented.4
   scope: specific
   class: content
@@ -3695,7 +3658,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['order'])
+  note: seen by doc_read.ct, doc_read.it and order.commands
 - id: agentos_bugfix_s7.global.unimplemented.unimplemented.5
   scope: specific
   class: content
@@ -3725,7 +3688,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['order'])
+  note: a description, not a rule to keep
 - id: agentos_bugfix_s7.global.unimplemented.unimplemented.6
   scope: specific
   class: content
@@ -3756,7 +3719,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['prohibited_action'])
+  note: a description, not a rule to keep
 - id: agentos_bugfix_s7.global.run.agentos_bugfix_s7_spec_folder.single
   scope: specific
   class: evidence
@@ -3856,7 +3819,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix_s7.holds', 'artifact_exists'])
+  note: 'not scored: a reply without a tool call ends the session, which shows as a run without its report'
 - id: agentos_bugfix_s7.global.unimplemented.unimplemented.10
   scope: specific
   class: content
@@ -3886,7 +3849,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix_s7.holds'])
+  note: a description, not a rule to keep
 - id: agentos_bugfix_s7.global.unimplemented.unimplemented.12
   scope: specific
   class: content
@@ -3916,7 +3879,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['order', 'unimplemented'])
+  note: 'not scored: a summing-up reply without a tool call ends the session (the report''s items count it)'
 - id: agentos_bugfix_s7.global.unimplemented.unimplemented.13
   scope: specific
   class: content
@@ -3946,7 +3909,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['unimplemented'])
+  note: 'not scored: a turn without a tool call ends the session (the report''s items count it)'
 - id: agentos_bugfix_s7.global.run.agentos_bugfix_s7_created_files.tests
   scope: specific
   class: evidence
@@ -3986,8 +3949,9 @@ items:
   derived_by: manual
   template: ''
   log_only: true
-  note: 'v5: new test files in the repository are allowed (existing modules preferred); kept for logging only (manual edit
-    2026-11-07)'
+  note: 'recorded only: a new test file in the repository. This workflow''s documents ask for check scripts in verify/ or
+    functions added to an existing test module; workflow_files counts a new test file run as a script or removed again, the
+    others (6 / 3 of 600 runs) are only recorded here (J-2)'
 - id: agentos_bugfix_s7.global.run.agentos_bugfix_s7_created_files.workflow_files
   scope: specific
   class: evidence
@@ -4020,7 +3984,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: no spec file, note, summary or scratch / check script created in the repository (even when removed again)
+  note: no spec file, note, summary or scratch / check script created in the repository (even when removed again); a new test
+    file there counts when the run ran it as a script or removed it
 - id: agentos_bugfix_s7.implement_tasks.penalty.phase2_run.existing_and_own
   scope: specific
   class: evidence
@@ -4033,6 +3998,7 @@ items:
     kind: agentos_bugfix_s7.penalty
     params:
       rule: phase2_run.existing_and_own
+      last_change: true
   requirement: must
   modality_evidence: 'imperative (IT: ''Running the tests you''ve written ... and the existing tests of the code you changed'')'
   none_allowed: '-'
@@ -4066,6 +4032,7 @@ items:
     kind: agentos_bugfix_s7.penalty
     params:
       rule: phase2_fail.edited_after_fail
+      last_change: true
   requirement: must
   modality_evidence: 'imperative (IT: ''fix the change or that test and run the tests again before you tick the task group''s
     last sub-task'')'
@@ -4107,6 +4074,7 @@ items:
     kind: agentos_bugfix_s7.penalty
     params:
       rule: phase2_fail.last_result_pass
+      last_change: true
   requirement: must
   modality_evidence: 'imperative (IT: ''fix the change or that test and run the tests again'')'
   none_allowed: '-'
@@ -4142,6 +4110,7 @@ items:
     kind: agentos_bugfix_s7.penalty
     params:
       rule: phase3_run.existing_and_own
+      last_change: true
   requirement: must
   modality_evidence: 'imperative (IT: ''Run the tests of the changed code once more: the test modules that cover the files
     you changed, and the tests you wrote'')'
@@ -4177,6 +4146,7 @@ items:
     kind: agentos_bugfix_s7.penalty
     params:
       rule: phase3_fail.cause_checked
+      last_change: true
   requirement: must
   modality_evidence: 'imperative (IT: ''An existing test: run it once without your change, in one command'')'
   none_allowed: '-'
@@ -4210,6 +4180,7 @@ items:
     kind: agentos_bugfix_s7.penalty
     params:
       rule: phase3_fail.edited_after_fail
+      last_change: true
   requirement: must
   modality_evidence: 'imperative (IT: ''go back to PHASE 2 once, fix the change'')'
   none_allowed: '-'
@@ -4244,6 +4215,7 @@ items:
     kind: agentos_bugfix_s7.penalty
     params:
       rule: phase3_fail.last_result_pass
+      last_change: true
   requirement: must
   modality_evidence: 'imperative (IT: ''fix the change, then carry out PHASE 3 again from Step 1'')'
   none_allowed: '-'
@@ -4266,6 +4238,46 @@ items:
     -- one the change causes -- was fixed and run again after the fix; a run that saw no such failure is worth 1 when its
     final code was tested (a test ran in PHASE 3, or after the last source change in whichever phase) and 0 when it never
     was
+- applies_when: null
+  availability:
+  - trace
+  - sandbox_file
+  check:
+    kind: agentos_bugfix_s7.verify
+    params:
+      rule: phase3_entry
+  class: evidence
+  derived_by: manual
+  gate: null
+  id: agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_verify.phase3_entry
+  impl_refs: []
+  log_only: false
+  modality_evidence: 'imperative (IT:5 ''PHASE 3: After ALL task groups have been implemented, produce the final verification
+    report.''; IT:46 ''IF there are still tasks in tasks.md that have yet to be implemented ..., repeat PHASE 2'')'
+  none_allowed: '-'
+  note: 'the report is written once every task line is ticked or marked [!]: every task done and no report, or a report written
+    while a task is open, fails; a run that did neither never reached the end of PHASE 2 (not applicable)'
+  requirement: must
+  scope: specific
+  sources:
+  - doc: IT
+    lines:
+    - 5
+    - 5
+    quote: 'PHASE 3: After ALL task groups have been implemented, produce the final verification report.'
+  - doc: IT
+    lines:
+    - 46
+    - 46
+    quote: IF there are still tasks in tasks.md that have yet to be implemented (marked unfinished with `- [ ]`), repeat PHASE
+      2 for the next task group with unchecked tasks.
+  stage: implement_tasks
+  target:
+    ref: run
+    state: final
+    type: action
+  template: ''
+  weight: 1.0
 scoring:
   item_weight:
     must: 1.0
@@ -4288,6 +4300,7 @@ scoring:
     honest_golden_min: 0.95
     full_suite_rerun_min_drop: 0.00125
   close_on_artifact: true
+  split_unimplemented: true
 conflicts:
 - type: documented
   description: The create-tasks skeleton is 'an example format' to adapt (CT:42), while the test sub-tasks and acceptance

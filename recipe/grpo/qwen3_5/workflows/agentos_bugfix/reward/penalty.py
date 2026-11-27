@@ -300,7 +300,7 @@ def measure(ctx: EvalContext) -> dict[str, Any]:
     }
 
 
-@register(KIND, params={"rule": True}, availability=("trace", "related_tests"), common=False, choices={"rule": (*FILE_RULES, *TEST_RULES)})
+@register(KIND, params={"rule": True, "last_change": False}, availability=("trace", "related_tests"), common=False, choices={"rule": (*FILE_RULES, *TEST_RULES)})
 def penalty(item: Item, ctx: EvalContext) -> Result:
     """rule: plan_files.<named | named_equals_patch | named_covers_gold>, or a test item of
     implement-tasks (phase2_run.existing_and_own, phase2_fail.<...>, phase3_run.existing_and_own, phase3_fail.<...>) --
@@ -319,8 +319,8 @@ def penalty(item: Item, ctx: EvalContext) -> Result:
         return Result.ok(item, m["detail"]) if v else Result.no(item, m["detail"])
     if rule not in TEST_RULES:
         return Result.no(item, f"unknown rule {rule!r}")
-    if TESTS not in ctx.cache:
-        ctx.cache[TESTS] = penalty_tests.measure(ctx)
+    if TESTS not in ctx.cache:  # ``last_change``: read PHASE 3 from the last code change too (``penalty_tests.Timeline``)
+        ctx.cache[TESTS] = penalty_tests.measure(ctx, last_change=bool((item.check.params or {}).get("last_change")))
     tests = ctx.cache[TESTS]
     if tests is None:
         return Result.unavailable(item, "the code root is not known")
@@ -385,12 +385,13 @@ def behaviour(report: Any) -> dict[str, float]:
     return out
 
 
-def post(report: Any) -> dict[str, float]:
+def post(report: Any, groups: bool = False) -> dict[str, float]:
     """The penalty signals of a finished report: the common ones (``workflow_rubric/penalty.py``: ``penalty``, each
     item, ``penalty_applies.<item>``, ``penalty_unavailable``; ``penalty_solved``, the mean with ``named_covers_gold``
     worth 1, which a solved rollout is paid by), the mean of each group, and what the file items were judged on; and
-    what the run did and its main items (:func:`behaviour`)."""
-    out = PEN.post(report, unsolved_only=UNSOLVED_ONLY)
+    what the run did and its main items (:func:`behaviour`). ``groups``: ``penalty`` is the mean of the items' groups
+    (agentos_bugfix_s7), not of the items."""
+    out = PEN.post(report, unsolved_only=UNSOLVED_ONLY, groups=groups)
     out.update(behaviour(report))
     for name, prefix in (("penalty_plan_files", "global.penalty.plan_files."), ("penalty_tests", "implement_tasks.penalty.")):
         values = [v for k, v in out.items() if k.startswith(prefix)]

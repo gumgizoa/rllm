@@ -50,7 +50,34 @@ functions (``Doc``, ``sources``, ``conflicts``, ``appendix``, ``finish``).
    * ``Total Tasks`` is read as a line with a number: the document does not say what the number counts, and the count,
      with six readings already taken, failed 9% / 27% of the runs, half of them by one;
    * what the test-first and fill-in-mark items cite is this workflow's text (:data:`TEST_FIRST_EVIDENCE`).
-8. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
+8. :func:`review`: the review of groups C to K on the same 600 runs (2026-11-27; the documents are under
+   ``/home/ubuntu/agentos_bugfix_s7-rubric-검토/``). Each change is a parameter of shared code, off elsewhere:
+
+   * C, the report's format: the residue items do not look inside fenced code blocks (``skip_code``: a ``...`` line
+     there shortens quoted code; 4 runs were capped at 0.1 for it); a value item whose section or label is missing is
+     not applicable (``absent_na``: the section's and the label's own items count it, a missing Test Summary failed 9
+     items); the section headings and the Spec line are read at any level and with or without backticks; the fixed
+     ``Verifier: implementation-verifier`` line is recorded only; the report's fill-in-mark item cites the structure
+     sentence;
+   * D, the report's contents: the counts may add up several runs of the final code, the run's own check scripts on
+     top of Passing (``sum_runs``: 95 / 83 honest reports summed two commands); with no valid run to compare with, the
+     three items are not applicable (``no_run_na``: the missing run is ``verify.suite_run``'s); the list of open tasks
+     is asked of a report that says Issues Found (``when_issues``);
+   * E: :data:`REVIEW_DROP` takes out the re-read of tasks.md, whose sentence implement-tasks.md no longer has; a box
+     ticked after the last change is tasks.md checked (``write_counts``); a document read ahead fails the one pair it
+     closes (``read_ahead_pairs: one``). The order chain is kept (H2);
+   * F: after create-tasks only the task lines are held (``task_lines_only``: implement-tasks.md 25 "do not reword or
+     remove the tasks"); a tick after a test call whose output shows no result is not judged (``unread_na``);
+   * G: ``suite_run`` takes a valid run after the last code change, wherever the last tick falls (``last_change_runs``);
+     implement-tasks.md asks for the test summary line to stay visible (``| tail``, not ``| head``);
+   * H: ``code_frozen`` is not applicable to a run that never reached PHASE 3 (``no_phase3_na``); create-tasks'
+     ``repo_write`` (a write order.commands sees on every run it fails) gives its place to :func:`phase3_entry`, the
+     run going on to PHASE 3 when its tasks are done and not before;
+   * I: the penalty items read PHASE 3 from the last code change too (``last_change``), and ``eval.py`` takes the
+     penalty mean over the items' four groups;
+   * J, K: notes say what the recorded-only item and the 17 statements without a check are (:data:`UNSCORED`), and the
+     statements are counted apart from the items that did not apply (``scoring.split_unimplemented``).
+9. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
 """
 
 from __future__ import annotations
@@ -80,6 +107,10 @@ DROP = {
 # The wording this workflow's documents changed (agentos_bugfix_variants/build.py, S7_EDITS), for quotes.
 REWORD = (
     ("implement-tasks then builds them and verifies the result", "implement-tasks then decides the code change, builds it and verifies the result"),
+    # the review's E-1 (step 8): implement-tasks no longer has tasks.md read again before PHASE 2
+    ("Read `/tmp/agent-os/specs/[this-spec]/tasks.md` to review the available task groups, then proceed with implementation of all task groups in tasks.md",
+     "Proceed with implementation of all task groups in `/tmp/agent-os/specs/[this-spec]/tasks.md`"),
+    ("proceed with implementation of all task groups in tasks.md", "Proceed with implementation of all task groups in `/tmp/agent-os/specs/[this-spec]/tasks.md`"),
 )
 
 
@@ -109,7 +140,7 @@ TEST_FIRST_EVIDENCE = ("ends with running ONLY those tests (final sub-task)", "e
 
 def _need(ok: bool, short: str, what: str) -> None:
     if not ok:
-        raise SystemExit(f"{NEW}.{short}: {what}; check step 7 of the derive script")
+        raise SystemExit(f"{NEW}.{short}: {what}; check steps 7 and 8 of the derive script")
 
 
 def tasks_format(it: dict, short: str, by_short: dict[str, dict], report: dict) -> None:
@@ -296,6 +327,183 @@ class Evidence:
         it["modality_evidence"] = self.ref.sub(sub, it.get("modality_evidence") or "")
 
 
+# ---- the review of groups C to K (step 8) ----
+REPORT = "implement_tasks.final_verification."
+# items the review takes out (ids without the workflow prefix) -> why
+REVIEW_DROP = {
+    f"implement_tasks.run.{NEW}_read.tasks": "E-1: implement-tasks.md no longer asks to read tasks.md again before PHASE 2 (the run wrote it "
+                                             "and read it back in create-tasks; 185 / 218 of the runs it failed had)",
+    "create_tasks.run.prohibited_action.repo_write": "H1: a repository write before implement-tasks.md is read is order.commands' finding as well "
+                                                      f"(every one of 28 runs); its place is taken by {NEW}_verify.phase3_entry",
+}
+PHASE3_ENTRY = f"implement_tasks.run.{NEW}_verify.phase3_entry"
+FIELD_FILLED = tuple(f"{REPORT}field_filled.{x}" for x in ("executive_summary", "failed_tests", "incomplete_or_issues", "notes", "errors", "failing", "passing", "total_tests"))
+LABELS = tuple(f"{REPORT}label_present.{x}" for x in ("errors", "failing", "passing", "total_tests"))
+SECTIONS = tuple(f"{REPORT}section_present.{x}" for x in ("executive_summary", "failed_tests", "incomplete_or_issues", "notes", "test_summary"))
+RESIDUE = ("create_tasks.tasks.no_template_residue", "create_tasks.tasks.no_template_residue.fill_marks",
+           f"{REPORT}no_template_residue", f"{REPORT}no_template_residue.fill_marks")
+REPORT_RULES = {x: f"{REPORT}{NEW}_report.{x}" for x in ("test_counts", "failed_listed", "suite_status", "incomplete_listed", "spec_name", "tasks_status", "overall_status")}
+PENALTY = "implement_tasks.penalty."
+# what each item the review names says it judges (D-4, H-3, J-1, E-2, G-2, F-1)
+REVIEW_NOTES = {
+    REPORT_RULES["test_counts"]: "Total / Passing / Failing / Errors are the counts of the final code's valid test runs -- PHASE 3's, or those after "
+                                 "the last code change -- one run or several added up; Passing may hold the run's own check scripts on top; "
+                                 "with no such run to compare with, not applicable (verify.suite_run counts the missing run)",
+    REPORT_RULES["failed_listed"]: "every failure left standing in the final code's test runs is named in Failed Tests; not applicable with none, "
+                                   "or with no run to compare with",
+    REPORT_RULES["suite_status"]: "All Passing only when the final code's test runs leave no failure or error standing; Some / Critical Failures "
+                                  "only when they do; not applicable with no run to compare with",
+    REPORT_RULES["incomplete_listed"]: "a report whose Tasks Verification says Issues Found lists the open or [!] tasks under Incomplete or "
+                                       "Issues; one that says All Complete is tasks_status' to judge",
+    REPORT_RULES["spec_name"]: "the **Spec:** line names the spec folder (its dated name or the name after the date)",
+    REPORT_RULES["tasks_status"]: "All Complete only when every task line is ticked; Issues Found when one is open or [!], or the report lists an issue",
+    f"implement_tasks.run.{NEW}_read.tasks_phase3": "tasks.md read, or its boxes ticked, after the last code change and before the report",
+    f"implement_tasks.run.{NEW}_verify.suite_run": "a valid run of the tests of the changed code (or the whole suite) after the last code change "
+                                                  "and before the report -- in PHASE 3, or before the last tick",
+    f"global.tasks.{NEW}_tasks.later_edits": "after create-tasks no task line is reworded or removed: boxes are ticked or marked [!] and task "
+                                             "lines added; a detail or criteria line under a task may change",
+    f"global.run.{NEW}_created_files.workflow_files": "no spec file, note, summary or scratch / check script created in the repository (even when "
+                                                      "removed again); a new test file there counts when the run ran it as a script or removed it",
+    f"global.run.{NEW}_created_files.tests": "recorded only: a new test file in the repository. This workflow's documents ask for check scripts in "
+                                             "verify/ or functions added to an existing test module; workflow_files counts a new test file run "
+                                             "as a script or removed again, the others (6 / 3 of 600 runs) are only recorded here (J-2)",
+    f"implement_tasks.run.{NEW}_verify.code_frozen": "no repository write once every task is ticked (PHASE 3), except one fix round: a failing "
+                                                    "test run or check script before the writes and a run after them; not applicable when "
+                                                    "PHASE 3 never began",
+}
+# the statements without a check (K-1): why each is not scored, found by the words of its source
+UNSCORED = (
+    ("2-8 focused tests", "not scored: a count of tests is no measure of what they check, and tests added to an existing module are hard to count"),
+    ("maximum of 10 additional tests", "not scored: as the 2-8 tests of a group, a count says little"),
+    ("finishing one before the next", "seen by order.commands, verify.code_frozen and verify.suite_run"),
+    ("strategic grouping and ordering", "seen by tasks.md's format items (item_format.groups, item_format.subtasks)"),
+    ("PHASE 1: Determine", "seen by order.commands, verify.code_frozen and verify.suite_run"),
+    ("verifies the result", "a description, not a rule to keep"),
+    ("that you carry out yourself", "seen by doc_read.ct, doc_read.it and order.commands"),
+    ("in that order", "seen by order.commands"),
+    ("hangs directly off the root", "a description, not a rule to keep"),
+    ("one after the other, in this single session", "seen by doc_read.ct, doc_read.it and order.commands"),
+    ("gives the path of each command document", "a description, not a rule to keep"),
+    ("only name each standard", "a description, not a rule to keep"),
+    ("No person reads your messages", "not scored: a reply without a tool call ends the session, which shows as a run without its report"),
+    ("sits directly under /", "a description, not a rule to keep"),
+    ("open the implement-tasks document right away", "not scored: a summing-up reply without a tool call ends the session (the report's items count it)"),
+    ("Every turn includes a tool call", "not scored: a turn without a tool call ends the session (the report's items count it)"),
+)
+
+
+def review(it: dict, short: str, by_short: dict[str, dict], report: dict) -> None:
+    """Step 8 on one item (before its sources are looked up): the review of groups C to K, each change a parameter of
+    shared code that is off elsewhere."""
+    p = it["check"].get("params")
+    done = report.setdefault("review", {})
+
+    def mark(what: str) -> None:
+        done.setdefault(what, []).append(it["id"])
+
+    if short in RESIDUE:  # C-1: a "..." line inside a fenced code block shortens code; the template's fill-ins are no code
+        _need(it["check"]["kind"] == "no_template_residue", short, "no longer a residue item")
+        p["skip_code"] = True
+        mark("skip_code")
+    if short == f"{REPORT}no_template_residue.fill_marks":  # C-5: cite the sentence that says the report follows the template
+        tmpl = [x for x in by_short[f"{REPORT}no_template_residue"]["sources"] if "should follow this structure" in x["quote"]]
+        _need(len(tmpl) == 1, short, "the report's residue item no longer cites the structure sentence")
+        it["sources"] = [dict(tmpl[0])]
+        it["modality_evidence"] = "a value that is only a fill-in mark (x, ..., ?) is no content: the report's structure is still to be filled in (IT:144)"
+        mark("fill_marks_source")
+    if short in FIELD_FILLED or short in LABELS:  # C-2: a missing section or label is its own item's to count
+        _need(it["check"]["kind"] in ("field_filled", "label_present"), short, "no longer a field_filled / label_present item")
+        p["absent_na"] = True
+        mark("absent_na")
+    if short in SECTIONS:  # C-3: a heading at another level is the heading
+        _need(it["check"]["kind"] == "section_present" and "level" in p, short, "no longer a section_present item with a level")
+        p.pop("level")
+        mark("any_level")
+    if short == f"{REPORT}item_format.line.4":  # C-3: the Spec line with or without backticks (report.spec_name reads the name)
+        _need(p.get("pattern") == r"^\*\*Spec:\*\*\s+`.+?`", short, f"pattern is {p.get('pattern')!r}")
+        p["pattern"] = r"^\*\*Spec:\*\*\s+\S"
+        it["note"] = "the **Spec:** line is there, with a value; whether it names the spec folder is report.spec_name's"
+        mark("spec_line")
+    if short == f"{REPORT}item_format.line.6":  # C-4: the template's fixed "implementation-verifier" names no role of this workflow
+        it["log_only"] = True
+        it["note"] = "recorded only: the template's fixed **Verifier:** implementation-verifier line (agent-os' sub-agent; no such role here)"
+        mark("log_only")
+    if short == REPORT_RULES["test_counts"]:  # D-1, D-2
+        _need(p.get("rule") == "test_counts" and p.get("last_change_runs"), short, f"params are {p}")
+        p["sum_runs"], p["no_run_na"] = True, True
+        mark("sum_runs")
+    if short in (REPORT_RULES["failed_listed"], REPORT_RULES["suite_status"]):  # D-2
+        _need(p.get("last_change_runs"), short, f"params are {p}")
+        p["no_run_na"] = True
+        mark("no_run_na")
+    if short == REPORT_RULES["incomplete_listed"]:  # D-3
+        _need(p.get("rule") == "incomplete_listed", short, f"params are {p}")
+        p["when_issues"] = True
+        mark("when_issues")
+    if short == f"implement_tasks.run.{NEW}_read.tasks_phase3":  # E-2: ticking tasks.md's boxes is checking them
+        _need(p.get("artifacts") == ["tasks"], short, f"params are {p}")
+        p["write_counts"] = True
+        mark("write_counts")
+    if short == "global.run.order.commands":  # E-4: a document read ahead fails the pair it closes, not the one it opens
+        _need(p.get("invalidate") == ["read_ahead"], short, f"params are {p}")
+        p["read_ahead_pairs"] = "one"
+        mark("read_ahead_pairs")
+    if short == f"global.tasks.{NEW}_tasks.later_edits":  # F-1: the task lines are held, not every line
+        _need(p.get("rule") == "later_edits", short, f"params are {p}")
+        p["task_lines_only"] = True
+        it["sources"] = [{"doc": "IT", "lines": [25, 25], "quote": "Add lines only: do not reword or remove the tasks that are there."},
+                         {"doc": "CW", "lines": [65, 66], "quote": "The checkboxes in `S/tasks.md` are the record of what has been implemented"}]
+        it["modality_evidence"] = "imperative (IT:25 'Add lines only: do not reword or remove the tasks that are there.')"
+        mark("task_lines_only")
+    if short == f"implement_tasks.tasks.{NEW}_tasks.ticked_passing":  # F-2
+        _need(p.get("rule") == "ticked_passing", short, f"params are {p}")
+        p["unread_na"] = True
+        mark("unread_na")
+    if short == f"implement_tasks.run.{NEW}_verify.suite_run":  # G-2: the final code was tested, wherever the last tick falls
+        _need(p.get("rule") == "suite_run", short, f"params are {p}")
+        p["last_change_runs"] = True
+        mark("last_change_runs")
+    if short == f"implement_tasks.run.{NEW}_verify.code_frozen":  # H3: a run that never reached PHASE 3 changed nothing in it
+        _need(p.get("rule") == "code_frozen", short, f"params are {p}")
+        p["no_phase3_na"] = True
+        mark("no_phase3_na")
+    if short.startswith(PENALTY):  # I-2: PHASE 3 read from the last code change too, as verify.suite_run is
+        _need(it["check"]["kind"] == f"{NEW}.penalty", short, "no longer a penalty item")
+        p["last_change"] = True
+        mark("penalty_last_change")
+    if short in REVIEW_NOTES:
+        it["note"] = REVIEW_NOTES[short]
+    if it["check"]["kind"] == "unimplemented":  # K-1
+        quote = " ".join(x["quote"] for x in it["sources"])
+        why = [w for k, w in UNSCORED if k in quote]
+        _need(len(why) == 1, short, f"a statement without a check that UNSCORED places {len(why)} times: {quote[:80]!r}")
+        it["note"] = why[0]
+        mark("unscored_note")
+
+
+def phase3_entry(by_short: dict[str, dict]) -> dict:
+    """H1's item: the run went on to PHASE 3 when its tasks were done, and not before (``verify``'s ``phase3_entry``)."""
+    base = by_short[f"implement_tasks.run.{NEW}_verify.code_frozen"]
+    it = yaml.safe_load(yaml.safe_dump(base))
+    it.update({
+        "id": f"{NEW}.{PHASE3_ENTRY}",
+        "check": {"kind": f"{NEW}.verify", "params": {"rule": "phase3_entry"}},
+        "requirement": "must",
+        "availability": ["trace", "sandbox_file"],
+        "modality_evidence": "imperative (IT:5 'PHASE 3: After ALL task groups have been implemented, produce the final verification report.'; "
+                             "IT:46 'IF there are still tasks in tasks.md that have yet to be implemented ..., repeat PHASE 2')",
+        "sources": [
+            {"doc": "IT", "lines": [5, 5], "quote": "PHASE 3: After ALL task groups have been implemented, produce the final verification report."},
+            {"doc": "IT", "lines": [46, 46],
+             "quote": "IF there are still tasks in tasks.md that have yet to be implemented (marked unfinished with `- [ ]`), repeat PHASE 2 for the next task group with unchecked tasks."},
+        ],
+        "template": "", "derived_by": "manual", "log_only": False, "gate": None, "applies_when": None,
+        "note": "the report is written once every task line is ticked or marked [!]: every task done and no report, or a report written "
+                "while a task is open, fails; a run that did neither never reached the end of PHASE 2 (not applicable)",
+    })
+    return it
+
+
 def _base_text() -> str:
     """Every document of agentos_bugfix_s3 as one string, whitespace collapsed (what was said there and is not said here)."""
     paths = [*sorted((BASE / "docs").rglob("*.md")), BASE / "instruction.md", BASE / "system-prompt.j2"]
@@ -322,12 +530,22 @@ def derive() -> tuple[dict, dict]:
     if missing:
         raise SystemExit(f"TASKS_FORMAT names items agentos_bugfix_s3's rubric does not have: {missing}")
     by_short = {it["id"].removeprefix(NEW + "."): yaml.safe_load(yaml.safe_dump(it)) for it in rub["items"]}  # as the base has them
+    missing = sorted(set(REVIEW_DROP) - known)
+    if missing:
+        raise SystemExit(f"REVIEW_DROP names items agentos_bugfix_s3's rubric does not have: {missing}")
+    if PHASE3_ENTRY in known:
+        raise SystemExit(f"{PHASE3_ENTRY} is in agentos_bugfix_s3's rubric already; check step 8")
     ev = Evidence(docs, rub["items"], REWORD)
     items = []
-    for it in rub["items"]:
+    entry = phase3_entry(by_short)
+    for it in [*rub["items"], entry]:
         short = it["id"].removeprefix(NEW + ".")
         if short in DROP:
             report["dropped_items"].append(it["id"])
+            continue
+        if short in REVIEW_DROP:
+            report["dropped_items"].append(it["id"])
+            report.setdefault("review_dropped", {})[it["id"]] = REVIEW_DROP[short]
             continue
         if short in STAGE_END:
             if it["target"]["state"] != "final":
@@ -335,6 +553,7 @@ def derive() -> tuple[dict, dict]:
             it["target"]["state"] = "stage_end"
             report.setdefault("stage_end_items", []).append(it["id"])
         tasks_format(it, short, by_short, report)
+        review(it, short, by_short, report)
         S3.sources(it, docs, report, REWORD)
         ev.rewrite(it, report)
         if not it["sources"] and it["check"]["kind"] == "unimplemented":
@@ -343,6 +562,7 @@ def derive() -> tuple[dict, dict]:
             continue
         items.append(it)
     rub["items"] = items
+    rub["scoring"]["split_unimplemented"] = True  # K-2: the statements without a check are counted apart from what did not apply
 
     ids = {it["id"] for it in items}
     S3.conflicts(rub, docs, _base_text(), ids, report)

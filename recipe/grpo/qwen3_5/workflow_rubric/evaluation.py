@@ -132,7 +132,9 @@ def _task_workdir(task) -> str | None:
 
 def restore_saved(collected: Collected, episode) -> None:
     """Give ``collected`` what a saved episode recorded of the sandbox besides its files (``run_artifacts.py``): the
-    directories under the output dirs (``workflow_output_dirs``) and the date the agent started on (``sandbox_date``).
+    directories under the output dirs (``workflow_output_dirs``) and the date the agent started on (``sandbox_date``);
+    and the related-tests listing the live scorer collected (``related_tests``, :meth:`RubricEvaluator.evaluate`), so
+    the items about the existing tests of the changed code are judged on a rescore as they were live.
 
     A record made before those were kept has neither. The files then say nothing of a directory left empty, and
     nothing says which day it was; ``Collected.unknown`` names what is missing, and a check whose verdict hangs on it
@@ -147,6 +149,9 @@ def restore_saved(collected: Collected, episode) -> None:
         unknown.discard("dirs")
     elif not collected.dirs:
         unknown.add("dirs")
+    rel = art.get("related_tests")
+    if collected.related_tests is None and isinstance(rel, dict):
+        collected.related_tests = {str(k): [str(x) for x in (v or [])] for k, v in rel.items()}
     day = art.get("sandbox_date")
     if isinstance(day, str) and day:
         collected.today = day
@@ -154,6 +159,17 @@ def restore_saved(collected: Collected, episode) -> None:
     elif collected.today is None:
         unknown.add("today")
     collected.unknown = frozenset(unknown)
+
+
+def keep_related(episode, related: dict[str, list[str]]) -> None:
+    """Put the related-tests listing of a live collection in the episode's artifacts (``related_tests``), which the
+    engine saves with the episode: without it a rescore cannot tell which tests cover the change. Never raises."""
+    try:
+        art = getattr(episode, "artifacts", None)
+        if isinstance(art, dict):
+            art["related_tests"] = {str(k): [str(x) for x in v] for k, v in related.items()}
+    except Exception:  # noqa: BLE001 -- the record is a convenience; scoring goes on without it
+        logger.debug("could not keep the related-tests listing", exc_info=True)
 
 
 def _episode_diff(episode) -> dict[str, str] | None:
@@ -232,6 +248,8 @@ class RubricEvaluator(ComplianceEvaluator):
                 collected = C.collect(self.sandbox, self.rubric, self.info, run)
             except Exception:  # collect never raises by design; a bug there still scores 0, not "no signal"
                 logger.warning("%s compliance: collection raised for %s; compliance 0", self.name, tid, exc_info=True)
+        if collected is not None and collected.related_tests is not None:
+            keep_related(episode, collected.related_tests)
         extra_data = self._collect_extra()
         out = self.inner.evaluate(task, episode)
         signals = failure_signals(self.prefix, total_name(self.rubric), self.rubric if self.post is not None else None)

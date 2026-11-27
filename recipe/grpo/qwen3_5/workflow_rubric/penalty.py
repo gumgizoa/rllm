@@ -64,13 +64,25 @@ def outside(item: Item, detail: str, *, premise: bool) -> Result:
     return Result.not_applicable(item, detail, score=1.0 if premise else 0.0)
 
 
-def post(report, unsolved_only: tuple[str, ...] = ()) -> dict[str, float]:
+def _mean(vals: list[tuple[str, float]], groups: bool) -> float:
+    """The mean of (short name, value) pairs; ``groups``: the mean of each group's mean, a group being the items whose
+    names share the part before the first dot (``phase3_fail.cause_checked`` is of ``phase3_fail``)."""
+    if not groups:
+        return sum(v for _, v in vals) / len(vals)
+    by: dict[str, list[float]] = {}
+    for short, v in vals:
+        by.setdefault(short.split(".", 1)[0], []).append(v)
+    return sum(sum(xs) / len(xs) for xs in by.values()) / len(by)
+
+
+def post(report, unsolved_only: tuple[str, ...] = (), groups: bool = False) -> dict[str, float]:
     """The penalty signals of a finished report (names without the workflow prefix); empty without a penalty item.
     ``unsolved_only``: the items (their names after ``penalty.``) a solved rollout is not judged by -- with any,
-    ``penalty_solved`` is the mean with those worth 1."""
+    ``penalty_solved`` is the mean with those worth 1. ``groups``: the mean is taken over the items' groups
+    (:func:`_mean`), so several items that one fact settles weigh as one."""
     out: dict[str, float] = {}
-    values: list[float] = []
-    solved: list[float] = []
+    values: list[tuple[str, float]] = []
+    solved: list[tuple[str, float]] = []
     unavailable = 0
     seen = False
     for item_id, r in report.results.items():
@@ -84,16 +96,16 @@ def post(report, unsolved_only: tuple[str, ...] = ()) -> dict[str, float]:
             unavailable += 1
             continue
         v = float(getattr(r, "score", 0.0))
-        values.append(v)
-        solved.append(1.0 if short in unsolved_only else v)
+        values.append((short, v))
+        solved.append((short, 1.0 if short in unsolved_only else v))
         out[key] = v
         out[f"penalty_applies.{short}"] = float(status in JUDGED)
     if not seen:
         return {}
     if values:
-        out["penalty"] = sum(values) / len(values)
+        out["penalty"] = _mean(values, groups)
         if unsolved_only:
-            out["penalty" + SOLVED_SUFFIX] = sum(solved) / len(solved)
+            out["penalty" + SOLVED_SUFFIX] = _mean(solved, groups)
     out["penalty_unavailable"] = float(unavailable)
     return out
 

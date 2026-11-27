@@ -176,6 +176,9 @@ class Timeline:
     verify_fix: int | None = None
     p3: int | None = None  # PHASE 3 start, when it can be placed before the report
     report: int | None = None
+    # ``last_change`` (agentos_bugfix_s7): where the failure items read PHASE 3 from -- the earlier of PHASE 3's start and
+    # the last code change before the report (a run that tested, then ticked the last task). None: from ``p3`` alone
+    p3_from: int | None = None
 
 
 def _int(v) -> int | None:
@@ -230,7 +233,7 @@ def _group_ends(ctx: Any) -> list[int]:
     return C.group_end_steps(ctx)
 
 
-def timeline(ctx: Any) -> Timeline:
+def timeline(ctx: Any, last_change: bool = False) -> Timeline:
     fx = ctx.facts
     wd = ctx.collected.workdir  # known: ``measure`` does not come here without it
     tl = Timeline()
@@ -328,6 +331,16 @@ def timeline(ctx: Any) -> Timeline:
             tl.verify, tl.verify_fix = (fix, int(w[1])), fix
         else:
             tl.verify = (int(w[0]), int(w[1]))
+    if last_change:
+        # the final code's verification is whatever ran after its last change and before the report, wherever the last
+        # tick falls (``verify.suite_run``'s ``last_change_runs``); at that step, the runs after the write in its call
+        lc = C.last_change_window(ctx)
+        if lc is not None and lc[0] is not UNKNOWN and lc[1] is not UNKNOWN:
+            a, b = int(lc[0]), int(lc[1])
+            if tl.verify is None or a <= tl.verify[0]:
+                tl.verify, tl.verify_fix = (a, b), a
+            if tl.report is not None:
+                tl.p3_from = min(a, tl.p3) if tl.p3 is not None else a
     tl.group_ends = _group_ends(ctx)
     tl.group_marked = C.group_end_marks(ctx)
     return tl
@@ -610,11 +623,12 @@ def judge(tl: Timeline) -> dict[str, tuple[float, bool]]:
 
         own_late = tl.own_late | tl.script_late
         put(P3_RUN, any(in_vw(x, tl.existing_late) for x in tl.existing_runs) and bool(_own_current(tl, [x for x in tl.own_runs if in_vw(x, own_late)], vw[1])))
-    if tl.p3 is None or tl.report is None:
+    p3 = tl.p3_from if tl.p3_from is not None else tl.p3
+    if p3 is None or tl.report is None:
         for name in (P3_CAUSE, P3_EDITED, P3_LAST):
             outside(name, tested)
     else:
-        a, b = tl.p3, tl.report
+        a, b = p3, tl.report
         every = [r for r in tl.results if a < r.step < b]
         res = [r for r in every if r.passed or bad(r)]  # an excused failure is no failure for the fix items
         fails = [r for r in res if not r.passed]
@@ -640,9 +654,10 @@ def judge(tl: Timeline) -> dict[str, tuple[float, bool]]:
     return out
 
 
-def measure(ctx: Any) -> dict[str, tuple[float, bool]] | None:
+def measure(ctx: Any, last_change: bool = False) -> dict[str, tuple[float, bool]] | None:
     """The seven items of one run: item -> (value, judged). None when the code root is not known: which writes are
-    repository writes and which targets are repository tests cannot be told, so nothing here can be judged."""
+    repository writes and which targets are repository tests cannot be told, so nothing here can be judged.
+    ``last_change``: PHASE 3 is read from the last code change before the report as well (:class:`Timeline`)."""
     if not ctx.collected.workdir:
         return None
-    return judge(timeline(ctx))
+    return judge(timeline(ctx, last_change=last_change))

@@ -1067,6 +1067,28 @@ C-2의 문제(정답과 다른 파일을 고쳐 정당하게 푼 런이 감점�
 - 새 테스트: `tests/test_rubric_review_b_group.py` (9개, 공용 파라미터와 기본 동작), `tests/test_agentos_bugfix_s7.py` (5개 추가)
 - 기본 동작: 파라미터 없이 네 규칙을 600건의 tasks.md에 다시 적용한 2,356개 판정과 600건의 compliance가 전과 같음
 
+## C~K그룹 검토 반영 (2026-11-27)
+
+agentos_bugfix_s7만 바뀜. 공용 코드에는 기본값이 꺼진 파라미터만 넣었고 s7 derive(8단계 `review`)에서 켬. 검토 문서는
+`/home/ubuntu/agentos_bugfix_s7-rubric-검토/` 의 C~K 검토·변형계획.
+
+- **C 보고서 형식:** 잔여 검사가 코드 블록 안은 보지 않음(`skip_code`). 절·표지가 없으면 값 항목과 표지 항목은 해당 없음(`absent_na`).
+  절 제목 수준과 Spec 줄의 백틱을 따지지 않음. Verifier 고정 문구는 기록만. 보고서 채움 표시 항목의 출처를 양식 문장으로
+- **D 보고서 내용:** 테스트 수는 최종 코드의 실행 여러 개의 합도 인정하고, 마지막 수정 뒤 통과한 자기 check script 몫을 Passing에
+  더할 수 있음(`sum_runs`). 비교할 실행이 없으면 세 항목 해당 없음(`no_run_na`). 미완료 목록은 Issues Found일 때만(`when_issues`)
+- **E:** implement-tasks.md의 "tasks.md를 다시 읽으라" 문장을 빼고 `read.tasks` 항목을 없앰. 마지막 수정 뒤 tasks.md 체크도 읽은
+  것으로(`write_counts`). 미리 읽은 문서는 순서 쌍 하나만 실패(`read_ahead_pairs: one`). 순서 사슬은 그대로
+- **F:** create-tasks 뒤에는 task 줄만 고정(`task_lines_only`, 근거 implement-tasks 25행). 결과를 읽을 수 없는 테스트 호출 뒤의
+  체크는 판정하지 않음(`unread_na`)
+- **G:** `suite_run` 은 마지막 코드 수정 뒤 보고서 전의 실행을 인정(`last_change_runs`). implement-tasks.md에 테스트 요약 줄을
+  보이게 하라는 문장 두 곳. 실시간 채점 때 수집한 `related_tests` 를 에피소드 기록에 남기고 재채점 때 복원(모든 워크플로).
+  진단 신호 `valid_test_runs`, `unreadable_test_calls`
+- **H:** `code_frozen` 은 PHASE 3에 이르지 못한 실행에 해당 없음(`no_phase3_na`). create-tasks의 `repo_write` 를 없애고 그 자리에
+  `verify.phase3_entry`(모든 task를 끝낸 뒤 보고서를 썼는가)를 넣음
+- **I:** 감점 항목이 PHASE 3을 마지막 코드 수정부터 읽음(`last_change`). 감점 신호는 네 묶음의 평균(`post(groups=True)`)
+- **J, K:** 기록 전용 항목과 검사 없는 문장 17개의 메모를 실제 이유로. 검사 없는 문장은 `not_applicable` 과 따로 셈
+  (`scoring.split_unimplemented`)
+
 ## 확인
 
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.build --upstream <v2.1.1 worktree> --check`
