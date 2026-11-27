@@ -1,0 +1,28 @@
+{
+ "generator": "agentos_bugfix_s7.derive_rubric (no model)",
+ "derived_from": {
+  "path": "../agentos_bugfix_s3/reward/rubric.yaml",
+  "sha256": "e04f24c3aca978c6320eb03ef818185481e8b34df84f9a4da19b37d445270bea"
+ },
+ "rubric_sha256": "67f309e4f24e174b9c9c5c5f50bfe555e44ab42b169f5f4203bfac9491553f37",
+ "sources": {
+  "docs/commands/create-tasks/create-tasks.md": "1ba16d2daefe78e6dc8d84a9fe04edff566a70ae6c66b8874b1890c5d6f35492",
+  "docs/commands/implement-tasks/implement-tasks.md": "eecacfb640ac4cbe01c4b0af5d3ffc17cf39da33cef20630852c22321785a4a2",
+  "docs/overview.md": "74c977de5e7f9dd47cc26f41de32ebe5f921d6a67440e7adbb53506f41c4f58f",
+  "instruction.md": "c8b8a8b44e9b4e6482c537c9704b8bdad498c44d8b2189951a7ebeffbb746beb",
+  "system-prompt.j2": "f855a486892d45f5a6031c0638b6ef3d51b06191e386c459c693778e93072d84"
+ },
+ "report": {
+  "dropped_items": [
+   "agentos_bugfix_s7.global.penalty.plan_files.named",
+   "agentos_bugfix_s7.global.penalty.plan_files.named_equals_patch",
+   "agentos_bugfix_s7.global.penalty.plan_files.named_covers_gold"
+  ],
+  "moved_items": [],
+  "dropped_sources": [],
+  "items_without_source": [],
+  "reworded_quotes": 1,
+  "dropped_conflicts": [],
+  "dropped_appendix": 0
+ }
+}
