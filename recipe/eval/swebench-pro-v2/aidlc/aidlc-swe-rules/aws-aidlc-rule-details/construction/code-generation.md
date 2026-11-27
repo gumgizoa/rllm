@@ -13,7 +13,7 @@ at exactly this path:
 This stage generates code for the single unit of work `main` (the whole change) through two integrated parts, each with its own approval:
 
 - **Part 1 - Planning**: Create detailed code generation plan with explicit steps
-- **Part 2 - Generation**: Execute approved plan to generate code, tests, and artifacts
+- **Part 2 - Generation**: Execute approved plan to generate code and tests
 
 **Note**: For brownfield projects, "generate" means modify existing files when appropriate, not create duplicates.
 
@@ -88,12 +88,10 @@ This stage generates code for the single unit of work `main` (the whole change) 
 - [ ] Ensure plan is executable step-by-step
 - [ ] Emphasize that this plan is the single source of truth for Code Generation
 
-### Step 5: Summarize Unit Plan
+### Step 5: Prepare the Plan Summary
 
-- [ ] Provide summary of the unit code generation plan to the user
-- [ ] Highlight unit generation approach
-- [ ] Explain step sequence and requirement coverage
-- [ ] Note total number of steps and estimated scope
+- [ ] Prepare the summary that the plan completion message (Step 6) carries: the generation approach,
+  the step sequence and requirement coverage, the number of steps; do not send it as a separate message
 
 ### Step 6: Present Plan Completion Message and Wait for Explicit Approval
 
@@ -112,7 +110,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 > **You may:**
 >
 > 🔧 **Request Changes** - Ask for modifications to the code generation plan based on your review  
-> ✅ **Continue to Next Stage** - Approve the plan and proceed to **Code Generation Part 2 (Generation)**
+> ✅ **Approve & Continue** - Approve the plan and proceed to **Code Generation Part 2 (Generation)**
 
 ---
 ```
@@ -128,7 +126,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 
 ### Step 8: Update Progress
 
-- [ ] When the user approves, tick Code Generation - Part 1 Planning in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit
+- [ ] When the user approves, tick Code Generation - Part 1 Planning in `aidlc-docs/aidlc-state.md` and set Current Stage to the next stage, in one edit
 
 ---
 
@@ -157,7 +155,6 @@ This stage generates code for the single unit of work `main` (the whole change) 
 
 - [ ] Mark the completed step as [x] in the unit code generation plan (change its `- [ ]` to `- [x]`)
 - [ ] Verify no duplicate files created (e.g., no `ClassName_modified.java` alongside `ClassName.java`)
-- [ ] Save all generated artifacts
 
 ### Step 12: Continue or Complete Generation
 
@@ -174,8 +171,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
      ```
 
   2. **AI Summary** (optional): Provide structured bullet-point summary
-     - **Brownfield**: Distinguish modified vs created files (e.g., "• Modified: `src/services/user-service.ts`", "• Created: `src/services/auth-service.ts`")
-     - **Greenfield**: List created files with paths (e.g., "• Created: `src/services/user-service.ts`")
+     - Distinguish modified vs created files (e.g., "• Modified: `src/services/user-service.ts`", "• Created: `src/services/auth-service.ts`")
      - List tests with paths
      - Keep factual, no workflow instructions
   3. **Formatted Workflow Message** (mandatory): Always end with this exact format:
@@ -191,7 +187,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
      > **You may:**
      >
      > 🔧 **Request Changes** - Ask for modifications to the generated code based on your review  
-     > ✅ **Continue to Next Stage** - Approve code generation and proceed to **Build & Test**
+     > ✅ **Approve & Continue** - Approve code generation and proceed to **Build and Test**
 
      ---
      ```
@@ -205,7 +201,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 ### Step 15: Record Approval and Update Progress
 
 - Log the user's response in `aidlc-docs/audit.md` (its complete raw text)
-- When the user approves, tick Code Generation - Part 2 Generation in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit
+- When the user approves, tick Code Generation - Part 2 Generation in `aidlc-docs/aidlc-state.md` and set Current Stage to the next stage, in one edit
 
 ---
 
@@ -216,10 +212,9 @@ This stage generates code for the single unit of work `main` (the whole change) 
 - **Application code**: Workspace root only (NEVER aidlc-docs/)
 - **Workflow documents**: aidlc-docs/ only
 
-**Structure patterns by project type**:
+**Structure pattern**:
 
-- **Brownfield**: Use existing structure (e.g., `src/main/java/`, `lib/`, `pkg/`)
-- **Greenfield**: `src/`, `tests/`, `config/` in workspace root
+- Use the repository's existing structure (e.g., `src/main/java/`, `lib/`, `pkg/`)
 
 ### Brownfield File Modification Rules
 
@@ -257,5 +252,5 @@ When generating UI code (web, mobile, desktop), ensure elements are automation-f
 - Complete unit code generation plan created and approved
 - All steps in unit code generation plan marked [x]
 - All requirements implemented according to plan
-- All code and tests generated (tests will be executed in Build & Test phase)
+- All code and tests generated (tests will be executed in the Build and Test stage)
 - Complete unit ready for build and verification

@@ -3,11 +3,7 @@
 **Purpose**: Map the existing codebase and analyze in depth the parts related to the request, in one
 artifact that later stages build on
 
-**Execute when**: Brownfield project detected (existing code found in workspace)
-
-**Skip when**: Greenfield project (no existing code)
-
-**Rerun behavior**: Rerun is controlled by workspace-detection.md. If existing reverse engineering artifacts are found and are still current, they are loaded and reverse engineering is skipped. If artifacts are stale (older than the codebase's last significant modification) or the user explicitly requests a rerun, reverse engineering executes again to ensure artifacts reflect current code state
+**Always executes**: the repository is an existing codebase.
 
 ## Questions
 
@@ -105,7 +101,7 @@ to follow, and the test command]
 
 - **MANDATORY**: Do not proceed until user explicitly approves
 - **MANDATORY**: Log user's response in audit.md with complete raw input
-- When the user approves, tick Reverse Engineering in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit
+- When the user approves, tick Reverse Engineering in `aidlc-docs/aidlc-state.md` and set Current Stage to the next stage, in one edit
 
 ## Keeping the Analysis Current
 

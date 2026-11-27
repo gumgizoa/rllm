@@ -605,3 +605,26 @@ def test_state_updated_checks_the_checklist():
     assert item("CG") == "n/a" and item("BT") == "n/a"  # not approved, not ticked (n/a at the gate)
     ticked_early = state.replace("- [ ] Code Generation - Part 2 Generation", "- [x] Code Generation - Part 2 Generation")
     assert compliance.stage_items("CG", {router.STATE_FILE: ticked_early}.get, [], r.t)["state_updated"][0] == "fail"
+
+
+def test_asked_questions_is_na_without_questions():
+    """The rules allow a stage without questions: the item is pass when it asked, n/a when it did not."""
+    from aidlc_exp import compliance
+
+    r = Run(False)
+    r.advance("CGP")
+    assert compliance.stage_items("RA", {}.get, [], r.t)["asked_questions"][0] == "n/a"
+    assert compliance.stage_items("RA", {compliance.RA_VERIFICATION: QTEXT}.get, [], r.t)["asked_questions"][0] == "pass"
+    assert compliance.stage_items("AD", {AD_PLAN: "# Plan\n\n## Steps\n- [ ] a\n"}.get, [AD_PLAN], r.t)["asked_questions"][0] == "n/a"
+
+
+def test_code_generation_questions_are_tracked_like_other_question_stages():
+    from aidlc_exp import compliance
+
+    assert router.QUESTION_GATE["CGP"] == "G7" and router.QUESTION_GATE["CG"] == "G8"
+    r = Run(False)
+    r.advance("CG")
+    files = {CG_Q: QTEXT}
+    for stage in ("CGP", "CG"):
+        assert compliance.stage_items(stage, files.get, list(files), r.t)["unpresented_questions"][0] == "fail"
+        assert compliance.stage_items(stage, {}.get, [], r.t)["unpresented_questions"][0] == "pass"

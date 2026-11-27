@@ -93,11 +93,9 @@ C) Other (please describe after [Answer]: tag below)
 - Ensure plan covers all design aspects
 - Follow-up questions do not go into the plan (Step 9)
 
-### 6. Request User Input
+### 6. End Your Turn at the Question Gate
 
-- Ask user to fill [Answer]: tags directly in the plan document
-- Emphasize importance of design decisions
-- Provide clear instructions on completing the [Answer]: tags
+- End your turn with one short message that the plan's questions are ready (see `common/question-format-guide.md`)
 
 ### 7. Collect Answers
 
@@ -132,7 +130,7 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
 
 ### 10. Generate Application Design Artifact
 
-- Execute the approved plan to generate the design artifact
+- Execute the plan, using the answers, to generate the design artifact
 - Create `aidlc-docs/inception/application-design/application-design.md` with these `##` sections,
   in this order:
   - `## Components`:
@@ -184,4 +182,4 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
 
 ### 14. Update Progress
 
-- When the user approves, tick Application Design in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit
+- When the user approves, tick Application Design in `aidlc-docs/aidlc-state.md` and set Current Stage to the next stage, in one edit

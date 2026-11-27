@@ -20,7 +20,7 @@ skipped. The depth of each stage adapts to the work.
 • **Requirements Analysis**: question file (when information is missing), clarification file (when answers need follow-up), then completion message and approval
 • **Application Design**: questions in the plan (when information is missing), clarification file (when answers need follow-up), then completion message and approval
 • **Functional Design**: questions in the plan (when information is missing), clarification file (when answers need follow-up), then completion message and approval
-• **Code Generation**: plan completion message and approval (Part 1), then code completion message and approval (Part 2)
+• **Code Generation**: question file `code-generation-questions.md` (when information is missing), plan completion message and approval (Part 1), then code completion message and approval (Part 2)
 • **Build and Test**: completion message and approval, then call the finish tool
 • Workspace Detection proceeds automatically without a gate.
 

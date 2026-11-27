@@ -39,7 +39,9 @@ RULE_FILES = {
 }
 # G4 (Workflow Planning) is unused since it merged into Requirements Analysis; the other numbers stay comparable
 APPROVAL_GATE = {"RE": "G1", "RA": "G3", "AD": "G5", "FD": "G6", "CGP": "G7", "CG": "G8", "BT": "G9"}
-QUESTION_GATE = {"RA": "G2", "AD": "G5", "FD": "G6"}
+# question gates; like Application Design and Functional Design (G5, G6), Code Generation asks at the number of its
+# approval gate (G7 for the plan, G8 for the code); disclosure_path in the ledger tells questions from reviews
+QUESTION_GATE = {"RA": "G2", "AD": "G5", "FD": "G6", "CGP": "G7", "CG": "G8"}
 # stages that may ask questions (question-format-guide.md, Where Questions Go): the three question gates and
 # Code Generation (both parts and acceptance rework); Reverse Engineering and Build and Test
 # never ask

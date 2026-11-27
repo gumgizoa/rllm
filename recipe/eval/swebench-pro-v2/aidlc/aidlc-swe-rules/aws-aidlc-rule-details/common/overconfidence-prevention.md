@@ -5,8 +5,8 @@
 **When in doubt, ask the question - overconfidence leads to poor outcomes.** Making assumptions
 instead of gathering proper requirements leads to implementing the wrong solution.
 
-This applies to every stage that asks questions: Requirements Analysis, Application Design and
-Functional Design.
+This applies to every stage that asks questions: Requirements Analysis, Application Design,
+Functional Design and Code Generation.
 
 ## Guiding Principles
 
@@ -19,19 +19,23 @@ Functional Design.
 ## Implementation Guidelines
 
 ### For Question Generation
+
 - Evaluate ALL question categories, don't skip any
 - Ask questions wherever clarification would improve quality
 - Default to inclusion rather than exclusion of questions
 
 ### For Answer Analysis
+
 - Look for vague responses: "depends", "maybe", "not sure", "mix of", "somewhere between"
 - Detect undefined terms and references to external concepts
 - Identify contradictory or incomplete answers
 - Create follow-up questions for ANY ambiguities
 
 ### For Follow-up Questions
-- Create the stage's separate clarification file when ambiguities are detected (see
-  `common/question-format-guide.md`, Where Questions Go)
+
+- Create the stage's separate clarification file when ambiguities are detected (Code Generation: a
+  new question in `code-generation-questions.md`; see `common/question-format-guide.md`, Where
+  Questions Go)
 - Ask specific questions to resolve each ambiguity
 - Don't proceed until ALL unclear responses are clarified
 - Be thorough - better to over-clarify than under-clarify
@@ -39,12 +43,14 @@ Functional Design.
 ## Quality Assurance
 
 ### Red Flags to Watch For
+
 - Stages completing without asking any questions on complex changes
 - Proceeding with vague or ambiguous user responses
 - Skipping entire question categories without justification
 - Making assumptions instead of asking for clarification
 
 ### Success Indicators
+
 - Appropriate number of clarifying questions for the complexity of the change
 - Thorough analysis of user responses with follow-up when needed
 - Clear, unambiguous requirements before proceeding to implementation

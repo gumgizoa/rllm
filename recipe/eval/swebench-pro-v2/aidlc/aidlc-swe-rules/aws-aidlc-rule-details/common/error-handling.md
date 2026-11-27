@@ -12,7 +12,6 @@ that ends your turn without a gate.
 2. **Assess impact**: Determine if the error is blocking or can be worked around
 3. **Communicate**: Inform the user about the error and options
 4. **Offer solutions**: Provide clear steps to resolve or work around the error
-5. **Document**: Name the error and its resolution in the Action line of the current `audit.md` entry
 
 ### Error Severity Levels
 
@@ -49,12 +48,6 @@ that ends your turn without a gate.
 - **Cause**: Permission issues, missing directories
 - **Solution**: Ask user to verify workspace path and permissions
 - **Workaround**: Proceed with user-provided information only
-
-**Error**: Existing `aidlc-state.md` is corrupted
-
-- **Cause**: Manual editing, incomplete previous run
-- **Solution**: Ask user if they want to start fresh or attempt recovery
-- **Recovery**: Create backup, start new state file
 
 ### Requirements Analysis Errors
 
@@ -111,8 +104,9 @@ that ends your turn without a gate.
 **Error**: Cannot generate code for a step
 
 - **Cause**: Insufficient design information, unclear requirements
-- **Solution**: Skip step, document as incomplete, continue
-- **Recovery**: Return to step after gathering more information
+- **Solution**: Ask for the missing information in `code-generation-questions.md` and end your turn at
+  that question gate; do not skip the step
+- **Recovery**: Complete the step with the answers, then continue with the plan
 
 **Error**: Generated code has syntax errors
 
@@ -159,11 +153,10 @@ that ends your turn without a gate.
 
 **Recovery Steps**:
 
-1. Create backup: `aidlc-state.backup-[YYYYMMDDTHHMMSSZ].md`
-2. Determine the current stage from the existing artifacts and the approvals logged in `audit.md`
-3. Regenerate state file from scratch
-4. Mark completed stages based on existing artifacts
-5. Resume from current stage
+1. Rewrite the state file in the format of `inception/workspace-detection.md`
+2. Tick only the stages whose approval is logged in `audit.md` and set Current Stage to the first
+   unticked one
+3. Continue with that stage; do not ask the user
 
 ### Missing Artifacts
 
@@ -175,7 +168,6 @@ that ends your turn without a gate.
 2. Determine if they can be regenerated
 3. If yes: Return to that stage, regenerate artifacts
 4. If no: Ask the user for the information in a question file
-5. Name the gap in the Action line of the current `audit.md` entry
 
 ### User Requests Changes to a Stage
 
@@ -204,120 +196,9 @@ Ask in a question file (see `common/question-format-guide.md`), never in chat.
 - Unusual project structures
 - Integration with external systems
 
-## Session Resumption Errors
-
-### Missing Artifacts During Resumption
-
-**Error**: Required artifacts from previous stages are missing
-
-- **Cause**: Files deleted, moved, or never created
-- **Solution**:
-  1. Identify which stage created the missing artifacts
-  2. Check if stage was marked complete in aidlc-state.md
-  3. If marked complete but artifacts missing: Regenerate that stage
-  4. If not marked complete: Resume from that stage
-- **Recovery**: Return to the stage that creates missing artifacts and re-execute
-
-**Error**: Artifact file exists but is empty or corrupted
-
-- **Cause**: Interrupted write, manual editing, file system issues
-- **Solution**:
-  1. Create backup of corrupted file (`[name].backup-[YYYYMMDDTHHMMSSZ].md`)
-  2. Attempt to regenerate from stage that creates it
-  3. If cannot regenerate: Ask the user for the information in a question file
-- **Recovery**: Re-execute the stage that creates the artifact
-
-### Inconsistent State During Resumption
-
-**Error**: aidlc-state.md shows stage complete but artifacts don't exist
-
-- **Cause**: State file updated but artifact generation failed
-- **Solution**:
-  1. Mark stage as incomplete in aidlc-state.md
-  2. Re-execute the stage to generate artifacts
-  3. Verify artifacts exist before marking complete
-- **Recovery**: Reset stage status and re-execute
-
-**Error**: Artifacts exist but aidlc-state.md shows stage incomplete
-
-- **Cause**: Artifact generation succeeded but state update failed
-- **Solution**:
-  1. Verify artifacts are complete and valid
-  2. Update aidlc-state.md to mark stage complete
-  3. Proceed to next stage
-- **Recovery**: Update state file to reflect actual completion
-
-**Error**: Multiple stages marked as "current" in aidlc-state.md
-
-- **Cause**: State file corruption, manual editing
-- **Solution**:
-  1. Review artifacts to determine actual progress
-  2. Ask user which stage they're actually on
-  3. Correct aidlc-state.md to show single current stage
-- **Recovery**: Rebuild state file based on existing artifacts
-
-### Context Loading Errors
-
-**Error**: Cannot load required context from previous stages
-
-- **Cause**: Missing files, corrupted content, wrong file paths
-- **Solution**:
-  1. List which artifacts are needed for current stage
-  2. Check which ones are missing or corrupted
-  3. Regenerate missing artifacts or ask user for information
-- **Recovery**: Complete prerequisite stages before resuming current stage
-
-**Error**: Loaded artifacts contain contradictory information
-
-- **Cause**: Manual editing, multiple people working, incomplete updates
-- **Solution**:
-  1. Identify contradictions and present to user
-  2. Ask user which information is correct
-  3. Update artifacts to resolve contradictions
-- **Recovery**: Reconcile contradictions before proceeding
-
-### Resumption Best Practices
-
-1. **Always validate state**: Check aidlc-state.md matches actual artifacts
-2. **Load incrementally**: Load artifacts stage-by-stage, validate each
-3. **Fail fast**: Stop immediately if critical artifacts are missing
-4. **Communicate clearly**: Tell user exactly what's missing and why it's needed
-5. **Offer options**: Regenerate, provide manually, or start fresh
-6. **Document recovery**: Name the recovery in the Action line of the current audit.md entry
-
-## Logging Requirements
-
-### Error Logging Format
-
-```markdown
-## Error - [Stage Name]
-**Timestamp**: [ISO timestamp]
-**Error Type**: [Critical/High/Medium/Low]
-**Description**: [What went wrong]
-**Cause**: [Why it happened]
-**Resolution**: [How it was resolved]
-**Impact**: [Effect on workflow]
-
----
-```
-
-### Recovery Logging Format
-
-```markdown
-## Recovery - [Stage Name]
-**Timestamp**: [ISO timestamp]
-**Issue**: [What needed recovery]
-**Recovery Steps**: [What was done]
-**Outcome**: [Result of recovery]
-**Artifacts Affected**: [List of files]
-
----
-```
-
 ## Prevention Best Practices
 
 1. **Validate Early**: Check inputs and dependencies before starting work
 2. **Checkpoint Often**: Update checkboxes immediately after completing steps
-3. **Communicate Clearly**: Explain what you're doing and why
-4. **Ask Questions**: Don't assume - clarify ambiguities immediately
-5. **Document Decisions**: Record decisions in the stage artifacts; audit.md holds the user inputs
+3. **Ask Questions**: Don't assume - clarify ambiguities immediately, in a question file
+4. **Document Decisions**: Record decisions in the stage artifacts; audit.md holds the user inputs

@@ -10,7 +10,8 @@ the names of failing checks, or error output).
 ## Step 1: Log the Feedback
 
 - Log the complete raw feedback in `aidlc-docs/audit.md` (stage: Acceptance)
-- Update `aidlc-docs/aidlc-state.md`: Current Stage = CONSTRUCTION - Code Generation (acceptance rework)
+- In `aidlc-docs/aidlc-state.md`, untick Code Generation - Part 2 Generation and Build and Test and set Current Stage
+  to Code Generation - Part 2 Generation, in one edit (both need approval again)
 
 ## Step 2: Return to Code Generation Part 2
 

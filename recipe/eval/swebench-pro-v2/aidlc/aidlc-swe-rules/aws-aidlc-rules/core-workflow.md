@@ -107,23 +107,15 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
 
 ### Workspace Detection (ALWAYS EXECUTE)
 
-1. **MANDATORY**: Log the initial request in audit.md as the first entry (see workspace-detection.md)
-2. Load all steps from `inception/workspace-detection.md`
-3. Execute workspace detection:
-   - Check for existing aidlc-state.md (resume if found)
-   - Scan workspace for existing code
-   - Determine if brownfield or greenfield
-   - Check for existing reverse engineering artifacts
-4. Determine next stage: Reverse Engineering (if brownfield and no artifacts) OR Requirements Analysis
-5. Create `aidlc-state.md` (see workspace-detection.md)
-6. Automatically proceed to the next stage in the same turn (no user approval; do not end your turn)
+1. Load all steps from `inception/workspace-detection.md`
+2. Scan the workspace (the repository is an existing codebase; the next stage is Reverse Engineering)
+3. Create `aidlc-state.md` (see workspace-detection.md)
+4. **MANDATORY**: Log the initial request in audit.md as the first entry (see workspace-detection.md)
+5. Automatically proceed to Reverse Engineering in the same turn (no user approval; do not end your turn)
 
-### Reverse Engineering (Brownfield)
+### Reverse Engineering (ALWAYS EXECUTE)
 
-**Execute IF**:
-
-- Existing codebase detected
-- No previous reverse engineering artifacts found
+**Always executes**: the repository is an existing codebase.
 
 **Execution**:
 
@@ -206,7 +198,7 @@ settled here before code is written.
 3. Execute functional design for unit `main` at the depth set for Functional Design in `requirements.md`,
    in one document `functional-design.md`
 4. **MANDATORY**: Present standardized 2-option completion message as defined in functional-design.md - DO NOT use emergent 3-option behavior
-5. **Wait for Explicit Approval**: User must choose between "Request Changes" or "Continue to Next Stage" - DO NOT PROCEED until user confirms
+5. **Wait for Explicit Approval**: User must choose between "Request Changes" or "Approve & Continue" - DO NOT PROCEED until user confirms
 6. **MANDATORY**: Log user's response in audit.md with complete raw input
 
 ### Code Generation (ALWAYS EXECUTE)
@@ -223,7 +215,7 @@ settled here before code is written.
 3. **PART 1 - Planning**: Create code generation plan with checkboxes, get user approval. Do NOT change any repository file before the plan is approved
 4. **PART 2 - Generation**: Execute approved plan to generate code
 5. **MANDATORY**: Present standardized 2-option completion message as defined in code-generation.md - DO NOT use emergent behavior
-6. **Wait for Explicit Approval**: User must choose between "Request Changes" or "Continue to Next Stage" - DO NOT PROCEED until user confirms
+6. **Wait for Explicit Approval**: User must choose between "Request Changes" or "Approve & Continue" - DO NOT PROCEED until user confirms
 7. **MANDATORY**: Log user's response in audit.md with complete raw input
 
 ---
@@ -247,8 +239,8 @@ If the user replies to your finish with "Request Changes: acceptance tests faile
 
 - **Fixed Stages**: Every stage listed above executes; there are no other stages
 - **Current Codebase Analysis**: When a later stage finds `codebase-analysis.md` wrong or incomplete, update it (see reverse-engineering.md)
-- **Transparent Planning**: Always write the stage's plan before executing it
-- **Progress Tracking**: When a stage is approved, tick it in aidlc-state.md and set its Current Stage, in one edit
+- **Transparent Planning**: In Application Design, Functional Design and Code Generation, write the stage's plan before executing it
+- **Progress Tracking**: When a stage is approved, tick it in aidlc-state.md and set Current Stage to the next stage, in one edit
 - **Complete Audit Trail**: Log EVERY user input in audit.md with a timestamp (the initial request by
   reference, see Prompts Logging Requirements)
   - **CRITICAL**: Capture user's COMPLETE RAW INPUT exactly as provided
@@ -269,8 +261,8 @@ If the user replies to your finish with "Request Changes: acceptance tests faile
 ### Two-Level Checkbox Tracking System
 
 - **Plan-Level**: Track detailed execution progress within each stage
-- **Stage-Level**: Track overall workflow progress in aidlc-state.md
-- **Update immediately**: All progress updates in SAME interaction where work is completed
+- **Stage-Level**: Track overall workflow progress in aidlc-state.md, ticked only when a stage is approved
+- **Update immediately**: Plan checkboxes are updated in the SAME interaction where the work is completed
 
 ## Prompts Logging Requirements
 

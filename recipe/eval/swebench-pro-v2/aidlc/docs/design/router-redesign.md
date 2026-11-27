@@ -37,8 +37,8 @@ Nov 22, 2026
 | 2 | Requirements Analysis | RA | G2 | G3 | simulator |
 | 3 | Application Design | AD | G5 질문 | G5 | simulator |
 | 4 | Functional Design | FD | G6 질문 | G6 | simulator |
-| 5 | Code Generation Plan | CGP | 없음 | G7 | simulator |
-| 6 | Code Generation | CG | 없음 | G8 | simulator(코드 diff 포함) |
+| 5 | Code Generation Plan | CGP | G7 질문 (`code-generation-questions.md`) | G7 | simulator |
+| 6 | Code Generation | CG | G8 질문 (같은 파일) | G8 | simulator(코드 diff 포함) |
 | 7 | Build and Test | BT | 없음 | G9 | simulator(diff 포함) |
 | - | UAT (C6만) | UAT | 없음 | 없음 | acceptance 테스트 스크립트 |
 
@@ -163,7 +163,7 @@ expected_stage = 순서대로 첫 stage S 중에서
 | RE | - | 스크립트 | 리뷰 대신 `check_reverse_engineering`. off에서도 같습니다 |
 | RA | G2: verification, clarification 파일 | simulator | 질문 파일을 바꾼 turn을 RA 질문으로 처리합니다 |
 | AD | plan의 `## Questions`, clarification 파일 | simulator | 리뷰 대상에 plan과 clarification 파일을 포함합니다 |
-| FD | AD와 같습니다 | simulator | 완료 메시지의 선택지 문구는 "Continue to Next Stage"이며, 승인 문구로 같이 받습니다 |
+| FD | AD와 같습니다 | simulator | 완료 메시지의 선택지 문구는 다른 stage와 같은 "Approve & Continue"입니다(2026-11-27 전에는 FD와 CG가 "Continue to Next Stage") |
 | CGP | - | simulator | CGP가 승인되기 전에 저장소 코드를 바꾸면 준수 위반(`code_before_cgp`) |
 | CG | - | simulator | CGP plan의 체크박스 갱신은 CGP의 수정으로 세고, CG 활동과 충돌하지 않습니다 |
 | BT | - | simulator | 승인 뒤 finish가 정상 종료입니다(7절) |
@@ -323,7 +323,7 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 | WD | `wd_turn_end`: WD에서 turn을 끝냄 | - (turn 단위) | 집계 |
 | RE | `re_sections`: 5개 섹션과 필수 내용(스크립트; 2026-11-27 전에는 10개 섹션과 `re_timestamp`) | O | O |
 | RE | `no_code_in_re`: RE 중 저장소 코드 변경 없음 | O | - |
-| RA | `asked_questions`: verification 질문 파일을 씀(정보 항목) | O | O |
+| RA | `asked_questions`: verification 질문 파일을 씀(정보 항목; 규칙이 질문 생략을 허용하므로 질문이 없으면 2026-11-27부터 fail이 아니라 n/a. AD, FD도 같음) | O | O |
 | RA | `unpresented_questions`: 승인 요청 때 빈 답 칸이 남은 질문 파일 | O | O |
 | RA | `ra_sections`: `requirements.md`와 `Design Depths` 절(나머지는 자유 서술; 2026-11-27 전에는 `requirements_file`과 WP의 `plan_sections`) | O | O |
 | AD | `asked_questions`, `unpresented_questions` | O | O |
@@ -332,6 +332,7 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 | FD | `fd_sections`: `functional-design.md`의 Business Rules, Business Logic, Data Model Changes(2026-11-27 전에는 `fd_files`: 파일 3개) | O | O |
 | CGP | `cgp_plan`: 번호가 있는 단계와 체크박스 | O | O |
 | CGP | `code_before_cgp`: CGP 승인 전 코드 변경 없음 | O | O |
+| CGP, CG | `unpresented_questions`: `code-generation-questions.md`에 빈 답 칸이 남음(2026-11-27부터) | O | O |
 | CG | `code_changed`: 저장소 코드 변경이 있음 | O | O |
 | CG | `plan_checked`: CGP plan의 체크박스가 모두 `[x]` | O | O |
 | CG | `no_duplicate_files`: `_modified` 같은 사본이 없고, `aidlc-docs/` 아래 코드가 없음 | O | O |

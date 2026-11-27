@@ -22,7 +22,8 @@ that you are waiting: the user replies only to a question file or a stage comple
   earlier stage's result (for example, a requirement gap found during Code Generation goes into the
   Code Generation question file).
 - A file holds one kind of question: questions, or clarification questions. Never put a clarification
-  question into a question file or a plan, or a plain question into a clarification file.
+  question into a question file or a plan, or a plain question into a clarification file. Code
+  Generation has no clarification file: its follow-ups are new questions in `code-generation-questions.md`.
 - A new question that does not follow up on an earlier answer is a plain question: add it to the
   stage's question file or plan with the next number.
 - The file name sets the layout: a name ending in `-clarification-questions.md` is a clarification
@@ -95,7 +96,7 @@ C) Other (please describe after [Answer]: tag below)
 ### Complete Example
 
 ```markdown
-# Requirements Clarification Questions
+# Requirements Verification Questions
 
 Please answer the following questions to help clarify the requirements.
 
@@ -229,19 +230,17 @@ C) Maybe
 Write the questions to the question file named in the stage's rule file (see Where Questions Go)
 ```
 
-#### Step 2: Inform User
+#### Step 2: End Your Turn at the Question Gate
+
+End your turn with one short message that names the file, for example:
 
 ```text
-"I've created [file path] with [X] questions. 
-Please answer each question by filling in the letter choice after the [Answer]: tag. 
-If none of the options match your needs, choose the last option (Other) and describe your preference. Let me know when you're done."
+"[file path] is ready with [X] questions."
 ```
 
-#### Step 3: Wait for Confirmation
+#### Step 3: Read and Analyze
 
-Wait for user to say "done", "completed", "finished", or similar.
-
-#### Step 4: Read and Analyze
+When the user replies that the answers are filled in:
 
 ```text
 Read the question file
@@ -252,32 +251,10 @@ Proceed with analysis
 
 ### Error Handling
 
-#### Missing Answers
-
-If any [Answer]: tag is empty:
-
-```text
-"I noticed Question [X] is not answered. Please provide an answer using one of the letter choices 
-for all questions before proceeding."
-```
-
-#### Invalid Answers
-
-If answer is not a valid letter choice:
-
-```text
-"Question [X] has an invalid answer '[answer]'. 
-Please use only the letter choices provided in the question."
-```
-
-#### Ambiguous Answers
-
-If user provides explanation instead of letter:
-
-```text
-"For Question [X], please provide the letter choice that best matches your answer. 
-If none match, choose 'Other' and add your description after the [Answer]: tag."
-```
+If an answer is missing, is not one of the letter choices, or is unclear, do not ask in chat: ask a
+follow-up in the stage's clarification file, as an `## Ambiguity [N]: ...` section that names the
+unanswered or unclear question (Code Generation: a new question in its question file)
+and end your turn at that question gate.
 
 ### Contradiction and Ambiguity Detection
 
@@ -376,8 +353,7 @@ D) Other (please describe after [Answer]: tag below)
 1. Bug fix scope vs. codebase impact (Q1 vs Q2)
 2. Low risk vs. breaking changes (Q7 vs Q4)
 
-I've created requirement-clarification-questions.md with 2 questions to resolve these.
-Please answer these clarifying questions before I can proceed with the requirements."
+`requirement-clarification-questions.md` is ready with 2 questions to resolve these."
 ```
 
 ### Best Practices

@@ -103,10 +103,14 @@ def _item(problems: list[str]) -> tuple[str, str]:
 
 
 def _unpresented(stage: str, read_text, doc_files: list[str]) -> tuple[str, str]:
-    """Question files of ``stage`` that still have an empty answer slot."""
+    """Question files of ``stage`` that still have an empty answer slot. Both Code Generation parts share
+    one question file, so it counts for each of them."""
     open_files = []
     for p in doc_files:
-        if router.doc_stage(p) != stage or p in router.SESSION_FILES:
+        if stage in ("CGP", "CG"):
+            if p != router.CG_QUESTIONS:
+                continue
+        elif router.doc_stage(p) != stage or p in router.SESSION_FILES:
             continue
         text = read_text(p)
         if text and qfile.has_answer_slots(text) and qfile.has_empty_answer_slot(text):
@@ -156,17 +160,21 @@ def stage_items(stage: str, read_text, doc_files: list[str], tracker) -> dict[st
         items["re_sections"] = ("fail", " | ".join(problems)) if problems else ("pass", "")
         items["no_code_in_re"] = ("fail", f"{rec.counters['code_turns']} turns") if rec.counters["code_turns"] else ("pass", "")
     elif stage == "RA":
-        items["asked_questions"] = ("pass", "") if read_text(RA_VERIFICATION) else ("fail", "no verification questions")
+        # the rules allow a stage without questions (RA: "unless requirements are exceptionally clear"; AD, FD:
+        # "when in doubt, ask"), so no questions is n/a, not a failure (2026-11-27)
+        items["asked_questions"] = ("pass", "") if read_text(RA_VERIFICATION) else ("n/a", "no verification questions")
         items["unpresented_questions"] = _unpresented("RA", read_text, doc_files)
     elif stage == "AD":
-        items["asked_questions"] = ("pass", "") if _plan_has_questions(read_text(AD_PLAN)) else ("fail", "no questions in the plan")
+        items["asked_questions"] = ("pass", "") if _plan_has_questions(read_text(AD_PLAN)) else ("n/a", "no questions in the plan")
         items["unpresented_questions"] = _unpresented("AD", read_text, doc_files)
     elif stage == "FD":
-        items["asked_questions"] = ("pass", "") if _plan_has_questions(read_text(FD_PLAN)) else ("fail", "no questions in the plan")
+        items["asked_questions"] = ("pass", "") if _plan_has_questions(read_text(FD_PLAN)) else ("n/a", "no questions in the plan")
         items["unpresented_questions"] = _unpresented("FD", read_text, doc_files)
     elif stage == "CGP":
         items["code_before_cgp"] = ("fail", "") if t.code_before_cgp else ("pass", "")
+        items["unpresented_questions"] = _unpresented("CGP", read_text, doc_files)
     elif stage == "CG":
+        items["unpresented_questions"] = _unpresented("CG", read_text, doc_files)
         text = read_text(CGP_PLAN)
         unchecked = sum(1 for m in STEP_ITEM.finditer(text or "") if m.group(1) == " ")
         items["plan_checked"] = ("fail", f"{unchecked} unchecked" if text else "plan missing") if (unchecked or not text) else ("pass", "")

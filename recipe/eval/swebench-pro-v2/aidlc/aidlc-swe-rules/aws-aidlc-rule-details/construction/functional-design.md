@@ -15,9 +15,9 @@ This stage ALWAYS executes. The whole change is one unit of work named `main`.
 
 Functional Design focuses on:
 
-- Detailed business logic and algorithms for the unit
-- Domain models with entities and relationships
 - Detailed business rules, validation logic, and constraints
+- Business logic: the processing steps of the methods the change adds or changes
+- Data model changes: the entities, fields and types the change adds or changes
 - Technology-agnostic design (no infrastructure concerns)
 
 **Note**: This builds upon high-level component design from Application Design (INCEPTION phase)
@@ -43,7 +43,7 @@ Design detailed business logic for the unit, technology-agnostic and focused pur
 
 - Generate plan with checkboxes [] for functional design, then a `## Questions` section with the
   questions (Step 3); the layout is in Step 4
-- Focus on business logic, domain models, business rules
+- Focus on business rules, business logic and data model changes
 - Each step should have a checkbox []
 
 ### Step 3: Generate Context-Appropriate Questions
@@ -110,7 +110,7 @@ C) Other (please describe after [Answer]: tag below)
   Creating Clarification Questions). Do not add them to the plan
 - **Do not proceed until ALL ambiguities are resolved**
 
-### Step 6: Generate Functional Design Artifacts
+### Step 6: Generate the Functional Design Document
 
 Add the detail this stage settles; do not repeat what earlier artifacts already record. Refer to them
 instead: the component responsibilities, method signatures, services and dependencies in
@@ -137,9 +137,9 @@ requirements in `requirements.md`.
 
   2. **AI Summary** (optional): Provide structured bullet-point summary of functional design
      - Format: "Functional design has created [description]:"
-     - List key business logic models and entities (bullet points)
-     - List business rules and validation logic defined
-     - Mention domain model structure and relationships
+     - List the business rules and validation logic defined
+     - List the methods whose processing steps are designed
+     - Mention the data model changes
      - DO NOT include workflow instructions ("please review", "let me know", "proceed to next phase", "before we proceed")
      - Keep factual and content-focused
   3. **Formatted Workflow Message** (mandatory): Always end with this exact format:
@@ -155,7 +155,7 @@ requirements in `requirements.md`.
      > **You may:**
      >
      > 🔧 **Request Changes** - Ask for modifications to the functional design based on your review  
-     > ✅ **Continue to Next Stage** - Approve functional design and proceed to **Code Generation**
+     > ✅ **Approve & Continue** - Approve functional design and proceed to **Code Generation**
 
      ---
      ```
@@ -169,4 +169,4 @@ requirements in `requirements.md`.
 ### Step 9: Record Approval and Update Progress
 
 - Log the user's response in `aidlc-docs/audit.md` (its complete raw text)
-- When the user approves, tick Functional Design in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit
+- When the user approves, tick Functional Design in `aidlc-docs/aidlc-state.md` and set Current Stage to the next stage, in one edit

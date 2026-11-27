@@ -140,6 +140,7 @@ Present the question file to the user and STOP.
   - Request type
   - Scope estimate
   - Complexity estimate
+  - Requirements depth (minimal, standard or comprehensive)
 - Include both functional and non-functional requirements
 - Incorporate user's answers to clarifying questions
 - Provide brief summary of key requirements
@@ -197,4 +198,4 @@ packages it depends on. Omit this section for a change to a single package]
 
 - Wait for explicit user approval before proceeding
 - Log the user's response in `aidlc-docs/audit.md` (its complete raw text)
-- When the user approves, tick Requirements Analysis in `aidlc-docs/aidlc-state.md` and set its Current Stage, in one edit
+- When the user approves, tick Requirements Analysis in `aidlc-docs/aidlc-state.md` and set Current Stage to the next stage, in one edit
