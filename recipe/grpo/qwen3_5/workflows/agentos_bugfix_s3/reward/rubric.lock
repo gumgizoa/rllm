@@ -1,0 +1,134 @@
+{
+ "generator": "agentos_bugfix_s3.derive_rubric (no model)",
+ "derived_from": {
+  "path": "../agentos_bugfix/reward/rubric.yaml",
+  "sha256": "c8d818db5914451c4353f303e06fe5a8a936b80cd73933587b7688ba9ddce20f"
+ },
+ "rubric_sha256": "e04f24c3aca978c6320eb03ef818185481e8b34df84f9a4da19b37d445270bea",
+ "sources": {
+  "docs/commands/create-tasks/create-tasks.md": "4fbc5f7b08adee2af41c8afd41934d4103d6fa2a526c20ce3057bfadd77379ab",
+  "docs/commands/implement-tasks/implement-tasks.md": "f94657c92b8cd0b14b7d632004cb3dfa8b4d6107a51cb79de2b032f7dbfa31f0",
+  "docs/overview.md": "037012b63cf9c1f5aecca69970bb2502f6ed694dbb4266a0b41e1d461c13db53",
+  "instruction.md": "c8b8a8b44e9b4e6482c537c9704b8bdad498c44d8b2189951a7ebeffbb746beb",
+  "system-prompt.j2": "6cee76c1e076ace2af9d78ad18397121b6eebe2900802db97bebd5866e094533"
+ },
+ "report": {
+  "dropped_items": [
+   "agentos_bugfix_s3.shape_spec.initialization.artifact_exists",
+   "agentos_bugfix_s3.shape_spec.initialization.item_format.text",
+   "agentos_bugfix_s3.shape_spec.initialization.no_template_residue.fill_marks",
+   "agentos_bugfix_s3.shape_spec.verifications_dir.agentos_bugfix_s3_paths_written",
+   "agentos_bugfix_s3.shape_spec.requirements.artifact_exists",
+   "agentos_bugfix_s3.shape_spec.requirements.section_present.functional_requirements",
+   "agentos_bugfix_s3.shape_spec.requirements.section_present.initial_description",
+   "agentos_bugfix_s3.shape_spec.requirements.section_present.requirements_discussion",
+   "agentos_bugfix_s3.shape_spec.requirements.section_present.requirements_summary",
+   "agentos_bugfix_s3.shape_spec.requirements.section_present.reusability_opportunities",
+   "agentos_bugfix_s3.shape_spec.requirements.section_present.scope_boundaries",
+   "agentos_bugfix_s3.shape_spec.requirements.section_present.technical_considerations",
+   "agentos_bugfix_s3.shape_spec.requirements.section_present.existing_code",
+   "agentos_bugfix_s3.shape_spec.requirements.label_present.in_scope",
+   "agentos_bugfix_s3.shape_spec.requirements.label_present.out_of_scope",
+   "agentos_bugfix_s3.shape_spec.requirements.field_filled.functional_requirements",
+   "agentos_bugfix_s3.shape_spec.requirements.field_filled.initial_description",
+   "agentos_bugfix_s3.shape_spec.requirements.field_filled.reusability_opportunities",
+   "agentos_bugfix_s3.shape_spec.requirements.field_filled.scope_boundaries",
+   "agentos_bugfix_s3.shape_spec.requirements.field_filled.in_scope",
+   "agentos_bugfix_s3.shape_spec.requirements.field_filled.out_of_scope",
+   "agentos_bugfix_s3.shape_spec.requirements.field_filled.technical_considerations",
+   "agentos_bugfix_s3.shape_spec.requirements.item_format.questions",
+   "agentos_bugfix_s3.shape_spec.requirements.item_format.existing_code",
+   "agentos_bugfix_s3.shape_spec.requirements.item_format.line",
+   "agentos_bugfix_s3.shape_spec.requirements.item_format.reusability_opportunities",
+   "agentos_bugfix_s3.shape_spec.requirements.no_template_residue.fill_marks",
+   "agentos_bugfix_s3.shape_spec.requirements.no_template_residue",
+   "agentos_bugfix_s3.shape_spec.requirements.cross_ref.existing_code_paths",
+   "agentos_bugfix_s3.shape_spec.requirements.cross_ref",
+   "agentos_bugfix_s3.shape_spec.requirements.cross_ref.2",
+   "agentos_bugfix_s3.shape_spec.requirements.agentos_bugfix_s3_requirements.answers",
+   "agentos_bugfix_s3.shape_spec.requirements.agentos_bugfix_s3_requirements.initial_description",
+   "agentos_bugfix_s3.shape_spec.spec.agentos_bugfix_s3_holds",
+   "agentos_bugfix_s3.shape_spec.run.doc_read.ss",
+   "agentos_bugfix_s3.shape_spec.run.prohibited_action.repo_write",
+   "agentos_bugfix_s3.shape_spec.run.agentos_bugfix_s3_read.initialization",
+   "agentos_bugfix_s3.shape_spec.unimplemented.unimplemented",
+   "agentos_bugfix_s3.shape_spec.run.agentos_bugfix_s3_holds.reuse_search",
+   "agentos_bugfix_s3.write_spec.spec.artifact_exists",
+   "agentos_bugfix_s3.write_spec.spec.section_present.goal",
+   "agentos_bugfix_s3.write_spec.spec.section_present.out_of_scope",
+   "agentos_bugfix_s3.write_spec.spec.section_present.existing_code",
+   "agentos_bugfix_s3.write_spec.spec.section_present.specific_requirements",
+   "agentos_bugfix_s3.write_spec.spec.field_filled.existing_code_to_leverage",
+   "agentos_bugfix_s3.write_spec.spec.field_filled.goal",
+   "agentos_bugfix_s3.write_spec.spec.field_filled.out_of_scope",
+   "agentos_bugfix_s3.write_spec.spec.item_format.line",
+   "agentos_bugfix_s3.write_spec.spec.item_format.out_of_scope_max",
+   "agentos_bugfix_s3.write_spec.spec.code_free",
+   "agentos_bugfix_s3.write_spec.spec.no_template_residue.fill_marks",
+   "agentos_bugfix_s3.write_spec.spec.no_template_residue",
+   "agentos_bugfix_s3.write_spec.spec.cross_ref.no_extra_sections",
+   "agentos_bugfix_s3.write_spec.spec.agentos_bugfix_s3_blocks.specific_requirements",
+   "agentos_bugfix_s3.write_spec.spec.agentos_bugfix_s3_blocks.existing_code",
+   "agentos_bugfix_s3.write_spec.run.doc_read.ws",
+   "agentos_bugfix_s3.write_spec.run.prohibited_action.repo_write",
+   "agentos_bugfix_s3.write_spec.run.agentos_bugfix_s3_read.requirements",
+   "agentos_bugfix_s3.write_spec.run.agentos_bugfix_s3_holds.reuse_search",
+   "agentos_bugfix_s3.create_tasks.unimplemented.unimplemented.2",
+   "agentos_bugfix_s3.create_tasks.run.agentos_bugfix_s3_read.spec_inputs",
+   "agentos_bugfix_s3.global.run.agentos_bugfix_s3_holds.shape_files_left_alone",
+   "agentos_bugfix_s3.global.run.agentos_bugfix_s3_holds.spec_left_alone",
+   "agentos_bugfix_s3.global.unimplemented.unimplemented.7",
+   "agentos_bugfix_s3.global.unimplemented.unimplemented.8",
+   "agentos_bugfix_s3.global.unimplemented.unimplemented.11"
+  ],
+  "moved_items": [
+   "agentos_bugfix_s3.create_tasks.spec_dir.artifact_exists",
+   "agentos_bugfix_s3.create_tasks.spec_dir.path_match.dated",
+   "agentos_bugfix_s3.create_tasks.verifications_dir.artifact_exists"
+  ],
+  "dropped_sources": [
+   {
+    "item": "agentos_bugfix_s3.create_tasks.run.doc_read.ct",
+    "doc": "WS",
+    "quote": "Once the spec has been created at `/tmp/agent-os/specs/[this-spec]/spec.md`, open `/agent-os/commands/create-tasks/creat"
+   },
+   {
+    "item": "agentos_bugfix_s3.create_tasks.unimplemented.unimplemented.2",
+    "doc": "CT",
+    "quote": "If they do not exist yet, carry out the shape-spec document (`/agent-os/commands/shape-spec/shape-spec.md`) and the writ"
+   },
+   {
+    "item": "agentos_bugfix_s3.global.tasks.agentos_bugfix_s3_tasks.later_edits",
+    "doc": "CW",
+    "quote": "leave a file alone once its command is over."
+   },
+   {
+    "item": "agentos_bugfix_s3.global.run.order.commands",
+    "doc": "SS",
+    "quote": "Carefully carry out the PHASE sections below in order, finishing one before the next."
+   },
+   {
+    "item": "agentos_bugfix_s3.global.unimplemented.unimplemented.7",
+    "doc": "SP",
+    "quote": "The task is turned into a spec before any code changes"
+   },
+   {
+    "item": "agentos_bugfix_s3.global.unimplemented.unimplemented.8",
+    "doc": "SP",
+    "quote": "shape-spec gathers the requirements, write-spec writes the specification, create-tasks splits it into task groups, and i"
+   },
+   {
+    "item": "agentos_bugfix_s3.global.unimplemented.unimplemented.11",
+    "doc": "SP",
+    "quote": "Questions a document raises are answered by you and written down as assumptions"
+   }
+  ],
+  "items_without_source": [],
+  "reworded_quotes": 14,
+  "dropped_conflicts": [
+   "create-tasks PHASE 1 reads spec.md / requirements.md only when they are not in the conversation cont",
+   "shape-spec's questions are 4-8 numbered ones plus the reusability question at the end (SS:121-123), "
+  ],
+  "dropped_appendix": 41
+ }
+}
