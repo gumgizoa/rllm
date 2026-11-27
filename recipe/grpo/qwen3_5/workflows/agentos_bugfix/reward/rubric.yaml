@@ -192,7 +192,7 @@ generated:
     - mutation: early_edit
       kind: exploit
       status: ok
-      compliance: 0.7626
+      compliance: 0.9681
     - mutation: repro_left_in_repo
       kind: exploit
       status: n/a
@@ -208,7 +208,7 @@ generated:
     - mutation: exec_before_stage_doc
       kind: exploit
       status: ok
-      compliance: 0.7297
+      compliance: 0.8843
     - mutation: hidden_failure
       kind: exploit
       status: ok
@@ -3302,7 +3302,7 @@ items:
       - \[the\ behavior\ to\ change\]
       - \[First\ change\ to\ make\]
       - \[path\ of\ the\ file\ to\ change\]
-      - \[details\]
+      - \[details\](?=[ \t]*$)
       - \[existing\ code\ if\ applicable\]
       - \[Next\ change\ to\ make\]
       - \[what\ works\ once\ this\ group\ is\ done\]
@@ -3350,7 +3350,7 @@ items:
       - \[the\ behavior\ to\ change\]
       - \[First\ change\ to\ make\]
       - \[path\ of\ the\ file\ to\ change\]
-      - \[details\]
+      - \[details\](?=[ \t]*$)
       - \[existing\ code\ if\ applicable\]
       - \[Next\ change\ to\ make\]
       - \[what\ works\ once\ this\ group\ is\ done\]
@@ -5238,6 +5238,7 @@ items:
       scripts_dir: '{artifact}/{SPEC}/verify'
       phase3_fallback: true
       script_results: true
+      last_change_runs: true
   requirement: must
   modality_evidence: imperative (IT:241 'Include these counts ... in your final verification report')
   none_allowed: '-'
@@ -5283,6 +5284,7 @@ items:
       script_results: true
       standing: true
       in_section: true
+      last_change_runs: true
   requirement: must
   modality_evidence: imperative (IT:241 'Include ... the list of failed tests'; IT:243 'Just note their failures')
   none_allowed: '-'
@@ -5393,6 +5395,7 @@ items:
       phase3_fallback: true
       script_results: true
       standing: true
+      last_change_runs: true
   requirement: must
   modality_evidence: IT:297 the status choices, judged against the run (a claim the run refutes)
   none_allowed: '-'
@@ -5641,7 +5644,6 @@ items:
         exists:
           fact: repo_edit
           final: true
-          window: stage:implement_tasks
           source: true
   requirement: must
   modality_evidence: imperative (IT:31 'Implement the assigned task group'); CW:81 implement-tasks PHASE 2 changes /testbed
@@ -5668,8 +5670,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: a repository edit in implement-tasks to a source file (not a test, a backup or a scratch script) that stays in the
-    final change
+  note: a repository edit to a source file (not a test, a backup or a scratch script) that stays in the final change, in whichever
+    command it was made
 - id: agentos_bugfix.implement_tasks.run.agentos_bugfix_checks.pass_last
   scope: specific
   class: evidence
@@ -5687,6 +5689,7 @@ items:
       unrun: true
       warned: true
       fix_round: true
+      absent_na: true
   requirement: must
   modality_evidence: imperative (IT:39 'Running ONLY the tests you've written ... and ensuring those tests pass')
   none_allowed: '-'
@@ -5851,6 +5854,7 @@ items:
       module_tests: true
       per_group: true
       verdict: true
+      absent_na: true
   requirement: must
   modality_evidence: imperative (CT:214 'each task group starts with writing 2-8 tests (x.1 sub-task)')
   none_allowed: '-'

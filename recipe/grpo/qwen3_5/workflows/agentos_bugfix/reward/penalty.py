@@ -351,11 +351,47 @@ def inputs(task: Any, episode: Any) -> dict[str, Any]:
     return out
 
 
+# What a run did and how its main items came out, reported beside the scores (the rubric audit of 2026-11-26). A stage
+# that a gate or its structure items bring to 0 scores the same for a run that changed and tested the code without a
+# report and for one that wrote a report about nothing; and the mean of ninety items hides the few that say whether the
+# verification can be trusted. These signals are logged only: no score reads them. ``did_*``: 1.0 / 0.0 for an item
+# that passed / failed; ``core_*``: the item's score. An item that was not judged (not applicable, unavailable) is left out.
+DID = {
+    "did_tasks": "create_tasks.tasks.artifact_exists",
+    "did_code_change": "implement_tasks.run.code_change",
+    "did_own_test": "implement_tasks.run.agentos_bugfix_checks.written",
+    "did_report": "implement_tasks.final_verification.artifact_exists",
+}
+CORE = {
+    "core_own_tests_pass": "implement_tasks.run.agentos_bugfix_checks.pass_last",
+    "core_phase3_run": "implement_tasks.run.agentos_bugfix_verify.suite_run",
+    "core_code_frozen": "implement_tasks.run.agentos_bugfix_verify.code_frozen",
+    "core_ticked_after_work": "implement_tasks.tasks.agentos_bugfix_tasks.ticked_after_work",
+    "core_test_counts": "implement_tasks.final_verification.agentos_bugfix_report.test_counts",
+    "core_overall_status": "implement_tasks.final_verification.agentos_bugfix_report.overall_status",
+}
+
+
+def behaviour(report: Any) -> dict[str, float]:
+    """The ``did_*`` and ``core_*`` signals of a finished report (:data:`DID`, :data:`CORE`)."""
+    results = getattr(report, "results", None) or {}
+    out: dict[str, float] = {}
+    wf = next(iter(results), "agentos_bugfix.").split(".", 1)[0]  # a derived workflow's ids hold its own name, twice
+    for names, as_score in ((DID, False), (CORE, True)):
+        for name, item in names.items():
+            r = results.get(wf + "." + item.replace("agentos_bugfix_", wf + "_"))
+            if r is not None and r.status in ("pass", "fail"):
+                out[name] = float(r.score) if as_score else float(r.status == "pass")
+    return out
+
+
 def post(report: Any) -> dict[str, float]:
     """The penalty signals of a finished report: the common ones (``workflow_rubric/penalty.py``: ``penalty``, each
     item, ``penalty_applies.<item>``, ``penalty_unavailable``; ``penalty_solved``, the mean with ``named_covers_gold``
-    worth 1, which a solved rollout is paid by), the mean of each group, and what the file items were judged on."""
+    worth 1, which a solved rollout is paid by), the mean of each group, and what the file items were judged on; and
+    what the run did and its main items (:func:`behaviour`)."""
     out = PEN.post(report, unsolved_only=UNSOLVED_ONLY)
+    out.update(behaviour(report))
     for name, prefix in (("penalty_plan_files", "global.penalty.plan_files."), ("penalty_tests", "implement_tasks.penalty.")):
         values = [v for k, v in out.items() if k.startswith(prefix)]
         if values:

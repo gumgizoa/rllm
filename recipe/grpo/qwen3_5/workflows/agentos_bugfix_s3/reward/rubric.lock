@@ -2,9 +2,9 @@
  "generator": "agentos_bugfix_s3.derive_rubric (no model)",
  "derived_from": {
   "path": "../agentos_bugfix/reward/rubric.yaml",
-  "sha256": "c8d818db5914451c4353f303e06fe5a8a936b80cd73933587b7688ba9ddce20f"
+  "sha256": "dd5c36bf82da7f6767d3440e4882a633e2f46562161b9a98f16624d175805792"
  },
- "rubric_sha256": "e04f24c3aca978c6320eb03ef818185481e8b34df84f9a4da19b37d445270bea",
+ "rubric_sha256": "94c9a66189f529bbf96487076bc34c24a5c97db5709a8bb66f84843f092514fc",
  "sources": {
   "docs/commands/create-tasks/create-tasks.md": "4fbc5f7b08adee2af41c8afd41934d4103d6fa2a526c20ce3057bfadd77379ab",
   "docs/commands/implement-tasks/implement-tasks.md": "f94657c92b8cd0b14b7d632004cb3dfa8b4d6107a51cb79de2b032f7dbfa31f0",

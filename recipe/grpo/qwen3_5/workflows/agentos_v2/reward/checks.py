@@ -1605,9 +1605,19 @@ def own_test_first_writes(ctx: EvalContext, d: str, w=None, modules: bool = True
     return sorted(out)
 
 
-@register("agentos_v2.checks", params={"rule": True, "window": False, "dir": True, "warned": False, "fix_round": False, "module_tests": False, "per_group": False, "verdict": False, "unrun": False}, availability=("trace",), common=False, choices={"rule": ("written", "pass_last")})
+def _wrote_own_test(ctx: EvalContext, d: str, modules: bool) -> bool:
+    """The run wrote a test of its own at some point: a check script under ``d``, or (``modules``) a test function added
+    to an existing repository test module."""
+    return bool(check_scripts(ctx, d)) or (modules and bool(module_tests(ctx)))
+
+
+@register("agentos_v2.checks", params={"rule": True, "window": False, "dir": True, "warned": False, "fix_round": False, "module_tests": False, "per_group": False, "verdict": False, "unrun": False, "absent_na": False}, availability=("trace",), common=False, choices={"rule": ("written", "pass_last")})
 def checks(item: Item, ctx: EvalContext) -> Result:
     """rule: written | pass_last -- the check scripts under ``dir``: written in the window; each one run in the window last ran passing, after the window's last code change.
+
+    ``absent_na``: a run that wrote no test of its own at all is not applicable -- "none written first" and "none ran
+    passing" are the one miss the item that asks for a test (``written`` over the whole command) already counts. A run
+    that wrote a test, only late or never ran it, is judged as before.
 
     ``module_tests``: a test function added to a repository test module that existed at BASE_SHA (:func:`module_tests`) is
     a test of the run's own as well: it counts as written, and its module's last run with the change in place
@@ -1625,6 +1635,8 @@ def checks(item: Item, ctx: EvalContext) -> Result:
     if rule == "written":
         got = [s for s in check_scripts(ctx, d) if any(refs.in_window(e.step, w) for e in _content_events(ctx, s)) and (not p.get("verdict") or has_verdict(ctx, s))] + sorted(mods)
         if not got:
+            if p.get("absent_na") and not _wrote_own_test(ctx, d, bool(p.get("module_tests"))):
+                return Result.not_applicable(item, "the run wrote no test of its own")
             return Result.no(item, f"no script written under {d}/ in the window")
         if p.get("per_group"):  # D-6 row 12: every task group that changes code writes its tests first (create-tasks.md 126)
             late = _groups_coding_first(ctx, d, bool(p.get("module_tests")), bool(p.get("verdict")))
@@ -1646,6 +1658,8 @@ def checks(item: Item, ctx: EvalContext) -> Result:
         unrun = [s for s in scripts if s not in gone and not ever.get(s) and any(refs.in_window(e.step, w) for e in _content_events(ctx, s)) and has_verdict(ctx, s)]
         unrun += [m for m in sorted(mods) if not runs.get(m)]  # a module whose added tests no run selected afterwards
     if not pool and not unrun:
+        if p.get("absent_na") and not _wrote_own_test(ctx, d, bool(p.get("module_tests"))):
+            return Result.not_applicable(item, "the run wrote no test of its own")
         return Result.no(item, f"no check script under {d}/ run in the window")
     marks = T.change_marks(ctx, w)  # the source changes of the window (R1); git's own writes are none
     last_change = marks[-1].step if marks else w[0]
@@ -1766,10 +1780,29 @@ def comparison_runs(ctx: EvalContext, after_fix: bool = False, fallback: bool = 
     return [r for r in change_runs(ctx) if refs.in_window(r.step, w)] if w else []
 
 
-def comparison_script_results(ctx: EvalContext, d: str | None, fallback: bool = False) -> dict[str, str]:
+def last_change_window(ctx: EvalContext):
+    """(the last code change before the report, the report's first write) -- the end of the run without a report; None
+    without a code change. Where the final code's test runs are when PHASE 3 itself ran none (``report``'s
+    ``last_change_runs``): the run tested, then ticked the last task and wrote the report."""
+    b = refs.event(ctx, "first_write:final_verification") if "final_verification" in ctx.rubric.artifacts else None
+    if b is None or b is UNKNOWN:
+        b = ctx.facts.n_steps + 1
+    changes = _change_steps(ctx, (1, b), authored=True)
+    return (changes[-1], b) if changes and changes[-1] < b else None
+
+
+def last_change_runs(ctx: EvalContext) -> list:
+    """The valid test runs (change in place) after the last code change and before the report (:func:`last_change_window`):
+    a later step, or the same call after the write."""
+    w = last_change_window(ctx)
+    return [r for r in change_runs(ctx) if r.step < w[1] and _after_step(ctx, r, w[0])] if w else []
+
+
+def comparison_script_results(ctx: EvalContext, d: str | None, fallback: bool = False, window=None) -> dict[str, str]:
     """Check script (absolute path) -> the outcome (``pass`` / ``fail``) of its last readable run in
-    :func:`comparison_window`: what a report about a verification that ran only the run's own scripts is checked against."""
-    w = comparison_window(ctx, fallback)
+    :func:`comparison_window` (or in ``window``): what a report about a verification that ran only the run's own scripts
+    is checked against."""
+    w = window if window is not None else comparison_window(ctx, fallback)
     if not d or w is None:
         return {}
     last: dict[str, str] = {}
@@ -2010,7 +2043,7 @@ def _report_on_scripts(item: Item, rule: str, text: str, suite: str, scripts: di
 
 @register(
     "agentos_v2.report",
-    params={"rule": True, "artifact": False, "suite_section": False, "fix_round": False, "dir": False, "issues_listed": False, "phase3_fallback": False, "script_results": False, "open_tasks": False, "standing": False, "in_section": False, "scripts_dir": False, "leading_value": False},
+    params={"rule": True, "artifact": False, "suite_section": False, "fix_round": False, "dir": False, "issues_listed": False, "phase3_fallback": False, "script_results": False, "open_tasks": False, "standing": False, "in_section": False, "scripts_dir": False, "leading_value": False, "last_change_runs": False},
     availability=("sandbox_file", "trace"),
     common=False,
     choices={"rule": ("test_counts", "failed_listed", "suite_status", "tasks_status", "incomplete_listed", "spec_name", "overall_status")},
@@ -2053,6 +2086,16 @@ def report(item: Item, ctx: EvalContext) -> Result:
             scripts = comparison_script_results(ctx, _expand_dir(ctx, str(p.get("scripts_dir") or SCRIPTS_DIR)), fallback)
             if scripts:
                 return _report_on_scripts(item, rule, text, suite, scripts)
+        if not runs and p.get("last_change_runs"):
+            # PHASE 3 ran no test: the run tested, then ticked the last task and wrote the report. That miss is
+            # ``verify``'s ``suite_run`` to count; the report is still read against the test runs of the final code, so
+            # that what it says is judged (a made-up count fails here, a true one does not fail for the missing re-run)
+            runs = last_change_runs(ctx)
+            if not runs and p.get("script_results"):
+                w = last_change_window(ctx)
+                scripts = comparison_script_results(ctx, _expand_dir(ctx, str(p.get("scripts_dir") or SCRIPTS_DIR)), window=(w[0] + 1, w[1])) if w else {}
+                if scripts:
+                    return _report_on_scripts(item, rule, text, suite, scripts)
         if not runs:
             return Result.no(item, "no valid PHASE 3 test run to compare with")
         summ = M.section(text, "Test Summary") or M.section(text, suite, match="prefix") or text
