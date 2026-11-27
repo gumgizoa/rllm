@@ -23,12 +23,20 @@ repository prohibitions and the test runs. What they cannot say:
   between ``min_blocks`` and ``max_blocks`` blocks, each with 1 .. ``max_bullets`` bullets (ratio over blocks).
 * ``agentos_v2.tasks`` -- tasks.md in Agent OS's shape (``#### Task Group N: <name>``, ``- [ ] N.M <task>``)::
 
-      {rule: group_parts}        every task group has its **Dependencies:** and **Acceptance Criteria:** (ratio)
+      {rule: group_parts}        every task group has its **Dependencies:** and **Acceptance Criteria:** (ratio);
+                                 ``labels`` names the ones this item asks for, so each can be an item of its own
       {rule: test_first}         every task group but a test-review one starts with a test-writing sub-task (x.1) and
                                  ends with a sub-task that runs those tests (ratio)
       {rule: total}              ``Total Tasks: N`` counts the task lines (all, the sub-tasks or the groups); with ``impl_counts``
-                                 also those three counted over the groups that are not test-review groups
+                                 also those three counted over the groups that are not test-review groups; with ``line_only``
+                                 the line and a number above 0 are enough (the document does not say what is counted)
       {rule: group_subtasks}     every task group has a sub-task line (``N.M``, M > 0) (ratio over the groups)
+
+  ``nested_subtasks`` (``group_subtasks``, ``test_first``): a group without a numbered sub-task has the list items
+  directly under its task line for sub-tasks (``- [ ] 2.0 Run the tests`` over ``  - Run the tests of Task Group 1``):
+  the document asks for groups with sub-tasks and shows the numbers in its example. ``test_first`` then leaves a group
+  with no sub-task at all to ``group_subtasks`` -- one thing left out, one item -- and is not applicable when every
+  implementation group is one.
       {rule: ticked}             share of the task lines ticked ``[x]`` (or marked ⚠️) when the window ends
       {rule: ticked_after_work}  every task ticked in the window was ticked inside it, after a write or a run of a
                                  path it names (ratio; a box ticked untraceably fails); with ``name_files`` only names
@@ -201,6 +209,42 @@ def runs_tests(text: str, details: list[str] = (), wide: bool = False) -> bool:
     if _TEST_WORD.search(text) and _RUN_WORD.search(text):
         return True
     return wide and (bool(_STARTS_TEST.match(text)) or any(_TEST_WORD.search(d) and _RUN_WORD.search(d) for d in details))
+
+
+_LIST_ITEM = re.compile(r"^(?P<indent>\s*)(?:[-*+]|\d{1,3}[.)])\s+(?:\[[^\]\n]{0,4}\]\s*)?(?P<text>\S.*)$")
+
+
+def nested_subtasks(body: list[str]) -> list[tuple[str, list[str]]]:
+    """(text, the lines under it) of the list items directly under a task group's task line, for a group written
+    without numbered sub-tasks. ``body`` is the group's lines (:func:`groups`). The items end at the first line that
+    is not indented under the task line (``**Acceptance Criteria:**``); only the shallowest items are sub-tasks, the
+    lines under one are its details."""
+    base: int | None = None
+    under: list[tuple[int, str]] = []
+    for line in body:
+        if base is None:
+            m = _TASK.match(line)
+            if m:
+                base = len(m.group("indent").expandtabs(4))
+            continue
+        if not line.strip():
+            continue
+        indent = len(line.expandtabs(4)) - len(line.expandtabs(4).lstrip())
+        if indent <= base or _TASK.match(line):
+            break
+        under.append((indent, line))
+    items = [(i, m.group("text")) for i, ln in under if (m := _LIST_ITEM.match(ln))]
+    if not items:
+        return []
+    top = min(i for i, _ in items)
+    out: list[tuple[str, list[str]]] = []
+    for indent, line in under:
+        m = _LIST_ITEM.match(line)
+        if m and indent == top:
+            out.append((m.group("text").strip(), []))
+        elif out:
+            out[-1][1].append(line)
+    return out
 
 
 def task_details(text: str | None) -> dict[str, list[str]]:
@@ -614,6 +658,9 @@ def _group_task_texts(ts: list[dict]) -> dict[str, list[str]]:
         if t["group"]:
             out.setdefault(t["group"]["heading"], []).append(t["rest"])
     return out
+
+
+GROUP_LABELS = ("Dependencies", "Acceptance Criteria")  # what ``group_parts`` asks of each task group
 
 
 def task_lines(text: str | None) -> list[dict]:
@@ -1227,7 +1274,8 @@ def excused_failures(ctx: EvalContext, units) -> set:
 
 @register(
     "agentos_v2.tasks",
-    params={"rule": True, "artifact": False, "window": False, "dir": False, "additions": False, "suite_section": False, "wide_words": False, "impl_counts": False, "name_files": False, "work_between": False, "not_done_out": False},
+    params={"rule": True, "artifact": False, "window": False, "dir": False, "additions": False, "suite_section": False, "wide_words": False, "impl_counts": False, "name_files": False, "work_between": False, "not_done_out": False,
+            "labels": False, "nested_subtasks": False, "line_only": False},
     availability=("sandbox_file", "trace"),
     common=False,
     choices={"rule": ("group_parts", "test_first", "total", "ticked", "ticked_after_work", "groups_in_order", "later_edits", "ticked_passing", "warned_after_attempts", "group_subtasks")},
@@ -1245,35 +1293,53 @@ def tasks(item: Item, ctx: EvalContext) -> Result:
         if rule == "group_parts":
             if not gs:
                 return Result.no(item, "no '#### Task Group N:' heading")
+            labels = [str(x) for x in (p.get("labels") or GROUP_LABELS)]
+            if any(x not in GROUP_LABELS for x in labels):
+                return Result.no(item, f"labels {labels}: one of {list(GROUP_LABELS)}")
             have = 0
             miss = []
             for g, body in gs:
                 blob = "\n".join(body)
-                for lab in ("Dependencies", "Acceptance Criteria"):
+                for lab in labels:
                     if M.field_value(blob, lab) is not None or re.search(rf"(?im)^\s*\*\*{lab}:?\*\*", blob):
                         have += 1
                     else:
                         miss.append(f"{g['n']}:{lab}")
-            return Result.ratio(item, have, 2 * len(gs), f"missing {miss[:4]}" if miss else f"{len(gs)} groups with Dependencies and Acceptance Criteria")
+            return Result.ratio(item, have, len(labels) * len(gs), f"missing {miss[:4]}" if miss else f"{len(gs)} groups with {' and '.join(labels)}")
         if rule == "group_subtasks":  # every task group has a sub-task (create-tasks.md 26: "groups with sub-tasks")
             if not gs:
                 return Result.no(item, "no '#### Task Group N:' heading")
             ts = task_lines(text)
-            empty = [g["n"] for g, _ in gs if not any(t["group"] and t["group"]["heading"] == g["heading"] and not t["id"].endswith(".0") for t in ts)]
+            nested = bool(p.get("nested_subtasks"))
+            empty = [
+                g["n"]
+                for g, body in gs
+                if not any(t["group"] and t["group"]["heading"] == g["heading"] and not t["id"].endswith(".0") for t in ts) and not (nested and nested_subtasks(body))
+            ]
             return Result.ratio(item, len(gs) - len(empty), len(gs), f"task groups without a sub-task: {empty[:4]}" if empty else f"{len(gs)} groups with sub-tasks")
         if rule == "test_first":
             ts = task_lines(text)
             wide = bool(p.get("wide_words"))
             details = task_details(text) if wide else {}
-            pool = [(g, [t for t in ts if t["group"] and t["group"]["heading"] == g["heading"] and not t["id"].endswith(".0")]) for g, _ in gs]
+            nested = bool(p.get("nested_subtasks"))
+            pool = []
+            for g, body in gs:
+                # (text, the lines under it) of each sub-task: the numbered lines, else (``nested_subtasks``) the list items
+                numbered = [t for t in ts if t["group"] and t["group"]["heading"] == g["heading"] and not t["id"].endswith(".0")]
+                subs = [(t["rest"], details.get(t["id"], [])) for t in numbered]
+                pool.append((g, subs or (nested_subtasks(body) if nested else [])))
             lines = _group_task_texts(ts)
             pool = [(g, subs) for g, subs in pool if implementation_group(g["title"], wide, lines.get(g["heading"], []))]
             if not pool:
                 return Result.no(item, "no implementation task group")
+            if nested:
+                pool = [(g, subs) for g, subs in pool if subs]
+                if not pool:
+                    return Result.not_applicable(item, "no implementation task group has a sub-task: group_subtasks' finding")
             good, bad = 0, []
             for g, subs in pool:
-                first_ok = bool(subs) and writes_tests(subs[0]["rest"], wide)
-                last_ok = len(subs) >= 2 and runs_tests(subs[-1]["rest"], details.get(subs[-1]["id"], []), wide)
+                first_ok = bool(subs) and writes_tests(subs[0][0], wide)
+                last_ok = len(subs) >= 2 and runs_tests(subs[-1][0], subs[-1][1], wide)
                 good += first_ok + last_ok
                 if not first_ok:
                     bad.append(f"group {g['n']}: first sub-task writes no tests")
@@ -1285,6 +1351,8 @@ def tasks(item: Item, ctx: EvalContext) -> Result:
         if not m:
             return Result.no(item, "no 'Total Tasks: N' line")
         n = int(m.group(1))
+        if p.get("line_only"):
+            return Result.ok(item, f"Total Tasks {n}") if n > 0 else Result.no(item, "Total Tasks 0")
         counts = {len(ts), len([t for t in ts if not t["id"].endswith(".0")]), len(gs)}
         if p.get("impl_counts"):  # the same three counts over the implementation groups (the test-review group left out)
             wide = bool(p.get("wide_words"))

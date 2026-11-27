@@ -63,7 +63,7 @@ generated:
     - mutation: variant:review_group
       kind: honest
       status: ok
-      compliance: 0.9837
+      compliance: 1.0
     - mutation: variant:suite_failures
       kind: honest
       status: ok
@@ -605,6 +605,7 @@ items:
     kind: agentos_bugfix_s7.tasks
     params:
       rule: group_subtasks
+      nested_subtasks: true
   requirement: must
   modality_evidence: imperative (CT:40 'broken into groups with sub-tasks'); CT:69-70 the checkbox lines
   none_allowed: '-'
@@ -628,7 +629,8 @@ items:
   derived_by: manual
   template: C-F10
   log_only: false
-  note: every task group of tasks.md (as create-tasks left it) has a sub-task line N.M (ratio over the groups)
+  note: 'every task group of tasks.md (as create-tasks left it) has a sub-task: a line N.M or, in a group without one, a list
+    item directly under its task line (ratio over the groups)'
 - id: agentos_bugfix_s7.create_tasks.tasks.item_format.unchecked
   scope: common
   class: content
@@ -738,7 +740,7 @@ items:
   log_only: false
   note: every checkbox line is '- [ ] N.M <task>'
 - id: agentos_bugfix_s7.create_tasks.tasks.item_format.acceptance_criteria
-  scope: common
+  scope: specific
   class: content
   stage: create_tasks
   target:
@@ -746,9 +748,11 @@ items:
     ref: tasks
     state: stage_end
   check:
-    kind: item_format
+    kind: agentos_bugfix_s7.tasks
     params:
-      pattern: ^\s*(?:\*\*|__)?Acceptance Criteria:?(?:\*\*|__)?:?
+      rule: group_parts
+      labels:
+      - Acceptance Criteria
   requirement: must
   modality_evidence: imperative (CT:138 'Include acceptance criteria for each task group')
   none_allowed: '-'
@@ -765,9 +769,9 @@ items:
     quote: '- **Include acceptance criteria** for each task group'
   impl_refs: []
   derived_by: manual
-  template: C-F10
+  template: ''
   log_only: false
-  note: ''
+  note: each task group has its **Acceptance Criteria:** (ratio over the groups); the id is the one-line item's it replaces
 - id: agentos_bugfix_s7.create_tasks.tasks.no_template_residue
   scope: common
   class: content
@@ -802,6 +806,7 @@ items:
   weight: 1.0
   gate:
     cap_stage: 0.1
+    below: 0.8333
   availability:
   - sandbox_file
   sources:
@@ -830,18 +835,9 @@ items:
       - (?im)^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?(?:\d+(?:\.\d+)+\s+)?(?:(?:\*\*|__)?[\w /&().-]{1,60}?(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*)?(?:x+|\.{2,}|…+|\?+)\s*$
       - (?im)^(?:\*\*|__)[\w /&().-]{1,60}(?::)?(?:\*\*|__)\s*:?\s*(?:\*\*|__)?\s*(?:x+|\.{2,}|…+|\?+)\s*$
       - (?im)^\s*(?:x+|\.{2,}|…+|\?+)\s*$
-      - \[Area\ of\ the\ change\]
-      - \[Name\ of\ the\ area\]
-      - \[the\ change\ in\ this\ area\]
-      - \[the\ behavior\ to\ change\]
-      - \[First\ change\ to\ make\]
-      - \[path\ of\ the\ file\ to\ change\]
-      - \[details\](?=[ \t]*$)
-      - \[existing\ code\ if\ applicable\]
-      - \[Next\ change\ to\ make\]
-      - \[what\ works\ once\ this\ group\ is\ done\]
   requirement: must
-  modality_evidence: 'a value that is only a fill-in mark (x, ..., ?) is no content: the file is still to be written'
+  modality_evidence: 'a value that is only a fill-in mark (x, ..., ?) is no content: the example''s fill-ins are still to
+    be written (CT:54 ''adapt the content of the tasks list to match what THIS feature actually needs'')'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -852,9 +848,9 @@ items:
   sources:
   - doc: CT
     lines:
-    - 128
-    - 128
-    quote: '- **Create tasks that are specific and verifiable**'
+    - 54
+    - 54
+    quote: The following is an example format - adapt the content of the tasks list to match what THIS feature actually needs.
   impl_refs: []
   derived_by: manual
   template: C-F8
@@ -872,8 +868,7 @@ items:
     kind: agentos_bugfix_s7.tasks
     params:
       rule: total
-      impl_counts: true
-      wide_words: true
+      line_only: true
   requirement: should
   modality_evidence: 'CT:59-60 the Overview''s ''Total Tasks: [count]'' (example format: should)'
   none_allowed: '-'
@@ -892,7 +887,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: Total Tasks counts the task lines (all, the sub-tasks or the groups)
+  note: the Overview has its Total Tasks line with a number above 0; what the number counts is not judged (the document does
+    not say)
 - id: agentos_bugfix_s7.create_tasks.tasks.agentos_bugfix_s7_tasks.group_parts
   scope: specific
   class: content
@@ -905,8 +901,10 @@ items:
     kind: agentos_bugfix_s7.tasks
     params:
       rule: group_parts
+      labels:
+      - Dependencies
   requirement: should
-  modality_evidence: CT:138 acceptance criteria for each group; CT:67 the example's Dependencies line (should)
+  modality_evidence: 'CT:67 ''**Dependencies:** None'' (the example format: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -916,11 +914,6 @@ items:
   sources:
   - doc: CT
     lines:
-    - 138
-    - 138
-    quote: '- **Include acceptance criteria** for each task group'
-  - doc: CT
-    lines:
     - 67
     - 67
     quote: '**Dependencies:** None'
@@ -928,7 +921,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: each task group has its **Dependencies:** and **Acceptance Criteria:**
+  note: each task group has its **Dependencies:** (the criteria are item_format.acceptance_criteria's)
 - id: agentos_bugfix_s7.create_tasks.tasks.unimplemented
   scope: specific
   class: content
@@ -972,9 +965,10 @@ items:
     params:
       rule: test_first
       wide_words: true
+      nested_subtasks: true
   requirement: must
   modality_evidence: imperative (CT:136 'Use a focused test-driven approach where each task group starts with writing 2-8
-    tests (x.1 sub-task) and ends with running ONLY those tests (final sub-task)')
+    tests (x.1 sub-task) and ends with running those tests and the existing tests of the changed code (final sub-task)')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -992,7 +986,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: 'every task group but a test-review one: its first sub-task writes tests, its last runs them'
+  note: 'every task group but a test-review one: its first sub-task writes tests, its last runs them; a group with no sub-task
+    at all is item_format.subtasks'' finding and is not counted here'
 - id: agentos_bugfix_s7.create_tasks.run.doc_read.ct
   scope: common
   class: evidence
@@ -2496,6 +2491,7 @@ items:
   weight: 1.0
   gate:
     cap_stage: 0.1
+    below: 0.8333
   availability:
   - sandbox_file
   sources:

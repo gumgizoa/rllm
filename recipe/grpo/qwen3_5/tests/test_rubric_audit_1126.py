@@ -208,6 +208,12 @@ def test_details_kept_as_a_label_before_the_detail_is_a_line_filled_in(name):
     # the word alone on its line is the template's line left as it was: the stage is capped, as before
     for bare in ("    - [details]", "    - [details]   "):
         got, rep = _scored(name, _details_line(bare))
+        if name == "agentos_bugfix_s7":
+            # ... but in agentos_bugfix_s7 (its group-B review): one fill-in left is the residue item failed, not the
+            # stage capped, and the fill-in-mark item does not list the bracketed fill-ins a second time
+            assert [got[r].status for r in RESIDUE] == ["fail", "pass"], bare
+            assert 0.1 < rep.scores.stages["create_tasks"].score < 1.0
+            continue
         assert [got[r].status for r in RESIDUE] == ["fail", "fail"], bare
         assert rep.scores.stages["create_tasks"].score <= 0.1
 

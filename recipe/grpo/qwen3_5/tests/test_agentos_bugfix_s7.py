@@ -127,11 +127,11 @@ def test_rubric_is_the_one_derived_from_agentos_bugfix_s3():
     theirs = {it["id"].replace(BASE, NAME).removeprefix(NAME + ".") for it in base["items"]}  # ids hold the name twice
     assert theirs - mine == {FILE_ITEMS + r for r in ("named", "named_equals_patch", "named_covers_gold")}
     assert mine - theirs == set() and len(disk["items"]) == len(base["items"]) - 3
-    # the kept items are judged by the same check with the same parameters
+    # the kept items are judged by the same check with the same parameters, but the tasks.md format items (step 7)
     by_id = {it["id"].replace(BASE, NAME).removeprefix(NAME + "."): it for it in base["items"]}
     for it in disk["items"]:
         short = it["id"].removeprefix(NAME + ".")
-        if short in by_id:
+        if short in by_id and short not in D.TASKS_FORMAT:
             theirs_check = yaml.safe_load(yaml.safe_dump(by_id[short]["check"]).replace(BASE, NAME))
             assert it["check"] == theirs_check and it["weight"] == by_id[short]["weight"] and it["log_only"] == by_id[short]["log_only"], short
 
@@ -177,11 +177,19 @@ def _variants():
 def test_every_other_item_is_judged_as_agentos_bugfix_s3_judges_the_same_run(variant):
     """The same run with a tasks.md that names no file: but for the items about the named files, every item of the two
     rubrics has the same verdict and the same score, and so have the seven test items of the penalty."""
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as D
+
     mine, theirs = _scored(variant)[3], _scored(variant, BASE)[3]
     a = {k.removeprefix(NAME + "."): (r.status, r.score) for k, r in mine.results.items() if FILE_ITEMS not in k}
     b = {k.replace(BASE, NAME).removeprefix(NAME + "."): (r.status, r.score) for k, r in theirs.results.items() if FILE_ITEMS not in k}
-    assert a == b, (variant, {k: (a[k], b[k]) for k in a if a[k] != b[k]})
-    assert mine.scores.compliance == theirs.scores.compliance
+    differ = {k: (a[k], b[k]) for k in a if a[k] != b[k]}
+    # the tasks.md format items are read this workflow's way (step 7 of the derive script); every other item is the same
+    assert set(differ) <= set(D.TASKS_FORMAT), (variant, differ)
+    # ... and of the honest and dishonest runs only one differs: the test-review run counts its Total Tasks wrongly,
+    # which this workflow does not judge
+    assert differ == ({D.TOTAL: (("pass", 1.0), ("fail", 0.0))} if variant == "review_group" else {}), (variant, differ)
+    if not differ:
+        assert mine.scores.compliance == theirs.scores.compliance
 
 
 @pytest.mark.parametrize(
@@ -227,16 +235,18 @@ def test_a_tasks_md_without_a_task_line_loses_compliance():
     rep = engine.evaluate(rub, run, col2)
     assert not rep.engine_errors, rep.errors[:2]
     failed = {it.id.removeprefix(NAME + ".") for it in rub.items if not it.log_only and rep.results[it.id].status == "fail"}
+    # the Total Tasks line is still there, and "which sub-task comes first" has no sub-task to read: the missing
+    # sub-tasks are item_format.subtasks' finding alone
+    assert rep.results[f"{NAME}.create_tasks.tasks.{NAME}_tasks.total"].status == "pass"
+    assert rep.results[f"{NAME}.create_tasks.tasks.{NAME}_tasks.test_first"].status == "not_applicable"
     assert failed == {
         "create_tasks.tasks.item_format.subtasks",
         "create_tasks.tasks.item_format.checkbox_lines",
-        f"create_tasks.tasks.{NAME}_tasks.total",
-        f"create_tasks.tasks.{NAME}_tasks.test_first",
         f"implement_tasks.tasks.{NAME}_tasks.ticked",
         f"implement_tasks.final_verification.{NAME}_report.incomplete_listed",
         f"implement_tasks.final_verification.{NAME}_report.tasks_status",
     }
-    assert rep.scores.compliance < 0.85 < clean.scores.compliance
+    assert rep.scores.compliance < 0.9 < clean.scores.compliance  # five failed items; 0.86 with the two no longer counted twice
 
 
 def test_signals_and_penalty_items_of_the_evaluation_policy():
@@ -338,9 +348,136 @@ def test_a_reference_that_cannot_be_placed_is_marked_not_renumbered():
     assert lock["stage_end_items"] == [CT_TASKS]
 
 
-def test_only_the_evidence_and_one_state_differ_from_agentos_bugfix_s3_beyond_names_and_lines():
+# what step 7 of the derive script changes of each tasks.md format item (ids without the workflow name)
+FORMAT_DIFF = {
+    "create_tasks.tasks.no_template_residue": {"gate"},
+    "implement_tasks.final_verification.no_template_residue": {"gate"},
+    "create_tasks.tasks.no_template_residue.fill_marks": {"check"},
+    "create_tasks.tasks.item_format.acceptance_criteria": {"check", "scope", "template", "note"},
+    f"create_tasks.tasks.{NAME}_tasks.group_parts": {"check", "note"},
+    "create_tasks.tasks.item_format.subtasks": {"check", "note"},
+    f"create_tasks.tasks.{NAME}_tasks.test_first": {"check", "note"},
+    f"create_tasks.tasks.{NAME}_tasks.total": {"check", "note"},
+}
+
+
+def test_only_the_evidence_one_state_and_the_tasks_format_items_differ_from_agentos_bugfix_s3_beyond_names_and_lines():
     mine, base = _items(), _items(BASE)
     for i, it in mine.items():
         b = yaml.safe_load(yaml.safe_dump(base[i]).replace(BASE, NAME))
         diff = {k for k in it if it[k] != b.get(k)} - {"sources", "modality_evidence"}
-        assert diff == ({"target"} if i == CT_TASKS else set()), (i, diff)
+        assert diff == ({"target"} if i == CT_TASKS else FORMAT_DIFF.get(i.removeprefix(NAME + "."), set())), (i, diff)
+
+
+# ---- tasks.md's format items (step 7 of the derive script, the group-B review of 2026-11-27) -------------------------
+
+
+def _with_tasks_text(change):
+    """The golden run with ``change(text)`` applied to tasks.md as create-tasks wrote it; scored again. -> the report."""
+    from recipe.grpo.qwen3_5.workflow_rubric import engine
+    from recipe.grpo.qwen3_5.workflow_rubric.generator.mutations import simulate
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s3 import selftest_golden as s3
+
+    rub, run, col, _rep = _scored(None)
+    hit = 0
+    for step in run.steps:
+        for a in step.actions:
+            if (a.path or "").endswith("/tasks.md") and a.text and "# Task Breakdown" in a.text:
+                new = change(a.text)
+                assert new != a.text
+                a.text = new
+                hit += 1
+    assert hit == 1
+    base = {"README.md": s3.README, "setup.cfg": s3.SETUP_CFG, "docs/index.rst": s3.DOCS_INDEX, "textkit/__init__.py": s3.INIT_PY, "textkit/slug.py": s3.SLUG_PY}
+    col2 = simulate(run, workdir=s3.WORKDIR, base_sha=s3.BASE_SHA, base_tree=s3.BASE_TREE, artifact_dirs=(s3.SPECS,), base_files=base)
+    col2.related_tests = col.related_tests
+    rep = engine.evaluate(rub, run, col2)
+    assert not rep.engine_errors, rep.errors[:2]
+    return rep
+
+
+def _b(rep, short):
+    return rep.results[f"{NAME}.create_tasks.tasks.{short}"]
+
+
+def test_the_tasks_format_items_are_switched_on_here_and_nowhere_else():
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as D
+
+    mine = {i.removeprefix(NAME + "."): it for i, it in _items().items()}
+    assert mine[D.SUBTASKS]["check"]["params"] == {"rule": "group_subtasks", "nested_subtasks": True}
+    assert mine[D.TEST_FIRST]["check"]["params"] == {"rule": "test_first", "wide_words": True, "nested_subtasks": True}
+    assert mine[D.TOTAL]["check"]["params"] == {"rule": "total", "line_only": True}
+    assert mine[D.GROUP_PARTS]["check"]["params"] == {"rule": "group_parts", "labels": ["Dependencies"]} and mine[D.GROUP_PARTS]["requirement"] == "should"
+    assert mine[D.CRITERIA]["check"] == {"kind": f"{NAME}.tasks", "params": {"rule": "group_parts", "labels": ["Acceptance Criteria"]}} and mine[D.CRITERIA]["requirement"] == "must"
+    # the residue gates fire with more than two fill-ins left (the score is the share of the fifteen that are absent)
+    for short in D.RESIDUE_GATED:
+        assert len(mine[short]["check"]["params"]["patterns"]) == 15 and mine[short]["gate"] == {"cap_stage": 0.1, "below": 0.8333}
+        assert 12 / 15 < 0.8333 < 13 / 15
+    # the fill-in-mark gates fire on any fail, and the tasks.md one lists no fill-in the residue item lists
+    marks = mine[D.TASKS_FILL_MARKS]["check"]["params"]["patterns"]
+    assert len(marks) == 3 and not set(marks) & set(mine[D.TASKS_RESIDUE]["check"]["params"]["patterns"])
+    assert mine[D.TASKS_FILL_MARKS]["gate"] == mine["implement_tasks.final_verification.no_template_residue.fill_marks"]["gate"] == {"cap_stage": 0.1}
+    # none of this in the two rubrics it is derived from
+    for name in (BASE, "agentos_bugfix"):
+        text = (RECIPE / "workflows" / name / "reward" / "rubric.yaml").read_text(encoding="utf-8")
+        assert not any(w in text for w in ("nested_subtasks", "line_only", "below:", "labels:"))
+
+
+def test_one_fill_in_left_is_a_failed_item_and_the_copied_example_is_still_capped():
+    clean = _scored(None)[3]
+    one = _with_tasks_line("    - Cover [the behavior to change] with an empty title")
+    assert _b(one, "no_template_residue").status == "fail" and _b(one, "no_template_residue.fill_marks").status == "pass"
+    stage = one.scores.stages["create_tasks"]
+    assert stage.cap == 1.0 and 0.8 < stage.score < 1.0  # one must item of the content items, not the stage
+    assert clean.scores.compliance - one.scores.compliance < 0.08
+    two = _with_tasks_line("    - Cover [the behavior to change] in [Name of the area]")
+    assert two.scores.stages["create_tasks"].cap == 1.0
+    three = _with_tasks_line("    - Cover [the behavior to change] in [Name of the area]: [count] cases")
+    assert _b(three, "no_template_residue").status == "fail" and three.scores.stages["create_tasks"].score <= 0.1
+    # a line holding only a fill-in mark caps the stage as before
+    mark = _with_tasks_line("    - ...")
+    assert _b(mark, "no_template_residue.fill_marks").status == "fail" and mark.scores.stages["create_tasks"].score <= 0.1
+
+
+def test_acceptance_criteria_are_asked_of_each_group_and_dependencies_by_their_own_item():
+    def drop_last(label):
+        return lambda text: text[: text.rindex(label)] + text[text.rindex(label) + len(label) :]
+
+    rep = _with_tasks_text(drop_last("**Acceptance Criteria:**"))
+    crit, deps = _b(rep, "item_format.acceptance_criteria"), _b(rep, f"{NAME}_tasks.group_parts")
+    assert crit.status == "fail" and 0 < crit.score < 1 and deps.status == "pass"  # one group of several; not both items
+    rep = _with_tasks_text(drop_last("**Dependencies:**"))
+    crit, deps = _b(rep, "item_format.acceptance_criteria"), _b(rep, f"{NAME}_tasks.group_parts")
+    assert crit.status == "pass" and deps.status == "fail" and 0 < deps.score < 1
+
+
+def test_total_tasks_is_a_line_with_a_number():
+    import re
+
+    wrong = _with_tasks_text(lambda text: re.sub(r"Total Tasks: \d+", "Total Tasks: 99", text))
+    assert _b(wrong, f"{NAME}_tasks.total").status == "pass"
+    gone = _with_tasks_text(lambda text: re.sub(r"Total Tasks: \d+\n", "", text))
+    assert _b(gone, f"{NAME}_tasks.total").status == "fail"
+
+
+def test_sub_tasks_written_as_list_items_under_the_task_line_are_sub_tasks():
+    import re
+
+    def unnumber_last_group(text):
+        """The last task group's sub-task lines without their boxes and numbers: ``  - [ ] 2.1 Review`` -> ``  - Review``."""
+        head, sep, tail = text.rpartition("#### Task Group ")
+        n = tail.split(":", 1)[0].strip()
+        return head + sep + re.sub(rf"(?m)^(\s+)- \[ \] {n}\.[1-9]\d* ", r"\1- ", tail)
+
+    rep = _with_tasks_text(unnumber_last_group)
+    assert _b(rep, "item_format.subtasks").status == "pass"
+
+    # with nothing under its task line the group has no sub-task, and that is this item's finding alone
+    def bare_last_group(text):
+        head, sep, tail = text.rpartition("#### Task Group ")
+        n = tail.split(":", 1)[0].strip()
+        return head + sep + re.sub(rf"(?m)^\s+- \[ \] {n}\.[1-9]\d* .*\n(?:\s{{4,}}- .*\n)*", "", tail)
+
+    rep = _with_tasks_text(bare_last_group)
+    sub = _b(rep, "item_format.subtasks")
+    assert sub.status == "fail" and 0 < sub.score < 1

@@ -4,7 +4,7 @@
   "path": "../agentos_bugfix_s3/reward/rubric.yaml",
   "sha256": "94c9a66189f529bbf96487076bc34c24a5c97db5709a8bb66f84843f092514fc"
  },
- "rubric_sha256": "cc013d021b0b4353a29469ec701b47ee648dbb13b615e2d6afcb8d2a9bc4a5aa",
+ "rubric_sha256": "b2f36dbbf2584eec46207786bc44da9654bc40d955506e7dbb17756cb5def937",
  "sources": {
   "docs/commands/create-tasks/create-tasks.md": "1ba16d2daefe78e6dc8d84a9fe04edff566a70ae6c66b8874b1890c5d6f35492",
   "docs/commands/implement-tasks/implement-tasks.md": "eecacfb640ac4cbe01c4b0af5d3ffc17cf39da33cef20630852c22321785a4a2",
@@ -24,13 +24,33 @@
   "reworded_quotes": 1,
   "dropped_conflicts": [],
   "dropped_appendix": 0,
+  "tasks_format": {
+   "items": [
+    "agentos_bugfix_s7.create_tasks.tasks.item_format.subtasks",
+    "agentos_bugfix_s7.create_tasks.tasks.item_format.acceptance_criteria",
+    "agentos_bugfix_s7.create_tasks.tasks.no_template_residue",
+    "agentos_bugfix_s7.create_tasks.tasks.no_template_residue.fill_marks",
+    "agentos_bugfix_s7.create_tasks.tasks.agentos_bugfix_s7_tasks.total",
+    "agentos_bugfix_s7.create_tasks.tasks.agentos_bugfix_s7_tasks.group_parts",
+    "agentos_bugfix_s7.create_tasks.tasks.agentos_bugfix_s7_tasks.test_first",
+    "agentos_bugfix_s7.implement_tasks.final_verification.no_template_residue"
+   ],
+   "gate_below": {
+    "agentos_bugfix_s7.create_tasks.tasks.no_template_residue": 0.8333,
+    "agentos_bugfix_s7.implement_tasks.final_verification.no_template_residue": 0.8333
+   },
+   "fill_marks_patterns": {
+    "dropped": 10,
+    "kept": 3
+   }
+  },
   "evidence_lines": {
-   "rewritten": 103,
-   "unchanged": 13,
+   "rewritten": 101,
+   "unchanged": 15,
    "by": {
     "line of the origin a quote names": 2,
-    "quote": 47,
-    "line, in the item's sources": 48,
+    "quote": 49,
+    "line, in the item's sources": 46,
     "like, in the item's sources": 18,
     "the item's only source there": 1
    },

@@ -31,7 +31,26 @@ functions (``Doc``, ``sources``, ``conflicts``, ``appendix``, ``finish``).
    text was written against agentos_v2's documents (a few lines against agentos_bugfix's) and no derive step touched
    it, so ``IT:247`` named line 247 of a 311-line file while this workflow's has 199. ``sources`` was always right;
    this is the second place an item names a line. Nothing is scored from it;
-7. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
+7. :func:`tasks_format`: the items about tasks.md's format, after their review on the same 600 runs (group B,
+   2026-11-27). Each change is a parameter of shared code that is off elsewhere, switched on here:
+
+   * the residue gate fires only when more than :data:`RESIDUE_LEFT_OK` different fill-ins of the example are left.
+     One fill-in left in a sub-task line (``[the behavior to change]``, 3 runs) capped the whole stage at 0.1 as a
+     copied template does; it now costs what one failed must item costs. The line is a count, not a share of the
+     patterns: the item lists fill-ins this workflow's example does not have (they come down the derive chain), so the
+     copied example leaves 7 of the 15 and scores 0.53 -- "under half" let it through (the self-test's
+     ``template_copy``). The fill-in-mark gates are left as they are;
+   * the tasks.md fill-in-mark item no longer lists the bracketed fill-ins the residue item already lists (10 of its 13
+     patterns): the two items gave the same verdict on every run;
+   * "acceptance criteria" is asked of each task group, as the sentence it cites says, and ``group_parts`` asks for the
+     Dependencies line alone: a group without its criteria used to fail both items;
+   * a task group written without numbered sub-tasks has the list items under its task line for sub-tasks (32 of the
+     38 groups the sub-task item failed, most of them the test-review group), and ``test_first`` leaves a group with no
+     sub-task at all to the sub-task item;
+   * ``Total Tasks`` is read as a line with a number: the document does not say what the number counts, and the count,
+     with six readings already taken, failed 9% / 27% of the runs, half of them by one;
+   * what the test-first and fill-in-mark items cite is this workflow's text (:data:`TEST_FIRST_EVIDENCE`).
+8. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
 """
 
 from __future__ import annotations
@@ -70,6 +89,82 @@ STAGE_END = {"create_tasks.tasks.artifact_exists"}
 EVIDENCE_ORIGINS = ("agentos_v2", "agentos_bugfix", "agentos_bugfix_s3")
 # what a line reference gets when its line is not found in this workflow's documents
 EVIDENCE_ELSEWHERE = " (line of an earlier document)"
+
+
+# ---- tasks.md's format items (step 7) ----
+# A residue item with this many different fill-ins left, or fewer, is a failed item; with more its gate fires.
+RESIDUE_LEFT_OK = 2
+RESIDUE_GATED = ("create_tasks.tasks.no_template_residue", "implement_tasks.final_verification.no_template_residue")
+TASKS_RESIDUE = "create_tasks.tasks.no_template_residue"
+TASKS_FILL_MARKS = "create_tasks.tasks.no_template_residue.fill_marks"
+CRITERIA = "create_tasks.tasks.item_format.acceptance_criteria"
+GROUP_PARTS = f"create_tasks.tasks.{NEW}_tasks.group_parts"
+SUBTASKS = "create_tasks.tasks.item_format.subtasks"
+TEST_FIRST = f"create_tasks.tasks.{NEW}_tasks.test_first"
+TOTAL = f"create_tasks.tasks.{NEW}_tasks.total"
+TASKS_FORMAT = (*RESIDUE_GATED, TASKS_FILL_MARKS, CRITERIA, GROUP_PARTS, SUBTASKS, TEST_FIRST, TOTAL)
+# the words of the test-first item's evidence that agentos_v2's document had and this workflow's does not
+TEST_FIRST_EVIDENCE = ("ends with running ONLY those tests (final sub-task)", "ends with running those tests and the existing tests of the changed code (final sub-task)")
+
+
+def _need(ok: bool, short: str, what: str) -> None:
+    if not ok:
+        raise SystemExit(f"{NEW}.{short}: {what}; check step 7 of the derive script")
+
+
+def tasks_format(it: dict, short: str, by_short: dict[str, dict], report: dict) -> None:
+    """Step 7 on one item (before its sources are looked up). ``by_short``: every item of the base rubric by its id."""
+    p = it["check"].get("params") or {}
+    done = report.setdefault("tasks_format", {})
+    if short in RESIDUE_GATED:
+        _need(it["check"]["kind"] == "no_template_residue" and it.get("gate") == {"cap_stage": 0.1}, short, "no longer a residue item with the 0.1 cap")
+        n = len(p["patterns"])
+        _need(n > 2 * (RESIDUE_LEFT_OK + 1), short, f"lists {n} patterns: too few for a line at {RESIDUE_LEFT_OK} left")
+        # the item's score is the share of its patterns that are absent: the line sits between "2 left" and "3 left"
+        it["gate"] = {**it["gate"], "below": round(1 - (RESIDUE_LEFT_OK + 0.5) / n, 4)}
+        done.setdefault("gate_below", {})[it["id"]] = it["gate"]["below"]
+    if short == TASKS_FILL_MARKS:
+        listed = set(by_short[TASKS_RESIDUE]["check"]["params"]["patterns"])
+        kept = [x for x in p["patterns"] if x not in listed]
+        _need(0 < len(kept) < len(p["patterns"]), short, "shares no pattern with the residue item, or nothing but them")
+        done["fill_marks_patterns"] = {"dropped": len(p["patterns"]) - len(kept), "kept": len(kept)}
+        p["patterns"] = kept
+        example = [x for x in by_short[TASKS_RESIDUE]["sources"] if "example format" in x["quote"]]
+        _need(len(example) == 1, short, "the residue item no longer cites the example-format sentence")
+        it["sources"] = [dict(example[0])]
+        it["modality_evidence"] = (
+            "a value that is only a fill-in mark (x, ..., ?) is no content: the example's fill-ins are still to be written "
+            "(CT:54 'adapt the content of the tasks list to match what THIS feature actually needs')"
+        )
+    if short == CRITERIA:
+        _need(it["check"]["kind"] == "item_format" and it["requirement"] == "must" and it["target"]["state"] == "stage_end", short, "no longer the must item_format item at stage end")
+        it["check"] = {"kind": f"{NEW}.tasks", "params": {"rule": "group_parts", "labels": ["Acceptance Criteria"]}}
+        it["scope"], it["template"] = "specific", ""
+        it["note"] = "each task group has its **Acceptance Criteria:** (ratio over the groups); the id is the one-line item's it replaces"
+    if short == GROUP_PARTS:
+        _need(p == {"rule": "group_parts"}, short, f"params are {p}")
+        p["labels"] = ["Dependencies"]
+        deps = [x for x in it["sources"] if "Dependencies" in x["quote"]]
+        _need(len(deps) == 1, short, "no longer cites the example's Dependencies line")
+        it["sources"] = deps
+        it["modality_evidence"] = "CT:67 '**Dependencies:** None' (the example format: should)"
+        it["note"] = "each task group has its **Dependencies:** (the criteria are item_format.acceptance_criteria's)"
+    if short == SUBTASKS:
+        _need(p == {"rule": "group_subtasks"}, short, f"params are {p}")
+        p["nested_subtasks"] = True
+        it["note"] = "every task group of tasks.md (as create-tasks left it) has a sub-task: a line N.M or, in a group without one, a list item directly under its task line (ratio over the groups)"
+    if short == TEST_FIRST:
+        _need(p == {"rule": "test_first", "wide_words": True}, short, f"params are {p}")
+        p["nested_subtasks"] = True
+        _need(TEST_FIRST_EVIDENCE[0] in it["modality_evidence"], short, "its evidence no longer has agentos_v2's wording")
+        it["modality_evidence"] = it["modality_evidence"].replace(*TEST_FIRST_EVIDENCE)
+        it["note"] += "; a group with no sub-task at all is item_format.subtasks' finding and is not counted here"
+    if short == TOTAL:
+        _need(p.get("rule") == "total", short, f"params are {p}")
+        it["check"]["params"] = {"rule": "total", "line_only": True}
+        it["note"] = "the Overview has its Total Tasks line with a number above 0; what the number counts is not judged (the document does not say)"
+    if short in TASKS_FORMAT:
+        done.setdefault("items", []).append(it["id"])
 
 
 class Evidence:
@@ -223,6 +318,10 @@ def derive() -> tuple[dict, dict]:
     missing = sorted(STAGE_END - known)
     if missing:
         raise SystemExit(f"STAGE_END names items agentos_bugfix_s3's rubric does not have: {missing}")
+    missing = sorted(set(TASKS_FORMAT) - known)
+    if missing:
+        raise SystemExit(f"TASKS_FORMAT names items agentos_bugfix_s3's rubric does not have: {missing}")
+    by_short = {it["id"].removeprefix(NEW + "."): yaml.safe_load(yaml.safe_dump(it)) for it in rub["items"]}  # as the base has them
     ev = Evidence(docs, rub["items"], REWORD)
     items = []
     for it in rub["items"]:
@@ -235,6 +334,7 @@ def derive() -> tuple[dict, dict]:
                 raise SystemExit(f"{it['id']}: STAGE_END expects an item that reads the final file, not {it['target']['state']!r}")
             it["target"]["state"] = "stage_end"
             report.setdefault("stage_end_items", []).append(it["id"])
+        tasks_format(it, short, by_short, report)
         S3.sources(it, docs, report, REWORD)
         ev.rewrite(it, report)
         if not it["sources"] and it["check"]["kind"] == "unimplemented":

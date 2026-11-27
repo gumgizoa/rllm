@@ -997,6 +997,76 @@ C-2의 문제(정답과 다른 파일을 고쳐 정당하게 푼 런이 감점�
 - 새 테스트: `tests/test_saved_record_dirs_date.py` (16개), `tests/test_run_artifacts.py` (2개 추가), `tests/test_agentos_bugfix_s7.py` (6개 추가)
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7.derive_rubric --check`
 
+## B그룹(tasks.md 형식) 검토 반영 (2026-11-27)
+
+`agentos_bugfix_s7` rubric의 tasks.md 형식 항목 13개를 같은 600건의 tasks.md 원문과 대조해 검토하고 아래 여섯을 반영함.
+공용 코드에는 기본값이 꺼진 파라미터만 넣었고 `agentos_bugfix_s7/derive_rubric.py` (`tasks_format`)에서 켬.
+이 워크플로와 `agentos_bugfix_s3` 의 rubric과 판정은 그대로임.
+
+### 1. 잔여물 게이트는 채움 자리가 3개 이상 남았을 때만 걸림
+
+- 문제: 하위 task 한두 줄에 `[the behavior to change]` 가 남은 실행(3건)이 양식을 통째로 베낀 문서와 똑같이 create-tasks 단계
+  상한 0.1에 걸렸음 (compliance 0.57~0.62)
+- 공용 (`workflow_rubric/aggregate.py`, `schema.py`): 게이트에 `below` 를 둘 수 있음. 실패한 항목의 점수가 그 값 미만일 때만 게이트가
+  걸리고, 그 이상이면 그 분류의 실패한 항목(0점) 하나로 셈. `below` 가 없는 게이트는 전과 같음
+- s7: 잔여물 항목 둘(tasks.md, 보고서)에 `below: 0.8333`. 항목 점수는 패턴 15개 중 남지 않은 비율이라, 서로 다른 채움 자리가
+  2개까지 남으면 필수 항목 하나의 실패이고 3개부터 게이트임. 채움 표시(`x`, `...`, `?`) 게이트는 그대로 둠
+- 문턱을 "절반"으로 두면 안 됨: 패턴 15개 중 s7 예시에 실제로 있는 것은 7개뿐이라, 예시를 통째로 베껴도 점수가 0.53임.
+  자체 점검의 `template_copy` 가 단계 0.81점으로 통과해 실패했고, 개수 기준으로 바꿔 통과함
+- 결과: 3건이 0.62 → 0.90, 0.62 → 0.90, 0.57 → 0.83. 남은 한 줄의 값은 약 0.05
+
+### 2. 채움 표시 항목에서 잔여물 항목과 겹치는 패턴을 뺌
+
+- 문제: tasks.md의 `no_template_residue.fill_marks` 가 `no_template_residue` 의 `[…]` 패턴 10개를 함께 갖고 있어 600건 모두 판정이 같았음
+- s7: 겹치는 10개를 빼고 채움 표시 패턴 3개만 남김. 근거 문장도 예시를 채우라는 문장(create-tasks.md 54행)으로 바꿈
+
+### 3. Acceptance Criteria는 그룹마다, Dependencies는 따로
+
+- 문제: `item_format.acceptance_criteria` (must)는 문서 어디든 한 번 있으면 통과했고, `group_parts` (should)는 그룹마다 두 표기를
+  모두 봐서, 한 그룹에 기준이 없으면 두 항목이 함께 깎였음
+- 공용 (`agentos_v2/reward/checks.py`): `group_parts` 에 `labels`
+- s7: `item_format.acceptance_criteria` 는 그룹마다 Acceptance Criteria를 봄 (근거 문장이 "for each task group"임. id는 그대로).
+  `group_parts` 는 Dependencies만 봄
+
+### 4. 번호 없는 글머리도 하위 task로 읽음
+
+- 문제: `item_format.subtasks` 가 실패한 그룹 38개 중 32개는 `N.0` 줄 밑에 번호 없는 글머리로 하위 작업을 적은 경우였음 (대부분
+  Test Review 그룹). 근거 문장은 "groups with sub-tasks"이고 번호는 예시 양식에만 있음. 또 하위 task가 없는 구현 그룹은 `test_first` 도 함께 실패했음
+- 공용: `group_subtasks`, `test_first` 에 `nested_subtasks`. 번호 줄이 없는 그룹은 task 줄 바로 밑의 글머리를 하위 task로 읽음.
+  `test_first` 는 하위 task가 하나도 없는 그룹을 세지 않고, 구현 그룹이 모두 그러면 해당 없음
+- 결과: `subtasks` 3건 / 27건이 통과로, `test_first` 는 학습 전 2건이 해당 없음으로 바뀜
+
+### 5. Total Tasks는 줄이 있는지만 봄
+
+- 문제: 문서는 `Total Tasks: [count]` 라고만 적고 무엇을 세는지 정하지 않음. 여섯 가지 세는 법을 인정하는데도 9% / 27%가 실패했고
+  그 절반은 1 차이였음
+- 공용: `total` 에 `line_only`. s7: 줄이 있고 수가 1 이상이면 통과
+- 결과: 25건 / 78건이 통과로 바뀜 (각 +0.016)
+
+### 6. 근거 문구
+
+- `test_first` 의 근거 인용이 agentos_v2 문서의 문장("running ONLY those tests")이었음. s7 문서의 문장으로 바꿈
+
+### 600건 재채점 (변경 전 rubric → 변경 후 rubric, 같은 코드)
+
+- 평균 compliance 0.8535 → 0.8568 (학습 모델), 0.7217 → 0.7300 (학습 전). 해결한 실행 0.865 → 0.867, 0.778 → 0.786,
+  해결 못 한 실행 0.839 → 0.843, 0.662 → 0.671
+- 점수가 바뀐 실행 28건 / 99건. 내려간 것은 학습 전 2건(최대 −0.004, Acceptance Criteria가 일부 그룹에만 있던 실행)
+- 달라진 판정은 위 항목들뿐임. 기준 런 1.0, 자체 점검 통과. 정직한 변형 `review_group` 은 0.9837 → 1.0 (Total Tasks 수를
+  다르게 센 실행)
+
+### 검토했지만 반영하지 않은 것
+
+- 제목 수준(`### Execution Order`, `## Task Breakdown:`): 학습 전 3건. 그대로 둠
+- tasks.md가 없을 때 형식 항목 13개가 모두 실패로 기록되는 것: 단계가 이미 0점이라 점수는 같음. 그대로 둠
+- `groups` 게이트 1건, `unchecked` 의 구간 문제 2건: 단계가 언제 끝나는가의 문제라 문서 읽기와 순서 항목을 볼 때 다룸
+
+### 확인
+
+- `pytest recipe/grpo/qwen3_5/tests` 전체 통과 (1441개, 17개 건너뜀). `derive_rubric.py --check` 는 agentos_bugfix, s3, s7 모두 0
+- 새 테스트: `tests/test_rubric_review_b_group.py` (9개, 공용 파라미터와 기본 동작), `tests/test_agentos_bugfix_s7.py` (5개 추가)
+- 기본 동작: 파라미터 없이 네 규칙을 600건의 tasks.md에 다시 적용한 2,356개 판정과 600건의 compliance가 전과 같음
+
 ## 확인
 
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.build --upstream <v2.1.1 worktree> --check`

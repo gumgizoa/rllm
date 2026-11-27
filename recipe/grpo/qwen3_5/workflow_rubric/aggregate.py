@@ -16,6 +16,12 @@ items; a failed ``zero_stage`` gate makes the stage 0. Gate items are gates only
 also count in sigma or kappa. ``not_applicable`` and ``unavailable`` items leave both numerator
 and denominator.
 
+A gate with ``below: x`` fires only when the failed item's score is under ``x``: the gate is there for the
+file that is mostly wrong (a copied template leaves nearly every fill-in, a score near 0), not for the one
+that is nearly right (one fill-in left of fifteen, 0.93). A fail at or above ``x`` is then one failed item
+of its class, counted in sigma or kappa at 0 -- it costs what any other failed item of its weight costs,
+not the stage. Without ``below`` a gate fires on every fail, as before.
+
 ``log_only`` items are evaluated and reported (``log_only_rate``, ``adapter_rate``) but never scored.
 Global items (``stage: global``) feed two signals: ``order`` (kind ``order``) and ``process``
 (everything else global). A signal with no applicable items is left out of the mean.
@@ -86,6 +92,10 @@ def group_score(items: list[Item], results: dict[str, Result], scoring: dict) ->
         w = weight(it, scoring)
         if it.gate:
             if r.status == "fail":
+                below = it.gate.get("below")
+                if below is not None and r.score >= float(below):
+                    (struct if it.cls == "structure" else cont).append((0.0, w))
+                    continue
                 if it.gate.get("zero_stage"):
                     zeroed = True
                 if it.gate.get("cap_stage") is not None:
