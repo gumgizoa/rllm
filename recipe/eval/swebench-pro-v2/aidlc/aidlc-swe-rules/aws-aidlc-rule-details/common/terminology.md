@@ -35,11 +35,10 @@
 
 - Workspace Detection
 - Reverse Engineering
-- Requirements Analysis (adaptive depth)
-- Workflow Planning
+- Requirements Analysis (adaptive depth; also sets the depth of the design stages)
 - Application Design
 
-**Outputs**: Reverse engineering artifacts, requirements, execution plan, component design
+**Outputs**: Reverse engineering artifacts, requirements (with the design depths), component design
 
 ### CONSTRUCTION PHASE
 
@@ -61,8 +60,7 @@
 
 - **Workspace Detection**: Initial analysis of workspace state
 - **Reverse Engineering**: Analyzing the parts of the existing codebase related to the request
-- **Requirements Analysis**: Gathering requirements (depth varies based on complexity)
-- **Workflow Planning**: Setting the depth of the design stages and the order of package changes
+- **Requirements Analysis**: Gathering requirements (depth varies based on complexity) and setting the depth of the design stages and the order of package changes
 - **Application Design**: Designing components, methods, interfaces, and services
 - **Functional Design**: Business logic, business rules, validation, and error handling
 - **Code Generation**: Single stage with two parts - Part 1 (Planning) creates a detailed implementation plan, Part 2 (Generation) generates code based on the plan and prior artifacts
@@ -125,7 +123,7 @@ Documents with checkboxes and questions that guide execution.
 Generated outputs from executing plans.
 
 - Located in various `aidlc-docs/` subdirectories
-- Examples: `requirements.md`, `application-design.md`, `business-rules.md`
+- Examples: `requirements.md`, `application-design.md`, `functional-design.md`
 
 ### State Files
 

@@ -15,6 +15,7 @@ from aidlc_exp.simulator import GateResult
 QFILE = "aidlc-docs/inception/requirements/requirement-verification-questions.md"
 QTEXT = "# Questions\n\n## Question 1\nWhich one?\n\nA) One\n\nB) Two\n\nC) Other (please describe after [Answer]: tag below)\n\n[Answer]: \n"
 RE_GOOD = "# Codebase Analysis\n\n" + "\n\n".join(f"## {name}\n- filled in for {name}" for name in router.RE_SECTIONS)
+RA_GOOD = "# Requirements\n\n## Design Depths\n- **Application Design**: minimal - small\n- **Functional Design**: minimal - small\n"
 
 
 def static_judge(payload):
@@ -71,12 +72,11 @@ def completion(stage):
 
 def test_re_script_review_then_question_answer(orch):
     o = orch(False)
-    o.fs[router.RE_ANALYSIS] = "# Codebase Analysis\n\n## Package Map\n- a\n"
+    o.fs[router.RE_ANALYSIS] = "# Codebase Analysis\n\n## Related Packages\n- a\n"
     out = turn(o, 1, completion("RE"), [("A", "aidlc-docs/aidlc-state.md"), ("A", router.RE_ANALYSIS)])
-    assert out.startswith("Request Changes:") and "Technology Stack" in out
+    assert out.startswith("Request Changes:") and "Existing Files" in out
     o.fs[router.RE_ANALYSIS] = RE_GOOD
-    o.fs[router.RE_TIMESTAMP] = "2026-11-22"
-    assert turn(o, 2, completion("RE"), [("M", router.RE_ANALYSIS), ("A", router.RE_TIMESTAMP)]) == "Approve & Continue"
+    assert turn(o, 2, completion("RE"), [("M", router.RE_ANALYSIS)]) == "Approve & Continue"
     o.fs[QFILE] = QTEXT
     out = turn(o, 3, "The questions are ready.", [("A", QFILE)])
     assert out == f"I've filled in the answers in `{QFILE}`."
@@ -88,13 +88,13 @@ def test_re_script_review_then_question_answer(orch):
 
 def test_scope_b_with_re_script(orch):
     o = orch(False)
-    o.fs[router.RE_ANALYSIS] = "# Codebase Analysis\n\n## Package Map\n- a\n"
+    o.fs[router.RE_ANALYSIS] = "# Codebase Analysis\n\n## Related Packages\n- a\n"
     out = turn(o, 1, "I analysed the codebase.", [("A", "aidlc-docs/aidlc-state.md"), ("A", router.RE_ANALYSIS)])
     assert out == router.MSG["continue"]
-    o.fs["aidlc-docs/inception/requirements/requirements.md"] = "# Requirements\n"
+    o.fs["aidlc-docs/inception/requirements/requirements.md"] = RA_GOOD
     out = turn(o, 2, completion("RA"), [("A", "aidlc-docs/inception/requirements/requirements.md")])
     # the simulator approved RA, the RE script did not: changes requested, tagged with their source
-    assert out.startswith("Request Changes:") and "Technology Stack" in out
+    assert out.startswith("Request Changes:") and "Existing Files" in out
     review = o.tracker.records[-1]["review"]
     assert review["scope"] == ["RE"] and {i["source"] for i in review["items"]} == {"script"}
     assert o.sim.reviews[-1]["earlier"] == [router.RE_ANALYSIS]
@@ -119,17 +119,16 @@ def test_missing_artifacts_are_sent_back_even_when_the_simulator_approves(orch):
     for on in (False, True):
         o = orch(on)
         o.tracker.stages["WD"].progress = "approved"
-        for s in ("RE", "RA", "WP", "AD"):
+        for s in ("RE", "RA", "AD"):
             o.tracker.stages[s].progress = "approved"
         out = turn(o, 1, completion("FD"), [])
-        assert out.startswith("Request Changes:") and "`business-logic-model.md`" in out, out
+        assert out.startswith("Request Changes:") and "I can't find the functional design" in out, out
         assert o.sim.reviews, "the simulator still reviews"
         review = o.tracker.records[-1]["review"]
         assert review["decision"] == "request_changes" and {i["source"] for i in review["items"]} == {"script"}
         assert o.tracker.stages["FD"].progress == "changes_requested"
-        for f in ("business-logic-model.md", "business-rules.md", "domain-entities.md"):
-            o.fs[FD_DIR + f] = "# x\n"
-        assert turn(o, 2, completion("FD"), [("A", FD_DIR + "business-rules.md")]) == "Approve & Continue"
+        o.fs[FD_DIR + "functional-design.md"] = "# FD\n\n## Business Rules\n- r\n\n## Business Logic\n- l\n\n## Data Model Changes\nNone - x\n"
+        assert turn(o, 2, completion("FD"), [("A", FD_DIR + "functional-design.md")]) == "Approve & Continue"
 
 
 def test_missing_named_file_reply(orch):

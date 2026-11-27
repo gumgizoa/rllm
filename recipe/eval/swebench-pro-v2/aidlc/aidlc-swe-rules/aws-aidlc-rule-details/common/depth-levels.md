@@ -8,8 +8,9 @@
 
 ## Detail Level (Adaptive)
 
-Every stage executes and creates all its defined artifacts. Requirements Analysis sets its own depth;
-Workflow Planning sets the depth of Application Design and Functional Design:
+Every stage executes and creates all its defined artifacts. Requirements Analysis sets its own depth
+and records the depth of Application Design and Functional Design in `requirements.md`:
+
 - **Simple problems**: Concise artifacts with essential detail
 - **Complex problems**: Comprehensive artifacts with extensive detail
 - **Model decides**: Based on problem characteristics, not prescriptive rules
@@ -28,6 +29,7 @@ The model considers these factors when determining appropriate detail:
 ## Example: Requirements Analysis Artifacts
 
 **All scenarios create the same artifacts**:
+
 - `requirement-verification-questions.md` (if needed)
 - `requirements.md`
 
@@ -36,24 +38,29 @@ The model considers these factors when determining appropriate detail:
 **Detail level varies by complexity**:
 
 ### Simple Scenario (Bug Fix)
+
 - **requirement-verification-questions.md**: necessary clarifying questions
 - **requirements.md**: Concise functional requirement, minimal sections
 
 ### Complex Scenario (System Migration)
+
 - **requirement-verification-questions.md**: Multiple rounds, 10+ questions
 - **requirements.md**: Comprehensive functional + non-functional requirements, traceability, acceptance criteria
 
 ## Example: Application Design Artifacts
 
 **All scenarios create the same artifacts**:
+
 - `application-design.md`
 
 **Detail level varies by complexity**:
 
 ### Simple Scenario (Single Component)
+
 - **application-design.md**: Basic component description, key methods, essential dependencies
 
 ### Complex Scenario (Multi-Component System)
+
 - **application-design.md**: Detailed component responsibilities, all methods with signatures, design patterns, alternatives considered, all new relationships and data flows
 
 ## Guiding Principle for Model

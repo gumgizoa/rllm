@@ -16,8 +16,8 @@ that you are waiting: the user replies only to a question file or a stage comple
   at exactly the path it gives. Never create a question file under any other name or path: the user
   does not answer it there.
 - Only Requirements Analysis, Application Design, Functional Design and Code Generation (Part 1 and
-  Part 2, acceptance rework included) ask questions. Reverse Engineering, Workflow Planning and Build
-  and Test NEVER ask questions: record your assumption in the stage's artifact and continue.
+  Part 2, acceptance rework included) ask questions. Reverse Engineering and Build and Test
+  NEVER ask questions: record your assumption in the stage's artifact and continue.
 - Write a question in the question file of the stage you are working on, even when it concerns an
   earlier stage's result (for example, a requirement gap found during Code Generation goes into the
   Code Generation question file).

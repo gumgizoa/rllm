@@ -20,13 +20,11 @@ standard or comprehensive) is set by:
 
 **CRITICAL**: When performing any stage, you MUST read and use the relevant rule detail file. The rule
 details directory is `/opt/aidlc-swe/aws-aidlc-rule-details/`. All rule detail file references below
-(e.g., `common/process-overview.md`, `inception/workspace-detection.md`) are relative to it. It is
+(e.g., `common/question-format-guide.md`, `inception/workspace-detection.md`) are relative to it. It is
 outside the repository; never copy rule files into the repository.
 
 **Common Rules**: ALWAYS load common rules at workflow start:
 
-- Load `common/process-overview.md` for workflow overview
-- Load `common/session-continuity.md` for session resumption guidance
 - Load `common/content-validation.md` for content validation requirements
 - Load `common/question-format-guide.md` for question formatting rules
 - Reference these throughout the workflow execution
@@ -83,7 +81,7 @@ When a file contains a Mermaid or ASCII diagram, follow `common/content-validati
 - Write questions ONLY in the question files that the current stage's rule file names, at exactly the
   path it gives; never create a question file under another name or path
 - Write a question in the question file of the stage you are working on
-- Reverse Engineering, Workflow Planning and Build and Test never ask questions: record your
+- Reverse Engineering and Build and Test never ask questions: record your
   assumption in the stage's artifact and continue
 
 Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
@@ -102,8 +100,7 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
 
 - Workspace Detection (ALWAYS)
 - Reverse Engineering (ALWAYS here: the repository is an existing codebase)
-- Requirements Analysis (ALWAYS - Adaptive depth)
-- Workflow Planning (ALWAYS)
+- Requirements Analysis (ALWAYS - Adaptive depth; also sets the depth of the design stages)
 - Application Design (ALWAYS)
 
 ---
@@ -133,10 +130,10 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
 1. **MANDATORY**: Log start of reverse engineering in audit.md
 2. Load all steps from `inception/reverse-engineering.md`
 3. Execute reverse engineering (see the rule file):
-   - Map every top-level directory of the repository (one line each)
+   - Survey the top-level directories of the repository
    - Identify the packages the request touches, and the ones considered and excluded
    - Analyze the related packages in depth: files, interfaces, dependencies, conventions, test commands
-   - Write `codebase-analysis.md` in the fixed section format of the rule file, with a diagram of the related packages
+   - Write `codebase-analysis.md` in the fixed section format of the rule file
 4. **Wait for Explicit Approval**: Present detailed completion message (see reverse-engineering.md for message format) - DO NOT PROCEED until user confirms
 5. **MANDATORY**: Log user's response in audit.md with complete raw input
 
@@ -158,20 +155,10 @@ Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
    - Determine requirements depth needed
    - Assess current requirements
    - Ask clarifying questions (if needed)
-   - Generate requirements document
+   - Generate requirements document, including the depth of Application Design and Functional Design
+     and, if several packages change, the package change sequence
 4. Execute at appropriate depth (minimal/standard/comprehensive)
 5. **Wait for Explicit Approval**: Follow approval format from requirements-analysis.md detailed steps - DO NOT PROCEED until user confirms
-6. **MANDATORY**: Log user's response in audit.md with complete raw input
-
-### Workflow Planning (ALWAYS EXECUTE)
-
-1. **MANDATORY**: Log any user input during this stage in audit.md
-2. Load all steps from `inception/workflow-planning.md`
-3. Load `requirements.md` and `codebase-analysis.md`
-4. Execute workflow planning:
-   - Set the depth of Application Design and Functional Design
-   - Create the package change sequence (only if several packages change)
-5. **Wait for Explicit Approval**: Present the plan using the message format of workflow-planning.md Step 6 - DO NOT PROCEED until user confirms
 6. **MANDATORY**: Log user's response in audit.md with complete raw input
 
 ### Application Design (ALWAYS EXECUTE)
@@ -184,8 +171,8 @@ before code is written.
 
 1. **MANDATORY**: Log any user input during this stage in audit.md
 2. Load all steps from `inception/application-design.md`
-3. Load reverse engineering artifacts
-4. Execute at appropriate depth (minimal/standard/comprehensive)
+3. Load reverse engineering artifacts and `requirements.md`
+4. Execute at the depth set for Application Design in `requirements.md` (minimal/standard/comprehensive)
 5. **Wait for Explicit Approval**: Present detailed completion message (see application-design.md for message format) - DO NOT PROCEED until user confirms
 6. **MANDATORY**: Log user's response in audit.md with complete raw input
 
@@ -217,7 +204,8 @@ settled here before code is written.
 
 1. **MANDATORY**: Log any user input during this stage in audit.md
 2. Load all steps from `construction/functional-design.md`
-3. Execute functional design for unit `main`
+3. Execute functional design for unit `main` at the depth set for Functional Design in `requirements.md`,
+   in one document `functional-design.md`
 4. **MANDATORY**: Present standardized 2-option completion message as defined in functional-design.md - DO NOT use emergent 3-option behavior
 5. **Wait for Explicit Approval**: User must choose between "Request Changes" or "Continue to Next Stage" - DO NOT PROCEED until user confirms
 6. **MANDATORY**: Log user's response in audit.md with complete raw input
@@ -260,7 +248,7 @@ If the user replies to your finish with "Request Changes: acceptance tests faile
 
 - **Fixed Stages**: Every stage listed above executes; there are no other stages
 - **Current Codebase Analysis**: When a later stage finds `codebase-analysis.md` wrong or incomplete, update it (see reverse-engineering.md)
-- **Transparent Planning**: Always show execution plan before starting
+- **Transparent Planning**: Always write the stage's plan before executing it
 - **Progress Tracking**: Update aidlc-state.md as stages complete
 - **Complete Audit Trail**: Log ALL user inputs and AI responses in audit.md with timestamps
   - **CRITICAL**: Capture user's COMPLETE RAW INPUT exactly as provided

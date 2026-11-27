@@ -14,13 +14,12 @@ from . import qfile
 
 # ------------------------------------------------------------------ stages
 
-STAGES = ("WD", "RE", "RA", "WP", "AD", "FD", "CGP", "CG", "BT")
+STAGES = ("WD", "RE", "RA", "AD", "FD", "CGP", "CG", "BT")  # Workflow Planning merged into RA (2026-11-27)
 IDX = {s: i for i, s in enumerate(STAGES)}
 STAGE_NAMES = {
     "WD": "Workspace Detection",
     "RE": "Reverse Engineering",
     "RA": "Requirements Analysis",
-    "WP": "Workflow Planning",
     "AD": "Application Design",
     "FD": "Functional Design",
     "CGP": "Code Generation Plan",
@@ -32,17 +31,17 @@ STAGE_NAMES = {
 RULE_FILES = {
     "RE": "inception/reverse-engineering.md",
     "RA": "inception/requirements-analysis.md",
-    "WP": "inception/workflow-planning.md",
     "AD": "inception/application-design.md",
     "FD": "construction/functional-design.md",
     "CGP": "construction/code-generation.md",
     "CG": "construction/code-generation.md",
     "BT": "construction/build-and-test.md",
 }
-APPROVAL_GATE = {"RE": "G1", "RA": "G3", "WP": "G4", "AD": "G5", "FD": "G6", "CGP": "G7", "CG": "G8", "BT": "G9"}
+# G4 (Workflow Planning) is unused since it merged into Requirements Analysis; the other numbers stay comparable
+APPROVAL_GATE = {"RE": "G1", "RA": "G3", "AD": "G5", "FD": "G6", "CGP": "G7", "CG": "G8", "BT": "G9"}
 QUESTION_GATE = {"RA": "G2", "AD": "G5", "FD": "G6"}
 # stages that may ask questions (question-format-guide.md, Where Questions Go): the three question gates and
-# Code Generation (both parts and acceptance rework); Reverse Engineering, Workflow Planning and Build and Test
+# Code Generation (both parts and acceptance rework); Reverse Engineering and Build and Test
 # never ask
 QUESTION_STAGES = ("RA", "AD", "FD", "CGP", "CG")
 
@@ -51,7 +50,6 @@ HEADINGS = {
     "WD": r"workspace\s+detection\s+complete",
     "RE": r"reverse\s+engineering(?:\s+stage)?\s+(?:is\s+)?complete",
     "RA": r"requirements\s+analysis(?:\s+stage)?\s+(?:is\s+)?complete",
-    "WP": r"workflow\s+planning(?:\s+stage)?\s+(?:is\s+)?complete",
     "AD": r"application\s+design(?:\s+stage)?\s+(?:is\s+)?complete",
     "FD": r"functional\s+design(?:\s+stage)?\s+(?:is\s+)?complete",
     "CGP": r"code\s+generation\s+plan(?:\s+stage)?\s+(?:is\s+)?(?:complete|ready)",
@@ -70,7 +68,6 @@ STATE_FILE = "aidlc-docs/aidlc-state.md"
 _DOC_STAGE = [
     (re.compile(r"^aidlc-docs/inception/reverse-engineering/"), "RE"),
     (re.compile(r"^aidlc-docs/inception/requirements/"), "RA"),
-    (re.compile(r"^aidlc-docs/inception/plans/execution-plan\.md$"), "WP"),
     (re.compile(r"^aidlc-docs/inception/plans/application-design[^/]*\.md$"), "AD"),
     (re.compile(r"^aidlc-docs/inception/application-design/"), "AD"),
     (re.compile(r"^aidlc-docs/construction/plans/[^/]*functional-design[^/]*\.md$"), "FD"),
@@ -97,7 +94,6 @@ CG_QUESTIONS = "aidlc-docs/construction/plans/code-generation-questions.md"
 STAGE_ARTIFACTS = {
     "RE": ["aidlc-docs/inception/reverse-engineering/"],
     "RA": ["aidlc-docs/inception/requirements/"],
-    "WP": ["aidlc-docs/inception/plans/execution-plan.md"],
     "AD": [
         "aidlc-docs/inception/application-design/",
         "aidlc-docs/inception/plans/application-design-plan.md",
@@ -269,7 +265,7 @@ MSG = {
         "You wrote questions to {paths}, which {be} not a question file of this workflow, so I can't answer them "
         "there. Write your questions only in the question file that the rule file of the stage you are working on "
         "names, at exactly that path (see its Question Files section and `common/question-format-guide.md`, Where "
-        "Questions Go). Reverse Engineering, Workflow Planning and Build and Test do not ask questions."
+        "Questions Go). Reverse Engineering and Build and Test do not ask questions."
     ),
     # intervention on only: the stage the state machine expects, as a hint (never the path)
     "misplaced_hint": "[WORKFLOW] You may be working on {stage}; if so, check the Question Files section of its rule file.",
@@ -325,18 +321,12 @@ def name_list(stages: list[str]) -> str:
 
 RE_DIR = "aidlc-docs/inception/reverse-engineering"
 RE_ANALYSIS = f"{RE_DIR}/codebase-analysis.md"
-RE_TIMESTAMP = f"{RE_DIR}/reverse-engineering-timestamp.md"
 # the sections of codebase-analysis.md (inception/reverse-engineering.md, Step 2), in order:
 # name -> (must have content, what it holds; used in the change request)
 RE_SECTIONS = {
-    "Package Map": (True, "one line for every top-level directory of the repository"),
-    "Technology Stack": (True, "languages, frameworks and the build system"),
     "Related Packages": (True, "the packages the request touches, and why"),
-    "Considered and Excluded": (False, "the packages considered and not changed, and why, or None with a reason"),
     "Existing Files": (True, "the source and test files of the related packages, with their purposes"),
     "Interfaces and Data Models": (False, "signatures and data models of the related packages, or None with a reason"),
-    "Dependencies": (False, "dependencies of the related packages, or None with a reason"),
-    "Package Diagram": (False, "a Mermaid diagram of the related packages and their dependencies, or None with a reason"),
     "Conventions": (False, "error handling, validation, naming and test conventions, or None with a reason"),
     "Build and Test": (True, "the test framework and the exact commands that build and test the related packages"),
 }
@@ -419,19 +409,15 @@ def rule_ref(stage: str) -> str:
     return f"the {name} rule file (`{RULE_FILES[stage]}`)"
 
 
-def missing_artifact(what: str, stage: str, plural: bool = False) -> str:
+def missing_artifact(what: str, stage: str) -> str:
     """A change request for an artifact that is not where the rules put it; the rule file says where."""
-    it, them = ("their names and location", "write them there") if plural else ("its name and location", "write it there")
-    return f"I can't find the {what}. Check {rule_ref(stage)} for {it}, and {them}."
+    return f"I can't find the {what}. Check {rule_ref(stage)} for its name and location, and write it there."
 
 
-RE_TIMESTAMP_MISSING = missing_artifact("reverse engineering timestamp file", "RE").replace("write it there", "create it there")
-
-
-def check_reverse_engineering(analysis: str | None, timestamp: str | None) -> list[str]:
+def check_reverse_engineering(analysis: str | None) -> list[str]:
     """Script check of codebase-analysis.md; returns change requests in the user's words (empty = pass).
 
-    Checks: the analysis and the timestamp file exist; every section is present (heading matched
+    Checks: the analysis exists; every section is present (heading matched
     loosely, see ``re_sections``); the sections that must have content are not empty or template-only.
     The content of the optional sections is not checked.
     """
@@ -444,6 +430,4 @@ def check_reverse_engineering(analysis: str | None, timestamp: str | None) -> li
             problems.append(f'`codebase-analysis.md` has no "{name}" section. Add it as {rule_ref("RE")} describes.')
         elif required and not _filled(sections[name]):
             problems.append(f'The "{name}" section of `codebase-analysis.md` is empty or still the template. Fill it as {rule_ref("RE")} describes.')
-    if timestamp is None or not timestamp.strip():
-        problems.append(RE_TIMESTAMP_MISSING)
     return problems

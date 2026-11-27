@@ -42,7 +42,7 @@
 ### Implementation Pattern
 
 ````markdown
-## Package Diagram
+## [Section with the diagram]
 
 ```mermaid
 [validated diagram content]

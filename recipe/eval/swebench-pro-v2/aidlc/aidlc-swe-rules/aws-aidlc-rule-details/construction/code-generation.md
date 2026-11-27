@@ -39,7 +39,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
 - [ ] Read workspace root and project type from `aidlc-docs/aidlc-state.md`
 - [ ] Determine code location (see Critical Rules for structure patterns)
 - [ ] Review the Existing Files, Conventions and Build and Test sections of `codebase-analysis.md`
-- [ ] If several packages change, order the steps by the Package Change Sequence in `aidlc-docs/inception/plans/execution-plan.md`
+- [ ] If several packages change, order the steps by the Package Change Sequence in `aidlc-docs/inception/requirements/requirements.md`
 - [ ] Document exact paths (never aidlc-docs/)
 - [ ] Create explicit steps for unit generation:
   - Business Logic Generation

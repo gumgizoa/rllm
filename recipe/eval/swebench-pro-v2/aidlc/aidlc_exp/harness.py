@@ -402,7 +402,7 @@ class Orchestrator:
         changes: list[str] = []
         decision, kind = "approve", "script"
         if plan.script_re:
-            problems = router.check_reverse_engineering(self.read_text(router.RE_ANALYSIS), self.read_text(router.RE_TIMESTAMP))
+            problems = router.check_reverse_engineering(self.read_text(router.RE_ANALYSIS))
             self.event(kind="re_check", gate=gate, round=rounds + 1, problems=problems)
             items += [{"stage": "RE", "source": "script", "text": p} for p in problems]
             changes += problems

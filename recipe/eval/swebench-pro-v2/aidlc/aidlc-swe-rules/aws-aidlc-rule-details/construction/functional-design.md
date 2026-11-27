@@ -36,7 +36,7 @@ Design detailed business logic for the unit, technology-agnostic and focused pur
 
 - Read `aidlc-docs/inception/requirements/requirements.md`
 - Read `aidlc-docs/inception/application-design/application-design.md`
-- Use the depth set for Functional Design in `aidlc-docs/inception/plans/execution-plan.md`
+- Use the depth set for Functional Design in the Design Depths section of `requirements.md`
 - Understand the unit's responsibilities and boundaries (the whole change)
 
 ### Step 2: Create Functional Design Plan
@@ -77,10 +77,7 @@ Design detailed business logic for the unit, technology-agnostic and focused pur
 # Functional Design Plan - main
 
 ## Steps
-- [ ] Write `business-logic-model.md`
-- [ ] Write `business-rules.md`
-- [ ] Write `domain-entities.md`
-- [ ] [Only if the unit includes frontend/UI] Write `frontend-components.md`
+- [ ] Write `functional-design.md`: Business Rules, Business Logic, Data Model Changes (and Frontend, only if the unit includes UI)
 - [ ] Validate design completeness and consistency
 
 ## Questions
@@ -120,15 +117,14 @@ instead: the component responsibilities, method signatures, services and depende
 `application-design.md`, the existing interfaces and data models in `codebase-analysis.md`, and the
 requirements in `requirements.md`.
 
-- Create `aidlc-docs/construction/main/functional-design/business-logic-model.md`
-- Create `aidlc-docs/construction/main/functional-design/business-rules.md`
-- Create `aidlc-docs/construction/main/functional-design/domain-entities.md`
-- If unit includes frontend/UI: Create `aidlc-docs/construction/main/functional-design/frontend-components.md`
-  - Component hierarchy and structure
-  - Props and state definitions for each component
-  - User interaction flows
-  - Form validation rules
-  - API integration points (which backend endpoints each component uses)
+- Create `aidlc-docs/construction/main/functional-design/functional-design.md` with these `##` sections:
+  - `## Business Rules`: validation, errors with their exact messages, edge cases, precedence and
+    default values; one line per rule
+  - `## Business Logic`: for each method the change adds or changes, its processing steps
+  - `## Data Model Changes`: the entities, fields and types the change adds or changes, or
+    `None - [reason]`
+  - `## Frontend` (only if the unit includes frontend/UI): component structure, props and state, user
+    interaction flows, form validation, and the backend endpoints each component uses
 
 ### Step 7: Present Completion Message
 
@@ -150,7 +146,7 @@ requirements in `requirements.md`.
 
      ```markdown
      > **📋 <u>**REVIEW REQUIRED:**</u>**  
-     > Please examine the functional design artifacts at: `aidlc-docs/construction/main/functional-design/`
+     > Please examine the functional design at: `aidlc-docs/construction/main/functional-design/functional-design.md`
 
 
 

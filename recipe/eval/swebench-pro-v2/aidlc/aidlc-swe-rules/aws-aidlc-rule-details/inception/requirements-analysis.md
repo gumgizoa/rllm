@@ -143,6 +143,23 @@ Present the question file to the user and STOP.
 - Include both functional and non-functional requirements
 - Incorporate user's answers to clarifying questions
 - Provide brief summary of key requirements
+- End with the depth of the design stages and, if several packages change, the order of the changes:
+
+```markdown
+## Design Depths
+- **Application Design**: [minimal/standard/comprehensive] - [one-line reason]
+- **Functional Design**: [minimal/standard/comprehensive] - [one-line reason]
+
+## Package Change Sequence
+[Only if several packages change: 1. `[package]` - [reason], 2. ...; each package changes after the
+packages it depends on. Omit this section for a change to a single package]
+```
+
+- Choose each depth from the scope, complexity and risk of the change (see `common/depth-levels.md`):
+  - **minimal**: small, clear change; concise artifacts with essential detail
+  - **standard**: normal complexity; the usual artifacts at normal detail
+  - **comprehensive**: complex or high-risk change; detailed artifacts, alternatives considered
+- Every stage creates all its defined artifacts at any depth; the depth sets their level of detail
 
 ### Step 8: Update State Tracking
 
@@ -186,7 +203,7 @@ Update `aidlc-docs/aidlc-state.md`:
      > **You may:**
      >
      > 🔧 **Request Changes** -  Ask for modifications to the requirements if required based on your review 
-     > ✅ **Approve & Continue** - Approve requirements and proceed to **Workflow Planning**
+     > ✅ **Approve & Continue** - Approve requirements and proceed to **Application Design**
 
      ---
      ```

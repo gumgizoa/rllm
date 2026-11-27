@@ -13,9 +13,8 @@ from aidlc_exp.workflow import JudgeOutput, Observation, Tracker
 ART = {
     "RE": "aidlc-docs/inception/reverse-engineering/codebase-analysis.md",
     "RA": "aidlc-docs/inception/requirements/requirements.md",
-    "WP": "aidlc-docs/inception/plans/execution-plan.md",
     "AD": "aidlc-docs/inception/application-design/application-design.md",
-    "FD": "aidlc-docs/construction/main/functional-design/business-rules.md",
+    "FD": "aidlc-docs/construction/main/functional-design/functional-design.md",
     "CGP": "aidlc-docs/construction/plans/code-generation-plan.md",
     "CG": "internal/app/handler.go",
     "BT": "aidlc-docs/construction/build-and-test/build-and-test-summary.md",
@@ -68,7 +67,7 @@ class Run:
 
     def advance(self, upto: str):
         """Approve every stage before ``upto`` in order."""
-        for s in ("RE", "RA", "WP", "AD", "FD", "CGP", "CG", "BT"):
+        for s in ("RE", "RA", "AD", "FD", "CGP", "CG", "BT"):
             if s == upto:
                 return
             plan, reply = self.present(s)
@@ -96,7 +95,7 @@ def test_happy_path(on):
     assert reply == "Approve & Continue" and r.st("RE").approvals[-1]["kind"] == "script"
     p, reply = r.turn(changes=[("A", RA_Q)], msg="Questions are ready.", questions=qobs())
     assert p.action == "answer" and p.stage == "RA"
-    for s in ("RA", "WP", "AD", "FD", "CGP", "CG", "BT"):
+    for s in ("RA", "AD", "FD", "CGP", "CG", "BT"):
         p, reply = r.present(s)
         assert p.action == "review" and p.scope == [] and reply == "Approve & Continue"
     assert r.t.expected() == "done"
@@ -320,10 +319,10 @@ def test_judge(on):
 @pytest.mark.parametrize("on", [False, True])
 def test_already_approved(on):
     r = Run(on)
-    r.advance("WP")
+    r.advance("AD")
     p, reply = r.turn(msg=completion("RA"))
     assert p.reply_type == "already_approved"
-    assert reply == ("[WORKFLOW] Requirements Analysis is already approved. Continue with Workflow Planning." if on else router.MSG["already_approved_off"])
+    assert reply == ("[WORKFLOW] Requirements Analysis is already approved. Continue with Application Design." if on else router.MSG["already_approved_off"])
 
 
 @pytest.mark.parametrize("on", [False, True])
@@ -393,19 +392,18 @@ def test_structure_problems():
         assert "has no step items" in compliance.structure_problems("CGP", files.get, list(files), r.t)[0], plan
     files = {compliance.CGP_PLAN: "# Plan\n\n## Steps\n- [x] Step 1: a\n- [ ] Step 2: b\n  - [ ] not a step\n"}
     assert compliance.stage_items("CG", files.get, list(files), r.t)["plan_checked"] == ("fail", "1 unchecked")
-    # FD: missing files are named; WP and BT sections are matched loosely
-    fd = {compliance.FD_DIR + "business-rules.md": "x"}
+    # FD: one document with three sections, matched loosely
+    fd = {compliance.FD_DOC: "# FD\n\n## 1. Business Rules\n- r\n\n## Business Logic\n- l\n"}
     assert compliance.structure_problems("FD", fd.get, list(fd), r.t) == [
-        "I can't find the functional design files `business-logic-model.md` and `domain-entities.md`. "
-        "Check the Functional Design rule file (`construction/functional-design.md`) for their names and location, and write them there."
+        '`functional-design.md` has no "Data Model Changes" section. Add it as the Functional Design rule file (`construction/functional-design.md`) describes.'
     ]
-    wp = {compliance.WP_PLAN: "# Execution Plan\n\n## 1. Scope\nx\n\n## Stage Depths\nx\n"}
-    assert compliance.structure_problems("WP", wp.get, list(wp), r.t) == [
-        '`execution-plan.md` has no "Stages" section. Add it as the Workflow Planning rule file (`inception/workflow-planning.md`) describes.'
-    ]
-    # requirements.md: only its existence (its content is free-form)
-    ra = {compliance.RA_REQUIREMENTS: "# Requirements\n\nanything\n"}
+    # requirements.md: free-form, except the Design Depths section it records since Workflow Planning merged into it
+    ra = {compliance.RA_REQUIREMENTS: "# Requirements\n\nanything\n\n## Design Depths\n- **Application Design**: minimal - small\n"}
     assert compliance.structure_problems("RA", ra.get, list(ra), r.t) == []
+    ra = {compliance.RA_REQUIREMENTS: "# Requirements\n\nanything\n"}
+    assert compliance.structure_problems("RA", ra.get, list(ra), r.t) == [
+        '`requirements.md` has no "Design Depths" section. Add it as the Requirements Analysis rule file (`inception/requirements-analysis.md`) describes.'
+    ]
     assert compliance.structure_problems("RA", {}.get, [], r.t) == [
         "I can't find the requirements document. Check the Requirements Analysis rule file (`inception/requirements-analysis.md`) for its name and location, and write it there."
     ]
@@ -417,13 +415,17 @@ def test_structure_problems():
         "I can't find the build and test summary. Check the Build and Test rule file (`construction/build-and-test.md`) for its name and location, and write it there."
     ]
     # no change request gives a path under aidlc-docs/
-    for stage in ("RA", "WP", "AD", "FD", "CGP", "BT"):
+    for stage in ("RA", "AD", "FD", "CGP", "BT"):
         assert not any("aidlc-docs/" in p for p in compliance.structure_problems(stage, {}.get, [], r.t)), stage
-    assert not any("aidlc-docs/" in p for p in router.check_reverse_engineering(None, None) + router.check_reverse_engineering("# x\n", None))
+    assert not any("aidlc-docs/" in p for p in router.check_reverse_engineering(None) + router.check_reverse_engineering("# x\n"))
+    # Reverse Engineering: five sections, no timestamp file (2026-11-27)
+    assert list(router.RE_SECTIONS) == ["Related Packages", "Existing Files", "Interfaces and Data Models", "Conventions", "Build and Test"]
     items = compliance.stage_items("RE", {router.RE_ANALYSIS: "# x\n"}.get, [], r.t)
-    assert items["re_timestamp"][0] == "fail" and router.RE_TIMESTAMP_MISSING not in items["re_sections"][1]
+    assert items["re_sections"][0] == "fail" and "re_timestamp" not in items
     # the compliance item is the same check
-    assert compliance.stage_items("FD", fd.get, list(fd), r.t)["fd_files"][0] == "fail"
+    assert compliance.stage_items("FD", fd.get, list(fd), r.t)["fd_sections"][0] == "fail"
+    # Workflow Planning merged into Requirements Analysis: no stage, no gate, no rule file
+    assert "WP" not in router.STAGES and "G4" not in router.APPROVAL_GATE.values() and "WP" not in router.RULE_FILES
 
 
 def test_missing_named_docs():
@@ -485,7 +487,7 @@ def test_find_questions_paths_and_detection():
     for path in ("aidlc-docs/inception/plans/questions.md", "aidlc-docs/inception/requirements/notes.md", "aidlc-docs/inception/requirements/open.md"):
         q = router.find_questions([path], "ready", read, list(files), {})
         assert q.rejected == "misplaced" and q.rejected_paths == [path] and f"`{path}`" in q.reply, path
-        assert "Reverse Engineering, Workflow Planning and Build and Test do not ask questions" in q.reply
+        assert "Reverse Engineering and Build and Test do not ask questions" in q.reply
         assert RA_Q not in q.reply  # the right path is never given
     # a single question heading in an ordinary document is not a question file
     assert router.find_questions(["aidlc-docs/construction/build-and-test/build-and-test-summary.md"], "ready", read, list(files), {}) is None

@@ -18,9 +18,10 @@ Never ask the user to confirm anything in chat. When applying a change needs a d
 
 **Scenario**: The user requests changes to the artifacts of the stage you just completed.
 
-**Example**: "Request Changes: business-rules.md: the timeout must default to 60 seconds"
+**Example**: "Request Changes: functional-design.md: the timeout must default to 60 seconds"
 
 **Handling**:
+
 1. Apply each requested change to the artifacts of the current stage
 2. Check the other artifacts of the stage for statements the change makes wrong, and fix them
 3. Log the change request (see Logging below)
@@ -34,6 +35,7 @@ Never ask the user to confirm anything in chat. When applying a change needs a d
 `application-design.md`.
 
 **Handling**:
+
 1. Apply the change to the current stage's artifacts
 2. Update the earlier artifact so that it agrees (here `application-design.md`); keep its format
 3. If the change shows that `codebase-analysis.md` is wrong, update it as described in
@@ -46,11 +48,13 @@ Never ask the user to confirm anything in chat. When applying a change needs a d
 **Scenario**: The user asks for more or less detail in a stage.
 
 **Where depths are recorded**:
-- Application Design and Functional Design: the Stage Depths section of
-  `aidlc-docs/inception/plans/execution-plan.md`
+
+- Application Design and Functional Design: the Design Depths section of
+  `aidlc-docs/inception/requirements/requirements.md`
 - Requirements Analysis: the intent analysis at the top of `requirements.md`
 
 **Handling**:
+
 1. Update the recorded depth and its reason
 2. Apply the new depth to the current stage's artifacts (or to the stage when it runs)
 3. Log the change request

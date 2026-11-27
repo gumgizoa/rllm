@@ -25,8 +25,7 @@ This stage ALWAYS executes.
 ## Prerequisites
 
 - Workspace Detection must be complete
-- Requirements Analysis complete (provides functional context)
-- Workflow Planning approved
+- Requirements Analysis approved (provides functional context and the design depths)
 
 ## Step-by-Step Execution
 
@@ -34,7 +33,7 @@ This stage ALWAYS executes.
 
 - Read `aidlc-docs/inception/requirements/requirements.md` and `aidlc-docs/inception/reverse-engineering/codebase-analysis.md`
 - Identify key business capabilities and functional areas
-- Use the depth set for Application Design in `aidlc-docs/inception/plans/execution-plan.md`
+- Use the depth set for Application Design in the Design Depths section of `requirements.md`
 
 ### 2. Create Application Design Plan
 
@@ -150,7 +149,7 @@ If the analysis in step 8 reveals ANY ambiguous answers, you MUST:
     - Service responsibilities
     - Service interactions and orchestration
   - `## Component Dependencies` (only the dependencies the change adds or changes; existing ones are
-    in the Dependencies section of `codebase-analysis.md`):
+    already in the code):
     - Dependency matrix showing relationships
     - Communication patterns between components
     - Data flow diagrams

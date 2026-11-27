@@ -15,26 +15,26 @@ DUPLICATE_RE = re.compile(r"_(modified|new|copy|backup|old|orig)\.[^/]+$")
 
 RA_VERIFICATION = "aidlc-docs/inception/requirements/requirement-verification-questions.md"
 RA_REQUIREMENTS = "aidlc-docs/inception/requirements/requirements.md"
-WP_PLAN = "aidlc-docs/inception/plans/execution-plan.md"
 AD_PLAN = "aidlc-docs/inception/plans/application-design-plan.md"
 AD_DOC = "aidlc-docs/inception/application-design/application-design.md"
 FD_PLAN = "aidlc-docs/construction/plans/functional-design-plan.md"
-FD_DIR = "aidlc-docs/construction/main/functional-design/"
-FD_FILES = ("business-logic-model.md", "business-rules.md", "domain-entities.md")
+FD_DOC = "aidlc-docs/construction/main/functional-design/functional-design.md"
 CGP_PLAN = "aidlc-docs/construction/plans/code-generation-plan.md"
 BT_SUMMARY = "aidlc-docs/construction/build-and-test/build-and-test-summary.md"
 
 # required sections: name -> what it holds (used in the change request)
-WP_SECTIONS = {
-    "Scope": "what changes and in which packages",
-    "Stage Depths": "the depth of Application Design and Functional Design, each with a reason",
-    "Stages": "the checklist of the workflow stages",
-}
+# requirements.md is free-form except the design depths it records since Workflow Planning merged into it
+RA_SECTIONS = {"Design Depths": "the depth of Application Design and Functional Design, each with a reason"}
 AD_SECTIONS = {
     "Components": "each component's name, purpose, responsibilities and interfaces",
     "Component Methods": "the method signatures of each component, their purpose and input/output types",
     "Services": "the service definitions, responsibilities and interactions",
     "Component Dependencies": "the dependencies the change adds or changes",
+}
+FD_SECTIONS = {
+    "Business Rules": "validation, errors with their exact messages, edge cases and defaults",
+    "Business Logic": "the processing steps of each method the change adds or changes",
+    "Data Model Changes": "the fields and types the change adds or changes, or None with a reason",
 }
 BT_SECTIONS = {
     "Build": "the exact build command run and its result",
@@ -73,16 +73,12 @@ def structure(stage: str, read_text, doc_files: list[str], tracker) -> dict[str,
     t = tracker
     out: dict[str, list[str]] = {}
     if stage == "RA":
-        # only that the document exists: its content is free-form and not judged
-        text = read_text(RA_REQUIREMENTS)
-        out["requirements_file"] = [] if text and text.strip() else [router.missing_artifact("requirements document", "RA")]
-    elif stage == "WP":
-        out["plan_sections"] = _section_problems(read_text(WP_PLAN), WP_PLAN, "execution plan", "WP", WP_SECTIONS)
+        # the document and its Design Depths section; the rest is free-form and not judged
+        out["ra_sections"] = _section_problems(read_text(RA_REQUIREMENTS), RA_REQUIREMENTS, "requirements document", "RA", RA_SECTIONS)
     elif stage == "AD":
         out["ad_sections"] = _section_problems(read_text(AD_DOC), AD_DOC, "application design", "AD", AD_SECTIONS, ordered=True)
     elif stage == "FD":
-        missing = [f for f in FD_FILES if FD_DIR + f not in doc_files]
-        out["fd_files"] = [router.missing_artifact(f"functional design files {router.join_and([f'`{f}`' for f in missing])}", "FD", plural=len(missing) > 1)] if missing else []
+        out["fd_sections"] = _section_problems(read_text(FD_DOC), FD_DOC, "functional design", "FD", FD_SECTIONS)
     elif stage == "CGP":
         text = read_text(CGP_PLAN)
         if not text or not text.strip():
@@ -127,11 +123,8 @@ def stage_items(stage: str, read_text, doc_files: list[str], tracker) -> dict[st
     rec = t.stages[stage]
     items: dict[str, tuple[str, str]] = {}
     if stage == "RE":
-        problems = router.check_reverse_engineering(read_text(router.RE_ANALYSIS), read_text(router.RE_TIMESTAMP))
-        sec = [p for p in problems if p != router.RE_TIMESTAMP_MISSING]
-        items["re_sections"] = ("fail", " | ".join(sec)) if sec else ("pass", "")
-        ts = read_text(router.RE_TIMESTAMP)
-        items["re_timestamp"] = ("pass", "") if ts and ts.strip() else ("fail", "timestamp file missing")
+        problems = router.check_reverse_engineering(read_text(router.RE_ANALYSIS))
+        items["re_sections"] = ("fail", " | ".join(problems)) if problems else ("pass", "")
         items["no_code_in_re"] = ("fail", f"{rec.counters['code_turns']} turns") if rec.counters["code_turns"] else ("pass", "")
     elif stage == "RA":
         items["asked_questions"] = ("pass", "") if read_text(RA_VERIFICATION) else ("fail", "no verification questions")

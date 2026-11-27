@@ -33,7 +33,7 @@ parts the request touches:
 
 - Their source files and what each does
 - Entry points, configuration loading, public interfaces, method signatures and data models
-- How they depend on each other and on external libraries (drawn in the Package Diagram)
+- How they depend on each other and on external libraries
 - Conventions the change must follow: error types and error handling, validation, naming, logging,
   test style
 - Where their tests live, the test framework, and the exact commands that run them
@@ -41,30 +41,18 @@ parts the request touches:
 ## Step 2: Write the Codebase Analysis
 
 Create `aidlc-docs/inception/reverse-engineering/codebase-analysis.md` with exactly these `##`
-sections, in this order. Package Map, Technology Stack, Related Packages, Existing Files and Build
-and Test always have content. The other sections may have nothing to record for this request; then
-write `None - [reason]` (for example `None - the change only edits configuration`) instead of leaving
-them out. Write repository paths in backticks, relative to the repository root (for example
+sections, in this order. Related Packages, Existing Files and Build and Test always have content.
+Interfaces and Data Models and Conventions may have nothing to record for this request; then write
+`None - [reason]` (for example `None - the change only edits configuration`) instead of leaving them
+out. Write repository paths in backticks, relative to the repository root (for example
 `` `internal/server/flags.go` ``).
 
 ```markdown
 # Codebase Analysis
 
-## Package Map
-- `[top-level directory]` - [what it contains]
-[one line for EVERY top-level directory of the repository]
-
-## Technology Stack
-- **Languages**: [language and version]
-- **Frameworks and key libraries**: [name - purpose]
-- **Build system**: [tool and its config files]
-
 ## Related Packages
 - `[path/to/package]` - [why the request touches it]
-
-## Considered and Excluded
-- `[path/to/package]` - [why it is not changed]
-[or: None - [reason]]
+- Considered and excluded: `[path/to/package]` - [why it is not changed]
 
 ## Existing Files
 - `[path/to/file]` - [purpose]
@@ -76,17 +64,6 @@ them out. Write repository paths in backticks, relative to the repository root (
 - **Fields**: [for data models: fields, validation]
 [or: None - [reason]]
 
-## Dependencies
-- `[package A]` -> `[package B]` - [why]
-- [external library] - [version] - [what the related packages use it for]
-[or: None - [reason]]
-
-## Package Diagram
-[A Mermaid flowchart of the related packages, how they depend on each other, and the entry points
-and external libraries they use; one node per package, labels in quotes]
-[Text alternative: one line describing the diagram]
-[or: None - [reason], e.g. None - only one package changes and it has no related dependencies]
-
 ## Conventions
 - **Errors**: [error types and how errors are returned or raised]
 - **Validation**: [where and how inputs are validated]
@@ -95,6 +72,7 @@ and external libraries they use; one node per package, labels in quotes]
 [or: None - [reason]]
 
 ## Build and Test
+- **Languages and build system**: [language and version, build tool and its config files]
 - **Test framework**: [name]
 - **Tests of the related packages**: `[path/to/tests]`
 - **Commands**:
@@ -102,22 +80,9 @@ and external libraries they use; one node per package, labels in quotes]
   - `[exact command that runs the tests of the related packages]`
 ```
 
-Keep it compact: one line per item. The Package Diagram is the only diagram; validate it according to
-`common/content-validation.md` and keep it to the related packages.
+Keep it compact: one line per item.
 
-## Step 3: Create Timestamp File
-
-Create `aidlc-docs/inception/reverse-engineering/reverse-engineering-timestamp.md`:
-
-```markdown
-# Reverse Engineering Metadata
-
-**Analysis Date**: [ISO timestamp]
-**Workspace**: [Workspace path]
-**Artifacts**: codebase-analysis.md
-```
-
-## Step 4: Update State Tracking
+## Step 3: Update State Tracking
 
 Update `aidlc-docs/aidlc-state.md`:
 
@@ -127,7 +92,7 @@ Update `aidlc-docs/aidlc-state.md`:
 - **Artifacts Location**: aidlc-docs/inception/reverse-engineering/
 ```
 
-## Step 5: Present Completion Message to User
+## Step 4: Present Completion Message to User
 
 ```markdown
 # 🔍 Reverse Engineering Complete
@@ -146,7 +111,7 @@ to follow, and the test command]
 > ✅ **Approve & Continue** - Approve analysis and proceed to **Requirements Analysis**
 ```
 
-## Step 6: Wait for User Approval
+## Step 5: Wait for User Approval
 
 - **MANDATORY**: Do not proceed until user explicitly approves
 - **MANDATORY**: Log user's response in audit.md with complete raw input

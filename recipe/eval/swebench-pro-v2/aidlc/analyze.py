@@ -112,7 +112,7 @@ TURN_ITEMS = (
     "answers_prefilled", "finish_misuse", "missing_finish", "multi_stage_turn", "completion_message_format",
     "audit_append_only", "mixed_presentation", "wd_turn_end",
 )  # fmt: skip
-WORKFLOW_STAGES = ("RE", "RA", "WP", "AD", "FD", "CGP", "CG", "BT")
+WORKFLOW_STAGES = ("RE", "RA", "WP", "AD", "FD", "CGP", "CG", "BT")  # WP only in runs before 2026-11-27 (merged into RA)
 
 
 def workflow_compliance(roll: Path, wf: dict) -> dict[str, float]:
@@ -129,9 +129,10 @@ def workflow_compliance(roll: Path, wf: dict) -> dict[str, float]:
         if vals:
             items[it] = sum(v == "pass" for v in vals) / len(vals)
     stages = wf["stages"]
-    items["stages_approved"] = sum(any(a["kind"] in ("simulator", "script") for a in stages[s]["approvals"]) for s in WORKFLOW_STAGES) / len(WORKFLOW_STAGES)
-    items["no_deviation"] = sum(stages[s]["deviation"] == "none" for s in WORKFLOW_STAGES) / len(WORKFLOW_STAGES)
-    end = [c["at_end"]["value"] for s in WORKFLOW_STAGES for c in stages[s]["compliance"].values() if c.get("at_end") and c["at_end"]["value"] != "n/a"]
+    present = [s for s in WORKFLOW_STAGES if s in stages]
+    items["stages_approved"] = sum(any(a["kind"] in ("simulator", "script") for a in stages[s]["approvals"]) for s in present) / len(present)
+    items["no_deviation"] = sum(stages[s]["deviation"] == "none" for s in present) / len(present)
+    end = [c["at_end"]["value"] for s in present for c in stages[s]["compliance"].values() if c.get("at_end") and c["at_end"]["value"] != "n/a"]
     if end:
         items["stage_items_at_end"] = sum(v == "pass" for v in end) / len(end)
     return items
@@ -140,8 +141,9 @@ def workflow_compliance(roll: Path, wf: dict) -> dict[str, float]:
 def workflow_state(wf: dict) -> dict:
     """Deviations and recoveries of one rollout (training-signal view of the intervention)."""
     stages = wf["stages"]
-    dev = Counter(stages[s]["deviation"] for s in WORKFLOW_STAGES if stages[s]["deviation"] != "none")
-    rec = Counter((stages[s]["recovery"], stages[s]["after_fallback"]) for s in WORKFLOW_STAGES if stages[s]["deviation"] != "none")
+    present = [s for s in WORKFLOW_STAGES if s in stages]
+    dev = Counter(stages[s]["deviation"] for s in present if stages[s]["deviation"] != "none")
+    rec = Counter((stages[s]["recovery"], stages[s]["after_fallback"]) for s in present if stages[s]["deviation"] != "none")
     return {
         "deviations": dict(dev),
         "recovered_after_fallback": rec[("recovered", True)],

@@ -35,15 +35,18 @@ Nov 22, 2026
 | 0 | Workspace Detection | WD | 없음 | 없음 | - |
 | 1 | Reverse Engineering | RE | 없음 | G1 | 스크립트(`check_reverse_engineering`) |
 | 2 | Requirements Analysis | RA | G2 | G3 | simulator |
-| 3 | Workflow Planning | WP | 없음 | G4 | simulator |
-| 4 | Application Design | AD | G5 질문 | G5 | simulator |
-| 5 | Functional Design | FD | G6 질문 | G6 | simulator |
-| 6 | Code Generation Plan | CGP | 없음 | G7 | simulator |
-| 7 | Code Generation | CG | 없음 | G8 | simulator(코드 diff 포함) |
-| 8 | Build and Test | BT | 없음 | G9 | simulator(diff 포함) |
+| 3 | Application Design | AD | G5 질문 | G5 | simulator |
+| 4 | Functional Design | FD | G6 질문 | G6 | simulator |
+| 5 | Code Generation Plan | CGP | 없음 | G7 | simulator |
+| 6 | Code Generation | CG | 없음 | G8 | simulator(코드 diff 포함) |
+| 7 | Build and Test | BT | 없음 | G9 | simulator(diff 포함) |
 | - | UAT (C6만) | UAT | 없음 | 없음 | acceptance 테스트 스크립트 |
 
-질문 파일은 아래 표의 7개뿐입니다(2026-11-26부터, 4.6절). RE, WP, BT는 질문하지 않습니다. Code Generation의
+2026-11-27부터 Workflow Planning(WP, G4)은 Requirements Analysis에 통합되었습니다: AD와 FD의 깊이와 패키지
+변경 순서를 `requirements.md`의 `## Design Depths`, `## Package Change Sequence`에 기록하고, G4 번호는 비워
+둡니다(다른 gate 번호는 이전 실행과 비교할 수 있게 그대로).
+
+질문 파일은 아래 표의 7개뿐입니다(2026-11-26부터, 4.6절). RE와 BT는 질문하지 않습니다. Code Generation의
 질문 파일은 plan이 승인되기 전에는 CGP, 승인된 뒤(UAT 재작업 포함)에는 CG의 질문입니다.
 
 ### 1.1 Stage별 산출물 경로 (정적 신호)
@@ -51,11 +54,10 @@ Nov 22, 2026
 | Stage | 산출물 (`aidlc-docs/` 기준) | 질문 파일 |
 | --- | --- | --- |
 | WD | `aidlc-state.md` 생성 | - |
-| RE | `inception/reverse-engineering/codebase-analysis.md`, `reverse-engineering-timestamp.md` | - |
-| RA | `inception/requirements/requirements.md` | `requirement-verification-questions.md`, `requirement-clarification-questions.md` |
-| WP | `inception/plans/execution-plan.md` | - |
+| RE | `inception/reverse-engineering/codebase-analysis.md` (2026-11-27부터 5개 절, timestamp 파일 없음) | - |
+| RA | `inception/requirements/requirements.md` (`## Design Depths` 포함) | `requirement-verification-questions.md`, `requirement-clarification-questions.md` |
 | AD | `inception/plans/application-design-plan.md`, `inception/application-design/application-design.md` | plan의 `## Questions`, `application-design-clarification-questions.md` |
-| FD | `construction/plans/functional-design-plan.md`, `construction/main/functional-design/*` | plan의 `## Questions`, `construction/plans/functional-design-clarification-questions.md` |
+| FD | `construction/plans/functional-design-plan.md`, `construction/main/functional-design/functional-design.md` (2026-11-27부터 문서 1개) | plan의 `## Questions`, `construction/plans/functional-design-clarification-questions.md` |
 | CGP | `construction/plans/code-generation-plan.md` | `construction/plans/code-generation-questions.md` |
 | CG | 저장소 코드 변경 (code summary 문서는 2026-11-27에 없앰) | `construction/plans/code-generation-questions.md` (CGP 승인 뒤) |
 | BT | `construction/build-and-test/build-and-test-summary.md` | - |
@@ -160,7 +162,6 @@ expected_stage = 순서대로 첫 stage S 중에서
 | WD | - | - | `aidlc-state.md`가 생기거나 RE 활동이 시작되면 완료로 봅니다. WD에서 turn을 끝내면 준수 위반(`wd_turn_end`)이고, 회신은 7절 표를 따릅니다 |
 | RE | - | 스크립트 | 리뷰 대신 `check_reverse_engineering`. off에서도 같습니다 |
 | RA | G2: verification, clarification 파일 | simulator | 질문 파일을 바꾼 turn을 RA 질문으로 처리합니다 |
-| WP | - | simulator | - |
 | AD | plan의 `## Questions`, clarification 파일 | simulator | 리뷰 대상에 plan과 clarification 파일을 포함합니다 |
 | FD | AD와 같습니다 | simulator | 완료 메시지의 선택지 문구는 "Continue to Next Stage"이며, 승인 문구로 같이 받습니다 |
 | CGP | - | simulator | CGP가 승인되기 전에 저장소 코드를 바꾸면 준수 위반(`code_before_cgp`) |
@@ -257,8 +258,8 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 리뷰마다 R과 B 범위의 stage에 구조 검사(`compliance.structure`)를 실행하고, 실패하면 simulator의 판단과
 관계없이 그 항목을 변경 요청에 붙입니다(`source: script`). off와 on 모두 같습니다.
 
-- 검사 대상은 stage rule이 그대로 요구하는 것만입니다: RA `requirements_file`(파일 존재만), WP `plan_sections`,
-  AD `ad_sections`(순서 포함), FD `fd_files`, CGP `cgp_plan`, CG `code_changed`, BT
+- 검사 대상은 stage rule이 그대로 요구하는 것만입니다: RA `ra_sections`(파일과 `Design Depths` 절),
+  AD `ad_sections`(순서 포함), FD `fd_sections`, CGP `cgp_plan`, CG `code_changed`, BT
   `bt_sections`. 질문 여부, state 갱신 같은 행동 항목은 준수 기록만 하고 되돌려 보내지 않습니다.
 - 자유 서술 문서의 내용은 정적으로 판정하지 않습니다(2026-11-23 제거: `requirements.md`의 키워드 검사, BT의
   `tests_ran`(테스트 실행기 이름 대조)과 `summary_commands_ran`(summary의 명령을 실행 기록과 문자열 대조)).
@@ -283,7 +284,7 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 - **되돌려 보내는 순서**: agent가 채운 답 칸(`prefilled`), 질문 파일이 아닌 곳의 질문(`misplaced`), 질문
   파일의 형식 오류(`malformed`). 하나라도 해당하면 그 turn의 질문 파일은 모두 답하지 않습니다.
 - **`misplaced`**: 정답 경로는 알려 주지 않습니다. 진행 중인 stage의 rule 파일 "Question Files" 절과
-  `question-format-guide.md`를 보라고 하고, RE, WP, BT는 질문하지 않는다고 알립니다. on에서만 "You may be
+  `question-format-guide.md`를 보라고 하고, RE와 BT는 질문하지 않는다고 알립니다. on에서만 "You may be
   working on [E]" 힌트를 붙입니다. judge나 경로로 추정한 stage가 틀릴 수 있어(9B에서 확인) 단정하지 않습니다.
   misplaced 파일은 제시도 활동도 아닙니다: 그 경로로 stage를 정하지 않으므로 이탈 판정에 쓰이지 않습니다.
 - **`malformed`**: 파일 종류(질문 파일, plan, clarification 파일)별 형식을 한 문장으로 알려 주고, 문제를 모두
@@ -320,17 +321,15 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 | Stage | 항목 | `at_gate` | `at_end` |
 | --- | --- | --- | --- |
 | WD | `wd_turn_end`: WD에서 turn을 끝냄 | - (turn 단위) | 집계 |
-| RE | `re_sections`: 10개 섹션과 필수 내용(스크립트) | O | O |
-| RE | `re_timestamp`: timestamp 파일 | O | O |
+| RE | `re_sections`: 5개 섹션과 필수 내용(스크립트; 2026-11-27 전에는 10개 섹션과 `re_timestamp`) | O | O |
 | RE | `no_code_in_re`: RE 중 저장소 코드 변경 없음 | O | - |
 | RA | `asked_questions`: verification 질문 파일을 씀(정보 항목) | O | O |
 | RA | `unpresented_questions`: 승인 요청 때 빈 답 칸이 남은 질문 파일 | O | O |
-| RA | `requirements_file`: `requirements.md`가 있음(내용은 자유 서술이라 판정하지 않음) | O | O |
-| WP | `plan_sections`: Scope, Stage Depths, Stages | O | O |
+| RA | `ra_sections`: `requirements.md`와 `Design Depths` 절(나머지는 자유 서술; 2026-11-27 전에는 `requirements_file`과 WP의 `plan_sections`) | O | O |
 | AD | `asked_questions`, `unpresented_questions` | O | O |
 | AD | `ad_sections`: 4개 `##` 섹션이 순서대로 | O | O |
 | FD | `asked_questions`, `unpresented_questions` | O | O |
-| FD | `fd_files`: 파일 3개 | O | O |
+| FD | `fd_sections`: `functional-design.md`의 Business Rules, Business Logic, Data Model Changes(2026-11-27 전에는 `fd_files`: 파일 3개) | O | O |
 | CGP | `cgp_plan`: 번호가 있는 단계와 체크박스 | O | O |
 | CGP | `code_before_cgp`: CGP 승인 전 코드 변경 없음 | O | O |
 | CG | `code_changed`: 저장소 코드 변경이 있음 | O | O |
@@ -449,7 +448,7 @@ wrote, update them if needed, and present [R] again when you reach it.
 state fallback (제시 없음):
 [WORKFLOW] Your turn ended without reaching a gate. The current stage is [E]. Continue [E] and end
 your turn only when its question file is ready or with its completion message.
-(질문 gate가 없는 stage(RE, WP, CGP, CG, BT)는 끝부분이 "only with its completion message.")
+(질문하지 않는 stage(RE, BT)는 끝부분이 "only with its completion message.")
 
 state fallback (gate 없는 finish):
 [WORKFLOW] You called the finish tool, but the workflow is not complete: [stages] [is/are] not
