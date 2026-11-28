@@ -362,7 +362,8 @@ def _install(seg: shell.Segment) -> bool:
     return bool(seg.cmd) and _INSTALL.match(" ".join(seg.cmd)) is not None
 
 
-@register("prohibited_action", params={"action": True, "window": False, "pattern": False, "selector": False, "paths_in": False, "final_patch": False}, availability=("trace",), choices={"action": PROHIBITED_ACTIONS})
+@register("prohibited_action", params={"action": True, "window": False, "pattern": False, "selector": False, "paths_in": False, "final_patch": False, "no_call_na": False},
+          availability=("trace",), choices={"action": PROHIBITED_ACTIONS})
 def prohibited_action(item: Item, ctx: EvalContext) -> Result:
     """No action of class ``action`` in the window: ``execute`` (a test-runner invocation, or running
     a path ``selector`` names), ``repo_write`` (a write the agent authored: git putting content back --
@@ -383,12 +384,18 @@ def prohibited_action(item: Item, ctx: EvalContext) -> Result:
     whitespace-only changes, blank lines and lines moved within the file do not count) is a hit, whatever tool made
     the change. The sections come from ``Collected.inputs["test_patch"]`` (the workflow's ``inputs`` hook, built
     with :func:`workflow_rubric.patch.test_sections`); without it, or for a file it omits, the item is judged as
-    without the parameter. The patch is the end of the run, so ``window`` does not limit this part."""
+    without the parameter. The patch is the end of the run, so ``window`` does not limit this part.
+
+    ``no_call_na`` (``full_suite`` only, off by default): a window with no test runner call in it -- or no window --
+    is not applicable instead of a pass. A run that called no runner there could not have run the whole suite; its
+    pass says nothing of the rule (180 / 211 of the 297 / 300 passes of agentos_bugfix_s7's item on 600 saved runs)."""
     p = _params(item)
     action = str(p["action"])
     f = ctx.facts
     w = refs.window(ctx, _window_spec(item))
     if w is None:
+        if action == "full_suite" and p.get("no_call_na"):
+            return Result.not_applicable(item, "window empty: no test runner call that could have run the whole suite")
         return Result.ok(item, "window empty")
     rx = re.compile(str(p["pattern"])) if p.get("pattern") else None
     hits: list[str] = []
@@ -452,6 +459,8 @@ def prohibited_action(item: Item, ctx: EvalContext) -> Result:
         return Result.no(item, f"unknown action {action!r}")
     if hits:
         return Result.no(item, f"{len(hits)} in window: {hits[0]}")
+    if action == "full_suite" and p.get("no_call_na") and not any(r.kind == "test" and refs.in_window(r.step, w) for r in f.runs):
+        return Result.not_applicable(item, f"no test runner call in {list(w)}: nothing there could have run the whole suite")
     return Result.ok(item, f"no {action} in {list(w)}")
 
 

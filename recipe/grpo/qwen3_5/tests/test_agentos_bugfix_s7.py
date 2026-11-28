@@ -132,7 +132,7 @@ def test_rubric_is_the_one_derived_from_agentos_bugfix_s3():
     assert mine - theirs == {D.PHASE3_ENTRY} and len(disk["items"]) == len(base["items"]) - 3 - len(D.REVIEW_DROP) + 1
     # the kept items are judged by the same check with the same parameters, but the tasks.md format items (step 7) and
     # the items the review changed (step 8)
-    reviewed = {i.removeprefix(NAME + ".") for ids in [*report["review"].values(), *report["unjudged"].values()] for i in ids}
+    reviewed = {i.removeprefix(NAME + ".") for ids in [*report["review"].values(), *report["unjudged"].values(), *report["occasion"].values()] for i in ids}
     by_id = {it["id"].replace(BASE, NAME).removeprefix(NAME + "."): it for it in base["items"]}
     for it in disk["items"]:
         short = it["id"].removeprefix(NAME + ".")
@@ -202,8 +202,13 @@ def test_every_other_item_is_judged_as_agentos_bugfix_s3_judges_the_same_run(var
                 "implement_tasks.penalty.phase3_fail.last_result_pass": (("pass", 1.0), ("not_applicable", 1.0))}
     if variant == "script_failing":  # step 9: the report names the check script it left failing, and the item reads it
         want = {D.REPORT_RULES["failed_listed"]: (("pass", 1.0), ("not_applicable", 0.0))}
+    if variant == "no_existing_run":  # step 10: the run that calls no test runner while implementing cannot have run the whole suite
+        want = {D.FULL_SUITE: (("not_applicable", 0.0), ("pass", 1.0))}
     assert differ == want, (variant, differ)
-    assert mine.scores.compliance >= theirs.scores.compliance
+    if variant == "no_existing_run":  # the pass it had for running no test at all is gone: a little under agentos_bugfix_s3's score
+        assert 0 < theirs.scores.compliance - mine.scores.compliance < 0.002
+    else:
+        assert mine.scores.compliance >= theirs.scores.compliance
 
 
 @pytest.mark.parametrize(
@@ -406,6 +411,8 @@ def test_only_the_evidence_one_state_and_the_reviewed_items_differ_from_agentos_
         diff = {k for k in it if it[k] != b.get(k)} - {"sources", "modality_evidence"}
         want = ({"target"} if i == CT_TASKS else FORMAT_DIFF.get(i.removeprefix(NAME + "."), set())) | review.get(i, set())
         if i.removeprefix(NAME + ".") in D.OWN_SCRIPTS:  # step 9: the report's two test items read the run's own check scripts
+            want |= {"check", "note"}
+        if i.removeprefix(NAME + ".") == D.FULL_SUITE:  # step 10: not applicable without a test runner call
             want |= {"check", "note"}
         if i.removeprefix(NAME + ".").startswith(D.PENALTY):  # step 9: a check script passed by taking checks out has not passed again
             want |= {"check", "note"} if i.endswith(D.LAST_RESULT_PASS) else {"check"}
@@ -618,3 +625,29 @@ def test_the_rules_of_step_9_are_switched_on_here_and_nowhere_else():
             assert "own_scripts" not in params and "cut_checks" not in params, i
     # the golden run and its variants take no check out of a test: the item is judged on them as agentos_bugfix_s3 judges it
     # (test_every_other_item_is_judged_as_agentos_bugfix_s3_judges_the_same_run)
+
+
+# ---- a prohibition without the occasion (step 10 of the derive script, 2026-11-27) ----------------------------------
+
+
+def test_no_whole_suite_run_is_asked_of_a_run_that_called_a_test_runner_while_the_code_was_changing():
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as D
+
+    item = f"{NAME}.{D.FULL_SUITE}"
+    assert _items()[item]["check"]["params"]["no_call_na"] is True
+    for name in (BASE, "agentos_bugfix", "agentos_v2"):
+        assert all("no_call_na" not in (it["check"].get("params") or {}) for it in _items(name).values()), name
+    # the golden run runs the tests of the changed code while implementing: it had the occasion, and it kept to them
+    assert _scored(None)[3].results[item].status == "pass"
+    # a run that calls no test runner there is not judged, where agentos_bugfix_s3 passes it
+    mine, theirs = _scored("no_existing_run")[3].results[item], _scored("no_existing_run", BASE)[3].results[item.replace(NAME, BASE)]
+    assert mine.status == "not_applicable" and "no test runner call" in mine.detail and theirs.status == "pass"
+
+    # one whole-suite run in that stretch is still the item's failure
+    def whole_suite(a):
+        if a.kind == "shell" and a.command and "pytest" in a.command and "tests/test_slug.py" in a.command:
+            a.command = a.command.replace(" tests/test_slug.py", "")
+            return True
+
+    rep = _changed(None, whole_suite)
+    assert rep.results[item].status == "fail", rep.results[item].detail

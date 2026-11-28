@@ -96,7 +96,13 @@ functions (``Doc``, ``sources``, ``conflicts``, ``appendix``, ``finish``).
    * "Make up to five attempts ... do not make a sixth" needs no item: ``phase2_fail.edited_after_fail`` fails a
      failure with more than five attempts (the review first took it for unjudged; of the 50 / 31 runs with six or more
      failing results of one script it fails 23 / 11, the others' failures were not that many attempts).
-10. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
+10. :func:`occasion`: a prohibition a run had no occasion to break is not applicable (2026-11-27, the same 600 runs;
+    ``H-검토.md``, "아무것도 안 해서 점수를 받는 항목이 있는가"). ``full_suite_phase2`` -- no whole-suite run while the
+    code is changing -- passed 297 / 300 runs, 180 / 211 of them runs that called no test runner in that stretch at
+    all (``no_call_na``). The score barely moves (a should item: under 0.002 a run); the item's pass rate now says how
+    many of the runs that ran tests there kept to the tests of the changed code. The three prohibitions of the process
+    signal are left: a run without the occasion is rare there (3-31 runs) and gains nothing by it.
+11. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
 """
 
 from __future__ import annotations
@@ -534,6 +540,20 @@ def unjudged(it: dict, short: str, report: dict) -> None:
         report.setdefault("unjudged", {}).setdefault("cut_checks", []).append(it["id"])
 
 
+# ---- a prohibition without the occasion (step 10) ----
+FULL_SUITE = "implement_tasks.run.prohibited_action.full_suite_phase2"
+
+
+def occasion(it: dict, short: str, report: dict) -> None:
+    """Step 10 on one item: no whole-suite run is asked of a run that called a test runner while the code was changing."""
+    if short == FULL_SUITE:
+        p = it["check"]["params"]
+        _need(it["check"]["kind"] == "prohibited_action" and p.get("action") == "full_suite", short, f"check is {it['check']}")
+        p["no_call_na"] = True
+        it["note"] = "no whole-suite run while the code is still changing; not applicable to a run that called no test runner in that stretch"
+        report.setdefault("occasion", {}).setdefault("no_call_na", []).append(it["id"])
+
+
 def phase3_entry(by_short: dict[str, dict]) -> dict:
     """H1's item: the run went on to PHASE 3 when its tasks were done, and not before (``verify``'s ``phase3_entry``)."""
     base = by_short[f"implement_tasks.run.{NEW}_verify.code_frozen"]
@@ -608,6 +628,7 @@ def derive() -> tuple[dict, dict]:
         tasks_format(it, short, by_short, report)
         review(it, short, by_short, report)
         unjudged(it, short, report)
+        occasion(it, short, report)
         S3.sources(it, docs, report, REWORD)
         ev.rewrite(it, report)
         if not it["sources"] and it["check"]["kind"] == "unimplemented":

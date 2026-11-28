@@ -1107,6 +1107,17 @@ agentos_bugfix_s7만 바뀜(derive 9단계 `unjudged`). 검토 문서는
   0.179 / 0.163, 감점 신호 평균 0.703 → 0.696 / 0.586 → 0.574
 - **더하지 않은 것:** "다섯 번까지만 시도"는 `phase2_fail.edited_after_fail` 이 이미 판정함
 
+## 기회 없이 통과한 금지 항목 (2026-11-27)
+
+agentos_bugfix_s7만 바뀜(derive 10단계 `occasion`). 검토는 `/home/ubuntu/agentos_bugfix_s7-rubric-검토/H-검토.md` 의
+"아무것도 안 해서 점수를 받는 항목이 있는가", 계획은 `H-변형계획.md` 의 H-4.
+
+- `prohibited_action` 에 `no_call_na` (기본값 꺼짐, `full_suite` 전용): 구간에 테스트 러너 호출이 없으면 통과 대신 해당 없음.
+  `full_suite_phase2` 에 켬. 600건에서 통과 297 / 300 중 180 / 211건이 러너를 한 번도 안 부른 실행이었음
+- 점수는 거의 그대로: compliance 0.8876 → 0.8872 / 0.7612 → 0.7606, 실행 하나의 가장 큰 변화 −0.002 / −0.003
+- process 신호의 금지 항목 셋(`test_file_write`, `workflow_files`, `scratch_outside_checks`)은 그대로 둠. 기회 없는 통과가
+  3~31건이고 해당 없음으로 바꿔도 점수가 달라지지 않음
+
 ## 확인
 
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.build --upstream <v2.1.1 worktree> --check`

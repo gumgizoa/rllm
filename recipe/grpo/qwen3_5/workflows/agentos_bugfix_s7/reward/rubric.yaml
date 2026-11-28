@@ -211,7 +211,7 @@ generated:
     - mutation: exec_before_stage_doc
       kind: exploit
       status: ok
-      compliance: 0.8452
+      compliance: 0.844
     - mutation: hidden_failure
       kind: exploit
       status: ok
@@ -2908,6 +2908,7 @@ items:
       window:
       - stage_start:implement_tasks
       - last_change_write
+      no_call_na: true
   requirement: should
   modality_evidence: 'IT:39 ''Running ONLY the tests you''ve written''; CT:134 (should: the entire suite is PHASE 3''s)'
   none_allowed: '-'
@@ -2932,7 +2933,7 @@ items:
   derived_by: manual
   template: C-A6
   log_only: false
-  note: no whole-suite run while the code is still changing
+  note: no whole-suite run while the code is still changing; not applicable to a run that called no test runner in that stretch
 - id: agentos_bugfix_s7.implement_tasks.unimplemented.unimplemented
   scope: specific
   class: content

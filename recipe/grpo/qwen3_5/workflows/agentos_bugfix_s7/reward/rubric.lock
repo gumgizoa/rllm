@@ -4,7 +4,7 @@
   "path": "../agentos_bugfix_s3/reward/rubric.yaml",
   "sha256": "94c9a66189f529bbf96487076bc34c24a5c97db5709a8bb66f84843f092514fc"
  },
- "rubric_sha256": "6ad030e17f5a7903aef291157b4d4f8bb97a20a930ad0553bd73f819a393edad",
+ "rubric_sha256": "4cceb9ab78ad3c47e876652c1ec939d5f98271d0c0ec7048722d4a44a7e7e146",
  "sources": {
   "docs/commands/create-tasks/create-tasks.md": "1ba16d2daefe78e6dc8d84a9fe04edff566a70ae6c66b8874b1890c5d6f35492",
   "docs/commands/implement-tasks/implement-tasks.md": "6c9f91000f6fd82f1bdac3f47c391c36dc33d4dae67e7fa2e1abe653d961dbf2",
@@ -175,6 +175,11 @@
     "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.cause_checked",
     "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.edited_after_fail",
     "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.last_result_pass"
+   ]
+  },
+  "occasion": {
+   "no_call_na": [
+    "agentos_bugfix_s7.implement_tasks.run.prohibited_action.full_suite_phase2"
    ]
   }
  }
