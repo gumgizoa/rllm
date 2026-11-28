@@ -1,12 +1,14 @@
 # @package _global_
 #
-# openhands_9b_speckit_openspec_agentosbugfix_bugfix288_reward_floor_pen03_fmtcut with agentos_bugfix_s7 in
-# agentos_bugfix's place:
+# openhands_9b_speckit_openspec_agentosbugfix_bugfix288_reward_floor_pen03_fmtcut with every training task under one
+# workflow, agentos_bugfix_s7, and its penalty items in the reward:
 #
-#   reward = 0.7 * solve * (0.7 + 0.3 * <workflow>/compliance) + 0.3 * <workflow>/penalty
+#   reward = 0.7 * solve * (0.7 + 0.3 * agentos_bugfix_s7/compliance) + 0.3 * agentos_bugfix_s7/penalty
 #
-# i.e. mode=mul, floor=0.7, penalty_weight=0.3, penalty_gate=all over [speckit_bug, openspec_ff, agentos_bugfix_s7].
-# A solved rollout earns 0.49 .. 1.0 and an unsolved one 0 .. 0.3, so every solve still outranks every failure.
+# i.e. mode=mul, floor=0.7, penalty_weight=0.3, penalty_gate=all (the parent's). A solved rollout earns 0.49 .. 1.0
+# and an unsolved one 0 .. 0.3, so every solve still outranks every failure, and a group in which no rollout solves
+# is ordered by the penalty items. The data (bugfix288, 3 epochs of 9 steps), the turn and time budgets, the
+# malformed-tool-call cut and the validation (pinned to AI-DLC, val_name) are inherited unchanged.
 #
 # agentos_bugfix_s7 (workflows/agentos_bugfix_s7/) is agentos_bugfix without its two planning commands
 # (create-tasks then implement-tasks only, as agentos_bugfix_s3) and with a task list that states no code change:
@@ -15,7 +17,7 @@
 # Its rubric is agentos_bugfix_s3's with the review of 2026-11-27 on 600 saved runs
 # (/home/ubuntu/agentos_bugfix_s7-rubric-검토/, workflows/agentos_bugfix/CHANGES.md).
 #
-# What differs from the agentos_bugfix arm of the parent, for the curves:
+# What differs from an agentos_bugfix run, for the curves:
 #   - agentos_bugfix_s7/penalty is the mean of the seven test-behaviour items' four groups (phase2_run, phase2_fail,
 #     phase3_run, phase3_fail), not of ten items: the three items about the files tasks.md names are gone (its
 #     tasks.md is told not to name them), and no item reads the task's reference fix, so penalty_solved equals
@@ -25,15 +27,12 @@
 #   - valid_test_runs and unreadable_test_calls (score nothing) show whether runs learn to cut the test summary off
 #     (`| head`): a few report and penalty items do not count such a call against the run.
 #
-# speckit_bug and openspec_ff are as in the parent. Each task's workflow is the hash of (seed, task id) over the
-# pool, so a GRPO group shares one workflow; validation stays pinned to AI-DLC (val_name).
-#
 # Not measured before this run: the s7 rubric was reviewed on SWE-bench Verified (Python) runs of the emoji
 # documents; bugfix288 is a third Go and a third TypeScript. Watch agentos_bugfix_s7/penalty, penalty_applies.* and
 # agentos_bugfix_s7/unavailable by language in the first steps.
 #
 #   RLLM_REUSE_TASK_IMAGES=1 bash recipe/grpo/qwen3_5/train_verl.sh \
-#       variant=openhands_9b_speckit_openspec_agentosbugfixs7_bugfix288_reward_floor_pen03_fmtcut \
+#       variant=openhands_9b_agentosbugfixs7_bugfix288_reward_floor_pen03_fmtcut \
 #       rllm.workflow.n_parallel_tasks=64 recipe.sandbox_concurrency=64 trainer.max_actor_ckpt_to_keep=5
 
 defaults:
@@ -45,4 +44,4 @@ recipe:
 
 rllm:
   trainer:
-    experiment_name: qwen3_5-9b-openhands-sdk-think-bugfix288-speckit-openspec-agentosbugfixs7-floor07-pen03-fmtcut-topp1
+    experiment_name: qwen3_5-9b-openhands-sdk-think-bugfix288-agentosbugfixs7-floor07-pen03-fmtcut-topp1
