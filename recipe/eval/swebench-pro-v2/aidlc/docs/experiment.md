@@ -71,7 +71,7 @@ uv run --script atom_audit.py final --all
    - APPROVAL: G1(Reverse Engineering)은 스크립트가 `codebase-analysis.md`의 절을 검사한다(2026-11-20부터; 그 전에는 필수 파일 7개의 존재). 나머지는 simulator가 `submit_review`로 검토한다. G8, G9에는 코드 diff가 함께 간다.
    - VIOLATION: 고정 문구로 돌려보낸다(채팅 질문, 형식 오류, agent가 채운 답 칸, 이른 finish 1회).
    - UNKNOWN: 메시지에 검토 경로가 있으면 그 gate의 APPROVAL로 본다. 없으면 Claude 분류기가 정한다.
-   - UAT(C6): Build & Test 승인 뒤 finish하면 UAT runner가 깨끗한 컨테이너에서 v2 `test.sh`를 돌린다. 실패하면 피드백을 보내고 G8, G9 승인을 되돌린다(Code Generation으로 복귀).
+   - UAT(C6): Build & Test 승인 뒤 finish하면 UAT runner가 깨끗한 컨테이너에서 v2 `test.sh`를 돌린다. 실패하면 피드백을 보내고 G8, G9 승인을 되돌린다(Code Generation으로 복귀). 2026-11-29부터는 workflow를 다시 열지 않는다: 에이전트는 코드를 고치고 `acceptance-round-[N].md`를 쓴 뒤 finish로 제출하며, 그 밖의 `aidlc-docs/` 변경은 되돌린다. gate, 질문, simulator가 없다(`docs/design/router-redesign.md` 7.4절). 같은 날부터 Code Generation은 질문하지 않는다(질문 파일은 RA, AD, FD의 6개).
 4. 끝나면 `aidlc-docs/`를 host로 복사하고 저장소에서 지운다. 그다음 rLLM verifier가 코드만 채점한다.
 
 ## 4. 설계 문서와 달라진 점

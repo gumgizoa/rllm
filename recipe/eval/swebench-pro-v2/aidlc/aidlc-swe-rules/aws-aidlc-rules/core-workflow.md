@@ -53,7 +53,8 @@ outside the repository; never copy rule files into the repository.
 - Call the finish tool ONLY when the workflow is complete: after Build and Test is approved.
 - If information is missing, do NOT call the finish tool: write a question file and end the turn with
   a message instead. Never put questions in the finish message.
-- After you finish, the user may reply with acceptance feedback; follow `construction/uat.md`.
+- After you finish, the user may reply with acceptance feedback; follow `construction/uat.md` (during
+  acceptance, the finish tool submits each round).
 
 ## MANDATORY: Content Validation
 
@@ -81,8 +82,8 @@ When a file contains a Mermaid or ASCII diagram, follow `common/content-validati
 - Write questions ONLY in the question files that the current stage's rule file names, at exactly the
   path it gives; never create a question file under another name or path
 - Write a question in the question file of the stage you are working on
-- Reverse Engineering and Build and Test never ask questions: record your
-  assumption in the stage's artifact and continue
+- Reverse Engineering, Code Generation and Build and Test never ask questions: record your
+  assumption in the stage's artifact (Code Generation: in the plan or the completion message) and continue
 
 Never fill in an `[Answer]:` line yourself: the answer slots are for the user.
 
@@ -233,7 +234,8 @@ settled here before code is written.
 ### Acceptance (after finish)
 
 If the user replies to your finish with "Request Changes: acceptance tests failed", load
-`construction/uat.md` and follow it: return to Code Generation Part 2, then Build and Test.
+`construction/uat.md` and follow it: fix the code, write the round's acceptance file and call the finish
+tool to submit. Acceptance has no stages or gates, and the workflow documents stay as approved.
 
 ## Key Principles
 
@@ -242,7 +244,7 @@ If the user replies to your finish with "Request Changes: acceptance tests faile
 - **Transparent Planning**: In Application Design, Functional Design and Code Generation, write the stage's plan before executing it
 - **Progress Tracking**: When a stage is approved, tick it in aidlc-state.md and set Current Stage to the next stage, in one edit
 - **Complete Audit Trail**: Log EVERY user input in audit.md with a timestamp (the initial request by
-  reference, see Prompts Logging Requirements)
+  reference, see Prompts Logging Requirements), until acceptance starts
   - **CRITICAL**: Capture user's COMPLETE RAW INPUT exactly as provided
   - **CRITICAL**: Never summarize or paraphrase user input in audit log
 - **Quality Focus**: Complex changes get full treatment, simple changes stay efficient
@@ -270,6 +272,7 @@ If the user replies to your finish with "Request Changes: acceptance tests faile
   stage, a timestamp, the user's COMPLETE RAW INPUT exactly as provided (never summarize), and one line
   on what you do in response. The one exception is the initial request (the first user message, which
   stays in the conversation): its entry refers to it instead of copying it
+- From the first acceptance feedback on (`construction/uat.md`), nothing is logged: audit.md stays as it was
 - Write no other entries: not your own messages, completion messages, approval prompts or summaries of
   your work (they are in the conversation and in the stage artifacts)
 - **CRITICAL**: Only append to audit.md; NEVER overwrite or rewrite its earlier contents

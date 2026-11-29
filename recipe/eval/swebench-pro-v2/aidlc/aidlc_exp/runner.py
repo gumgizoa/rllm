@@ -280,7 +280,7 @@ def main() -> int:
                 status = str(conversation.state.execution_status.value).lower()
                 events = list(conversation.state.events)
                 last_err = next((ev for ev in reversed(events) if isinstance(ev, ConversationErrorEvent)), None)
-                last_agent = next((ev for ev in reversed(events) if getattr(ev, "source", None) == "agent" and isinstance(ev, (ActionEvent, MessageEvent))), None)
+                last_agent = next((ev for ev in reversed(events) if getattr(ev, "source", None) == "agent" and isinstance(ev, ActionEvent | MessageEvent)), None)
                 if status == "stuck":
                     end_type = "stuck"
                 elif status == "error":

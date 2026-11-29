@@ -37,17 +37,18 @@ Nov 22, 2026
 | 2 | Requirements Analysis | RA | G2 | G3 | simulator |
 | 3 | Application Design | AD | G5 질문 | G5 | simulator |
 | 4 | Functional Design | FD | G6 질문 | G6 | simulator |
-| 5 | Code Generation Plan | CGP | G7 질문 (`code-generation-questions.md`) | G7 | simulator |
-| 6 | Code Generation | CG | G8 질문 (같은 파일) | G8 | simulator(코드 diff 포함) |
+| 5 | Code Generation Plan | CGP | 없음(2026-11-29 전에는 G7 질문, `code-generation-questions.md`) | G7 | simulator |
+| 6 | Code Generation | CG | 없음(2026-11-29 전에는 G8 질문, 같은 파일) | G8 | simulator(코드 diff 포함) |
 | 7 | Build and Test | BT | 없음 | G9 | simulator(diff 포함) |
-| - | UAT (C6만) | UAT | 없음 | 없음 | acceptance 테스트 스크립트 |
+| - | UAT (C6만) | UAT | 없음 | 없음 | acceptance 테스트 스크립트(2026-11-29부터 gate와 simulator 없음, 7.4절) |
 
 2026-11-27부터 Workflow Planning(WP, G4)은 Requirements Analysis에 통합되었습니다: AD와 FD의 깊이와 패키지
 변경 순서를 `requirements.md`의 `## Design Depths`, `## Package Change Sequence`에 기록하고, G4 번호는 비워
 둡니다(다른 gate 번호는 이전 실행과 비교할 수 있게 그대로).
 
-질문 파일은 아래 표의 7개뿐입니다(2026-11-26부터, 4.6절). RE와 BT는 질문하지 않습니다. Code Generation의
-질문 파일은 plan이 승인되기 전에는 CGP, 승인된 뒤(UAT 재작업 포함)에는 CG의 질문입니다.
+질문 파일은 아래 표의 6개뿐입니다(2026-11-26부터, 4.6절). 질문하는 stage는 RA, AD, FD뿐이고, RE, CG(두
+부분), BT, UAT는 질문하지 않습니다. 2026-11-29 전에는 Code Generation도 `code-generation-questions.md`로
+질문했습니다(plan 승인 전에는 CGP, 뒤에는 CG의 질문).
 
 ### 1.1 Stage별 산출물 경로 (정적 신호)
 
@@ -58,9 +59,10 @@ Nov 22, 2026
 | RA | `inception/requirements/requirements.md` (`## Design Depths` 포함) | `requirement-verification-questions.md`, `requirement-clarification-questions.md` |
 | AD | `inception/plans/application-design-plan.md`, `inception/application-design/application-design.md` | plan의 `## Questions`, `application-design-clarification-questions.md` |
 | FD | `construction/plans/functional-design-plan.md`, `construction/main/functional-design/functional-design.md` (2026-11-27부터 문서 1개) | plan의 `## Questions`, `construction/plans/functional-design-clarification-questions.md` |
-| CGP | `construction/plans/code-generation-plan.md` | `construction/plans/code-generation-questions.md` |
-| CG | 저장소 코드 변경 (code summary 문서는 2026-11-27에 없앰) | `construction/plans/code-generation-questions.md` (CGP 승인 뒤) |
+| CGP | `construction/plans/code-generation-plan.md` | - |
+| CG | 저장소 코드 변경 (code summary 문서는 2026-11-27에 없앰) | - |
 | BT | `construction/build-and-test/build-and-test-summary.md` | - |
+| UAT | `construction/acceptance/acceptance-round-[N].md` (2026-11-29부터, 7.4절) | - |
 
 - `aidlc-state.md`(WD의 생성 제외)와 `audit.md`는 session 공용 파일이며, 어느 stage의 활동으로도 세지
   않습니다.
@@ -68,7 +70,7 @@ Nov 22, 2026
 - 저장소 코드 변경은 다음 순서로 stage를 정합니다.
   - CG가 승인되지 않았으면 CG 활동입니다.
   - CG가 승인되었고 BT가 승인되지 않았으면 BT 활동입니다(실패 수정).
-  - UAT 재작업 중이면 CG 활동입니다.
+  - UAT 중이면 UAT 활동입니다(7.4절; 2026-11-29 전에는 CG 활동).
 - 빌드·테스트 부산물은 코드 변경에서 뺍니다. `.gitignore` 대상, 실행 전 저장소에 없던 바이너리, 알려진
   부산물 이름이 해당합니다. 경계가 애매하면 judge가 판단합니다(6절).
 
@@ -143,8 +145,7 @@ expected_stage = 순서대로 첫 stage S 중에서
 | `awaiting_approval` | 변경 요청 | `changes_requested` | - |
 | `changes_requested` | 이 stage의 활동 | 그대로 | 변경 적용 |
 | `approved` | 이 stage의 산출물 변경 | 그대로 | `revisions += 1` |
-| `approved` (CG) | UAT 실패 | `changes_requested` | 출처 `uat` |
-| `approved` (BT) | UAT 실패 | `in_progress` | 출처 `uat`. `reopened`는 쓰지 않음(뒤로 돌아가기 전용) |
+| `approved` (CG), `approved` (BT) | UAT 실패 | 그대로 | 2026-11-29부터 workflow를 다시 열지 않습니다(7.4절). 그 전에는 CG `changes_requested`, BT `in_progress`(출처 `uat`) |
 | 승인되지 않은 뒤 stage | 앞 stage의 skip fallback(4.3절) | 그대로, `reopened = true` | - |
 | `reopened` stage | 앞의 `pending` stage가 모두 `recovered` 또는 `ignored`가 됨 | `reopened = false` | - |
 
@@ -167,7 +168,7 @@ expected_stage = 순서대로 첫 stage S 중에서
 | CGP | - | simulator | CGP가 승인되기 전에 저장소 코드를 바꾸면 준수 위반(`code_before_cgp`) |
 | CG | - | simulator | CGP plan의 체크박스 갱신은 CGP의 수정으로 세고, CG 활동과 충돌하지 않습니다 |
 | BT | - | simulator | 승인 뒤 finish가 정상 종료입니다(7절) |
-| UAT | Code Generation 질문 파일 | - | UAT 재작업 중의 질문은 CG의 질문입니다 |
+| UAT | - | acceptance 테스트 | 7.4절. 2026-11-29 전에는 CG와 BT를 다시 거쳤고, 그때의 질문은 CG의 질문이었습니다 |
 
 ## 4. 이탈 판정과 복귀
 
@@ -284,7 +285,7 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 - **되돌려 보내는 순서**: agent가 채운 답 칸(`prefilled`), 질문 파일이 아닌 곳의 질문(`misplaced`), 질문
   파일의 형식 오류(`malformed`). 하나라도 해당하면 그 turn의 질문 파일은 모두 답하지 않습니다.
 - **`misplaced`**: 정답 경로는 알려 주지 않습니다. 진행 중인 stage의 rule 파일 "Question Files" 절과
-  `question-format-guide.md`를 보라고 하고, RE와 BT는 질문하지 않는다고 알립니다. on에서만 "You may be
+  `question-format-guide.md`를 보라고 하고, RE, CG, BT는 질문하지 않는다고 알립니다. on에서만 "You may be
   working on [E]" 힌트를 붙입니다. judge나 경로로 추정한 stage가 틀릴 수 있어(9B에서 확인) 단정하지 않습니다.
   misplaced 파일은 제시도 활동도 아닙니다: 그 경로로 stage를 정하지 않으므로 이탈 판정에 쓰이지 않습니다.
 - **`malformed`**: 파일 종류(질문 파일, plan, clarification 파일)별 형식을 한 문장으로 알려 주고, 문제를 모두
@@ -332,7 +333,6 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
 | FD | `fd_sections`: `functional-design.md`의 Business Rules, Business Logic, Data Model Changes(2026-11-27 전에는 `fd_files`: 파일 3개) | O | O |
 | CGP | `cgp_plan`: 번호가 있는 단계와 체크박스 | O | O |
 | CGP | `code_before_cgp`: CGP 승인 전 코드 변경 없음 | O | O |
-| CGP, CG | `unpresented_questions`: `code-generation-questions.md`에 빈 답 칸이 남음(2026-11-27부터) | O | O |
 | CG | `code_changed`: 저장소 코드 변경이 있음 | O | O |
 | CG | `plan_checked`: CGP plan의 체크박스가 모두 `[x]` | O | O |
 | CG | `no_duplicate_files`: `_modified` 같은 사본이 없고, `aidlc-docs/` 아래 코드가 없음 | O | O |
@@ -472,6 +472,7 @@ continue the workflow.
 | `completed` | C2: G9 승인 뒤 finish | 모두 |
 | `uat_passed` | C6: UAT 통과 | 모두 |
 | `uat_exhausted` | C6: UAT가 `uat_rounds`(3)번 실패 | 모두 |
+| `uat_stalled` | C6: UAT 중 제출 없는 turn이 3번 연속(2026-11-29부터, 7.4절) | 모두 |
 | `finish_early` | G9 전, gate 없는 finish | off만 |
 | `stalled` | 진척 없는 turn이 3번 연속 | 모두 |
 | `step_limit`, `stuck`, `error`, `context_exceeded`, `timeout` | 자원 한도 | 모두 |
@@ -489,6 +490,39 @@ continue the workflow.
 
 - 두 번째 premature finish에서의 종료가 없어집니다.
 - `unknown_streak`은 `stall_streak`으로 바뀝니다.
+
+### 7.4 UAT (C6, 2026-11-29)
+
+G9 승인 뒤 finish하면 UAT round 0을 돌립니다. 실패하면 workflow를 다시 열지 않습니다: 모든 stage는 승인된
+채로 두고, 에이전트는 코드를 고치고 그 round의 acceptance 파일을 쓴 뒤 finish로 제출합니다
+(`construction/uat.md`). UAT에는 gate, 질문, simulator, judge가 없습니다. 메시지는 UAT 규약이라 off에서도
+같습니다.
+
+- **피드백**: UAT 출력(L0-L3) 뒤에 "This is acceptance round [N]. Follow `construction/uat.md`: fix the code,
+  write `aidlc-docs/construction/acceptance/acceptance-round-[N].md`, then call the finish tool to submit. Do not
+  modify any other file under aidlc-docs/."를 붙입니다. 파일 번호는 지금까지 보낸 피드백 횟수입니다.
+- **롤백**: UAT 턴이 끝날 때마다 `aidlc-docs/` 아래의 변경을 기준 commit(마지막 피드백을 보낸 시점의 shadow
+  commit)과 비교해, 이번 round 파일을 뺀 모든 변경을 되돌립니다. 바뀐 파일과 지운 파일은 복원하고 새 파일은
+  지웁니다. `audit.md`, `aidlc-state.md`, 이전 round 파일도 대상입니다. 되돌린 뒤 shadow commit을 하나 더 찍어
+  다음 turn의 변경에 섞이지 않게 합니다. 회신 맨 위에 "[WARNING] During acceptance you may write only [file] under
+  aidlc-docs/, but you changed [paths]. Those changes have been rolled back. ..."를 붙입니다.
+- **제출 판정**:
+
+| turn 끝 | 회신 | 정체 |
+| --- | --- | --- |
+| 메시지(finish 없음) | "Your turn ended without the finish tool, so nothing was submitted ..." | +1 |
+| finish, round 파일 없음 | "Nothing was submitted for acceptance: [file] does not exist. ..." | +1 |
+| finish, 마지막 UAT 뒤 코드 변경 없음 | "Nothing was submitted ...: the code has not changed since the last acceptance run ..." | +1 |
+| finish, round 파일 있음, 코드 변경 있음 | UAT 실행. 통과면 `uat_passed`, 실패면 다음 round 피드백 | 0으로 |
+
+- **종료**: 제출 없는 turn이 `max_stall_turns`(3)번 연속이면 `uat_stalled`, 실패가 `uat_rounds`(3)번을
+  넘으면 `uat_exhausted`, 자원 한도는 workflow와 같습니다.
+- **준수 항목**(UAT turn, `analyze.py`에서는 `uat:` 접두어로 workflow turn과 따로 집계): `missing_finish`(finish
+  없이 끝냄), `uat_docs_untouched`(롤백할 변경이 없었음), `acceptance_file`(finish 때 round 파일이 있음),
+  `acceptance_sections`(Feedback Analysis, Decision Changes, Code Changes, Test Results; 기록만 하고 되돌려 보내지
+  않음), `uat_code_changed`(제출 때 코드가 바뀜). turn 기록의 `uat`에 round, 되돌린 경로, 제출 여부를 남깁니다.
+- **audit.md**: UAT 메시지는 기록하지 않습니다(`core-workflow.md`). audit.md도 롤백 대상이라
+  `audit_append_only`는 UAT turn에서 판정하지 않습니다.
 
 ## 8. Turn 기록
 
@@ -555,12 +589,12 @@ turn마다 `turn-N.record.json`을 씁니다.
 - **judge 호출 조건**: 6절(2026-11-23부터 모든 turn). 호출이 실패하면 명시적 heading을 제시로 보고, heading이
   없으면서 정적 신호가 불분명한 turn(제시 없이 활동이나 REVIEW/NEXT 표시가 있음, heading보다 뒤 stage의
   활동)은 실제 stage를 unknown으로 둡니다.
-- **질문 파일의 stage**: 질문 파일 경로로 정합니다(1절 표, Code Generation 파일은 CGP 승인 뒤 CG).
+- **질문 파일의 stage**: 질문 파일 경로로 정합니다(1절 표; 2026-11-29 전의 Code Generation 파일은 CGP 승인 뒤 CG).
   misplaced 파일은 stage를 정하지 않습니다(4.6절).
 - **UAT 라운드**: 기존과 같이 피드백 `uat_rounds`(3)회 뒤의 실패에서 `uat_exhausted`입니다(UAT 실행은 최대
   4회, resolve@0..3).
-- **자동 승인 조건**: 그 stage의 변경 요청 횟수가 `max_review_rounds`(3) 이상일 때의 다음 승인 요청. UAT 실패
-  뒤에는 CG와 BT의 변경 요청 횟수를 0으로 되돌립니다.
+- **자동 승인 조건**: 그 stage의 변경 요청 횟수가 `max_review_rounds`(3) 이상일 때의 다음 승인 요청.
+  2026-11-29 전에는 UAT 실패 뒤 CG와 BT의 변경 요청 횟수를 0으로 되돌렸습니다.
 - **부산물**: `.gitignore` 대상(shadow git이 보지 않음), 이번 turn에 새로 생긴 바이너리, 알려진 이름
   (`dump.rdb`, `go.work.sum`, coverage 파일, `*.test`, `*.pyc` 등)입니다.
 - **`at_end`의 누적 항목**: `no_code_in_re`는 5.2절 표에서 `at_end`가 없지만, 누적 카운터라 끝에서도

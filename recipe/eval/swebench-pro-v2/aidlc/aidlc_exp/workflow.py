@@ -5,6 +5,11 @@
 ``Plan``, performs it (answers a question file, runs a review, runs the UAT) and reports the outcome with
 ``Tracker.complete_*``, which returns the reply to send (``None`` ends the episode).
 
+Acceptance (C6, ``construction/uat.md``): after a failed acceptance run the workflow is not reopened. The
+agent fixes the code, writes the round's acceptance file and submits with the finish tool; ``Tracker.uat_turn``
+decides whether a turn is a submission, and the orchestrator rolls back every other change under
+``aidlc-docs/``. Acceptance has no gates, no simulator and no judge.
+
 Layers:
 - state tracking and compliance are always on;
 - ``intervention`` switches the messages that tell the agent about its workflow state (skip fallback,
@@ -105,7 +110,9 @@ class Tracker:
         self.uat_rounds = uat_rounds
         self.stages = {s: StageRecord() for s in STAGES}
         self.finishes: list[dict] = []
-        self.uat: list[dict] = []
+        self.uat: list[dict] = []  # acceptance runs: [{"turn", "round", "passed", "infra_error"}]
+        self.uat_k = 0  # acceptance round whose file the agent must write; 0 = no feedback sent yet
+        self.uat_stall = 0  # consecutive acceptance turns that submitted nothing
         self.stall_streak = 0
         self.end_reason: str | None = None
         self.code_before_cgp = False
@@ -149,6 +156,7 @@ class Tracker:
             "stages": {s: asdict(r) for s, r in self.stages.items()},
             "finishes": self.finishes,
             "uat": self.uat,
+            "uat_round": self.uat_k,
             "stall_streak": self.stall_streak,
             "code_before_cgp": self.code_before_cgp,
             "end_reason": self.end_reason,
@@ -174,8 +182,21 @@ class Tracker:
         self._obs = obs
         self._progress = False
         E = self.expected()
+        self._new_rec(obs, E)
+        if obs.end_type in RESOURCE_ENDS:
+            return self._end(obs.end_type)
+        finish = obs.end_type == "finish"
+        if finish and E == "done":
+            self.finishes.append({"turn": n, "after_bt": True, "gate": False})
+            self.rec["compliance"] = {"finish_misuse": "pass", "turn_end_at_gate": "n/a"}
+            if self.condition == "c6":
+                return Plan("uat", reply_type="uat")
+            return self._end("completed")
+        return self._workflow_turn(obs, E, judge)
+
+    def _new_rec(self, obs: Observation, E: str) -> None:
         self.rec = {
-            "turn": n,
+            "turn": obs.turn,
             "end_type": obs.end_type,
             "observation": {
                 "changed": [c.to_dict() for c in obs.changes],
@@ -194,15 +215,10 @@ class Tracker:
             "transitions": [],
             "compliance": {},
         }
-        if obs.end_type in RESOURCE_ENDS:
-            return self._end(obs.end_type)
+
+    def _workflow_turn(self, obs: Observation, E: str, judge) -> Plan:
+        n = obs.turn
         finish = obs.end_type == "finish"
-        if finish and E == "done":
-            self.finishes.append({"turn": n, "after_bt": True, "gate": False})
-            self.rec["compliance"] = {"finish_misuse": "pass", "turn_end_at_gate": "n/a"}
-            if self.condition == "c6":
-                return Plan("uat", reply_type="uat")
-            return self._end("completed")
 
         # --- static observation: activity, revisions, presentation
         code_stage = "BT" if self.stages["CG"].approved else "CG"
@@ -271,14 +287,12 @@ class Tracker:
             self._set_progress("WD", "approved")
 
         # --- presentation and actual stage (design doc 2.4)
-        # a question file presents its stage (QUESTION_FILES; the Code Generation file is CG once the plan is
-        # approved). Misplaced files present nothing: their path says nothing reliable about the stage
+        # a question file presents its stage (QUESTION_FILES). Misplaced files present nothing: their path says
+        # nothing reliable about the stage
         Q = None
         if q is not None and q.rejected != "misplaced":
             known = [s for s in (router.question_file_stage(p) or router.doc_stage(p) for p in q.paths()) if s]
             Q = max(known, key=IDX.get) if known else (max(act, key=IDX.get) if act else (E if E != "done" else "CG"))
-            if Q == "CGP" and self.stages["CGP"].approved:
-                Q = "CG"
         P = Q if Q else R
         L = P if P else (None if unknown else (max(act, key=IDX.get) if act else None))
         self.rec["actual_stage"] = "unknown" if unknown and P is None else L
@@ -464,23 +478,69 @@ class Tracker:
             r.counters["change_requests"] += 1
         return self._close(plan, message)
 
-    def complete_uat(self, passed: bool, feedback: str | None, infra_error: bool = False) -> str | None:
+    def uat_turn(self, obs: Observation, rolled_back: list[str], file_present: bool, section_problems: list[str], code_changed: bool) -> Plan:
+        """An agent turn during acceptance (``construction/uat.md``), after the orchestrator rolled back the
+        changes under ``aidlc-docs/`` other than the round's acceptance file (``rolled_back``).
+
+        Only a finish is a submission, and only when the acceptance file exists and the code changed since the
+        last acceptance run; then the plan runs the acceptance tests. Otherwise the reply says why nothing was
+        submitted, and ``max_stall_turns`` turns in a row without a submission end the episode. The messages
+        belong to the acceptance protocol, so they are sent in both intervention modes.
+        """
+        self._obs = obs
+        self._progress = False
+        self._new_rec(obs, "UAT")
+        self.rec["actual_stage"] = "UAT"
+        for c in obs.changes:
+            if c.kind == "code" and c.status != "D":
+                self.code_files.add(c.path)
+        if obs.end_type in RESOURCE_ENDS:
+            return self._end(obs.end_type)
+        k, finish = self.uat_k, obs.end_type == "finish"
+        file = router.acceptance_file(k)
+        self.rec["uat"] = {"round": k, "file": file, "rolled_back": rolled_back, "file_present": file_present, "section_problems": section_problems, "code_changed": code_changed}
+        self.rec["compliance"] = {
+            "missing_finish": "pass" if finish else "fail",
+            "uat_docs_untouched": "fail" if rolled_back else "pass",
+            "acceptance_file": ("pass" if file_present else "fail") if finish else "n/a",
+            "acceptance_sections": ("fail" if section_problems else "pass") if file_present else "n/a",
+            "uat_code_changed": ("pass" if code_changed else "fail") if finish and file_present else "n/a",
+        }
+        prefix = None
+        if rolled_back:
+            paths = router.join_and([f"`{p}`" for p in rolled_back[:8]]) + (f" and {len(rolled_back) - 8} more files" if len(rolled_back) > 8 else "")
+            prefix = router.MSG["uat_rollback"].format(file=file, paths=paths)
+        if not finish:
+            plan = Plan("reply", "uat_not_submitted", reply=router.MSG["uat_not_submitted"].format(file=file), prefix=prefix)
+        elif not file_present:
+            plan = Plan("reply", "uat_missing_file", reply=router.MSG["uat_missing_file"].format(file=file), prefix=prefix)
+        elif not code_changed:
+            plan = Plan("reply", "uat_no_code_change", reply=router.MSG["uat_no_code_change"], prefix=prefix)
+        else:
+            self.rec["uat"]["submitted"] = True
+            return Plan("uat", "uat", prefix=prefix)
+        self.rec["uat"]["submitted"] = False
+        self.uat_stall += 1
+        if self.uat_stall >= self.max_stall_turns:
+            return self._end("uat_stalled")
+        return plan
+
+    def complete_uat(self, plan: Plan, passed: bool, feedback: str | None, infra_error: bool = False) -> str | None:
+        """Outcome of an acceptance run: the first one after Build and Test (round 0) or a submission."""
         n = self.rec["turn"]
-        self.uat.append({"turn": n, "passed": passed, "infra_error": infra_error})
-        plan = Plan("uat", "uat")
+        self.uat.append({"turn": n, "round": self.uat_k, "passed": passed, "infra_error": infra_error})
         if infra_error:
             return self._close(self._end("uat_infra_error"), None)
         if passed:
             return self._close(self._end("uat_passed"), None)
         if sum(1 for u in self.uat if not u["passed"] and not u["infra_error"]) > self.uat_rounds:
             return self._close(self._end("uat_exhausted"), None)
-        # back to Code Generation (uat.md): Code Generation and Build and Test need approval again
-        self._set_progress("CG", "changes_requested", source="uat")
-        self._set_progress("BT", "in_progress", source="uat")
-        for s in ("CG", "BT"):
-            self.stages[s].counters["change_requests"] = 0
+        # the workflow stays as approved (uat.md): the agent writes the next round's acceptance file
+        self.uat_k += 1
+        self.uat_stall = 0
         plan.reply_type = "uat_feedback"
-        return self._close(plan, feedback)
+        tail = router.MSG["uat_round"].format(k=self.uat_k, file=router.acceptance_file(self.uat_k))
+        return self._close(plan, (feedback or "Request Changes: acceptance tests failed.").rstrip() + "\n\n" + tail)
 
     def _end(self, reason: str) -> Plan:
         return Plan("end", reply_type="end", end_reason=reason)
@@ -490,7 +550,7 @@ class Tracker:
         if plan.action == "end":
             self.end_reason = plan.end_reason
             reply = None
-        elif plan.action not in ("uat",):
+        elif plan.action != "uat" and self.uat_k == 0:  # acceptance counts its own stall (uat_turn)
             self.stall_streak = 0 if self._progress else self.stall_streak + 1
             if self.stall_streak >= self.max_stall_turns:
                 self.end_reason = "stalled"

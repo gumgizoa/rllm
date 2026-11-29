@@ -42,6 +42,13 @@ BT_SECTIONS = {
     "Failures and Fixes": "the failures, their causes and fixes, or None",
     "Final Status": "the build status and the test status",
 }
+# acceptance file of a round (construction/uat.md, Step 3); recorded, never sent back
+ACCEPTANCE_SECTIONS = {
+    "Feedback Analysis": "each failing check and its cause",
+    "Decision Changes": "the earlier decisions the round changes, or None",
+    "Code Changes": "each file changed and what changed",
+    "Test Results": "the exact test commands run and their results",
+}
 # a plan step (construction/code-generation.md, Step 4): one list item "- [ ] Step N: ..." ("- [x]" when done)
 STEP_ITEM = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s*(?:\*\*)?\s*Step\s*(\d+)\b", re.M | re.I)
 
@@ -102,15 +109,19 @@ def _item(problems: list[str]) -> tuple[str, str]:
     return ("fail", " | ".join(problems)) if problems else ("pass", "")
 
 
+def acceptance_problems(text: str | None) -> list[str]:
+    """Missing or empty sections of an acceptance file (``uat_turn`` records them; empty = complete)."""
+    if not text or not text.strip():
+        return ["empty"]
+    found = router.find_sections(text, ACCEPTANCE_SECTIONS)
+    return [f"no {s} section" if s not in found else f"empty {s} section" for s in ACCEPTANCE_SECTIONS if s not in found or not found[s][1].strip()]
+
+
 def _unpresented(stage: str, read_text, doc_files: list[str]) -> tuple[str, str]:
-    """Question files of ``stage`` that still have an empty answer slot. Both Code Generation parts share
-    one question file, so it counts for each of them."""
+    """Question files of ``stage`` that still have an empty answer slot."""
     open_files = []
     for p in doc_files:
-        if stage in ("CGP", "CG"):
-            if p != router.CG_QUESTIONS:
-                continue
-        elif router.doc_stage(p) != stage or p in router.SESSION_FILES:
+        if router.doc_stage(p) != stage or p in router.SESSION_FILES:
             continue
         text = read_text(p)
         if text and qfile.has_answer_slots(text) and qfile.has_empty_answer_slot(text):
@@ -172,9 +183,7 @@ def stage_items(stage: str, read_text, doc_files: list[str], tracker) -> dict[st
         items["unpresented_questions"] = _unpresented("FD", read_text, doc_files)
     elif stage == "CGP":
         items["code_before_cgp"] = ("fail", "") if t.code_before_cgp else ("pass", "")
-        items["unpresented_questions"] = _unpresented("CGP", read_text, doc_files)
     elif stage == "CG":
-        items["unpresented_questions"] = _unpresented("CG", read_text, doc_files)
         text = read_text(CGP_PLAN)
         unchecked = sum(1 for m in STEP_ITEM.finditer(text or "") if m.group(1) == " ")
         items["plan_checked"] = ("fail", f"{unchecked} unchecked" if text else "plan missing") if (unchecked or not text) else ("pass", "")

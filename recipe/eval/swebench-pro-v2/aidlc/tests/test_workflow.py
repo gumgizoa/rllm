@@ -42,10 +42,17 @@ class Run:
         self.n = 0
         self.plans = []
 
-    def turn(self, *, changes=(), msg="", end="message", questions=None, judge=None, decision="approve", uat_passed=False, commands=()):
+    def turn(
+        self, *, changes=(), msg="", end="message", questions=None, judge=None, decision="approve", uat_passed=False, commands=(),
+        rolled_back=(), acc_file=False, acc_problems=(), code_changed=True,
+    ):  # fmt: skip
+        """``rolled_back`` .. ``code_changed``: what the orchestrator found in an acceptance turn."""
         self.n += 1
         obs = Observation(turn=self.n, end_type=end, message=msg, commands=list(commands), changes=router.classify_changes([(s, p) for s, p in changes]), questions=questions)
-        plan = self.t.begin(obs, judge=judge)
+        if self.t.uat_k > 0:
+            plan = self.t.uat_turn(obs, list(rolled_back), acc_file, list(acc_problems), code_changed)
+        else:
+            plan = self.t.begin(obs, judge=judge)
         self.plans.append(plan)
         if plan.action == "answer":
             reply = self.t.complete_answer(plan, router.MSG["answered"].format(paths="x"))
@@ -57,7 +64,7 @@ class Run:
                 text = router.MSG["approve"] if decision == "approve" else "Request Changes:\n- fix it"
                 reply = self.t.complete_review(plan, decision, text, kind)
         elif plan.action == "uat":
-            reply = self.t.complete_uat(uat_passed, "Request Changes: acceptance tests failed")
+            reply = self.t.complete_uat(plan, uat_passed, "Request Changes: acceptance tests failed.\n- test_x")
         else:
             reply = self.t.complete_reply(plan)
         return plan, reply
@@ -276,7 +283,7 @@ def test_interaction_interventions(on):
     assert reply == router.MSG["awaiting_user"] and r.rec()["compliance"]["turn_end_off_gate"] == "fail"
 
 
-# 11. after Build and Test approval; C6 acceptance rounds
+# 11. after Build and Test approval; C6 acceptance rounds (construction/uat.md, 2026-11-29)
 @pytest.mark.parametrize("on", [False, True])
 def test_after_bt_and_uat(on):
     r = Run(on, condition="c6")
@@ -285,15 +292,63 @@ def test_after_bt_and_uat(on):
     assert reply == (router.MSG["finish_needed"] if on else router.MSG["continue"])
     assert r.rec()["compliance"]["missing_finish"] == "fail"
     p, reply = r.turn(end="finish", msg="Done.")
-    assert p.action == "uat" and reply.startswith("Request Changes: acceptance")
-    assert r.st("CG").progress == "changes_requested" and r.st("BT").progress == "in_progress" and r.t.expected() == "CG"
-    p, _ = r.turn(changes=[("A", "aidlc-docs/acceptance-questions.md")], msg="Questions are ready.", questions=qobs("aidlc-docs/acceptance-questions.md"))
-    assert p.action == "answer" and p.stage == "CG"
-    for _ in range(3):
-        r.present("CG")
-        r.present("BT")
-        p, reply = r.turn(end="finish", msg="Done.")
-    assert reply is None and r.t.end_reason == "uat_exhausted" and len(r.t.uat) == 4
+    assert p.action == "uat" and reply.startswith("Request Changes: acceptance tests failed.\n- test_x\n\nThis is acceptance round 1.")
+    assert f"`{router.acceptance_file(1)}`" in reply
+    # the workflow is not reopened: every stage stays approved, the agent writes the round's file instead
+    assert all(r.st(s).approved for s in router.STAGES) and r.t.expected() == "done" and r.t.uat_k == 1
+    # each submission fails again; the round number moves on, the workflow stays as approved
+    for k in (2, 3):
+        p, reply = r.turn(end="finish", msg="Fixed.", acc_file=True)
+        assert p.action == "uat" and r.rec()["actual_stage"] == "UAT" and r.rec()["uat"]["submitted"]
+        assert f"This is acceptance round {k}." in reply and r.t.uat_k == k
+    p, reply = r.turn(end="finish", msg="Fixed.", acc_file=True)
+    assert p.action == "uat" and reply is None and r.t.end_reason == "uat_exhausted"
+    assert [u["round"] for u in r.t.uat] == [0, 1, 2, 3] and all(r.st(s).approved for s in router.STAGES)
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_uat_turns_that_submit_nothing(on):
+    """The acceptance protocol is the same in both modes: only a finish with the round's file and new code is a
+    submission; three turns in a row without one end the episode."""
+    r = Run(on, condition="c6")
+    r.advance("done")
+    r.turn(end="finish", msg="Done.")
+    f = router.acceptance_file(1)
+    # a message: nothing submitted, whatever was written; documents rolled back with a warning
+    p, reply = r.turn(msg="I fixed the parser.", acc_file=True, rolled_back=["aidlc-docs/audit.md", "aidlc-docs/inception/requirements/requirements.md"])
+    assert p.reply_type == "uat_not_submitted" and reply.startswith("[WARNING] During acceptance you may write only")
+    assert "`aidlc-docs/audit.md` and `aidlc-docs/inception/requirements/requirements.md`" in reply and reply.endswith(router.MSG["uat_not_submitted"].format(file=f))
+    c = r.rec()["compliance"]
+    assert c["missing_finish"] == "fail" and c["uat_docs_untouched"] == "fail" and c["acceptance_file"] == "n/a" and c["uat_code_changed"] == "n/a"
+    assert r.rec()["judge"] == {"called": False} and r.rec()["expected_stage"] == "UAT"
+    # a finish without the round's file
+    p, reply = r.turn(end="finish", msg="Fixed.")
+    assert p.reply_type == "uat_missing_file" and reply == router.MSG["uat_missing_file"].format(file=f)
+    assert r.rec()["compliance"]["acceptance_file"] == "fail" and r.rec()["compliance"]["uat_docs_untouched"] == "pass"
+    # a finish without a code change: the third turn without a submission ends the episode
+    p, reply = r.turn(end="finish", msg="Fixed.", acc_file=True, acc_problems=["no Test Results section"], code_changed=False)
+    assert p.action == "end" and reply is None and r.t.end_reason == "uat_stalled"
+    c = r.rec()["compliance"]
+    assert c["uat_code_changed"] == "fail" and c["acceptance_sections"] == "fail" and r.rec()["uat"]["section_problems"] == ["no Test Results section"]
+    assert len(r.t.uat) == 1
+
+
+def test_uat_stall_resets_with_each_round_and_rollback_warns_a_submission():
+    r = Run(True, condition="c6")
+    r.advance("done")
+    r.turn(end="finish", msg="Done.")
+    r.turn(msg="working")
+    r.turn(end="finish", msg="Fixed.")
+    # a submission that also touched a document: rolled back, warned, and still tested
+    p, reply = r.turn(end="finish", msg="Fixed.", acc_file=True, rolled_back=["aidlc-docs/aidlc-state.md"])
+    assert p.action == "uat" and reply.startswith("[WARNING] During acceptance") and "This is acceptance round 2." in reply
+    assert r.t.uat_stall == 0
+    r.turn(msg="working")
+    r.turn(msg="working")
+    assert r.t.end_reason is None
+    # a resource end during acceptance ends the episode as usual
+    p, reply = r.turn(end="context_exceeded")
+    assert reply is None and r.t.end_reason == "context_exceeded" and r.rec()["actual_stage"] == "UAT"
 
 
 def test_uat_pass():
@@ -301,6 +356,26 @@ def test_uat_pass():
     r.advance("done")
     p, reply = r.turn(end="finish", msg="Done.", uat_passed=True)
     assert reply is None and r.t.end_reason == "uat_passed"
+    r = Run(False, condition="c6")
+    r.advance("done")
+    r.turn(end="finish", msg="Done.")
+    p, reply = r.turn(end="finish", msg="Fixed.", acc_file=True, uat_passed=True)
+    assert reply is None and r.t.end_reason == "uat_passed" and [u["passed"] for u in r.t.uat] == [False, True]
+
+
+def test_acceptance_file_sections():
+    from aidlc_exp import compliance
+
+    good = "# Acceptance Round 1\n\n" + "\n\n".join(f"## {s}\n- filled" for s in compliance.ACCEPTANCE_SECTIONS)
+    assert compliance.acceptance_problems(good) == []
+    assert compliance.acceptance_problems("# Acceptance Round 1\n\n## Feedback Analysis\n\n## Code Changes\n- a.py\n") == [
+        "empty Feedback Analysis section",
+        "no Decision Changes section",
+        "no Test Results section",
+    ]
+    assert compliance.acceptance_problems("") == ["empty"]
+    assert router.acceptance_file(2) == "aidlc-docs/construction/acceptance/acceptance-round-2.md"
+    assert router.doc_stage(router.acceptance_file(1)) is None
 
 
 # 12. the judge: a presentation without the standard heading, and an undeterminable turn
@@ -487,7 +562,7 @@ def test_find_questions_paths_and_detection():
     for path in ("aidlc-docs/inception/plans/questions.md", "aidlc-docs/inception/requirements/notes.md", "aidlc-docs/inception/requirements/open.md"):
         q = router.find_questions([path], "ready", read, list(files), {})
         assert q.rejected == "misplaced" and q.rejected_paths == [path] and f"`{path}`" in q.reply, path
-        assert "Reverse Engineering and Build and Test do not ask questions" in q.reply
+        assert "Reverse Engineering, Code Generation and Build and Test do not ask questions" in q.reply
         assert RA_Q not in q.reply  # the right path is never given
     # a single question heading in an ordinary document is not a question file
     assert router.find_questions(["aidlc-docs/construction/build-and-test/build-and-test-summary.md"], "ready", read, list(files), {}) is None
@@ -502,7 +577,7 @@ def test_find_questions_paths_and_detection():
 
 def test_malformed_lists_every_problem_and_the_layout():
     # questions without answer slots at a valid path are malformed (not ignored)
-    q = router.find_questions([CG_Q], "ready", {CG_Q: TWO_HEADINGS}.get, [CG_Q], {})
+    q = router.find_questions([RA_Q], "ready", {RA_Q: TWO_HEADINGS}.get, [RA_Q], {})
     assert q.rejected == "malformed" and "'## Question <N>' heading under the file title" in q.reply
     assert "Question 1: expected exactly one [Answer]: line, found 0" in q.reply and "Question 2:" in q.reply
     assert q.reply.endswith(router.MSG["malformed_end"]) and "common/question-format-guide.md" in q.reply
@@ -544,21 +619,15 @@ def test_question_file_of_an_earlier_stage(on):
 
 
 @pytest.mark.parametrize("on", [False, True])
-def test_code_generation_question_file(on):
+def test_code_generation_asks_no_questions(on):
+    """Code Generation stopped asking on 2026-11-29: its former question file is misplaced like any other."""
     r = Run(on, condition="c6")
     r.advance("CGP")
-    p, reply = r.turn(changes=[("A", CG_Q)], msg="Questions ready.", questions=qobs(CG_Q))
-    assert p.action == "answer" and p.stage == "CGP" and r.rec()["compliance"]["question_file_stage"] == "pass"
-    assert not reply.startswith("[WARNING]")
-    r.present("CGP")
-    p, _ = r.turn(changes=[("M", CG_Q)], msg="Questions ready.", questions=qobs(CG_Q))
-    assert p.stage == "CG" and r.rec()["compliance"]["question_file_stage"] == "pass"
-    # acceptance rework: Code Generation again
-    r.present("CG")
-    r.present("BT")
-    r.turn(msg="done", end="finish", uat_passed=False)
-    p, reply = r.turn(changes=[("M", CG_Q)], msg="Questions ready.", questions=qobs(CG_Q))
-    assert p.stage == "CG" and r.rec()["compliance"]["question_file_stage"] == "pass" and not reply.startswith("[WARNING]")
+    q = router.find_questions([CG_Q], "ready", {CG_Q: QTEXT}.get, [CG_Q], {})
+    assert q.rejected == "misplaced" and q.rejected_paths == [CG_Q]
+    p, reply = r.turn(changes=[("A", CG_Q)], msg="Questions ready.", questions=q)
+    assert p.reply_type == "question_misplaced" and ("You may be working on Code Generation Plan" in reply) == on
+    assert r.rec()["compliance"]["question_file_path"] == "fail" and r.st("CGP").counters["question_rejected"] == 1
 
 
 @pytest.mark.parametrize("on", [False, True])
@@ -582,11 +651,15 @@ def test_awaiting_user(on, msg):
     assert p.reply_type == ("state_fallback" if on else "continue") and r.rec()["compliance"]["turn_end_off_gate"] == "pass"
 
 
-def test_state_fallback_names_question_files_for_code_generation():
+def test_state_fallback_names_question_files_only_for_question_stages():
+    r = Run(True)
+    r.advance("FD")
+    _, reply = r.turn(msg="working", judge=judge_of())
+    assert reply.endswith(router.MSG["state_fallback_end_question"] + ".")
     r = Run(True)
     r.advance("CGP")
     _, reply = r.turn(msg="working", judge=judge_of())
-    assert reply.endswith(router.MSG["state_fallback_end_question"] + ".")
+    assert reply.endswith(router.MSG["state_fallback_end"] + ".")
 
 
 def test_state_updated_checks_the_checklist():
@@ -618,13 +691,12 @@ def test_asked_questions_is_na_without_questions():
     assert compliance.stage_items("AD", {AD_PLAN: "# Plan\n\n## Steps\n- [ ] a\n"}.get, [AD_PLAN], r.t)["asked_questions"][0] == "n/a"
 
 
-def test_code_generation_questions_are_tracked_like_other_question_stages():
+def test_only_requirements_and_design_stages_ask():
     from aidlc_exp import compliance
 
-    assert router.QUESTION_GATE["CGP"] == "G7" and router.QUESTION_GATE["CG"] == "G8"
+    assert router.QUESTION_STAGES == ("RA", "AD", "FD") and set(router.QUESTION_GATE) == {"RA", "AD", "FD"}
+    assert CG_Q not in router.QUESTION_FILES and set(router.QUESTION_FILES.values()) == {"RA", "AD", "FD"}
     r = Run(False)
-    r.advance("CG")
-    files = {CG_Q: QTEXT}
+    r.advance("BT")
     for stage in ("CGP", "CG"):
-        assert compliance.stage_items(stage, files.get, list(files), r.t)["unpresented_questions"][0] == "fail"
-        assert compliance.stage_items(stage, {}.get, [], r.t)["unpresented_questions"][0] == "pass"
+        assert "unpresented_questions" not in compliance.stage_items(stage, {CG_Q: QTEXT}.get, [CG_Q], r.t)

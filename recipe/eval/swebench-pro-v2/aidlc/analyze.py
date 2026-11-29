@@ -114,6 +114,8 @@ TURN_ITEMS = (
     "answers_prefilled", "finish_misuse", "missing_finish", "multi_stage_turn", "completion_message_format",
     "audit_append_only", "mixed_presentation", "wd_turn_end",
 )  # fmt: skip
+# acceptance turns (construction/uat.md, from 2026-11-29): recorded apart from the workflow turns
+UAT_ITEMS = ("missing_finish", "uat_docs_untouched", "acceptance_file", "acceptance_sections", "uat_code_changed")
 WORKFLOW_STAGES = ("RE", "RA", "WP", "AD", "FD", "CGP", "CG", "BT")  # WP only in runs before 2026-11-27 (merged into RA)
 
 
@@ -126,10 +128,14 @@ def workflow_compliance(roll: Path, wf: dict) -> dict[str, float]:
     """
     records = [json.loads(p.read_text()) for p in sorted((roll / "records").glob("turn-*.json"))]
     items: dict[str, float] = {}
-    for it in TURN_ITEMS:
-        vals = [r["compliance"].get(it) for r in records if r.get("compliance", {}).get(it) not in (None, "n/a")]
-        if vals:
-            items[it] = sum(v == "pass" for v in vals) / len(vals)
+    for key, names, recs in (
+        ("", TURN_ITEMS, [r for r in records if r.get("actual_stage") != "UAT"]),
+        ("uat:", UAT_ITEMS, [r for r in records if r.get("actual_stage") == "UAT"]),
+    ):
+        for it in names:
+            vals = [r["compliance"].get(it) for r in recs if r.get("compliance", {}).get(it) not in (None, "n/a")]
+            if vals:
+                items[key + it] = sum(v == "pass" for v in vals) / len(vals)
     stages = wf["stages"]
     present = [s for s in WORKFLOW_STAGES if s in stages]
     items["stages_approved"] = sum(any(a["kind"] in ("simulator", "script") for a in stages[s]["approvals"]) for s in present) / len(present)
@@ -154,6 +160,7 @@ def workflow_state(wf: dict) -> dict:
         "recovered_without_fallback": rec[("recovered", False)],
         "finish_no_gate": sum(1 for f in wf["finishes"] if not f["after_bt"] and not f["gate"]),
         "finish_at_gate": sum(1 for f in wf["finishes"] if not f["after_bt"] and f["gate"]),
+        "uat_rounds_written": wf.get("uat_round", 0),
     }
 
 

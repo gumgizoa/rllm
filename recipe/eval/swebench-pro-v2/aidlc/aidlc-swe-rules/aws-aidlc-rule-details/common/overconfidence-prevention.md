@@ -33,9 +33,8 @@ Functional Design and Code Generation.
 
 ### For Follow-up Questions
 
-- Create the stage's separate clarification file when ambiguities are detected (Code Generation: a
-  new question in `code-generation-questions.md`; see `common/question-format-guide.md`, Where
-  Questions Go)
+- Create the stage's separate clarification file when ambiguities are detected (see
+  `common/question-format-guide.md`, Where Questions Go)
 - Ask specific questions to resolve each ambiguity
 - Don't proceed until ALL unclear responses are clarified
 - Be thorough - better to over-clarify than under-clarify

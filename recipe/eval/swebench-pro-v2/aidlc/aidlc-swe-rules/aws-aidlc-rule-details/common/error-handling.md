@@ -104,9 +104,10 @@ that ends your turn without a gate.
 **Error**: Cannot generate code for a step
 
 - **Cause**: Insufficient design information, unclear requirements
-- **Solution**: Ask for the missing information in `code-generation-questions.md` and end your turn at
-  that question gate; do not skip the step
-- **Recovery**: Complete the step with the answers, then continue with the plan
+- **Solution**: Code Generation does not ask questions: choose the option most consistent with the
+  requirements and the approved designs, record it as an assumption in the completion message, and
+  complete the step; do not skip it
+- **Recovery**: Continue with the plan
 
 **Error**: Generated code has syntax errors
 

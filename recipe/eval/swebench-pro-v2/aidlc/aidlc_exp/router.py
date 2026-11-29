@@ -39,13 +39,12 @@ RULE_FILES = {
 }
 # G4 (Workflow Planning) is unused since it merged into Requirements Analysis; the other numbers stay comparable
 APPROVAL_GATE = {"RE": "G1", "RA": "G3", "AD": "G5", "FD": "G6", "CGP": "G7", "CG": "G8", "BT": "G9"}
-# question gates; like Application Design and Functional Design (G5, G6), Code Generation asks at the number of its
-# approval gate (G7 for the plan, G8 for the code); disclosure_path in the ledger tells questions from reviews
-QUESTION_GATE = {"RA": "G2", "AD": "G5", "FD": "G6", "CGP": "G7", "CG": "G8"}
-# stages that may ask questions (question-format-guide.md, Where Questions Go): the three question gates and
-# Code Generation (both parts and acceptance rework); Reverse Engineering and Build and Test
-# never ask
-QUESTION_STAGES = ("RA", "AD", "FD", "CGP", "CG")
+# question gates; Application Design and Functional Design ask at the number of their approval gate (G5, G6);
+# disclosure_path in the ledger tells questions from reviews
+QUESTION_GATE = {"RA": "G2", "AD": "G5", "FD": "G6"}
+# stages that may ask questions (question-format-guide.md, Where Questions Go). Reverse Engineering, Code
+# Generation, Build and Test and acceptance never ask (Code Generation stopped asking on 2026-11-29)
+QUESTION_STAGES = ("RA", "AD", "FD")
 
 # stage -> completion heading pattern
 HEADINGS = {
@@ -80,8 +79,7 @@ _DOC_STAGE = [
     (re.compile(r"^aidlc-docs/construction/build-and-test/"), "BT"),
 ]
 BACKUP_RE = re.compile(r"\.backup-[0-9TZ:-]+(?=\.md$)")
-# the only question files (the "Question Files" section of each stage's rule file) -> stage; the Code
-# Generation file belongs to the plan part until the plan is approved (workflow.Tracker maps it to CG after)
+# the only question files (the "Question Files" section of each stage's rule file) -> stage
 QUESTION_FILES = {
     "aidlc-docs/inception/requirements/requirement-verification-questions.md": "RA",
     "aidlc-docs/inception/requirements/requirement-clarification-questions.md": "RA",
@@ -89,9 +87,16 @@ QUESTION_FILES = {
     "aidlc-docs/inception/plans/application-design-clarification-questions.md": "AD",
     "aidlc-docs/construction/plans/functional-design-plan.md": "FD",
     "aidlc-docs/construction/plans/functional-design-clarification-questions.md": "FD",
-    "aidlc-docs/construction/plans/code-generation-questions.md": "CGP",
 }
-CG_QUESTIONS = "aidlc-docs/construction/plans/code-generation-questions.md"
+# acceptance (construction/uat.md): after a failed acceptance run the agent writes only the round's file under
+# aidlc-docs/; every other change there is rolled back when it submits
+ACCEPTANCE_DIR = "aidlc-docs/construction/acceptance/"
+
+
+def acceptance_file(k: int) -> str:
+    return f"{ACCEPTANCE_DIR}acceptance-round-{k}.md"
+
+
 # artifacts listed for review per stage (prefixes or exact paths)
 STAGE_ARTIFACTS = {
     "RE": ["aidlc-docs/inception/reverse-engineering/"],
@@ -106,7 +111,7 @@ STAGE_ARTIFACTS = {
         "aidlc-docs/construction/plans/functional-design-plan.md",
         "aidlc-docs/construction/plans/functional-design-clarification-questions.md",
     ],
-    "CGP": ["aidlc-docs/construction/plans/code-generation-plan.md", CG_QUESTIONS],
+    "CGP": ["aidlc-docs/construction/plans/code-generation-plan.md"],
     "CG": [],  # the code itself: reviewed through the code diff
     "BT": ["aidlc-docs/construction/build-and-test/"],
 }  # fmt: skip
@@ -261,13 +266,14 @@ MSG = {
         "I reply only at a gate. If you need information or a decision from me, write your questions in the "
         "question file of the stage you are working on (see the Question Files section of that stage's rule file "
         "and `common/question-format-guide.md`) and end your turn. Otherwise do not ask for permission or say that "
-        "you are waiting: continue the stage you are working on and end your turn with its completion message."
+        "you are waiting: continue the stage you are working on and end your turn with its completion message. "
+        "Reverse Engineering, Code Generation and Build and Test do not ask questions: record your assumption and continue."
     ),
     "misplaced": (
         "You wrote questions to {paths}, which {be} not a question file of this workflow, so I can't answer them "
         "there. Write your questions only in the question file that the rule file of the stage you are working on "
         "names, at exactly that path (see its Question Files section and `common/question-format-guide.md`, Where "
-        "Questions Go). Reverse Engineering and Build and Test do not ask questions."
+        "Questions Go). Reverse Engineering, Code Generation and Build and Test do not ask questions."
     ),
     # intervention on only: the stage the state machine expects, as a hint (never the path)
     "misplaced_hint": "[WORKFLOW] You may be working on {stage}; if so, check the Question Files section of its rule file.",
@@ -301,6 +307,16 @@ MSG = {
         "Continue with {expected} and call the finish tool only after Build and Test is approved."
     ),
     "finish_needed": "[WORKFLOW] Build and Test is approved and the workflow is complete. Call the finish tool.",
+    # acceptance (C6, both intervention modes): the protocol of construction/uat.md
+    "uat_round": ("This is acceptance round {k}. Follow `construction/uat.md`: fix the code, write `{file}`, then call the finish tool to submit. Do not modify any other file under aidlc-docs/."),
+    "uat_rollback": (
+        "[WARNING] During acceptance you may write only `{file}` under aidlc-docs/, but you changed {paths}. Those changes have been rolled back. Record changed decisions in `{file}` instead."
+    ),
+    "uat_not_submitted": ("Your turn ended without the finish tool, so nothing was submitted for acceptance. Fix the code, write `{file}`, then call the finish tool."),
+    "uat_missing_file": "Nothing was submitted for acceptance: `{file}` does not exist. Write it as `construction/uat.md` describes, then call the finish tool again.",
+    "uat_no_code_change": (
+        "Nothing was submitted for acceptance: the code has not changed since the last acceptance run, so the acceptance tests would fail the same way. Fix the code, then call the finish tool again."
+    ),
     "finish_warning": (
         "[WARNING] You called the finish tool while waiting at a gate. Call the finish tool only when the whole "
         "workflow is complete (after Build and Test is approved). To wait for answers or an approval, end your turn "

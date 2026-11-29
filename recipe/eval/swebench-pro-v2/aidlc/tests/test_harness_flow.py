@@ -7,6 +7,7 @@ per-turn record files, without a container or a model.
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from aidlc_exp import harness, router, workflow
@@ -139,3 +140,113 @@ def test_missing_named_file_reply(orch):
         out = turn(o, 1, msg, [])
         assert out == router.MSG["missing_file"].format(paths="`aidlc-docs/construction/main/questions/clarification-question.md`")
         assert o.tracker.records[-1]["reply"]["type"] == "missing_file"
+
+
+# ------------------------------------------------------------------ acceptance with a real shadow git (2026-11-29)
+
+ACC1 = "aidlc-docs/construction/acceptance/acceptance-round-1.md"
+ACC2 = "aidlc-docs/construction/acceptance/acceptance-round-2.md"
+REQ = "aidlc-docs/inception/requirements/requirements.md"
+ACC_GOOD = "# Acceptance Round {k}\n\n## Feedback Analysis\n- a\n\n## Decision Changes\nNone\n\n## Code Changes\n- src/a.py\n\n## Test Results\n- pytest: pass\n"
+
+
+@pytest.fixture
+def local_orch(tmp_path, monkeypatch):
+    """An orchestrator whose sandbox commands run locally: the shadow git, the rollback and the code patch are real;
+    only the acceptance runner is stubbed (``results``: passed flags, one per run)."""
+    import hashlib
+    import subprocess
+
+    work = tmp_path / "app"
+    (work / "src").mkdir(parents=True)
+    monkeypatch.setattr(harness, "SHADOW", str(tmp_path / "shadow.git"))
+    h = harness.AidlcOpenHandsHarness()
+    h.intervention = "on"
+    o = object.__new__(harness.Orchestrator)
+    o.h, o.cond, o.workflow, o.iid, o.workdir = h, "c6", True, "task", str(work)
+    o.log_dir = tmp_path / "log"
+    o.log_dir.mkdir()
+    o.events_path = o.log_dir / "events.jsonl"
+    o.tracker = workflow.Tracker(condition="c6", intervention=True)
+    for s in router.STAGES:
+        o.tracker.stages[s].progress = "approved"
+    o.answers_written, o.audit_overwrites, o.uat_rounds, o.uat_base, o.uat_tested = {}, 0, [], None, None
+    o.judge = static_judge
+    o.sh = lambda cmd, timeout=600: subprocess.run(["bash", "-c", cmd], capture_output=True, text=True, check=False).stdout
+    o.results = []
+
+    def run_uat(label):
+        o.uat_tested = hashlib.sha256(o.code_patch().encode()).hexdigest()
+        passed = o.results.pop(0)
+        o.uat_rounds.append({"label": label, "passed": passed})
+        return {"passed": passed, "feedback": None if passed else "Request Changes: acceptance tests failed.\n\n- test_a"}
+
+    o.run_uat = run_uat
+
+    def write(rel, text):
+        (work / rel).parent.mkdir(parents=True, exist_ok=True)
+        (work / rel).write_text(text)
+
+    o.write = write
+    write("src/a.py", "x = 1\n")
+    write("aidlc-docs/audit.md", "# Audit\n")
+    write(REQ, "# Requirements\n")
+    o.sh(f"git --git-dir={harness.SHADOW} init -q")
+    o.sg("add -A")
+    o.sg("commit -q --allow-empty -m base")
+    o.base = o.sg("rev-parse HEAD").strip()
+    return o
+
+
+def submit(o, n, end="finish"):
+    changes, binaries = o.snapshot(n)
+    return o.workflow_turn(n, {"end_type": end, "message": "Fixed.", "commands": []}, changes, binaries, None)
+
+
+def test_acceptance_rollback_and_submissions(local_orch):
+    o = local_orch
+    o.results = [False, False, True]
+    work = o.workdir
+    out = submit(o, 1)  # the finish after Build and Test: round 0
+    assert out.startswith("Request Changes: acceptance tests failed.") and f"`{ACC1}`" in out and o.tracker.uat_k == 1
+    # round 1: code fixed and the acceptance file written, but also documents changed, added and removed
+    o.write("src/a.py", "x = 2\n")
+    o.write(ACC1, ACC_GOOD.format(k=1))
+    o.write(REQ, "# Requirements\n\nchanged during acceptance\n")
+    o.write("aidlc-docs/audit.md", "# Audit\n\n## Acceptance - feedback\n")
+    o.write("aidlc-docs/construction/acceptance/notes.md", "scratch\n")
+    out = submit(o, 2)
+    assert out.startswith("[WARNING] During acceptance you may write only") and "This is acceptance round 2." in out
+    for p in ("`aidlc-docs/audit.md`", "`aidlc-docs/construction/acceptance/notes.md`", f"`{REQ}`"):
+        assert p in out
+    assert (Path(work) / REQ).read_text() == "# Requirements\n" and (Path(work) / "aidlc-docs/audit.md").read_text() == "# Audit\n"
+    assert not (Path(work) / "aidlc-docs/construction/acceptance/notes.md").exists()
+    assert (Path(work) / ACC1).read_text().startswith("# Acceptance Round 1") and (Path(work) / "src/a.py").read_text() == "x = 2\n"
+    rec = json.loads((o.log_dir / "records" / "turn-2.json").read_text())
+    assert rec["actual_stage"] == "UAT" and rec["uat"]["submitted"] and rec["compliance"]["uat_docs_untouched"] == "fail"
+    assert rec["compliance"]["acceptance_sections"] == "pass"
+    # the rollback is the orchestrator's commit: the next turn sees only its own changes
+    o.write(ACC1, "rewritten\n")  # an earlier round's file is fixed once submitted
+    out = submit(o, 3)
+    assert out.startswith("[WARNING]") and f"`{ACC1}`" in out and out.endswith(router.MSG["uat_missing_file"].format(file=ACC2))
+    assert (Path(work) / ACC1).read_text().startswith("# Acceptance Round 1")
+    assert [c[1] for c in o.snapshot(4)[0]] == []  # nothing left over from the rollback
+    # the round's file without a code change: not tested
+    o.write(ACC2, ACC_GOOD.format(k=2))
+    out = submit(o, 5)
+    assert out == router.MSG["uat_no_code_change"] and len(o.uat_rounds) == 2
+    # a message never submits, even with new code; the third turn in a row without a submission ends the run
+    o.write("src/a.py", "x = 3\n")
+    assert submit(o, 6, end="message") is None and o.tracker.end_reason == "uat_stalled"
+    rec = json.loads((o.log_dir / "records" / "turn-6.json").read_text())
+    assert rec["reply"]["type"] == "end" and rec["compliance"]["missing_finish"] == "fail" and len(o.uat_rounds) == 2
+
+
+def test_acceptance_pass_after_a_fix(local_orch):
+    o = local_orch
+    o.results = [False, True]
+    submit(o, 1)
+    o.write("src/a.py", "x = 2\n")
+    o.write(ACC1, ACC_GOOD.format(k=1))
+    assert submit(o, 2) is None and o.tracker.end_reason == "uat_passed"
+    assert [u["passed"] for u in o.uat_rounds] == [False, True]

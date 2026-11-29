@@ -15,15 +15,14 @@ that you are waiting: the user replies only to a question file or a stage comple
 - Write questions ONLY in the question files that the rule file of the stage you are working on names,
   at exactly the path it gives. Never create a question file under any other name or path: the user
   does not answer it there.
-- Only Requirements Analysis, Application Design, Functional Design and Code Generation (Part 1 and
-  Part 2, acceptance rework included) ask questions. Reverse Engineering and Build and Test
-  NEVER ask questions: record your assumption in the stage's artifact and continue.
+- Only Requirements Analysis, Application Design and Functional Design ask questions. Reverse
+  Engineering, Code Generation, Build and Test and acceptance NEVER ask questions: record your
+  assumption (in the stage's artifact; Code Generation: in the plan or the completion message) and continue.
 - Write a question in the question file of the stage you are working on, even when it concerns an
-  earlier stage's result (for example, a requirement gap found during Code Generation goes into the
-  Code Generation question file).
+  earlier stage's result (for example, a requirement gap found during Functional Design goes into the
+  Functional Design plan).
 - A file holds one kind of question: questions, or clarification questions. Never put a clarification
-  question into a question file or a plan, or a plain question into a clarification file. Code
-  Generation has no clarification file: its follow-ups are new questions in `code-generation-questions.md`.
+  question into a question file or a plan, or a plain question into a clarification file.
 - A new question that does not follow up on an earlier answer is a plain question: add it to the
   stage's question file or plan with the next number.
 - The file name sets the layout: a name ending in `-clarification-questions.md` is a clarification
@@ -253,8 +252,7 @@ Proceed with analysis
 
 If an answer is missing, is not one of the letter choices, or is unclear, do not ask in chat: ask a
 follow-up in the stage's clarification file, as an `## Ambiguity [N]: ...` section that names the
-unanswered or unclear question (Code Generation: a new question in its question file)
-and end your turn at that question gate.
+unanswered or unclear question, and end your turn at that question gate.
 
 ### Contradiction and Ambiguity Detection
 

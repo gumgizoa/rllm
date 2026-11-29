@@ -1,12 +1,10 @@
 # Code Generation - Detailed Steps
 
-## Question Files
+## No Questions
 
-**MANDATORY**: Code Generation (Part 1, Part 2 and acceptance rework) asks questions ONLY in this file,
-at exactly this path:
-
-- `aidlc-docs/construction/plans/code-generation-questions.md`: the questions (`## Question [N]`). A
-  follow-up on an earlier answer is a new question with the next number in the same file
+**MANDATORY**: Code Generation (Part 1 and Part 2) never asks questions. When the requirements and the
+approved designs leave a detail open, choose the option most consistent with them, record it as an
+assumption (Part 1: in the plan step; Part 2: in the completion message) and continue. Never skip a step.
 
 ## Overview
 
@@ -173,6 +171,7 @@ This stage generates code for the single unit of work `main` (the whole change) 
   2. **AI Summary** (optional): Provide structured bullet-point summary
      - Distinguish modified vs created files (e.g., "• Modified: `src/services/user-service.ts`", "• Created: `src/services/auth-service.ts`")
      - List tests with paths
+     - List the assumptions you made where the requirements and designs left a detail open (see No Questions)
      - Keep factual, no workflow instructions
   3. **Formatted Workflow Message** (mandatory): Always end with this exact format:
 

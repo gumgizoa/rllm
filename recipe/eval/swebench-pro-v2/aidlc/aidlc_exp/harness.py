@@ -32,6 +32,7 @@ Every rollout writes its logs to ``<run_dir>/<condition>/<instance_id>/<session>
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import logging
 import os
@@ -184,6 +185,8 @@ class Orchestrator:
         self.agent_seconds = 0.0
         self.sim: UserSimulator | None = None
         self.uat_rounds: list[dict] = []
+        self.uat_base: str | None = None  # shadow commit the acceptance rollback restores aidlc-docs/ to
+        self.uat_tested: str | None = None  # hash of the code patch of the last acceptance run
         self.summary: dict = {
             "instance_id": self.iid,
             "condition": self.cond,
@@ -441,6 +444,7 @@ class Orchestrator:
 
     def run_uat(self, label: str) -> dict:
         patch = self.code_patch()
+        self.uat_tested = hashlib.sha256(patch.encode()).hexdigest()
         for attempt in range(2):
             r = uat.run_uat(
                 instance_id=self.iid,
@@ -457,10 +461,70 @@ class Orchestrator:
         self.event(kind="uat", label=label, passed=r["passed"], f2p_failed=r["f2p_failed"][:50], p2p_failed=r["p2p_failed"][:50], error=r["error"])
         return r
 
+    def rollback_docs(self, keep: str) -> list[str]:
+        """Undo every change under aidlc-docs/ since the acceptance base except ``keep`` (construction/uat.md):
+        changed and deleted files are restored, new files removed. Returns the paths rolled back."""
+        out = self.sg(f"diff --name-status --no-renames {self.uat_base} HEAD -- aidlc-docs")
+        restore, remove = [], []
+        for line in out.splitlines():
+            parts = line.split("\t")
+            if len(parts) < 2 or parts[-1] == keep:
+                continue
+            (remove if parts[0].startswith("A") else restore).append(parts[-1])
+        if not restore and not remove:
+            return []
+        wd = shlex.quote(self.workdir)
+        if remove:
+            self.sh(f"cd {wd} && rm -f -- {' '.join(shlex.quote(p) for p in remove)}")
+        if restore:
+            self.sg(f"checkout {self.uat_base} -- {' '.join(shlex.quote(p) for p in restore)}")
+        # the rollback is the orchestrator's change, not the next turn's
+        self.sg("add -A", timeout=1800)
+        self.sg("commit -q --allow-empty -m uat-rollback", timeout=1800)
+        return sorted(restore + remove)
+
+    def uat_turn(self, n: int, turn: dict, changes: list[tuple[str, str]], new_binaries: set[str]) -> str | None:
+        """An agent turn during acceptance (``workflow.Tracker.uat_turn``); returns the reply, None to end."""
+        obs = workflow.Observation(
+            turn=n,
+            end_type=turn["end_type"],
+            message=turn.get("message") or "",
+            commands=turn.get("commands", []),
+            changes=router.classify_changes(changes, new_binaries),
+        )
+        file = router.acceptance_file(self.tracker.uat_k)
+        rolled, present, problems, code_changed = [], False, [], False
+        if obs.end_type not in workflow.RESOURCE_ENDS:
+            rolled = self.rollback_docs(keep=file)
+            text = self.read_text(file)
+            present = text is not None
+            problems = compliance.acceptance_problems(text) if present else []
+            code_changed = hashlib.sha256(self.code_patch().encode()).hexdigest() != self.uat_tested
+            if rolled:
+                self.event(kind="uat_rollback", turn=n, round=self.tracker.uat_k, paths=rolled)
+        plan = self.tracker.uat_turn(obs, rolled, present, problems, code_changed)
+        if plan.action == "uat":
+            out = self.uat_run(plan)
+        else:
+            out = self.tracker.complete_reply(plan)
+        self.write_record()
+        return out
+
+    def uat_run(self, plan: workflow.Plan) -> str | None:
+        r = self.run_uat(f"round{len(self.uat_rounds)}")
+        # an acceptance run that could not execute (twice) is never sent to the agent as a failure
+        out = self.tracker.complete_uat(plan, bool(r.get("passed")), r.get("feedback"), infra_error=bool(r.get("infra_error")))
+        if out is not None:
+            # the next round starts from here: what the agent submitted (its acceptance file included) is fixed
+            self.uat_base = self.sg("rev-parse HEAD").strip()
+        return out
+
     # --------------------------------------------------------- main loop
 
     def workflow_turn(self, n: int, turn: dict, changes: list[tuple[str, str]], new_binaries: set[str], audit_ok: bool | None) -> str | None:
         """One turn of the workflow state machine (design doc 7.1); returns the reply, None to end."""
+        if self.tracker.uat_k > 0:
+            return self.uat_turn(n, turn, changes, new_binaries)
         msg = turn.get("message") or ""
         obs = workflow.Observation(
             turn=n,
@@ -489,9 +553,7 @@ class Orchestrator:
         elif plan.action == "review":
             out = self.handle_review(plan, msg)
         elif plan.action == "uat":
-            r = self.run_uat(f"round{len(self.uat_rounds)}")
-            # an acceptance run that could not execute (twice) is never sent to the agent as a failure
-            out = self.tracker.complete_uat(bool(r.get("passed")), r.get("feedback"), infra_error=bool(r.get("infra_error")))
+            out = self.uat_run(plan)
         else:
             out = self.tracker.complete_reply(plan)
         self.write_record()
@@ -529,7 +591,8 @@ class Orchestrator:
                         self.write_record()
                     break
                 changes, new_binaries = self.snapshot(n)
-                audit_ok = self.check_audit(changes)
+                # during acceptance audit.md is frozen (rolled back with the other documents), not appended to
+                audit_ok = self.check_audit(changes) if self.tracker.uat_k == 0 else None
                 self.event(
                     kind="turn",
                     commands=turn.get("commands", []),
