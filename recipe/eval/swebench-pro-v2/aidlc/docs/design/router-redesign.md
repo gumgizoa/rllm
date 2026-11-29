@@ -370,8 +370,8 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
   정적 탐지(4.6절)가 그대로 우선입니다.
 - `completion_message_format`은 형식 준수 항목이라 정적 heading으로 판정합니다. judge가 제시로 봤지만
   표준 heading과 다르면 `headingless`로 기록합니다.
-- 모델: 에이전트와 같은 Qwen3.8 Flash Next를 별도 포트(8008)에서 judge 전용으로 씁니다(에이전트는
-  8007). OpenAI 호환 API, JSON schema 구조화 출력, temperature 0, 실패 시 1회 재시도. thinking은 끕니다: 스모크 9B의 쟁점 turn 65개에서 thinking on과 판단이 63개 같고 다른 2개는 on끼리도 흔들리는 애매한 경우였으며, 지연은 p50 24초, p90 86초에서 5초, 8초로 줄었습니다.
+- 모델: 에이전트와 같은 Qwen3.8 Flash Next를 별도 서버에서 judge 전용으로 씁니다(2026-11-24부터 judge는
+  8007, 에이전트는 8007과 실험 host의 로컬 서버를 `lb_proxy`로 나눠 씀; 그 전에는 judge 8008, 에이전트 8007). OpenAI 호환 API, JSON schema 구조화 출력, temperature 0, 실패 시 1회 재시도. thinking은 끕니다: 스모크 9B의 쟁점 turn 65개에서 thinking on과 판단이 63개 같고 다른 2개는 on끼리도 흔들리는 애매한 경우였으며, 지연은 p50 24초, p90 86초에서 5초, 8초로 줄었습니다.
 
 입력:
 

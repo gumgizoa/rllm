@@ -235,7 +235,7 @@ def pct(x: float) -> str:
 
 def report(name: str) -> str:
     base = RUNS_DIR / name
-    conds = {d.name: load_condition(d) for d in sorted(base.iterdir()) if d.is_dir() and re.fullmatch(r"c\d(-\w+)?", d.name)}
+    conds = {d.name: load_condition(d) for d in sorted(base.iterdir()) if d.is_dir() and re.fullmatch(r"c\d(-[\w-]+)?", d.name)}
     out = [f"# AI-DLC SWE experiment: run `{name}`", ""]
     out += ["## Resolve rate", "", "| condition | n | graded | resolved | rate | resolve@0 (UAT round 0) |", "| --- | --- | --- | --- | --- | --- |"]
     verdict_maps = {}
