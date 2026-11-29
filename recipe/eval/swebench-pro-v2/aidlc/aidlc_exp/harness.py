@@ -62,6 +62,7 @@ ORCH = "/opt/aidlc-orch"
 IPC = f"{ORCH}/ipc"
 RULES_TARGET = "/opt/aidlc-swe"
 SHADOW = f"{ORCH}/shadow.git"
+EXEC_ATTEMPTS = 4  # sh(): attempts of an orchestrator command on a docker exec stream error
 REVIEW_DIR = f"{ORCH}/review"
 SHADOW_EXCLUDES = "node_modules/\n__pycache__/\n*.pyc\n.pytest_cache/\n.mypy_cache/\n.ruff_cache/\n.cache/\n.gocache/\n"
 
@@ -85,7 +86,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     condition: str = "c1"
     sim_model: str = "claude-sonnet-5-5"
     judge_model: str = "Qwen3.8-Flash-Next"
-    judge_base_url: str = "http://27.122.129.133:8008/v1"
+    judge_base_url: str = "http://27.122.129.133:8007/v1"
     sim_effort: str = "high"
     uat_level: str = "L2"
     uat_rounds: int = 3
@@ -198,7 +199,21 @@ class Orchestrator:
     # --------------------------------------------------------- sandbox helpers
 
     def sh(self, cmd: str, timeout: float = 600) -> str:
-        return self.sb.exec(cmd, timeout=timeout, user="root") or ""
+        """Run an orchestrator command in the sandbox (every caller's command is safe to run again).
+
+        docker-py can lose its place in the multiplexed exec stream when the docker daemon is loaded and
+        raises ``ValueError: <n> is not a valid stream``; 9 rollouts of the 2026-11-26 run ended on it
+        within 30 minutes. That is a read error on the host, so the command is retried.
+        """
+        for attempt in range(EXEC_ATTEMPTS):
+            try:
+                return self.sb.exec(cmd, timeout=timeout, user="root") or ""
+            except ValueError as e:
+                if "is not a valid stream" not in str(e) or attempt == EXEC_ATTEMPTS - 1:
+                    raise
+                logger.warning("sandbox exec stream error (%s), retrying: %s", e, cmd[:120])
+                time.sleep(2 * (attempt + 1))
+        raise AssertionError("unreachable")
 
     def sg(self, args: str, timeout: float = 900) -> str:
         opts = "-c safe.directory='*' -c core.quotepath=off -c user.name=aidlc -c user.email=aidlc@localhost"
@@ -207,11 +222,15 @@ class Orchestrator:
     def put(self, path: str, content: str) -> None:
         b64 = base64.b64encode(content.encode("utf-8")).decode()
         parent = shlex.quote(path.rsplit("/", 1)[0])
-        # chunked: one exec argument is limited to 128 KB
-        self.sh(f"mkdir -p {parent} && : > {shlex.quote(path)}.b64")
-        for i in range(0, len(b64), 60000):
-            self.sh(f"printf %s {b64[i : i + 60000]} >> {shlex.quote(path)}.b64")
-        self.sh(f"base64 -d {shlex.quote(path)}.b64 > {shlex.quote(path)}.tmp && mv {shlex.quote(path)}.tmp {shlex.quote(path)} && rm -f {shlex.quote(path)}.b64")
+        # chunked: one exec argument is limited to 128 KB; each chunk goes to its own file so that
+        # running a command again (``sh`` retries) never appends a chunk twice
+        q = shlex.quote(path)
+        self.sh(f"mkdir -p {parent} && rm -f {q}.b64.*")
+        chunks = range(0, len(b64), 60000)
+        for n, i in enumerate(chunks):
+            self.sh(f"printf %s {b64[i : i + 60000]} > {q}.b64.{n:05d}")
+        parts = " ".join(f"{q}.b64.{n:05d}" for n in range(len(chunks)))
+        self.sh(f"cat {parts} /dev/null | base64 -d > {q}.tmp && mv {q}.tmp {q} && rm -f {q}.b64.*")
 
     def read_text(self, rel: str) -> str | None:
         path = rel if rel.startswith("/") else f"{self.workdir}/{rel}"

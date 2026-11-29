@@ -122,6 +122,30 @@ class ToolError(Exception):
     pass
 
 
+REVIEW_ITEM_FIELDS = ("atom_id", "artifact_path", "quote", "correction")
+
+
+def _review_items(items) -> list[dict]:
+    """The contradictions of a submit_review call, checked against the schema.
+
+    The model sometimes sends an item as a JSON-encoded string, or a malformed one; that is the model's
+    tool-call error, returned to it as a ToolError, never an exception that ends the rollout (2026-11-26).
+    """
+    if not isinstance(items, list):
+        raise ToolError("contradictions must be a list of objects")
+    out = []
+    for c in items:
+        if isinstance(c, str):
+            try:
+                c = json.loads(c)
+            except ValueError:
+                c = None
+        if not isinstance(c, dict) or any(not isinstance(c.get(k), str) for k in REVIEW_ITEM_FIELDS):
+            raise ToolError(f"each contradiction must be an object with string fields {list(REVIEW_ITEM_FIELDS)}")
+        out.append(c)
+    return out
+
+
 # Second opinion on not_specified answers: the most frequent simulator error (audit judge, iterations 2-9)
 # is answering not_specified although an atom settles the question or rules out some of its options; the
 # harmful variant withholds a hidden atom. A separate, stateless call checks every not_specified answer
@@ -476,7 +500,7 @@ class UserSimulator:
         if res.decision is not None:
             raise ToolError("submit_review was already called for this gate")
         decision = a["decision"]
-        items = a.get("contradictions") or []
+        items = _review_items(a.get("contradictions") or [])
         if decision == "approve" and items:
             raise ToolError("approve requires an empty contradictions list")
         if decision == "request_changes" and not items:
