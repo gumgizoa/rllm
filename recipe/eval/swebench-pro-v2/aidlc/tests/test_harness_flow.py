@@ -250,3 +250,27 @@ def test_acceptance_pass_after_a_fix(local_orch):
     o.write(ACC1, ACC_GOOD.format(k=1))
     assert submit(o, 2) is None and o.tracker.end_reason == "uat_passed"
     assert [u["passed"] for u in o.uat_rounds] == [False, True]
+
+
+def test_prompt_experiment_options(tmp_path):
+    """rules_dir and instruction_prefix_file (2026-11-29 prompt experiments): defaults keep the shipped rules and prefix."""
+    from types import SimpleNamespace
+
+    h = harness.AidlcOpenHandsHarness()
+    h.configure({"agent_kwargs": {"condition": "c2"}})
+    assert h.rules_dir == str(harness.RULES_DIR) and h.max_turns == 0
+    o = object.__new__(harness.Orchestrator)
+    o.h, o.cond, o.workflow, o.task = h, "c2", True, SimpleNamespace(instruction="Do X.")
+    assert o.instruction() == harness.AIDLC_PREFIX + "Do X."
+
+    prefix = tmp_path / "prefix.md"
+    prefix.write_text("Follow the workflow.\n")
+    h2 = harness.AidlcOpenHandsHarness()
+    h2.configure({"agent_kwargs": {"condition": "c2", "instruction_prefix_file": str(prefix), "max_turns": 1}})
+    o.h = h2
+    assert o.instruction() == "Follow the workflow.\n\nDo X." and h2.max_turns == 1
+    o.workflow, o.cond = False, "c1"
+    assert o.instruction() == "Do X."
+
+    with pytest.raises(ValueError, match="core-workflow.md"):
+        harness.AidlcOpenHandsHarness().configure({"agent_kwargs": {"condition": "c2", "rules_dir": str(tmp_path)}})

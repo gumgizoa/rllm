@@ -68,6 +68,12 @@ SHADOW_EXCLUDES = "node_modules/\n__pycache__/\n*.pyc\n.pytest_cache/\n.mypy_cac
 
 CONDITIONS = ("c1", "c2", "c6", "probe")
 PROBE_ANSWERS = "/tmp/atom_probe/answers.json"
+
+
+def _aidlc_path(p: str) -> Path:
+    return Path(p) if Path(p).is_absolute() else AIDLC_DIR / p
+
+
 AIDLC_PREFIX = "Using AI-DLC, implement the following change.\n\n"
 
 
@@ -109,6 +115,13 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     # atoms of c2/c6 (atoms.json, agent_spec.md, original_spec.md per task), relative to the aidlc directory
     # (or env AIDLC_ATOMS_DIR); default out/atoms-v3 (106 tasks), out/atoms = atoms-v2 of the final run of 2026-11-16
     atoms_dir: str = ""
+    # prompt experiments (2026-11-29): the rules directory (aws-aidlc-rules/ and aws-aidlc-rule-details/),
+    # relative to the aidlc directory, default aidlc-swe-rules; a file whose text replaces AIDLC_PREFIX at the
+    # start of the task instruction; turns after which a workflow rollout ends (0 = no limit), termination
+    # "turn_cap", to look at the first turns cheaply
+    rules_dir: str = ""
+    instruction_prefix_file: str = ""
+    max_turns: int = 0
 
     def configure(self, overrides: dict) -> dict:
         kwargs = dict(overrides.get("agent_kwargs") or {})
@@ -116,7 +129,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         own_keys = (
             "condition", "sim_model", "judge_model", "judge_base_url", "sim_effort", "uat_level", "uat_rounds", "condenser_max_tokens",
             "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir",
-            "intervention", "max_stall_turns",
+            "intervention", "max_stall_turns", "rules_dir", "instruction_prefix_file", "max_turns",
         )  # fmt: skip
         for key in own_keys:
             if key in kwargs:
@@ -127,10 +140,11 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.condition = str(mine["condition"]).lower()
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
-        for key in ("sim_model", "judge_model", "judge_base_url", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir", "intervention"):
+        str_keys = ("sim_model", "judge_model", "judge_base_url", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir")
+        for key in (*str_keys, "intervention", "rules_dir", "instruction_prefix_file"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
-        for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds", "max_stall_turns"):
+        for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds", "max_stall_turns", "max_turns"):
             if key in mine:
                 setattr(self, key, int(mine[key]))
         if "wall_factor" in mine:
@@ -153,6 +167,12 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         self.atoms_dir = self.atoms_dir or os.environ.get("AIDLC_ATOMS_DIR", "") or str(ATOMS_DIR)
         if not Path(self.atoms_dir).is_absolute():
             self.atoms_dir = str(AIDLC_DIR / self.atoms_dir)
+        self.rules_dir = str(_aidlc_path(self.rules_dir) if self.rules_dir else RULES_DIR)
+        if not (Path(self.rules_dir) / "aws-aidlc-rules" / "core-workflow.md").is_file():
+            raise ValueError(f"rules_dir {self.rules_dir} has no aws-aidlc-rules/core-workflow.md")
+        if self.instruction_prefix_file:
+            self.instruction_prefix_file = str(_aidlc_path(self.instruction_prefix_file))
+            Path(self.instruction_prefix_file).read_text(encoding="utf-8")  # fail at configure, not per rollout
         if self.condition == "probe" and not self.probe_dir:
             raise ValueError("condition probe needs probe_dir (or AIDLC_PROBE_DIR)")
         return leftovers
@@ -253,7 +273,10 @@ class Orchestrator:
         if self.cond == "c6":
             spec = (Path(self.h.atoms_dir) / self.iid / "agent_spec.md").read_text(encoding="utf-8")
             base = instruction_with_spec(base, spec)
-        return (AIDLC_PREFIX + base) if self.workflow else base
+        if not self.workflow:
+            return base
+        prefix = Path(self.h.instruction_prefix_file).read_text(encoding="utf-8").strip() + "\n\n" if self.h.instruction_prefix_file else AIDLC_PREFIX
+        return prefix + base
 
     def setup(self) -> dict:
         h = self.h
@@ -265,9 +288,10 @@ class Orchestrator:
         self.put(f"{ORCH}/instruction.md", self.instruction())
         if self.workflow:
             self.sh(f"rm -rf {RULES_TARGET} && mkdir -p {RULES_TARGET}")
-            self.sb.upload_dir(str(RULES_DIR / "aws-aidlc-rule-details"), f"{RULES_TARGET}/aws-aidlc-rule-details")
+            rules = Path(self.h.rules_dir)
+            self.sb.upload_dir(str(rules / "aws-aidlc-rule-details"), f"{RULES_TARGET}/aws-aidlc-rule-details")
             self.sh(f"chmod -R a+rX {RULES_TARGET}")
-            self.put(f"{ORCH}/system_suffix.md", (RULES_DIR / "aws-aidlc-rules" / "core-workflow.md").read_text(encoding="utf-8"))
+            self.put(f"{ORCH}/system_suffix.md", (rules / "aws-aidlc-rules" / "core-workflow.md").read_text(encoding="utf-8"))
         # shadow git: per-turn snapshots without touching the repository's own .git
         self.sh(f"git --git-dir={SHADOW} init -q && mkdir -p {SHADOW}/info && printf %s {shlex.quote(SHADOW_EXCLUDES)} > {SHADOW}/info/exclude")
         self.sg("add -A", timeout=1800)
@@ -639,6 +663,11 @@ class Orchestrator:
                 out = self.workflow_turn(n, turn, changes, new_binaries, audit_ok)
                 if out is None:
                     termination = self.tracker.end_reason
+                    self.reply(n, None)
+                    break
+                if self.h.max_turns and n >= self.h.max_turns:
+                    termination = "turn_cap"
+                    self.event(kind="turn_cap", turn=n, unsent_reply=out[:20000])
                     self.reply(n, None)
                     break
                 self.event(kind="reply", turn=n, message=out)
