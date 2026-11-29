@@ -1,0 +1,35 @@
+  Using materialised dataset at 
+/data/MMI/eungizoa/rllm-home/datasets/swebenchpro_v2_feat
+/root/venvs/rllm/lib/python3.12/site-packages/torch/cuda/__init__.py:180: UserWarning: CUDA initialization: The NVIDIA driver on your system is too old (found version 12040). Please update your GPU driver by downloading and installing a new version from the URL: http://www.nvidia.com/Download/index.aspx Alternatively, go to: https://pytorch.org to install a PyTorch version that has been compiled with your version of the CUDA driver. (Triggered internally at /pytorch/c10/cuda/CUDAFunctions.cpp:119.)
+  return torch._C._cuda_getDeviceCount() > 0
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│   Benchmark       swebenchpro_v2_feat  (test, 6 examples)                    │
+│   Model           qwen3_5-9b-base                                            │
+│   Agent           aidlc_exp.harness:AidlcOpenHandsHarness                    │
+│   Evaluator       per-task (135 tasks)                                       │
+│   Git history     hidden from the agent, restored for the verifier           │
+│   Network         off for the agent, on for the verifier                     │
+│   Sampling        {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20,           │
+│                   'max_tokens': 16384, 'min_p': 0.0, 'presence_penalty':     │
+│                   0.0, 'repetition_penalty': 1.0} (gateway-enforced)         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Generating trajectories:   0%|          | 0/6 [00:00<?, ?it/s][32m[instance_flipt-io__flipt-15b76cada1ef29cfa56b0fba36754be36243dded:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 754s (setup=2s env_create=1s env_setup=0s env_install=0s agentflow=742s [llm=266s/103 steps] evaluator=3s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  17%|█▋        | 1/6 [12:34<1:02:51, 754.35s/it][33m[instance_gravitational__teleport-eefac60a350930e5f295f94a2d55b94c1988c04e-vee9b09fb20c43af7e520f57e9239bbcf46b7113d:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 872s (setup=9s env_create=1s env_setup=0s env_install=0s agentflow=818s [llm=283s/96 steps] evaluator=38s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  33%|███▎      | 2/6 [14:32<25:19, 379.92s/it]  WARNING:2026-11-29 16:29:25,619:[instance_flipt-io__flipt-e50808c03e4b9d25a6a78af9c61a3b1616ea356b:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 142
+[33m[instance_flipt-io__flipt-e50808c03e4b9d25a6a78af9c61a3b1616ea356b:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 1027s (setup=1s env_create=1s env_setup=0s env_install=0s agentflow=981s [llm=530s/142 steps] evaluator=35s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
+Generating trajectories:  50%|█████     | 3/6 [17:07<13:51, 277.15s/it][32m[instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 1065s (setup=2s env_create=1s env_setup=0s env_install=0s agentflow=1042s [llm=553s/225 steps] evaluator=9s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  67%|██████▋   | 4/6 [17:45<06:05, 182.92s/it]WARNING:2026-11-29 16:30:50,774:[instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 175
+[33m[instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 1097s (setup=3s env_create=1s env_setup=0s env_install=0s agentflow=1064s [llm=591s/175 steps] evaluator=20s teardown=5s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
+Generating trajectories:  83%|████████▎ | 5/6 [18:16<02:08, 128.30s/it][33m[instance_navidrome__navidrome-55730514ea59d5f1d0b8e3f8745569c29bdbf7b4:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 1373s (setup=2s env_create=1s env_setup=0s env_install=0s agentflow=1349s [llm=772s/250 steps] evaluator=9s teardown=5s), Termination: TerminationReason.MAX_TURNS_EXCEEDED[0m
+Generating trajectories: 100%|██████████| 6/6 [22:53<00:00, 178.61s/it]Generating trajectories: 100%|██████████| 6/6 [22:53<00:00, 228.87s/it]
+╭──────────── Results ─────────────╮
+│   Accuracy        33.3%  (2/6)   │
+│   Errors          0              │
+╰──────────────────────────────────╯
+
+  Saved to 
+/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/pexp-p1-full/rllm-c6-
+L2-on.json
+
