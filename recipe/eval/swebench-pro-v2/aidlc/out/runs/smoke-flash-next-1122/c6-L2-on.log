@@ -1,0 +1,62 @@
+  Using materialised dataset at 
+/data/MMI/eungizoa/rllm-home/datasets/swebenchpro_v2_feat
+
+╭──────────────────────────────────────────────────────────────────────────────╮
+│   Benchmark       swebenchpro_v2_feat  (test, 10 examples)                   │
+│   Model           Qwen3.8-Flash-Next                                         │
+│   Agent           aidlc_exp.harness:AidlcOpenHandsHarness                    │
+│   Evaluator       per-task (135 tasks)                                       │
+│   Git history     hidden from the agent, restored for the verifier           │
+│   Network         off for the agent, on for the verifier                     │
+│   Sampling        {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20,           │
+│                   'min_p': 0.0, 'presence_penalty': 0.0,                     │
+│                   'repetition_penalty': 1.0, 'reasoning_effort': 'xhigh',    │
+│                   'chat_template_kwargs': {'enable_thinking': True}}         │
+│                   (gateway-enforced)                                         │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+Generating trajectories:   0%|          | 0/10 [00:00<?, ?it/s]WARNING:2026-11-22 18:01:54,177:[instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 126
+[33m[instance_flipt-io__flipt-3d5a345f94c2adc8a0eaa102c189c08ad4c0f8e8:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 3570s (setup=1s env_create=1s env_setup=0s env_install=0s agentflow=3546s [llm=2992s/126 steps] evaluator=11s teardown=7s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
+Generating trajectories:  10%|█         | 1/10 [59:30<8:55:30, 3570.09s/it][32m[instance_qutebrowser__qutebrowser-0fc6d1109d041c69a68a896db87cf1b8c194cef7-v2ef375ac784985212b1805e1d0431dc8f1b3c171:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3688s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=3665s [llm=2631s/195 steps] evaluator=9s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  20%|██        | 2/10 [1:01:27<3:25:14, 1539.29s/it]WARNING:2026-11-22 19:12:46,755:[instance_qutebrowser__qutebrowser-ff1c025ad3210506fc76e1f604d8c8c27637d88e-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 188
+[33m[instance_qutebrowser__qutebrowser-ff1c025ad3210506fc76e1f604d8c8c27637d88e-v363c8a7e5ccdf6968fc7ab84a2053ac78036691d:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 4177s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=4108s [llm=3497s/188 steps] evaluator=54s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
+Generating trajectories:  30%|███       | 3/10 [2:11:05<5:20:07, 2743.98s/it]WARNING:2026-11-22 19:20:30,248:[instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 186
+[33m[instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 4714s (setup=5s env_create=0s env_setup=0s env_install=0s agentflow=4685s [llm=3913s/186 steps] evaluator=9s teardown=7s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
+Generating trajectories:  40%|████      | 4/10 [2:18:03<3:02:35, 1825.93s/it]WARNING:2026-11-22 20:31:46,124:[instance_gravitational__teleport-bb562408da4adeae16e025be65e170959d1ec492-vee9b09fb20c43af7e520f57e9239bbcf46b7113d:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 133
+[33m[instance_gravitational__teleport-bb562408da4adeae16e025be65e170959d1ec492-vee9b09fb20c43af7e520f57e9239bbcf46b7113d:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 4722s (setup=8s env_create=0s env_setup=0s env_install=0s agentflow=4667s [llm=4195s/133 steps] evaluator=37s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
+Generating trajectories:  50%|█████     | 5/10 [3:29:47<3:46:37, 2719.41s/it][32m[instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 5003s (setup=2s env_create=0s env_setup=0s env_install=0s agentflow=4987s [llm=4529s/169 steps] evaluator=3s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  60%|██████    | 6/10 [3:41:26<2:15:30, 2032.52s/it]WARNING:2026-11-22 21:58:19,270:[instance_internetarchive__openlibrary-4b7ea2977be2747496ba792a678940baa985f7ea-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 170
+[33m[instance_internetarchive__openlibrary-4b7ea2977be2747496ba792a678940baa985f7ea-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 5159s (setup=2s env_create=0s env_setup=0s env_install=0s agentflow=5141s [llm=4734s/170 steps] evaluator=3s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
+Generating trajectories:  70%|███████   | 7/10 [4:55:46<2:21:18, 2826.07s/it][32m[instance_internetarchive__openlibrary-630221ab686c64e75a2ce253c893c033e4814b2e-v93c53c13d5f9b383ebb411ee7750b49dcd1a34c6:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 4518s (setup=2s env_create=0s env_setup=0s env_install=0s agentflow=4500s [llm=3980s/167 steps] evaluator=4s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  80%|████████  | 8/10 [4:56:44<1:04:49, 1944.94s/it]ERROR:2026-11-22 21:59:36,289:aidlc orchestrator failed for instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3
+Traceback (most recent call last):
+  File "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/aidlc_exp/harness.py", line 498, in run
+    env_vars = self.setup()
+               ^^^^^^^^^^^^
+  File "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/aidlc_exp/harness.py", line 241, in setup
+    self.put(f"{ORCH}/instruction.md", self.instruction())
+                                       ^^^^^^^^^^^^^^^^^^
+  File "/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/aidlc_exp/harness.py", line 230, in instruction
+    spec = (Path(self.h.atoms_dir) / self.iid / "agent_spec.md").read_text(encoding="utf-8")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/atoms-v3/instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3/agent_spec.md'
+WARNING:2026-11-22 21:59:36,450:[instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3:0] No traces found — returning episode without token data
+[33m[instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 151s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=67s evaluator=77s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
+Generating trajectories:  90%|█████████ | 9/10 [4:58:17<22:45, 1365.97s/it]  WARNING:2026-11-22 22:57:12,394:[instance_protonmail__webclients-6e1873b06df6529a469599aa1d69d3b18f7d9d37:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 219
+[33m[instance_protonmail__webclients-6e1873b06df6529a469599aa1d69d3b18f7d9d37:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 3532s (setup=2s env_create=0s env_setup=0s env_install=0s agentflow=3454s [llm=1849s/219 steps] evaluator=60s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
+Generating trajectories: 100%|██████████| 10/10 [5:55:36<00:00, 2005.85s/it]Generating trajectories: 100%|██████████| 10/10 [5:55:36<00:00, 2133.64s/it]
+╭───────────── Results ─────────────╮
+│   Accuracy        30.0%  (3/10)   │
+│   Errors          0               │
+╰───────────────────────────────────╯
+
+  Saved to 
+/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/smoke-flash-next-1122
+/rllm-c6-L2-on.json
+
