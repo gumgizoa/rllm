@@ -82,8 +82,9 @@ def analyse(run, lab):
     return res
 
 
-out = {run: {lab: analyse(run, lab) for lab in ("c2-on", "c6-L2-on")} for run in RUNSETS}
-(Path(__file__).parent / "compare.json").write_text(json.dumps(out, indent=1))
-for run in out:
-    for lab, r in out[run].items():
-        print(run, lab, {k: r[k] for k in ("n", "resolved", "before_uat", "reached_uat", "total_mean", "fallbacks_per_rollout") if k in r})
+if __name__ == "__main__":
+    out = {run: {lab: analyse(run, lab) for lab in ("c2-on", "c6-L2-on")} for run in RUNSETS}
+    (Path(__file__).parent / "compare.json").write_text(json.dumps(out, indent=1))
+    for run in out:
+        for lab, r in out[run].items():
+            print(run, lab, {k: r[k] for k in ("n", "resolved", "before_uat", "reached_uat", "total_mean", "fallbacks_per_rollout") if k in r})

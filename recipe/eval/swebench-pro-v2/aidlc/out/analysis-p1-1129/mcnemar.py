@@ -3,7 +3,7 @@ import json, math, sys
 from pathlib import Path
 sys.argv = [sys.argv[0]]
 HERE = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(HERE)); sys.path.insert(0, str(Path(__file__).parent))
-from compare import rollouts  # noqa: E402  (re-runs compare.py once)
+from compare import rollouts  # noqa: E402
 def res(run, lab, at0=False):
     return {i: (bool(s.get("uat_rounds")) and bool(s["uat_rounds"][0]["passed"])) if at0 else bool(v) for i, (_, s, v) in rollouts(run, lab).items()}
 for name, lab, at0 in (("C2", "c2-on", False), ("C6", "c6-L2-on", False), ("C6@0", "c6-L2-on", True)):
