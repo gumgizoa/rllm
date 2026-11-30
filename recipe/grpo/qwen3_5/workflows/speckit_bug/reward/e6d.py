@@ -11,8 +11,8 @@ of the documents, in three axes plus the prohibitions:
 
 Rules of thumb every item follows:
 
-* order is read against the source changes (``facts.source_change_steps``), not against stages: "before the first
-  source change", "after the last source change";
+* order is read against the source changes (``checks.final_change_steps``: writes to a source file of the final
+  change), not against stages: "before the first source change", "after the last source change";
 * a step the run never reached scores 0, never "not applicable": a run that stops early must not outscore one that
   went on. ``not_applicable`` is kept for a condition that did not arise in a run that did the work (no second
   attempt, an issue without an example);
@@ -426,9 +426,8 @@ class An:
 
     @property
     def changed(self) -> bool:
-        """The final patch changes source code (B6; every item worth 0 to a run that changed no source). Not
-        ``first is not None``: facts.source_change_steps counts a source write whether or not the final change keeps
-        it, so a run that edited the code and put it all back has a first source change and no change."""
+        """The final patch changes source code (B6; every item worth 0 to a run that changed no source): a source file
+        of the final change, whether or not the trace shows its write (``first`` UNKNOWN)."""
         return bool(self.src_files)
 
     @property
@@ -640,9 +639,8 @@ def analysis(ctx: EvalContext) -> An:
     for r in REPORTS:
         path = f.artifact_paths.get(r) or f"{root}/{r}.md"
         wsteps[r] = [e for e in f.writes.get(path, []) if e.ok is not False and e.op in WRITES]
-    S = list(F.source_change_steps(ctx))
-    changed = F.change_paths(ctx)
-    src_files = sorted(p for p in changed if not F.is_test_path(p) and F._CODE_EXT.search(p) is not None and not F.is_run_script(ctx, p))
+    S = list(K.final_change_steps(ctx))
+    src_files = K.final_source_files(ctx)
     first = S[0] if S else (UNKNOWN if src_files else None)
     last = S[-1] if S else (UNKNOWN if src_files else None)
     whole = [r for r in f.runs if r.kind == "test" and r.valid and not narrowed(r)]

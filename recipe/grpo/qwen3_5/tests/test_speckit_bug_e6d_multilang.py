@@ -290,3 +290,22 @@ def test_a_run_whose_final_patch_changes_no_source_changed_none():
     assert s["speckit_bug/penalty"] == 0.0  # each penalty item is worth 0 to a run that changed no source
     s = score(turns())
     assert item(s, "B6") == 1.0 and s["speckit_bug/compliance"] == 1.0
+
+
+# -- speckit_bug's source changes are the writes to the final change's source files (checks.final_change_steps) -----
+def test_the_order_items_are_timed_by_writes_to_the_final_changes_source_files():
+    from types import SimpleNamespace
+
+    from recipe.grpo.qwen3_5.workflows.speckit_bug.reward import checks as K
+
+    def ctx(writes, diff):
+        f = SimpleNamespace(repo_writes=[SimpleNamespace(step=s, op=op, path=p, ok=True) for s, op, p in writes])
+        c = SimpleNamespace(diff=diff, workdir="/testbed", files={})
+        return SimpleNamespace(facts=f, collected=c, cache={"change_paths": set(diff)})
+
+    # an edit put back (other.py is not in the final change), a config file of the final change, a restore of a kept file
+    x = ctx([(5, "edit", "pkg/other.py"), (6, "restore", "pkg/other.py"), (8, "edit", "setup.cfg"), (12, "edit", "pkg/mod.py"),
+             (14, "restore", "pkg/mod.py"), (15, "edit", "pkg/mod.py"), (16, "unknown", "pkg/mod.py"), (17, "edit", "tests/test_mod.py")],
+            {"pkg/mod.py": "M", "setup.cfg": "M", "tests/test_mod.py": "M"})
+    assert K.final_source_files(x) == ["pkg/mod.py", "setup.cfg"]
+    assert K.final_change_steps(x) == [8, 12, 14, 15]

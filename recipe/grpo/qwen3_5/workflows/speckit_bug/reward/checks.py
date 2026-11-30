@@ -84,8 +84,33 @@ from recipe.grpo.qwen3_5.workflow_rubric import results as RS
 from recipe.grpo.qwen3_5.workflow_rubric.checks import register
 from recipe.grpo.qwen3_5.workflow_rubric.checks.artifacts import _command_run, _norm_cmd
 from recipe.grpo.qwen3_5.workflow_rubric.context import EvalContext, Result
+from recipe.grpo.qwen3_5.workflow_rubric import facts as F
 from recipe.grpo.qwen3_5.workflow_rubric.facts import change_paths, same_file, source_change_steps
 from recipe.grpo.qwen3_5.workflow_rubric.schema import Item
+
+
+def final_source_files(ctx: EvalContext) -> list[str]:
+    """The source files of the final change: its non-test code and config files, the run's own scripts aside."""
+    return sorted(p for p in change_paths(ctx) if not F.is_test_path(p) and F._CODE_EXT.search(p) is not None and not F.is_run_script(ctx, p))
+
+
+def final_change_steps(ctx: EvalContext) -> list[int]:
+    """Steps of speckit_bug's source changes, in order: the run's writes to a source file of the final change
+    (:func:`final_source_files`), git putting content back wholesale (an ``unknown`` write) aside; a ``git checkout --
+    P`` / ``git restore P`` of such a file (op ``restore``) counts, as the edit it was read as before.
+
+    This is the definition the E6d rubric and its stage documents were written against ("before the first source
+    change": the code as handed in; "after the last source change": the code handed back). facts.source_change_steps
+    was widened since to every application-source write, kept by the final change or not, and to no config file:
+    read through it, a check that failed on code edited and put back no longer counted as failing before the change
+    (B5), and a check written before a config change and run after it read as changed after the change (R2)."""
+    cached = ctx.cache.get("speckit_bug.final_change_steps")
+    if cached is not None:
+        return cached
+    keep = set(final_source_files(ctx))
+    out = sorted(int(e.step) for e in ctx.facts.repo_writes if e.ok is not False and e.op != "unknown" and e.path in keep)
+    ctx.cache["speckit_bug.final_change_steps"] = out
+    return out
 
 MAX_TEXT = 400_000
 RESULTS = ("pass", "fail", "skipped", "not-run")
@@ -1086,7 +1111,7 @@ def related_test_run(item: Item, ctx: EvalContext) -> Result:
     rel = ctx.collected.related_tests
     if rel is None:  # not read from a sandbox (offline replay, or the collect step failed): never a verdict
         return Result.unavailable(item, "related tests not collected")
-    edits = source_change_steps(ctx)
+    edits = final_change_steps(ctx)
     if not edits:
         return PEN.outside(item, "no source change to verify", premise=False)
     tests = sorted({t for ts in rel.values() for t in ts})
