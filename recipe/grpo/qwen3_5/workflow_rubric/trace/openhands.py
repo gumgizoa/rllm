@@ -51,12 +51,17 @@ def _status(observation: str):
 # refusal is always the very start of the observation (after the optional error banner); the same
 # words later in an observation are a command's own output and do not count. The previous command's
 # output may stand between the "[Below is the output ...]" header and the "is NOT executed" notice.
+# Two refusals count only under the error banner: no running command to read or send keys to, and a
+# foreground timeout refused (without the banner the words could open a command's own output).
 _REJECTED = re.compile(
-    r"\A\s*(?:\[An error occurred during execution\.\]\s*)?"
+    r"\A\s*(?:"
+    r"(?:\[An error occurred during execution\.\]\s*)?"
     r"(?:Cannot execute multiple commands at once"
     r"|\[Below is the output of the previous command\.\][\s\S]*?\[Your command \"[\s\S]*?\" is NOT executed\."
     r"|Error validating tool '"
     r"|Tool '[^'\n]*' not found)"
+    r"|\[An error occurred during execution\.\]\s*(?:No previous running command to|Refusing to run foreground terminal command)"
+    r")"
 )
 
 

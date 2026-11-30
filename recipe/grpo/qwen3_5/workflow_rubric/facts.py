@@ -813,11 +813,30 @@ def _status_paths(pre_status: str | None) -> list[str]:
 
 
 def _counts_as_edit(rel: str, status: str) -> bool:
+    """Whether a diff entry the trace does not show may be the agent's edit; it is then dated to the command
+    that names it (:func:`_date_unseen`, :func:`_date_by_tool`) where one does.
+
+    A tracked or added (``A``) file counts whatever its kind; an untracked (``?``) one only as code.
+    """
     if rel == ".git" or rel.startswith(".git/"):
         return False
     if status != "?":
         return True
+    return _is_code(rel)
+
+
+def _is_code(rel: str) -> bool:
     return _CODE_EXT.search(rel) is not None and _GENERATED.search(rel) is None
+
+
+def _undated_leftover(rel: str, status: str) -> bool:
+    """A new file that is not code and that no command was found to make: a test run's leftover (moto's
+    ``text.txt``, a ``.zarr`` store), not the agent's edit, so it does not put the repository's change outside
+    the trace. New means untracked (``?``) or added (``A``) -- a run whose git history was hidden gets it back
+    with ``git add -A`` (rllm/sandbox/git_history.py), which stages every untracked file. A new data file a
+    command names (``python -c "open('out.fits', 'w')"``) was dated to that command before this applies.
+    """
+    return status in ("?", "A") and not _is_code(rel)
 
 
 # What ``patch`` leaves next to a file it patched (the original, the rejected hunks): no edit of the agent's.
@@ -1001,6 +1020,7 @@ def _repo_writes(f: Facts, rubric: Rubric, c: Collected, roots, workdir: str | N
             repo.extend(by_tool)
             unseen = [p for p in unseen if p not in {e.path for e in by_tool}]
             f.notes.append(f"repo changes dated by the tool command that makes them: {[(e.path, e.step) for e in by_tool[:5]]}" + (f" (+{len(by_tool) - 5})" if len(by_tool) > 5 else ""))
+        unseen = [p for p in unseen if not _undated_leftover(p, c.diff[p])]
     repo.sort(key=lambda e: (e.step, e.action_index))
     f.repo_writes = repo
     ok = [e for e in repo if e.ok is not False]

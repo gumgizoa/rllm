@@ -126,6 +126,17 @@ class Scores:
     items: dict[str, float] = field(default_factory=dict)  # item id -> score, with ``item_signals``
 
 
+def _report_substance(rubric: Rubric, results: dict[str, Result]) -> dict[str, float]:
+    """Artifact id -> structure x content of its items, gates aside (a failed gate is the stage's own factor)."""
+    scoring = scoring_of(rubric)
+    out = {}
+    for aid in rubric.artifacts:
+        items = [i for i in rubric.items if i.target.type == "artifact" and i.target.ref == aid and i.check.kind != "order" and i.cls != "evidence" and not i.log_only]
+        s = group_score(items, results, scoring)
+        out[aid] = (1.0 if s.sigma is None else s.sigma) * (1.0 if s.kappa is None else s.kappa) if s.n_items else 0.0
+    return out
+
+
 def kind_matrix(rubric: Rubric, results: dict[str, Result], scoring: dict) -> tuple[dict[str, float], float]:
     """Rule -> cell (category x stage) -> category -> total, every level an unweighted mean.
 
@@ -145,39 +156,134 @@ def kind_matrix(rubric: Rubric, results: dict[str, Result], scoring: dict) -> tu
     as eighteen-rule ones); a stage not carried out puts a 0 for each of its rules, ``R`` left out as
     before. The cells are still reported, as diagnostics.
 
+    ``matrix.optional`` lists stages a run may rightly skip (a later round after a passing verification): one the
+    run was not called on to carry out -- its ``done_rule`` item not applicable -- is left out instead of scoring 0;
+    one it was called on to carry out and skipped scores 0, so carrying it out never scores below skipping it.
+
+    ``matrix.gates: multiply`` makes the items carrying a ``gate`` gates only (out of the cells) and multiplies
+    every cell of their stage by a factor: 0 for a failed ``zero_stage`` gate, ``cap_stage`` for a failed cap
+    gate (a factor, not a ceiling, so work done in a capped stage still counts). Each stage's cell mean times
+    its factor is reported as ``stage.<id>``.
+
+    ``matrix.substance: ramp`` scales a carried-out stage's cells by how much of a real report it wrote: its
+    artifact's structure x content, gates aside, over ``substantive_threshold``, capped at 1. A report of headings
+    or front matter alone earns its stage next to nothing; past the threshold the form counts only as items.
+
+    ``matrix.weighted: true`` weighs items by ``scoring.item_weight`` (``should`` below ``must``): a rule's score
+    is its items' weighted mean, its weight the largest of theirs, and a cell or category the weighted mean of
+    its rules.
+
+    ``matrix.forbidden: {factor: f, rules: {<rule>: f}}`` takes the ``R`` items out of the mean: a prohibition
+    kept earns nothing, one broken multiplies the total by ``f`` (``f ** (1 - score)`` for a ratio score;
+    ``rules`` sets a rule's own factor). A run that does nothing then scores 0, and breaking a prohibition
+    always costs, however many other items there are. ``forbidden_factor`` reports the product.
+    ``matrix.forbidden: {deduct: d, rules: {<rule>: d}}`` subtracts instead: ``d x (1 - score)`` off the total
+    for each (rule, stage) pair broken, the pair's score its lowest item's. Every break then costs the same,
+    whatever else the run did or broke; the total can go below 0. ``forbidden_deduction`` reports the sum.
+
+    ``matrix.kind_weights: {<category>: w}`` makes the total the weighted mean of the categories (one not named
+    weighs 1; a category the run has no scored item in is left out, the rest keep their proportions). Without it
+    every category weighs the same, as before.
+
+    ``matrix.rounds: {<later round stage>: <its first round stage>}`` makes the rounds share one stage slot in the
+    category means: a rule's value in the slot is its mean over the slot's stages that have it (a later round
+    the run was not called on is left out, one called for and skipped is 0), so the number of rounds a run
+    needed does not change any rule's weight. Cells and ``stage.<id>`` stay per stage.
+
     Signals: ``score`` (or ``scoring.total``), ``kind/<C>``, ``cat/<C><n>``, ``done_stages``.
     """
     number = {st.id: k for k, st in enumerate(rubric.stages, start=1)} | {"global": 0}
     matrix = scoring.get("matrix") or {}
     done_rule = matrix.get("done_rule")
-    items = [i for i in rubric.items if not i.log_only]
+    items = [i for i in rubric.items if not i.log_only and i.weight > 0]  # weight 0: recorded, not yet scored
     done = {number[i.stage] for i in items if i.rule == done_rule and results.get(i.id) and results[i.id].status == "pass"}
-    per_rule: dict[tuple[str, str, int], list[float]] = {}
+    gated = matrix.get("gates") == "multiply"
+    forbidden = matrix.get("forbidden")
+    factor: dict[int, float] = {}  # stage -> its failed gates' product (gates: multiply)
+    penalty = 1.0  # broken prohibitions' product (forbidden factor)
+    deduct = "deduct" in (forbidden or {})
+    broken: dict[tuple[str, int], float] = {}  # (rule, stage) -> its lowest R item score (forbidden deduct)
+    weighted = bool(matrix.get("weighted"))
+    per_rule: dict[tuple[str, str, int], list[tuple[float, float]]] = {}  # rule -> its items' (score, weight)
     expected: set[tuple[str, str, int]] = set()  # (rule, category, stage) a carried-out stage can score
+    rule_w: dict[tuple[str, str, int], float] = {}  # rule -> its weight: the largest of its items' (weighted)
     for i in items:
         r = results.get(i.id)
         n = number[i.stage]
         if r is None or r.status == "unavailable":
             continue
+        if gated and i.gate:
+            if r.status == "fail":
+                factor[n] = factor.get(n, 1.0) * (0.0 if i.gate.get("zero_stage") else float(i.gate.get("cap_stage", 1.0)))
+            continue
+        if forbidden is not None and i.category == "R":
+            if r.status in SCORED and deduct:
+                k = (i.rule or i.id, n)
+                broken[k] = min(broken.get(k, 1.0), r.score)
+            elif r.status in SCORED:
+                f = float((forbidden.get("rules") or {}).get(i.rule or i.id, forbidden.get("factor", 0.5)))
+                penalty *= f ** (1.0 - r.score)
+            continue
+        key = (i.rule or i.id, i.category, n)
+        w = weight(i, scoring) if weighted else 1.0
+        rule_w[key] = max(rule_w.get(key, 0.0), w)
         if n > 0:
-            expected.add((i.rule or i.id, i.category, n))
+            expected.add(key)
         if r.status in SCORED:
-            per_rule.setdefault((i.rule or i.id, i.category, n), []).append(r.score)
-    rules: dict[tuple[str, int], list[float]] = {}  # cell -> its rules' scores
-    for (_, cat, n), values in per_rule.items():
-        if n == 0 or n in done:
-            rules.setdefault((cat, n), []).append(sum(values) / len(values))
-    for _, cat, n in expected:
-        if n not in done and cat != "R":
-            rules.setdefault((cat, n), []).append(0.0)
-    cells = {c: sum(v) / len(v) for c, v in rules.items()}
+            per_rule.setdefault(key, []).append((r.score, w))
+    if matrix.get("substance") == "ramp":
+        quality = _report_substance(rubric, results)
+        bar = float(scoring.get("substantive_threshold", DEFAULT_SCORING["substantive_threshold"])) or 1.0
+        for i in items:
+            if i.rule == done_rule and i.target.type == "artifact" and number[i.stage] in done:
+                n = number[i.stage]
+                factor[n] = factor.get(n, 1.0) * min(1.0, quality.get(i.target.ref, 0.0) / bar)
+    vals: dict[tuple[str, str, int], tuple[float, float]] = {}  # (rule, category, stage) -> (score, weight)
+    for key, values in per_rule.items():
+        _, cat, n = key
+        if (n == 0 or n in done) and sum(w for _, w in values) > 0:
+            vals[key] = (_wmean(values) * factor.get(n, 1.0), rule_w[key])
+    # an optional stage the run was not called on to carry out (its done_rule item not applicable) is left out;
+    # one it was called on to carry out and skipped (the item judged fail) scores 0 like any other stage
+    optional = {number[sid] for sid in matrix.get("optional") or ()}
+    called = {number[i.stage] for i in items if i.rule == done_rule and results.get(i.id) and results[i.id].status in SCORED}
+    optional -= called
+    for key in expected:
+        _, cat, n = key
+        if n not in done and n not in optional and cat != "R":
+            vals[key] = (0.0, rule_w[key])
+    rules: dict[tuple[str, int], list[tuple[float, float]]] = {}  # cell -> its rules' (score, weight)
+    for (_, cat, n), v in vals.items():
+        rules.setdefault((cat, n), []).append(v)
+    cells = {c: _wmean(v) or 0.0 for c, v in rules.items()}
+    # rounds share a slot: a rule's value there is its mean over the slot's stages (matrix.rounds)
+    slot = {number[k]: number[v] for k, v in (matrix.get("rounds") or {}).items()}
+    pooled: dict[tuple[str, str, int], list[tuple[float, float]]] = {}
+    for (rule, cat, n), v in vals.items():
+        pooled.setdefault((rule, cat, slot.get(n, n)), []).append(v)
+    slotted = {key: (sum(s for s, _ in vs) / len(vs), max(w for _, w in vs)) for key, vs in pooled.items()}
+    slot_cells: dict[tuple[str, int], list[tuple[float, float]]] = {}
+    for (_, cat, n), v in slotted.items():
+        slot_cells.setdefault((cat, n), []).append(v)
     if matrix.get("kind") == "rules":
-        cats = {c: [v for (k, _), vs in rules.items() if k == c for v in vs] for c in sorted({k for k, _ in cells})}
+        cats = {c: [v for (k, _), vs in slot_cells.items() if k == c for v in vs] for c in sorted({k for k, _ in slot_cells})}
     else:
-        cats = {c: [v for (k, _), v in cells.items() if k == c] for c in sorted({k for k, _ in cells})}
-    kinds = {c: sum(v) / len(v) for c, v in cats.items()}
-    total = sum(kinds.values()) / len(kinds) if kinds else 0.0
+        cats = {c: [(_wmean(vs) or 0.0, 1.0) for (k, _), vs in slot_cells.items() if k == c] for c in sorted({k for k, _ in slot_cells})}
+    kinds = {c: _wmean(v) or 0.0 for c, v in cats.items()}
+    deduction = sum(float((forbidden.get("rules") or {}).get(rule, forbidden["deduct"])) * (1.0 - v) for (rule, _), v in broken.items()) if deduct else 0.0
+    kind_w = {c: float((matrix.get("kind_weights") or {}).get(c, 1.0)) for c in kinds}
+    wsum = sum(kind_w.values())
+    total = (sum(kinds[c] * kind_w[c] for c in kinds) / wsum if wsum > 0 else 0.0) * penalty - deduction
     signals = {f"cat/{c}{n}": v for (c, n), v in sorted(cells.items())} | {f"kind/{c}": v for c, v in kinds.items()}
+    if gated or matrix.get("substance"):
+        for st in rubric.stages:
+            vs = [v for (_, n), v in cells.items() if n == number[st.id]]
+            if vs:
+                signals[f"stage.{st.id}"] = sum(vs) / len(vs)
+    if forbidden is not None and deduct:
+        signals["forbidden_deduction"] = deduction
+    elif forbidden is not None:
+        signals["forbidden_factor"] = penalty
     signals[scoring.get("total") or "score"] = total
     signals["done_stages"] = float(len(done))
     return signals, total
@@ -188,7 +294,8 @@ def score(rubric: Rubric, results: dict[str, Result], engine_errors: int = 0) ->
     if scoring.get("aggregate") == "kind_matrix":
         signals, total = kind_matrix(rubric, results, scoring)
         items = {i.id: results[i.id].score for i in rubric.items if scoring.get("item_signals") and results.get(i.id) and results[i.id].status in SCORED}
-        return Scores(signals, total, {}, _diagnostics(rubric, results, engine_errors), total_name=scoring.get("total") or "score", items=items)
+        stages = {k.removeprefix("stage."): StageScore(v, None, None, 1.0, False, 1) for k, v in signals.items() if k.startswith("stage.")}
+        return Scores(signals, total, stages, _diagnostics(rubric, results, engine_errors), total_name=scoring.get("total") or "score", items=items)
     stages = {st.id: group_score(rubric.items_for(st.id), results, scoring) for st in rubric.stages}
     glob = [i for i in rubric.items_for("global") if not i.log_only]
     signals: dict[str, float] = {}

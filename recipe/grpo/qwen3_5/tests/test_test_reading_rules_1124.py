@@ -197,20 +197,4 @@ def test_speckit_sdd_wants_a_run_of_the_tests_related_to_the_change():
     assert _sdd(None) == {"baseline": "pass", "after_change": "pass"}
 
 
-# ---- speckit_bug: a check is seen failing before the change, by its own run (R4) ---------------------------------------
-def test_speckit_bug_holds_the_check_to_failing_before_the_change():
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import test_speckit_bug_verdict_rules as V
-
-    from recipe.grpo.qwen3_5.workflows.speckit_bug import selftest_golden as G
-
-    _, status = V._score(V._actions())
-    item = "speckit_bug.fix.run.speckit_bug_check_scripts.before_change"
-    assert status[item] == "pass"  # must keep: the golden's check fails before the change
-    acts = V._actions()
-    first = next(i for i, a in enumerate(acts) if a.kind == "shell" and a.command == G.CHECK_CMD)
-    a = acts[first]
-    acts[first] = Action("shell", a.name, command=a.command, observation="all 12 checks ok\n[The command completed with exit code 0.]")
-    _, status = V._score(acts)
-    assert status[item] == "fail"  # run before the change, but passing: not the check seen failing (02-fix.md:32)
-    assert status["speckit_bug.fix.fix.speckit_bug_checks_added.before_run"] == "fail"  # the report's "fail" is not what it printed
+# speckit_bug's check seen failing before the change (R4) is held by test_speckit_bug_e6d.py (item B5) for the E6d rubric

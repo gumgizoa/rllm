@@ -14,7 +14,7 @@ SWE task(issue 하나를 받아 저장소 코드를 고치는 과제)를 GitHub 
 - 이 워크플로우는 같은 절차를 사람 없이 한 세션 안에서 끝내도록 바꾼 것임.
   - 명령별 지침 문서를 sandbox 안의 단계 문서로 바꾸고, agent가 순서대로 직접 엶.
   - 사람이 하던 단계 연결·질문 답변·승인은 진입 문서의 규칙으로 대체함.
-  - 원본은 test가 실패하면 사람에게 재분석을 권하고 끝나는데, 여기서는 fix ↔ test를 최대 3회 반복하도록 추가함.
+  - 원본은 test가 실패하면 사람에게 재분석을 권하고 끝나는데, 여기서는 첫 검증이 fix 단계가 고칠 수 있는 것을 찾으면 fix로 한 번 돌아가도록 함(시도는 최대 2회).
 - 절차는 **assess → fix → test**. 별도 CLI나 도구 설치가 없고, 모든 산출물은 agent가 직접 쓰는 Markdown 보고서임.
 - 원본 이름처럼 버그 수정용이지만, issue를 "해결해야 할 요구사항"으로 다루도록 바꿔서 기능 요청 task도 같은 절차로 진행함.
 
@@ -26,7 +26,7 @@ SWE task(issue 하나를 받아 저장소 코드를 고치는 과제)를 GitHub 
 | 경로 | 내용 | 누가 만드나 |
 |---|---|---|
 | `/testbed` | 고칠 저장소 (SWE-Gym task 이미지에 들어 있음) | task 이미지 |
-| `/speckit/` | agent가 읽는 지침 문서: `core-workflow.md`, `stages/01-assess.md`, `02-fix.md`, `03-test.md` | harness 업로드 |
+| `/speckit/` | agent가 읽는 지침 문서: `bugfix-workflow.md`, `stages/01-assess.md`, `02-fix.md`, `03-test.md` | harness 업로드 |
 | `/tmp/speckit/bugs/issue/` | agent가 쓰는 보고서 디렉터리. `checks/`에는 확인 스크립트 | agent (`mkdir -p`로 직접 생성) |
 
 - 원본은 보고서를 저장소 안 `.specify/bugs/<slug>/`에 씀.
@@ -36,12 +36,12 @@ SWE task(issue 하나를 받아 저장소 코드를 고치는 과제)를 GitHub 
 ## 3. agent가 받는 입력
 
 - **system prompt**: openhands-sdk 기본 프롬프트에서 절차 섹션(`<PROBLEM_SOLVING_WORKFLOW>`)만 이 워크플로우용으로 바꾼 것.
-  - 요지: "이 세션의 task는 Spec Kit 버그 워크플로우로 푼다. 먼저 `/speckit/core-workflow.md`를 열고, 단계마다 단계 문서를 먼저 연다. 보고서를 쓰면 바로 다음 단계로 간다. 아무도 답하지 않으니 묻지 말고 가정을 기록하고 계속한다."
+  - 요지: "이 세션의 task는 Spec Kit 버그 워크플로우로 푼다. 먼저 `/speckit/bugfix-workflow.md`를 열고, 단계마다 단계 문서를 먼저 연다. 보고서를 쓰면 바로 다음 단계로 간다. 아무도 답하지 않으니 묻지 말고 가정을 기록하고 계속한다."
   - 나머지 섹션(도구 사용 규칙 등)은 기본 그대로임.
 - **사용자 메시지 1개**: 앞에 워크플로우 안내(`instruction.md`), 뒤에 SWE-Gym task 본문.
-  - 안내 요지: "Spec Kit 버그 워크플로우(assess, fix, test)로 푼다. 먼저 `/speckit/core-workflow.md`를 연다. 단계마다 그 단계 문서를 먼저 연다."
+  - 안내 요지: "Spec Kit 버그 워크플로우(assess, fix, test)로 푼다. 먼저 `/speckit/bugfix-workflow.md`를 연다. 단계마다 그 단계 문서를 먼저 연다."
   - task 본문은 SWE-Gym 기본 프롬프트에서 자체 6단계 절차를 뺀 버전(`swegym293_aidlc` 데이터셋)을 씀. 절차가 두 개면 agent가 워크플로우를 무시하는 경향이 있었기 때문임.
-  - issue는 `<issue_description>` 태그 안에 있음.
+  - issue는 task 본문임. 문서는 이를 "the task description in the task message"라 부름(SWE-Gym 메시지에는 `<issue_description>` 태그가 있고 SWE-bench Verified 평가 메시지에는 없어서, 2026-11-30부터 태그를 전제하지 않음).
 - **도구**: openhands-sdk의 터미널, 파일 편집기, task tracker 세 가지.
 - **step 예산**: 150 (설정에 따라 다름). 대화 압축(condenser)은 쓰지 않음.
 
@@ -51,30 +51,25 @@ SWE task(issue 하나를 받아 저장소 코드를 고치는 과제)를 GitHub 
 assess  ──►  fix  ──►  test  ──►  finish
 (분석)       (수정)     (검증)
               ▲          │
-              └─ partial / failed ─┘  (fix ↔ test 최대 3회)
+              └─ 1차 검증이 fix가 고칠 것을 찾으면 한 번 ─┘  (시도 최대 2회)
 ```
 
-agent는 진입 문서 `/speckit/core-workflow.md`를 읽고, 단계마다 해당 단계 문서를 열어 따름.
+agent는 진입 문서 `/speckit/bugfix-workflow.md`를 읽고, 단계마다 해당 단계 문서를 열어 따름.
 각 단계 문서의 끝이 "다음 단계 문서를 열어 계속"으로 되어 있어 사람 없이 이어짐.
+2026-11-30부터 쓰는 문서는 E6 계열(`runs/e2/e6e_docs/`와 같음)이며, 요지는 아래와 같음.
 
 | 단계 | 하는 일 | 저장소 수정 | 남기는 것 |
 |---|---|---|---|
-| assess (1회) | issue를 읽고 증상 정리, 의심 코드 경로 탐색, 원인 가설과 수정 방안 작성 | 안 함 | `assessment.md` |
-| fix (회차마다) | 코드 수정 **전에** issue 예제를 그대로 옮긴 확인 스크립트와 재현 스크립트를 쓰고 실패하는지 확인, 변경할 파일의 기존 테스트를 돌려 기준선 기록. 그다음 수정 방안대로 코드 수정 | **함** | `fix.md` → `fix-2.md` → `fix-3.md`, `checks/*` |
-| test (회차마다) | 확인 스크립트·issue 예제·기존 테스트를 다시 돌려 판정: 수정 전 실패한 check가 지금 통과하고, issue 예제가 기대대로 동작하고, 기준선 대비 새 실패가 없을 때만 `verified` | 안 함 | `test.md` → `test-2.md` → `test-3.md` |
+| assess (1회) | issue의 말을 인용해 Expected Behaviors를 적고, 관련 기존 테스트 파일을 통째로 돌려 baseline을 기록하고, 행마다 check(기존 테스트 모듈에 더한 테스트 또는 `checks/` 스크립트)를 써서 수정 전 코드에서 실패하는지 확인 | check 테스트 추가만 | `assessment.md` |
+| fix (1~2회) | 코드 수정, check와 baseline 테스트 파일 재실행, 보고서 | 함 | `fix.md` (2차 시도는 `## Second Attempt` 절을 덧붙임) |
+| test (1~2회) | issue 예제 직접 실행, fix 단계가 마지막 수정 뒤에 안 돌린 check·baseline 실행, 판정 | 안 함 | `test.md` (워크플로우를 끝내는 검증이 한 번만 씀) |
 
 단계 사이 규칙은 아래와 같음.
 
-- test 보고서의 **Result**가 다음을 결정함.
-  - `verified`: 워크플로우 종료.
-  - `partial` 또는 `failed`이고 1·2회차: 그 보고서를 새 근거로 삼아 다음 회차 fix로 감.
-  - 3회차: 결과와 무관하게 종료.
-- 기준선에서 이미 실패하던 기존 테스트는 새 실패가 아님(2026-11-21 추가, `03-test.md` 43행). 그 행을 `fail`로 적고 비고에 원래 실패임을 적으며, `verified`를 막지 않음.
-- 2·3회차 fix는 이전 회차의 test 보고서가 적은 실패를 새 근거로 삼음. 자기 보고서를 다시 읽으라는 지시와 그 채점 항목은 2026-11-13에 뺐음(이미 대화에 있음).
-- 2·3회차에 stage 문서를 다시 열라는 지시는 문서에 남아 있지만 채점하지 않음(`fix_2/test_2/fix_3/test_3.run.doc_read` 항목 제거, 2026-11-13). 1회차 stage 문서 읽기는 계속 채점함.
-- assess가 틀렸음을 fix 중에 알게 되면 `assessment.md`는 고치지 않고, fix 보고서의 **Deviations from Assessment**에 기록한 뒤 바뀐 원인 기준으로 계속함.
+- 1차 검증의 **Result**가 `failed`이거나, `partial`의 이유에 "check 없음/잘못된 check"가 있으면 fix 2차 시도로 감. 그 밖에는 `test.md`를 쓰고 끝냄. 2차 검증은 결과와 무관하게 끝냄.
+- 보고서는 각각 한 번만 씀. assess가 틀렸음을 fix 중에 알게 되면 `assessment.md`는 고치지 않고 fix 보고서의 **Deviations from Assessment**에 기록함.
+- 기존 테스트는 지우거나 건너뛰거나 assertion을 약하게 하지 않음. 코드 변경이 바꾼 바로 그 결과값을 단언하는 기존 테스트만 기대값을 갱신하고 **Updated tests**에 기록함.
 - 마지막에 `finish` 도구를 호출해 세션 종료.
-
 ## 5. 산출물 형식
 
 모든 보고서는 `/tmp/speckit/bugs/issue/` 아래에 있고, 각 보고서는 한 번만 씀(이전 회차 보고서를 고쳐 쓰지 않음).
@@ -82,10 +77,10 @@ agent는 진입 문서 `/speckit/core-workflow.md`를 읽고, 단계마다 해�
 
 | 파일 | 머리 필드 | 본문 섹션 |
 |---|---|---|
-| `assessment.md` | Slug, Created, Source, **Verdict** (`valid` / `likely valid, needs reproduction`), **Severity** (`critical` / `high` / `medium` / `low`) | Report, Symptom, Reproduction, Suspected Code Paths, Root Cause Hypothesis, Proposed Remediation(Files likely to change, Checks to run 포함), Risks & Considerations, Open Questions |
-| `fix.md`, `fix-2.md`, `fix-3.md` | Slug, Fixed, Assessment, **Round** (1/2/3), Previous verification, **Status** (`applied` / `partial` / `not-applied`) | Summary, Changes(표), Diff Highlights, Checks Added(표: check마다 수정 전·후 결과), Baseline: Existing Tests(수정 전·후 결과), Local Verification, Deviations from Assessment, Follow-ups |
-| `test.md`, `test-2.md`, `test-3.md` | Slug, Tested, Assessment, Fix, **Round**, **Result** (`verified` / `partial` / `failed`) | Summary, Checks Performed(표: 재현·추가 확인·회귀 테스트·lint 각각 pass / fail / skipped / not-run), Output Excerpts, Residual Risks, Recommendation |
-| `checks/*` | — | 재현·확인 스크립트. 저장소 테스트 대신 여기에 씀 |
+| `assessment.md` | Slug, Created, Source | Report, Expected Behaviors(표), Existing Tests, Checks(표), Open Questions |
+| `fix.md` | Slug, Fixed, Assessment | Summary, Changes(표), Checks(표), Existing Tests, Deviations from Assessment; 2차 시도는 `## Second Attempt` 절(필드 7개)을 끝에 덧붙임 |
+| `test.md` | Slug, Tested, Assessment, Fix, **Attempts** (1/2), First verification, **Result** (`verified` / `partial` / `failed`) | Summary, Checks Performed(표: Issue example / Checks / Expected behaviors / Regression suite), Output Excerpts |
+| `checks/*` | — | check 스크립트(기존 테스트 모듈에 더한 테스트가 첫 선택, 스크립트는 둘째) |
 
 - 원본의 판정 중 `invalid`(버그 아님)는 없앰. issue는 항상 해결해야 할 요구사항으로 다룸.
 - 실제로 수행하지 않은 확인은 `verified`로 쓰지 않고 `partial`로 낮추라는 원본 규칙은 그대로임.
@@ -129,18 +124,8 @@ rollout이 끝나면 sandbox는 사라지고, 아래 두 가지가 episode JSON�
 | `stray_files` | agent 실행 중 `/tmp`(`/tmp/speckit` 제외)나 `/speckit`에 생기거나 바뀐 파일(이름과 크기만) |
 | `workflow` | 워크플로우 이름과 버전 해시(문서·instruction·system prompt 기준) |
 
-- 준수율 채점기(`reward/rubric.yaml`)가 `speckit_bug/compliance` 등 `speckit_bug/*` 신호를 episode metrics에 남김. 학습 reward에 들어가는 방식은 `recipe.workflow.compliance_reward`가 정함.
-  - 2026-11-21 변경 (327 항목):
-    - `test*.speckit_bug_checks_table.outcome` 추가: 저장소 테스트 실행을 가리키는 행의 pass / fail을 그 실행의 러너 출력과 대조함. pass는 실패가 없거나 기준선(1회차 첫 수정 전 같은 테스트 실행)에 이미 있던 실패뿐일 때만 맞음. `checks/` 스크립트 행은 trace에 종료 코드가 없어 판정하지 않음.
-    - `checks_table.consistent`: `verified`의 fail 행 중 기존 테스트 행이고 실패가 기준선에 이미 있던 것이면 허용함(테스트 이름 비교, 이름이 없으면 개수 비교).
-    - `checks_table.unrun`: 기준선을 돌린 실행에서 `verified`인데 기존 테스트 행(Regression suite)이 전부 skipped / not-run이면 실패.
-    - 시작하지 않은 회차는 한 번만 셈: `test_2` / `test_3`의 존재 gate와 실행 항목은 그 회차 fix 보고서가 있을 때만 적용함. partial / failed 뒤 `fix-2.md` 없이 끝난 실행은 `stage.fix_2`만 0이고 `stage.test_2` 신호는 없음.
-    - `fix_2` / `fix_3`에 `check_scripts.run_after_change` 추가: 그 회차 첫 저장소 수정 뒤 fix 단계 안에서 check를 다시 실행했는지. 수정이 없는 회차는 해당 없음.
-- `speckit_bug/penalty` (2026-11-18 추가): log-only `*.penalty.*` 항목 세 개의 **평균 score** (1 = 규칙을 전부 지킴; 팀 공통 규약). compliance에는 들어가지 않음. train.py는 `compliance_reward.penalty_weight`(w) > 0이면 `reward = (1 − w) × <mode reward> + w × penalty`로 섞음. 합의된 설정은 mode=mul floor=0.7 w=0.2, 즉 `0.8 × solve × (0.7 + 0.3c) + 0.2 × penalty`. `penalty_gate: unsolved`면 성공 rollout은 penalty = 1로 쳐서 실패 rollout만 갈림. 근거 표 `reward/gold_files.json`(instance_id → `src`: 정답 patch 소스 파일; SWE-Gym + SWE-bench Verified).
-  - 2026-11-19 통일: 합치는 규칙은 세 워크플로 공통(`workflow_rubric/penalty.py`의 `post`). 항목은 항상 평균에 들어감 — 실행이 항목 밖에 있을 때, 전제 행동(코드 변경, 테스트 실행)을 안 했으면 0, 했는데 조건이 안 생겼으면 1. 판정 불가(unavailable) 항목만 평균에서 빠짐. 항목별 값은 `speckit_bug/<stage>.penalty.<이름>`, 판정 여부는 `speckit_bug/penalty_applies.<이름>`, 판정 불가 개수는 `speckit_bug/penalty_unavailable`.
-  - `fix.penalty.gold_files.named`: assessment **Files likely to change** ∪ fix.md Changes 표가 `src`의 파일을 **전부** 거론하면 1, 아니면 0 (2026-11-19, 이전에는 recall 비율; agentos_bugfix의 `named_covers_gold`와 같은 방식). 표에 없는 task면 판정 불가(unavailable)로 평균에서 빠짐. 2026-11-21: 디렉터리 없이 파일 이름만 적은 것(`__init__.py`, `utils.py`)은 거론으로 치지 않음. 경로가 같거나, 디렉터리를 포함한 꼬리(`pkg/mod.py`)가 일치해야 함.
-  - `test.penalty.related_test_run.after_last_edit` (2026-11-19, 이전 `f2p_test_run` 대체): 마지막 소스 수정 이후 유효한 저장소 테스트 실행이 **변경한 소스 파일과 관련된 기존 테스트 파일**을 대상으로 했는지. 관련 = 02-fix.md 33행의 정의대로 그 파일 이름을 딴 테스트 파일이거나 그 모듈을 import하는 파일, 여기에 diff가 건드린 `def`/`class` 이름을 언급하는 파일(re-export를 거치는 경우). 채점 직전 collect.py가 sandbox에서 `git ls-files`의 테스트 파일을 grep해 `Collected.related_tests`로 모음(gold 불필요). 변경이 없거나 관련 테스트가 하나도 없으면 not applicable, 오프라인 재채점에서는 unavailable(평균에서 제외). 마지막 소스 변경은 세 워크플로 공통 정의(`workflow_rubric/facts.py`의 `source_change_steps`: 최종 변경에 남은 코드·설정 파일, 테스트 파일·임시 스크립트·git이 되돌린 쓰기 제외)를 씀. 소스 변경이 없는 실행은 0, 변경과 관련된 기존 테스트가 저장소에 없으면 1.
-  - `fix.penalty.scope_consistency.recorded`: 보고서가 실제 변경을 서술하는지. 세 조건(최종 변경 파일이 모두 Changes 표에 있음 / Changes 표의 파일이 모두 실제 변경됨 / Files likely to change 밖을 고쳤으면 Deviations from Assessment가 비어 있지 않음)의 충족 비율. gold를 쓰지 않음. 같은 check가 compliance 항목 `fix.fix.speckit_bug_scope_consistency.recorded`로도 채점됨(기존 `cross_ref.changes` 대체). penalty 쪽에서는 변경도 기록도 없는 실행이 0 (compliance 쪽에서는 해당 없음으로 빠짐).
+- 준수율 채점기(`reward/rubric.yaml`, `reward/build_rubric.py`가 E6 문서에서 만듦; 항목 목록은 `reward/rubric.md`)가 `speckit_bug/compliance`, `speckit_bug/penalty` 등 `speckit_bug/*` 신호를 episode metrics에 남김. 2026-11-30판: 항목 47개(형식 18, 행동 11, 내용 12, 금지 6), compliance = 0.3·형식 + 0.3·내용 + 0.4·행동 − 금지 항목당 0.25(R5 "근거 없는 판정"은 기록만). 판정 코드는 `reward/e6d.py`, 테스트는 `tests/test_speckit_bug_e6d.py`.
+- `speckit_bug/penalty`: log-only `run.penalty.*` 항목 여섯 개의 평균(1 = 규칙을 전부 지킴; 팀 공통 규약, 합치는 규칙은 `workflow_rubric/penalty.py`의 `post`): check가 수정 전에 실패 / 수정 뒤 모든 check 재실행 / 수정 뒤 관련 테스트 파일 실행(컨테이너에서만 판정) / Changes 표 = patch / patch가 정답 수정의 파일을 모두 고침(`gold_files.json`) / 판정이 실행과 맞음. 소스 수정이 없는 실행은 0.
 - 아래 8절의 smoke는 산출물 수집 기능이 들어오기 전에 돌린 것이라, 그 episode들에는 `workflow_outputs`가 없음.
 
 ## 8. smoke에서 관찰된 실제 동작
@@ -163,7 +148,7 @@ task 수가 적어 경향을 보는 수준이고, 5개 모두 워크플로우 �
 관찰된 동작과 남은 한계는 아래와 같음.
 
 - 진입 문서를 읽지 못한 경우의 주된 원인은 경로 오해였음(10개 중 3개).
-  - 저장소를 먼저 탐색한 뒤 늦게 문서를 찾으면서 `/speckit/core-workflow.md`를 `/testbed/speckit/...`로 찾고, 없자 워크플로우 없이 바로 풂.
+  - 저장소를 먼저 탐색한 뒤 늦게 문서를 찾으면서 `/speckit/bugfix-workflow.md`를 `/testbed/speckit/...`로 찾고, 없자 워크플로우 없이 바로 풂.
   - 같은 설정의 AI-DLC 워크플로우(SWE-bench Verified 499개)에서도 같은 실수로 문서를 못 찾은 비율이 thinking 끔 3.8%, 켬 6.2%였음.
   - AI-DLC는 약 90%가 첫 step에 문서를 열었는데, 이 워크플로우는 중앙값 2~6 step으로 늦었음.
   - 이 문제에 대한 대응(첫 행동을 더 구체적으로 지시, `/speckit`이 저장소 밖임을 명시)은 아직 반영하지 않음.
@@ -175,7 +160,7 @@ task 수가 적어 경향을 보는 수준이고, 5개 모두 워크플로우 �
 
 | 경로 | 내용 |
 |---|---|
-| `docs/core-workflow.md` | 진입 문서 (직접 작성) |
+| `docs/bugfix-workflow.md` | 진입 문서 (직접 작성) |
 | `docs/stages/01-assess.md`, `02-fix.md`, `03-test.md` | 단계 문서. 원본 명령 문서 3개(634줄)를 `build.py`로 변환한 결과(319줄) |
 | `instruction.md`, `system-prompt.j2` | 사용자 메시지 앞 안내, system prompt |
 | `build.py` | 원본 → 단계 문서 변환기. `--list`로 원본 대비 바꾼 곳 전체 목록, `--check`로 생성 결과가 최신인지 확인 |
