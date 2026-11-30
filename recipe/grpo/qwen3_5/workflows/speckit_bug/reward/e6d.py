@@ -448,15 +448,35 @@ def _is_script(rel: str) -> bool:
     return F._SCRIPT_EXT.search(rel) is not None and not any(part.startswith(".") or part == "__pycache__" for part in rel.split("/"))
 
 
+_JS_LINE_TARGET = re.compile(r"\.[cm]?[jt]sx?(?::\d+)+$")  # vitest ``file.test.ts:12``: the tests at that line only
+# Options of one runner that narrow the run (``-b`` is jest's / mocha's --bail, but unittest's --buffer): go test
+# ``-short`` (tests that check testing.Short() skip themselves, like pytest ``-m``), jest ``--testPathIgnorePatterns`` /
+# vitest ``--exclude`` (pytest ``--ignore``). The runner's own selections (``-run``, ``-t`` ...) are RS.selection's.
+_RUNNER_NARROW = {
+    "go-test": re.compile(r"^--?short(?:=(?:true|1|t|T|TRUE|True))?$"),
+    "jest": re.compile(r"^(?:-b|--testPathIgnorePatterns(?:=.*)?)$"),
+    "npm-test": re.compile(r"^(?:-b|--testPathIgnorePatterns(?:=.*)?)$"),
+    "mocha": re.compile(r"^-b$"),
+    "vitest": re.compile(r"^--exclude(?:=.*)?$"),
+}
+
+
 def narrowed(run) -> bool:
     """The runner run is narrowed below its test files: ``-k`` / ``-m`` / ``--deselect`` / ``--ignore``, a
-    ``file::test`` id, a ``Class`` / ``Class.method`` dotted label, or a stop-at-first-failure option."""
+    ``file::test`` id, a ``Class`` / ``Class.method`` dotted label, or a stop-at-first-failure option -- and for Go /
+    JS / TS: ``-run`` / ``-skip`` / ``-t`` and the like (RS.selection), ``-failfast`` / ``--bail`` / ``-b``, go
+    ``-short``, an ignore pattern, a vitest ``file:line`` target (:data:`_RUNNER_NARROW`)."""
     seg = run.segment or run.command or ""
     try:
         toks = shlex.split(seg)
     except ValueError:
         toks = seg.split()
     if any(_STOP_OPT.match(t) for t in toks):
+        return True
+    rx = _RUNNER_NARROW.get(getattr(run, "runner", "") or "")
+    if rx is not None and any(rx.match(t) for t in toks):
+        return True
+    if getattr(run, "runner", "") in ("vitest", "jest", "npm-test", "mocha") and any(_JS_LINE_TARGET.search(t) for t in toks):
         return True
     sel = RS.selection(seg)
     if any("::" in s for s in sel):  # ``file::test`` ids: the run's targets keep the file alone, the ids are here

@@ -198,3 +198,54 @@ def test_a_go_or_node_program_that_names_the_issue_code_is_the_example_run():
     ex = item(_go(), "B9")
     assert ex == 1.0
     assert item(_js(), "B9") == 1.0
+
+
+# -- each test file run whole (01-assess.md step 2, 02-fix.md 2.4, 03-test.md step 1) -----------------------------
+# "never narrowed with -k, a test name, or -x": the Go / JS / TS forms of the same narrowing count as narrowed.
+NARROWING = [
+    ("go test -v ./pkg/slug/", False), ("go test -count=1 -race ./pkg/slug/", False), ("go test ./...", False),
+    ("go test -short=false ./pkg/slug/", False),
+    ("go test -run TestOld ./pkg/slug/", True), ("go test -run=TestOld ./pkg/slug/", True), ("go test -skip TestA ./pkg/slug/", True),
+    ("go test -failfast ./pkg/slug/", True), ("go test -short ./pkg/slug/", True),
+    (f"npx jest {JS_TESTS}", False), (f"npx jest {JS_TESTS} --ci --coverage -i", False), (f"npm test -- {JS_TESTS}", False),
+    (f"npx jest {JS_TESTS} -t 'keeps old'", True), (f"npx jest {JS_TESTS} --testNamePattern='keeps old'", True),
+    (f"npx jest {JS_TESTS} --bail", True), (f"npx jest {JS_TESTS} -b", True), (f"npx jest {JS_TESTS} -o", True),
+    (f"npx jest {JS_TESTS} --onlyFailures", True), (f"npx jest {JS_TESTS} --testPathIgnorePatterns=other", True),
+    (f"npx vitest run {JS_TESTS}", False), (f"npx vitest run {JS_TESTS} --reporter=verbose", False),
+    (f"npx vitest run {JS_TESTS} -t 'keeps old'", True), (f"npx vitest run {JS_TESTS} --bail=1", True),
+    (f"npx vitest run {JS_TESTS}:12", True), (f"npx vitest run {JS_TESTS} --exclude other", True), (f"npx vitest run {JS_TESTS} --changed", True),
+    (f"npx mocha {JS_TESTS}", False), (f"npx mocha {JS_TESTS} -g 'keeps old'", True), (f"npx mocha {JS_TESTS} -b", True),
+    # Python as before; unittest's -b is --buffer, not --bail
+    ("python -m pytest tests/test_x.py -q", False), ("python -m pytest tests/test_x.py -x", True), ("python -m pytest tests/test_x.py -k a", True),
+    ("python -m unittest -b tests/test_x.py", False),
+]
+
+
+@pytest.mark.parametrize(("cmd", "narrow"), NARROWING, ids=[c for c, _ in NARROWING])
+def test_a_go_or_js_run_narrowed_below_its_files_is_no_whole_run(cmd, narrow):
+    from types import SimpleNamespace
+
+    from recipe.grpo.qwen3_5.workflow_rubric import evidence as E
+    from recipe.grpo.qwen3_5.workflow_rubric.trace import shell
+
+    seg = next(s for s in shell.flat(shell.split(cmd, "/testbed")[0]) if E.classify(s) is not None)
+    hit = E.classify(seg)
+    run = SimpleNamespace(segment=seg.text, command=cmd, runner=hit.runner.name, targets=[t for t in hit.targets if t])
+    assert e6d.narrowed(run) is narrow
+
+
+def test_the_baseline_and_the_rerun_have_to_be_whole_runs_in_go_and_jest():
+    def go(whole):
+        t = _run(src=GO_SRC, tests=GO_TESTS, whole=whole, whole_out=GO_WHOLE_OUT, one_before=GO_ONE, out_before=GO_FAIL, one_after=GO_ONE,
+                 out_after=GO_PASS, whole_after_out=GO_WHOLE_OUT, test_name="TestSlugHyphen", example=("cd /testbed && go run ./cmd/slug 'A b'", "a-b" + OK0))
+        return score(t, patch=_src_patch(GO_SRC) + GO_ADD)
+
+    def js(whole):
+        t = _run(src=JS_SRC, tests=JS_TESTS, whole=whole, whole_out=JS_WHOLE_OUT, one_before=JS_ONE, out_before=JS_FAIL, one_after=JS_ONE,
+                 out_after=JS_PASS, whole_after_out=JS_WHOLE_OUT, test_name="joins words with a hyphen",
+                 example=("cd /testbed && npx tsx -e \"import {slug} from './src/slug'; console.log(slug('A b'))\"", "a-b" + OK0))
+        return score(t, patch=_src_patch(JS_SRC) + JS_ADD)
+
+    for s, want in ((go(GO_WHOLE), 1.0), (go(GO_WHOLE.replace("-v", "-v -run TestOld")), 0.0), (go(GO_WHOLE.replace("-v", "-v -failfast")), 0.0),
+                    (js(JS_WHOLE), 1.0), (js(JS_WHOLE + " -t 'keeps old'"), 0.0), (js(JS_WHOLE + " --bail"), 0.0)):
+        assert (item(s, "B4"), item(s, "B8")) == (want, want)
