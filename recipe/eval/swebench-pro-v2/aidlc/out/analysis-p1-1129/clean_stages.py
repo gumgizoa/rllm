@@ -2,7 +2,7 @@
 (1) it was not skipped, merged or abandoned (deviation none), (2) it was approved by the simulator or the
 gate script, not auto-approved after the review rounds ran out, and (3) before Code Generation it changed
 no repository code (code_turns 0 for RE..CGP). Per rollout: share of clean stages and whether all are."""
-import json, sys
+import sys
 from collections import Counter
 from pathlib import Path
 sys.argv = [sys.argv[0]]

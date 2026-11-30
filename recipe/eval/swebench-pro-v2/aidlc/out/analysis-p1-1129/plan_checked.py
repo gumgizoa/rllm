@@ -7,7 +7,7 @@ from pathlib import Path
 sys.argv = [sys.argv[0]]
 HERE = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(HERE)); sys.path.insert(0, str(Path(__file__).parent))
 from compare import rollouts  # noqa: E402
-from aidlc_exp.compliance import STEP_ITEM, CGP_PLAN  # noqa: E402
+from aidlc_exp.compliance import STEP_ITEM  # noqa: E402
 ANY_BOX = re.compile(r"^\s*[-*+]\s+\[([ xX])\]", re.M)
 
 def plan_text(roll):

@@ -1,5 +1,5 @@
 """Per-task flips and exact McNemar p of old vs new resolve (C2, C6, C6 before UAT)."""
-import json, math, sys
+import math, sys
 from pathlib import Path
 sys.argv = [sys.argv[0]]
 HERE = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(HERE)); sys.path.insert(0, str(Path(__file__).parent))

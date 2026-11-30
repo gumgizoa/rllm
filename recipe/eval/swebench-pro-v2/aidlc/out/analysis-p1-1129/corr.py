@@ -55,17 +55,18 @@ def table(R, key):
                   "r": round(pb(xs, ys), 3), "p": round(perm_p(xs, ys), 4)}
     return out
 
-res = {}
-for run in ("old", "new"):
-    for lab, keys in (("c2-on", ["resolved"]), ("c6-L2-on", ["resolved", "resolved0"])):
-        R = rows(run, lab); nb = [r for r in R if r["term"] not in BUDGET]
-        for key in keys:
-            res[f"{run}/{lab}/{key}/all"] = {"n": len(R), "pos": sum(r[key] for r in R), "t": table(R, key)}
-            res[f"{run}/{lab}/{key}/no_budget"] = {"n": len(nb), "pos": sum(r[key] for r in nb), "t": table(nb, key)}
-        res[f"{run}/{lab}/rows"] = R
-(Path(__file__).parent / "corr.json").write_text(json.dumps(res, indent=1))
-for k, v in res.items():
-    if k.endswith("rows"): continue
-    print("==", k, "n", v["n"], "resolved", v["pos"])
-    for m, x in v["t"].items():
-        print(f"  {m:16} res {x['res']}  unres {x['unres']}  r {x['r']:+.3f}  p {x['p']}")
+if __name__ == "__main__":
+    res = {}
+    for run in ("old", "new"):
+        for lab, keys in (("c2-on", ["resolved"]), ("c6-L2-on", ["resolved", "resolved0"])):
+            R = rows(run, lab); nb = [r for r in R if r["term"] not in BUDGET]
+            for key in keys:
+                res[f"{run}/{lab}/{key}/all"] = {"n": len(R), "pos": sum(r[key] for r in R), "t": table(R, key)}
+                res[f"{run}/{lab}/{key}/no_budget"] = {"n": len(nb), "pos": sum(r[key] for r in nb), "t": table(nb, key)}
+            res[f"{run}/{lab}/rows"] = R
+    (Path(__file__).parent / "corr.json").write_text(json.dumps(res, indent=1))
+    for k, v in res.items():
+        if k.endswith("rows"): continue
+        print("==", k, "n", v["n"], "resolved", v["pos"])
+        for m, x in v["t"].items():
+            print(f"  {m:16} res {x['res']}  unres {x['unres']}  r {x['r']:+.3f}  p {x['p']}")
