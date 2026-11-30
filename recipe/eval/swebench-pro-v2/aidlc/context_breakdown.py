@@ -2,7 +2,7 @@
 """What fills the agent's context: token breakdown of saved conversations (``conversation.jsonl.gz``).
 
     python3 recipe/eval/swebench-pro-v2/aidlc/context_breakdown.py <run-name> [--only-overflow]
-        [--tokenize-url http://127.0.0.1:18000/tokenize]
+        [--tokenize-url http://127.0.0.1:18000/tokenize] [--model Qwen3.8-Flash-Next]
 
 Each rollout directory of the run that holds a conversation dump (runner ``dump_conversation``) is split
 into the parts the model sees on its last call, tokenized with the served model's tokenizer (vLLM
@@ -35,10 +35,10 @@ RUNS = HERE / "out" / "runs"
 TEST_RE = re.compile(r"\b(pytest|go test|npm (run )?test|jest|yarn test|mocha|tox|unittest|make test)\b")
 
 
-def tokens(text: str, url: str) -> int:
+def tokens(text: str, url: str, model: str = "Qwen3.8-Flash-Next") -> int:
     if not text:
         return 0
-    body = json.dumps({"model": "Qwen3.8-Flash-Next", "prompt": text}).encode()
+    body = json.dumps({"model": model, "prompt": text}).encode()
     req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=300) as r:
         return int(json.loads(r.read())["count"])
@@ -100,6 +100,7 @@ def main() -> None:
     p.add_argument("run")
     p.add_argument("--only-overflow", action="store_true")
     p.add_argument("--tokenize-url", default="http://127.0.0.1:18000/tokenize")
+    p.add_argument("--model", default="Qwen3.8-Flash-Next", help="served model name of the tokenize endpoint")
     a = p.parse_args()
     run = RUNS / a.run
     rows = []
@@ -110,7 +111,7 @@ def main() -> None:
             continue
         turns = [json.loads(x) for x in (roll / "events.jsonl").read_text().splitlines() if '"kind": "turn"' in x]
         prompts = [t for e in turns for t in e.get("prompt_tokens") or []]
-        counts = {k: tokens(v, a.tokenize_url) for k, v in breakdown(dump).items()}
+        counts = {k: tokens(v, a.tokenize_url, a.model) for k, v in breakdown(dump).items()}
         rows.append(
             {
                 "condition": roll.parent.parent.name,
