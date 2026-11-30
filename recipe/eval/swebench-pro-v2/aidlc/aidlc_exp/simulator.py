@@ -25,6 +25,8 @@ from pathlib import Path
 import anthropic
 
 from . import qfile
+from .sim_openai import RETRYABLE as OPENAI_RETRYABLE
+from .sim_openai import OpenAIMessages
 
 PROMPT_DIR = Path(__file__).parent / "prompts"
 SYSTEM_PROMPT = (PROMPT_DIR / "usersim_system_prompt.md").read_text(encoding="utf-8")
@@ -220,6 +222,7 @@ class UserSimulator:
         log_dir: Path,
         effort: str = "high",
         client: anthropic.Anthropic | None = None,
+        base_url: str = "",
     ):
         self.model = model
         self.atoms = {a["id"]: a for a in atoms}
@@ -229,7 +232,8 @@ class UserSimulator:
         self.readable_roots = readable_roots
         self.log_dir = log_dir
         self.effort = effort
-        self.client = client or anthropic.Anthropic(max_retries=6, timeout=900.0)
+        # base_url: an OpenAI-compatible server (e.g. a local vLLM) instead of the Anthropic API (sim_openai.py)
+        self.client = client or (OpenAIMessages(base_url) if base_url else anthropic.Anthropic(max_retries=6, timeout=900.0))
         self.messages: list[dict] = []
         self.usage = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0, "calls": 0, "seconds": 0.0}
         self.answered: set[tuple[str, int]] = set()
@@ -309,6 +313,10 @@ class UserSimulator:
                     results.append({"type": "tool_result", "tool_use_id": tu.id, "content": out})
                 except ToolError as e:
                     results.append({"type": "tool_result", "tool_use_id": tu.id, "content": f"Error: {e}", "is_error": True})
+                except (KeyError, TypeError, ValueError) as e:
+                    # missing or malformed tool arguments (e.g. arguments that were not a JSON object): the
+                    # model's error, reported back like a ToolError
+                    results.append({"type": "tool_result", "tool_use_id": tu.id, "content": f"Error: invalid arguments for {tu.name}: {type(e).__name__}: {e}", "is_error": True})
                 last = results[-1]
                 self._log({"event": "tool", "gate": self._gate.get("gate"), "name": tu.name, "input": tu.input, "error": last.get("is_error", False), "output": str(last["content"])[:2000]})
             self.messages.append({"role": "user", "content": results})
@@ -329,7 +337,7 @@ class UserSimulator:
                     cache_control={"type": "ephemeral"},
                 )
                 break
-            except (anthropic.RateLimitError, anthropic.InternalServerError, anthropic.APIConnectionError) as e:
+            except (anthropic.RateLimitError, anthropic.InternalServerError, anthropic.APIConnectionError, *OPENAI_RETRYABLE) as e:
                 if attempt == 5:
                     raise
                 time.sleep(min(120, 10 * 2**attempt))

@@ -91,6 +91,8 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
 
     condition: str = "c1"
     sim_model: str = "claude-sonnet-5-5"
+    # empty: the Anthropic API; otherwise an OpenAI-compatible server for the simulator (sim_model = its served name)
+    sim_base_url: str = ""
     judge_model: str = "Qwen3.8-Flash-Next"
     judge_base_url: str = "http://27.122.129.133:8007/v1"
     sim_effort: str = "high"
@@ -127,7 +129,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         kwargs = dict(overrides.get("agent_kwargs") or {})
         mine = {}
         own_keys = (
-            "condition", "sim_model", "judge_model", "judge_base_url", "sim_effort", "uat_level", "uat_rounds", "condenser_max_tokens",
+            "condition", "sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat_level", "uat_rounds", "condenser_max_tokens",
             "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir",
             "intervention", "max_stall_turns", "rules_dir", "instruction_prefix_file", "max_turns",
         )  # fmt: skip
@@ -140,7 +142,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.condition = str(mine["condition"]).lower()
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
-        str_keys = ("sim_model", "judge_model", "judge_base_url", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir")
+        str_keys = ("sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir")
         for key in (*str_keys, "intervention", "rules_dir", "instruction_prefix_file"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
@@ -408,6 +410,7 @@ class Orchestrator:
                 readable_roots=(self.workdir, REVIEW_DIR),
                 log_dir=self.log_dir,
                 effort=self.h.sim_effort,
+                base_url=self.h.sim_base_url,
             )
         return self.sim
 
