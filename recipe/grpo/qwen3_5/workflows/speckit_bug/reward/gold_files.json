@@ -23809,5 +23809,508 @@
 "src": [
 "pkg/client/rp/relying_party.go"
 ]
+},
+"ApeWorX__web3.py-2560_version-6.0": {
+"src": [
+"web3/providers/eth_tester/middleware.py"
+]
+},
+"ApeWorX__web3.py-3469_version-7.2": {
+"src": [
+"web3/_utils/async_transactions.py",
+"web3/_utils/transactions.py"
+]
+},
+"ApeWorX__web3.py-3584_version-7.7": {
+"src": [
+"ens/async_ens.py",
+"ens/ens.py"
+]
+},
+"BrianPugh__cyclopts-683_version-4.2": {
+"src": [
+"cyclopts/core.py"
+]
+},
+"BrianPugh__cyclopts-732_version-4.4": {
+"src": [
+"cyclopts/argument/_collection.py"
+]
+},
+"BrianPugh__cyclopts-781_version-4.10": {
+"src": [
+"cyclopts/_convert.py"
+]
+},
+"DisnakeDev__disnake-584_version-2.5": {
+"src": [
+"disnake/ext/commands/params.py"
+]
+},
+"EleutherAI__lm-evaluation-harness-4040_version-0.4": {
+"src": [
+"lm_eval/api/model.py"
+]
+},
+"Farama-Foundation__Gymnasium-1642_version-1.3": {
+"src": [
+"gymnasium/envs/mujoco/mujoco_env.py"
+]
+},
+"Giskard-AI__giskard-oss-2750_version-1.0": {
+"src": [
+"libs/giskard-checks/src/giskard/checks/builtin/composition.py"
+]
+},
+"Giskard-AI__giskard-oss-2753_version-1.0": {
+"src": [
+"libs/giskard-checks/src/giskard/checks/core/result.py",
+"libs/giskard-checks/src/giskard/checks/scenarios/suite.py",
+"libs/giskard-scan/src/giskard/scan/integrations/garak/_adapter.py"
+]
+},
+"GitGuardian__ggshield-1147_version-1.44": {
+"src": [
+"ggshield/verticals/secret/secret_scanner.py"
+]
+},
+"GitGuardian__ggshield-1150_version-1.45": {
+"src": [
+"ggshield/cmd/install.py"
+]
+},
+"GitGuardian__ggshield-488_version-1.14": {
+"src": [
+"ggshield/scan/docker.py"
+]
+},
+"GoogleCloudPlatform__professional-services-data-validator-1715_version-8.6": {
+"src": [
+"data_validation/cli_tools.py",
+"data_validation/clients.py",
+"data_validation/consts.py"
+]
+},
+"GoogleCloudPlatform__professional-services-data-validator-881_version-3.2": {
+"src": [
+"data_validation/config_manager.py",
+"data_validation/schema_validation.py"
+]
+},
+"Kludex__starlette-1459_version-0.18": {
+"src": [
+"starlette/middleware/base.py"
+]
+},
+"Kludex__starlette-1472_version-0.18": {
+"src": [
+"starlette/websockets.py"
+]
+},
+"Kludex__starlette-2017_version-0.23": {
+"src": [
+"starlette/applications.py"
+]
+},
+"SciTools__iris-5029_version-3.3": {
+"src": [
+"lib/iris/analysis/cartography.py"
+]
+},
+"SciTools__iris-5142_version-3.6": {
+"src": [
+"lib/iris/_concatenate.py"
+]
+},
+"SciTools__iris-6289_version-3.11": {
+"src": [
+"lib/iris/fileformats/pp_save_rules.py"
+]
+},
+"SciTools__iris-6688_version-3.13": {
+"src": [
+"lib/iris/_merge.py"
+]
+},
+"adamchainz__django-upgrade-174_version-1.8": {
+"src": [
+"src/django_upgrade/fixers/utils_timezone.py"
+]
+},
+"adamchainz__django-upgrade-258_version-1.10": {
+"src": [
+"src/django_upgrade/fixers/forms_model_multiple_choice_field.py"
+]
+},
+"adamchainz__django-upgrade-286_version-1.11": {
+"src": [
+"src/django_upgrade/data.py"
+]
+},
+"aeon-toolkit__aeon-3115_version-1.3": {
+"src": [
+"aeon/segmentation/_hidalgo.py"
+]
+},
+"aeon-toolkit__aeon-3438_version-1.4": {
+"src": [
+"aeon/transformations/collection/convolution_based/_hydra.py",
+"aeon/transformations/collection/convolution_based/_minirocket.py",
+"aeon/transformations/collection/convolution_based/_multirocket.py",
+"aeon/transformations/collection/convolution_based/_rocket.py"
+]
+},
+"aeon-toolkit__aeon-3445_version-1.4": {
+"src": [
+"aeon/classification/distance_based/_time_series_neighbors.py"
+]
+},
+"ansible__ansible-navigator-1342_version-2.2": {
+"src": [
+"src/ansible_navigator/configuration_subsystem/definitions.py"
+]
+},
+"astronomer__astronomer-cosmos-2748_version-1.11": {
+"src": [
+"cosmos/profiles/snowflake/user_encrypted_privatekey_env_variable.py",
+"cosmos/profiles/snowflake/user_encrypted_privatekey_file.py",
+"cosmos/profiles/snowflake/user_pass.py",
+"cosmos/profiles/snowflake/user_privatekey.py",
+"cosmos/profiles/snowflake/user_privatekey_file.py"
+]
+},
+"astronomer__astronomer-cosmos-659_version-1.3": {
+"src": [
+"cosmos/operators/local.py"
+]
+},
+"awslabs__automated-security-helper-450_version-3.6": {
+"src": [
+"automated_security_helper/utils/sarif_utils.py"
+]
+},
+"data-privacy-stack__presidio-2079_version-2.2": {
+"src": [
+"presidio-image-redactor/presidio_image_redactor/dicom_image_pii_verify_engine.py"
+]
+},
+"decoderesearch__SAELens-554_version-6.12": {
+"src": [
+"sae_lens/loading/pretrained_sae_loaders.py"
+]
+},
+"devitocodes__devito-1839_version-4.6": {
+"src": [
+"devito/passes/iet/linearization.py"
+]
+},
+"devitocodes__devito-2165_version-4.8": {
+"src": [
+"devito/passes/clusters/aliases.py"
+]
+},
+"duckdb__dbt-duckdb-837_version-1.11": {
+"src": [
+"dbt/adapters/duckdb/impl.py"
+]
+},
+"fivetran__great_expectations-11854_version-1.17": {
+"src": [
+"great_expectations/expectations/expectation.py"
+]
+},
+"fivetran__great_expectations-12200_version-1.23": {
+"src": [
+"great_expectations/datasource/fluent/serializable_types/pyspark.py"
+]
+},
+"fivetran__great_expectations-12219_version-1.23": {
+"src": [
+"great_expectations/expectations/type_comparison.py"
+]
+},
+"flet-dev__flet-6280_version-0.82": {
+"src": [
+"sdk/python/packages/flet/src/flet/auth/__init__.py",
+"sdk/python/packages/flet/src/flet/auth/authorization_service.py",
+"sdk/python/packages/flet/src/flet/auth/providers/github_oauth_provider.py",
+"sdk/python/packages/flet/src/flet/controls/object_patch.py"
+]
+},
+"frenck__spook-1306_version-4.0": {
+"src": [
+"custom_components/spook/entity_filtering.py"
+]
+},
+"frenck__spook-1307_version-4.0": {
+"src": [
+"custom_components/spook/entity_filtering.py"
+]
+},
+"frenck__spook-1401_version-5.0": {
+"src": [
+"custom_components/spook/ectoplasms/homeassistant/device.py"
+]
+},
+"gdsfactory__gdsfactory-2010_version-7.3": {
+"src": [
+"gdsfactory/routing/get_bundle.py",
+"gdsfactory/routing/validation.py"
+]
+},
+"gdsfactory__gdsfactory-4712_version-9.45": {
+"src": [
+"gdsfactory/technology/layer_views.py"
+]
+},
+"gdsfactory__gdsfactory-4840_version-9.50": {
+"src": [
+"gdsfactory/routing/add_pads.py"
+]
+},
+"github-community-projects__issue-metrics-291_version-3.6": {
+"src": [
+"issue_metrics.py",
+"time_to_close.py"
+]
+},
+"github-community-projects__issue-metrics-379_version-3.11": {
+"src": [
+"issue_metrics.py"
+]
+},
+"github-community-projects__issue-metrics-491_version-3.18": {
+"src": [
+"issue_metrics.py"
+]
+},
+"hbldh__bleak-2029_version-3.0": {
+"src": [
+"bleak/__init__.py"
+]
+},
+"israel-dryer__ttkbootstrap-1281_version-2.0": {
+"src": [
+"src/ttkbootstrap/style/builders/treeview.py",
+"src/ttkbootstrap/style/engine.py"
+]
+},
+"israel-dryer__ttkbootstrap-1294_version-2.0": {
+"src": [
+"src/ttkbootstrap/style/engine.py",
+"src/ttkbootstrap/style/icons.py"
+]
+},
+"litestar-org__polyfactory-433_version-2.11": {
+"src": [
+"polyfactory/factories/attrs_factory.py",
+"polyfactory/factories/dataclass_factory.py"
+]
+},
+"litestar-org__polyfactory-522_version-2.16": {
+"src": [
+"polyfactory/factories/base.py"
+]
+},
+"litestar-org__polyfactory-770_version-2.22": {
+"src": [
+"polyfactory/factories/base.py"
+]
+},
+"mesa__mesa-2946_version-3.3": {
+"src": [
+"mesa/model.py"
+]
+},
+"mesa__mesa-3486_version-3.5": {
+"src": [
+"mesa/experimental/mesa_signals/core.py"
+]
+},
+"mesa__mesa-3727_version-4.0": {
+"src": [
+"mesa/experimental/meta_agents/meta_agent.py"
+]
+},
+"opengeos__geoai-808_version-0.40": {
+"src": [
+"geoai/timm_regress.py"
+]
+},
+"procrastinate-org__procrastinate-1002_version-2.0": {
+"src": [
+"procrastinate/cli.py"
+]
+},
+"procrastinate-org__procrastinate-1117_version-2.8": {
+"src": [
+"procrastinate/schema.py"
+]
+},
+"procrastinate-org__procrastinate-1162_version-2.13": {
+"src": [
+"procrastinate/contrib/django/django_connector.py"
+]
+},
+"pydantic__logfire-1337_version-4.3": {
+"src": [
+"logfire/_internal/instrument.py"
+]
+},
+"pydantic__logfire-2077_version-4.37": {
+"src": [
+"logfire/_internal/config.py"
+]
+},
+"pydantic__logfire-2157_version-4.39": {
+"src": [
+"logfire/_internal/integrations/google_genai.py"
+]
+},
+"pypa__pip-audit-318_version-2.4": {
+"src": [
+"pip_audit/_service/pypi.py"
+]
+},
+"pypa__pip-audit-551_version-2.5": {
+"src": [
+"pip_audit/_dependency_source/requirement.py"
+]
+},
+"pypa__pip-audit-981_version-2.9": {
+"src": [
+"pip_audit/_format/cyclonedx.py"
+]
+},
+"pytroll__satpy-2291_version-0.38": {
+"src": [
+"satpy/resample.py"
+]
+},
+"pytroll__satpy-2617_version-0.44": {
+"src": [
+"satpy/composites/__init__.py",
+"satpy/modifiers/_crefl_utils.py"
+]
+},
+"pytroll__satpy-2623_version-0.44": {
+"src": [
+"satpy/composites/spectral.py"
+]
+},
+"schemathesis__schemathesis-2979_version-4.0": {
+"src": [
+"src/schemathesis/generation/stateful/state_machine.py"
+]
+},
+"schemathesis__schemathesis-3703_version-4.15": {
+"src": [
+"src/schemathesis/specs/openapi/checks.py"
+]
+},
+"schemathesis__schemathesis-3933_version-4.17": {
+"src": [
+"src/schemathesis/specs/openapi/checks.py"
+]
+},
+"scverse__anndata-2267_version-0.12": {
+"src": [
+"src/anndata/experimental/merge.py"
+]
+},
+"scverse__anndata-2358_version-0.12": {
+"src": [
+"src/anndata/_core/merge.py",
+"src/anndata/_core/xarray.py"
+]
+},
+"smithyhq__sqladmin-1061_version-0.27": {
+"src": [
+"sqladmin/application.py",
+"sqladmin/forms.py"
+]
+},
+"smithyhq__sqladmin-1062_version-0.27": {
+"src": [
+"sqladmin/_menu.py",
+"sqladmin/application.py"
+]
+},
+"smithyhq__sqladmin-1103_version-0.30": {
+"src": [
+"sqladmin/_menu.py"
+]
+},
+"strawberry-graphql__strawberry-django-415_version-0.24": {
+"src": [
+"strawberry_django/fields/field.py",
+"strawberry_django/type.py"
+]
+},
+"strawberry-graphql__strawberry-django-567_version-0.45": {
+"src": [
+"strawberry_django/fields/types.py"
+]
+},
+"strawberry-graphql__strawberry-django-939_version-0.86": {
+"src": [
+"strawberry_django/mutations/fields.py"
+]
+},
+"syrupy-project__syrupy-1082_version-5.1": {
+"src": [
+"src/syrupy/extensions/amber/serializer.py"
+]
+},
+"syrupy-project__syrupy-1220_version-5.5": {
+"src": [
+"src/syrupy/extensions/amber/dataclasses_plugin.py",
+"src/syrupy/extensions/amber/serializer.py"
+]
+},
+"syrupy-project__syrupy-927_version-4.8": {
+"src": [
+"src/syrupy/assertion.py",
+"src/syrupy/location.py",
+"src/syrupy/session.py"
+]
+},
+"xarray-contrib__xarray-spatial-1082_version-0.9": {
+"src": [
+"xrspatial/geotiff/__init__.py",
+"xrspatial/geotiff/_geotags.py",
+"xrspatial/geotiff/_writer.py"
+]
+},
+"xarray-contrib__xarray-spatial-3643_version-0.10": {
+"src": [
+"xrspatial/geotiff/_pam.py"
+]
+},
+"xarray-contrib__xarray-spatial-755_version-0.3": {
+"src": [
+"xrspatial/multispectral.py"
+]
+},
+"zauberzeug__nicegui-5636_version-3.5": {
+"src": [
+"nicegui/elements/anywidget/anywidget.py"
+]
+},
+"zauberzeug__nicegui-5903_version-3.9": {
+"src": [
+"nicegui/elements/mixins/validation_element.py"
+]
+},
+"zauberzeug__nicegui-5946_version-3.10": {
+"src": [
+"nicegui/events.py"
+]
+},
+"zauberzeug__nicegui-6295_version-3.16": {
+"src": [
+"nicegui/client.py",
+"nicegui/functions/javascript.py"
+]
 }
 }
