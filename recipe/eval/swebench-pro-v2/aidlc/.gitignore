@@ -16,3 +16,5 @@ out/archive/*/runs/*/*/
 # probe rollouts of atoms-v3 (build_atoms_v3.py reads answers.json from them): same layout as out/runs
 out/atoms-v3/runs/*/*/
 !out/atoms-v3/runs/*/*.log
+# raw model calls of the 384-task atom steps
+out/atoms-384/*/log*.jsonl
