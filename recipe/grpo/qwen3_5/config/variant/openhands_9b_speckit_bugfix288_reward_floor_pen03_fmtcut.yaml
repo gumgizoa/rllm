@@ -1,0 +1,30 @@
+# @package _global_
+#
+# speckit_bug alone (the E6d documents and the rubric built from them) on the 288 SWE-RL bugfix tasks
+# (`bugfix288`, scripts/prepare_bugfix.py; images via scripts/pull_task_images.sh):
+#
+#   reward = 0.7 * verifier * (0.7 + 0.3 * speckit_bug/compliance) + 0.3 * speckit_bug/penalty
+#
+# The settings are openhands_9b_speckit_swegym_reward_floor's -- the malformed-tool-call cut, validation on
+# swegym_val23_aidlc pinned to AI-DLC, 250 turns in 262144 tokens, thinking on, Ulysses sp 2, rollout
+# gpu_memory_utilization 0.7, penalty_gate all -- which are also those of the three-workflow bugfix288 run
+# (openhands_9b_speckit_openspec_agentosbugfix_bugfix288_reward_floor_pen03_fmtcut) but for the workflow list.
+# 288 tasks / 32 = 9 steps an epoch, 3 epochs.
+#
+# A third of the tasks each are Go and TypeScript: watch speckit_bug/compliance and /penalty by language over
+# the first steps (E6d reads Go and jest / vitest test modules since eba7d35a; checked on unit tests only).
+#
+#   RLLM_REUSE_TASK_IMAGES=1 bash recipe/grpo/qwen3_5/train_verl.sh \
+#       variant=openhands_9b_speckit_bugfix288_reward_floor_pen03_fmtcut \
+#       rllm.workflow.n_parallel_tasks=64 recipe.sandbox_concurrency=64 trainer.max_actor_ckpt_to_keep=5
+
+defaults:
+  - openhands_9b_speckit_swegym_reward_floor
+
+recipe:
+  train_dataset: bugfix288
+  train_split: train
+
+rllm:
+  trainer:
+    experiment_name: qwen3_5-9b-openhands-sdk-think-bugfix288-speckit-e6-floor07-pen03-fmtcut-topp1
