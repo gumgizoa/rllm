@@ -14,6 +14,10 @@ Metrics:
   compliance              rule-checkable items, equal weights, per item rates; rollouts of the redesigned
                           Gate Router (summary "workflow") use its per-turn and per-stage records
   workflow state          deviations and recoveries after intervention (redesigned Gate Router)
+  clean stages            process compliance without document format items: a stage is clean when it was
+                          not skipped, merged or abandoned, was approved by a review or the script (not
+                          automatically after the round limit) and, before Code Generation, changed no code;
+                          per stage, share per rollout, rollouts with every stage clean and their resolve
   cost                    agent steps and time, simulator calls, tokens and time, UAT rounds
   termination             how each rollout ended
   McNemar                 exact two-sided test on paired task outcomes between conditions
@@ -146,6 +150,31 @@ def workflow_compliance(roll: Path, wf: dict) -> dict[str, float]:
     return items
 
 
+PRE_CG_STAGES = ("RE", "RA", "WP", "AD", "FD", "CGP")
+
+
+def clean_stages(wf: dict) -> dict[str, list[str]]:
+    """Process compliance of one rollout of the redesigned Gate Router: stage -> reasons it was not executed
+    as intended (empty = clean). Reasons: its deviation (skipped, merged, abandoned); ``auto`` when only an
+    automatic approval after the review round limit approved it; ``not_approved`` when nothing did (also a
+    stage the rollout never reached); ``code`` when a stage before Code Generation changed repository code.
+    Document format items are left out on purpose (they are in ``workflow_compliance``)."""
+    stages = wf["stages"]
+    out: dict[str, list[str]] = {}
+    for s in WORKFLOW_STAGES:
+        if s not in stages:
+            continue
+        rec = stages[s]
+        why = [rec["deviation"]] if rec["deviation"] != "none" else []
+        kinds = [a["kind"] for a in rec["approvals"]]
+        if not any(k in ("simulator", "script") for k in kinds):
+            why.append("auto" if "auto" in kinds else "not_approved")
+        if s in PRE_CG_STAGES and rec["counters"].get("code_turns"):
+            why.append("code")
+        out[s] = why
+    return out
+
+
 def workflow_state(wf: dict) -> dict:
     """Deviations and recoveries of one rollout (training-signal view of the intervention)."""
     stages = wf["stages"]
@@ -219,6 +248,7 @@ def load_condition(cond_dir: Path) -> list[dict]:
             row["compliance_items"] = workflow_compliance(roll, s["workflow"])
             row["compliance"] = st.mean(row["compliance_items"].values())
             row["workflow"] = workflow_state(s["workflow"])
+            row["clean_stages"] = clean_stages(s["workflow"])
         elif s["condition"] != "c1":
             row["compliance_items"] = compliance(roll, s, events)
             row["compliance"] = st.mean(row["compliance_items"].values())
@@ -289,6 +319,33 @@ def report(name: str) -> str:
             for w in ws:
                 dev.update(w["deviations"])
             out.append(f"| {c} | {sum(bool(w['deviations']) for w in ws)}/{len(ws)} | {dict(dev)} | " + " | ".join(str(sum(w[k] for w in ws)) for k in keys) + " |")
+
+    clean_conds = [c for c in conds if any(r.get("clean_stages") for r in conds[c])]
+    if clean_conds:
+        present = [s for s in WORKFLOW_STAGES if any(s in r.get("clean_stages", {}) for c in clean_conds for r in conds[c])]
+        out += ["", "## Clean stages (process compliance, no document format items)", ""]
+        out += [
+            "A stage is clean when it was not skipped, merged or abandoned, was approved by a review or the script (not "
+            "automatically after the round limit) and, before Code Generation, changed no code. Stages a rollout never "
+            "reached are not clean.",
+            "",
+        ]
+        out += [
+            "| condition | clean share (mean) | all stages clean | resolved: all clean | resolved: others | " + " | ".join(present) + " | not clean because |",
+            "| --- | --- | --- | --- | --- |" + " --- |" * len(present) + " --- |",
+        ]
+        for c in clean_conds:
+            rs = [r for r in conds[c] if r.get("clean_stages")]
+            share = st.mean(sum(not w for w in r["clean_stages"].values()) / len(r["clean_stages"]) for r in rs)
+            allc = [r for r in rs if not any(r["clean_stages"].values())]
+            rest = [r for r in rs if any(r["clean_stages"].values())]
+            ratio = lambda xs: f"{sum(bool(r['resolved']) for r in xs)}/{len(xs)}" if xs else "-"
+            per = []
+            for s in present:
+                have = [r["clean_stages"][s] for r in rs if s in r["clean_stages"]]
+                per.append(pct(sum(not w for w in have) / len(have)) if have else "-")
+            why = Counter(w for r in rs for ws in r["clean_stages"].values() for w in ws)
+            out.append(f"| {c} | {pct(share)} | {len(allc)}/{len(rs)} = {pct(len(allc) / len(rs))} | {ratio(allc)} | {ratio(rest)} | " + " | ".join(per) + f" | {dict(why.most_common())} |")
 
     out += ["", "## Information recovery (hidden atoms that reached the agent)", ""]
     for c, rows in conds.items():
