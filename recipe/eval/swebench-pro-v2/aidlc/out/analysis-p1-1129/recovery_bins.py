@@ -1,11 +1,12 @@
 """Resolve by bins of the per-rollout recovery rate (C6), all rollouts and without context_exceeded
-(and without any budget failure), from recovery_corr.json."""
+(and without any budget failure), from recovery_corr.json: all atoms and per atoms-v3 kind (hidden,
+partial, derivable; a rollout counts in a kind only when its task has atoms of that kind)."""
 import json
 from pathlib import Path
 d = json.loads((Path(__file__).parent / "recovery_corr.json").read_text())
 BINS = (("< 0.5", lambda x: x < 0.5), ("0.5 - 0.75", lambda x: 0.5 <= x < 0.75), ("0.75 - 1", lambda x: 0.75 <= x < 1), ("1.0", lambda x: x == 1))
 for run in ("old", "new"):
-    for key in ("rec", "rec_hidden"):
+    for key in ("rec", "rec_hidden", "rec_partial", "rec_derivable"):
         rows = [r for r in d[run] if r[key] is not None]
         print(f"== {run} C6, {key} (n={len(rows)})")
         for name, f in BINS:
