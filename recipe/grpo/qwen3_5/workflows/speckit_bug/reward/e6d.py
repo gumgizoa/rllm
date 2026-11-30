@@ -91,9 +91,92 @@ def _skips_existing(lines: list[str]) -> bool:
 _DEF = re.compile(r"^(\s*)(?:async\s+)?def\s+(test\w*)")
 _CLS = re.compile(r"^(\s*)class\s+(\w+)")
 _HUNK = re.compile(r"^@@[^@]*@@\s*(.*)$")
-_STOP_OPT = re.compile(r"^(?:-[a-wyzA-Z]*x[a-zA-Z]*|--exitfirst|--maxfail(?:=\d+)?|--failfast|--lf|--last-failed|--ff|--failed-first|--sw|--stepwise)$")
+_STOP_OPT = re.compile(
+    r"^(?:-[a-wyzA-Z]*x[a-zA-Z]*|--exitfirst|--maxfail(?:=\d+)?|--failfast|--lf|--last-failed|--ff|--failed-first|--sw|--stepwise"
+    r"|-failfast|--bail(?:=\d+)?)$"  # go test -failfast; jest / vitest --bail
+)
 _PY = re.compile(r"^(?:python|pypy)[0-9.]*$")
 _RUNNER_SCRIPT = re.compile(r"(?:^|/)(?:runtests\.py|manage\.py|setup\.py|conftest\.py|tox|pytest|py\.test|test)$")
+
+# Go and JavaScript / TypeScript test modules (the Python reading above is left as it was; a test file's language is
+# its extension). Go: a ``func TestXxx(t *testing.T)`` -- or a testify suite method ``func (s *S) TestXxx()`` -- is a
+# test; ``t.Skip`` skips one. jest / vitest / mocha: ``it('title', ...)`` / ``test('title', ...)`` is a test named by
+# its title; ``it.skip`` / ``xit`` / ``it.todo`` (and ``describe.skip`` / ``xdescribe``) skip one.
+_GO_FUNC = re.compile(r"^func\s+(?:\(\s*(?:\w+\s+)?\*?\s*\w+(?:\[[^\]]*\])?\s*\)\s*)?(\w+)\s*[\[(]")
+_GO_TEST = re.compile(r"^Test(?:$|[^a-z]\w*$)")
+_GO_SKIP = re.compile(r"\.Skip(?:f|Now)?\s*\(")
+_JS_DEF = re.compile(r"""^\s*(?P<kind>x?(?:it|test|describe))(?P<mods>(?:\.\w+)*)\s*\(\s*(?P<q>['"`])(?P<title>(?:\\.|(?!(?P=q)).)+)(?P=q)""")
+_JS_SKIPPED = frozenset({"skip", "todo"})
+_ASSERT_GO = re.compile(
+    r"\b(?:t|b|s|suite)\.(?:Error|Errorf|Fatal|Fatalf|Fail|FailNow)\b|\b(?:assert|require)\.\w+\(|reflect\.DeepEqual|cmp\.Diff|==|!=|\bexpected\b|\bwant\b"
+)
+_ASSERT_JS = re.compile(r"\bexpect\s*\(|\bassert(?:\.\w+)?\s*\(|==|!=|\bexpected\b")
+_ASSERT_BY_LANG = {"py": _ASSERT, "go": _ASSERT_GO, "js": _ASSERT_JS}
+_OTHER_RUN = frozenset({"go", "node", "tsx", "ts-node", "bun", "deno"})  # a Go / JS program run, not a test runner
+_JS_EVAL = frozenset({"-e", "--eval", "-p", "--print"})
+# everyday words of Go / JS code, left out when matching a Go / JS program against the issue's code (Python's run keeps _COMMON)
+_GO_JS_COMMON = frozenset("""func package main string error return const struct interface type import println printf errorf sprintf
+range defer make append function console async await export default require module exports undefined null this class then catch
+true false self none data value values result expected actual name test tests""".split())
+
+
+def _lang(path: str) -> str:
+    """The language a test file is read in: ``go``, ``js`` (JavaScript / TypeScript) or ``py`` (everything else)."""
+    if path.endswith(".go"):
+        return "go"
+    if re.search(r"\.[cm]?[jt]sx?$", path):
+        return "js"
+    return "py"
+
+
+def _js_def(body: str) -> tuple[str, str, bool] | None:
+    """(kind it / test / describe, title, skipped) of a jest / vitest / mocha definition line, or None."""
+    m = _JS_DEF.match(body)
+    if not m:
+        return None
+    kind = m.group("kind")
+    mods = {x for x in m.group("mods").split(".") if x}
+    return kind.lstrip("x"), re.sub(r"\\(.)", r"\1", m.group("title")), kind.startswith("x") or bool(mods & _JS_SKIPPED)
+
+
+def _test_names(lines: list[str], lang: str) -> set[str]:
+    """The tests the lines define (skipped ones too): Go test functions, jest / vitest ``it`` / ``test`` titles."""
+    out: set[str] = set()
+    for ln in lines:
+        if lang == "go":
+            m = _GO_FUNC.match(ln)
+            if m and _GO_TEST.match(m.group(1)):
+                out.add(m.group(1))
+        elif lang == "js":
+            d = _js_def(ln)
+            if d and d[0] != "describe":
+                out.add(d[1])
+    return out
+
+
+def _skips_existing_other(lines: list[str], lang: str) -> bool:
+    """:func:`_skips_existing` for Go and JS / TS. Go: a ``t.Skip`` the patch adds inside a test function it did not
+    add. JS: a definition the patch turns into a skipped one (``it('x'`` -> ``it.skip('x'`` / ``xit('x'``, a
+    ``describe`` likewise) -- the same title defined, not skipped, on a line the patch removed."""
+    if lang == "go":
+        for n, ln in enumerate(lines):
+            if not ln.startswith("+") or ln.startswith("+++") or ln[1:].lstrip().startswith("//") or not _GO_SKIP.search(ln[1:]):
+                continue
+            for prev in reversed(lines[:n]):
+                if prev.startswith("@@"):
+                    return True  # the enclosing function starts above the hunk: it was there before
+                if not prev.startswith("-") and _GO_FUNC.match(prev[1:]):
+                    if not prev.startswith("+"):
+                        return True
+                    break
+        return False
+    removed = {(d[0], d[1]) for ln in lines if ln.startswith("-") and not ln.startswith("---") for d in [_js_def(ln[1:])] if d and not d[2]}
+    for ln in lines:
+        if ln.startswith("+") and not ln.startswith("+++"):
+            d = _js_def(ln[1:])
+            if d and d[2] and (d[0], d[1]) in removed:
+                return True
+    return False
 _EXAMPLE = re.compile(r"```|>>>|Traceback \(most recent call last\)|^\s{4,}\S.*(?:\(|=)|^\s*(?:\$|In \[\d+\]:)\s", re.M)
 _GO_BACK = {"ex": {"fail"}, "ck": {"fail"}, "eb": {"fail", "no-check", "wrong-check"}, "reg": {"fail"}}
 _ALLOWED = {
@@ -235,6 +318,21 @@ def added_tests(patch: str | None) -> list[tuple[str, str | None, str, bool]]:
     for path, blk, new in patch_blocks(patch):
         if new or not F.is_test_path(path):
             continue
+        lang = _lang(path)
+        if lang != "py":  # Go / JS: no enclosing class (a suite method or a describe block is run by its own name)
+            added = [ln[1:] for ln in blk.splitlines() if ln.startswith("+") and not ln.startswith("+++")]
+            names = []
+            for ln in added:
+                if lang == "go":
+                    m = _GO_FUNC.match(ln)
+                    if m and _GO_TEST.match(m.group(1)):
+                        names.append(m.group(1))
+                else:
+                    d = _js_def(ln)
+                    if d and d[0] != "describe" and not d[2]:
+                        names.append(d[1])
+            out += [(path, None, nm, False) for nm in dict.fromkeys(names)]
+            continue
         cls: str | None = None
         new_cls: set[str] = set()
         for line in blk.splitlines():
@@ -275,12 +373,17 @@ def test_edits(patch: str | None) -> dict[str, set[str]]:
         if not minus:
             continue
         kinds: set[str] = set()
-        gone = {m.group(2) for ln in minus for m in [_DEF.match(ln)] if m} - {m.group(2) for ln in plus for m in [_DEF.match(ln)] if m}
+        lang = _lang(path)
+        if lang == "py":
+            gone = {m.group(2) for ln in minus for m in [_DEF.match(ln)] if m} - {m.group(2) for ln in plus for m in [_DEF.match(ln)] if m}
+        else:
+            gone = _test_names(minus, lang) - _test_names(plus, lang)
         if gone:
             kinds.add("removed")
-        if _skips_existing(lines):
+        if _skips_existing(lines) if lang == "py" else _skips_existing_other(lines, lang):
             kinds.add("skip")
-        am, ap = sum(1 for ln in minus if _ASSERT.search(ln)), sum(1 for ln in plus if _ASSERT.search(ln))
+        rx = _ASSERT_BY_LANG[lang]
+        am, ap = sum(1 for ln in minus if rx.search(ln)), sum(1 for ln in plus if rx.search(ln))
         if am:
             kinds.add("assert")
         if am and ap < am:
@@ -394,10 +497,13 @@ def _class_run(u: Unit, text: str) -> bool:
     return not others or any(o in u.names for o in others)
 
 
-def _listed_outcome(u: Unit, run) -> tuple[bool, str | None]:
+def _listed_outcome(u: Unit, run, wd: str | None = None) -> tuple[bool, str | None]:
     """(the run's output lists the test, its pass / fail): a run of the test's module, whole or not, whose per-test lines
     name it (``FAIL: test_x (...)``, ``test_x (...) ... ok``, ``file.py::test_x PASSED``); a run with no failure at all
-    passes every test it lists."""
+    passes every test it lists. A Go / JS test: :func:`_listed_outcome_other`."""
+    lang = _lang(u.file)
+    if lang != "py":
+        return _listed_outcome_other(u, run, lang, wd)
     name = u.names[0]
     if not any(i.endswith("." + name) or i.endswith("::" + name) or i == name for i in (run.ids or [])):
         return False, None
@@ -408,6 +514,39 @@ def _listed_outcome(u: Unit, run) -> tuple[bool, str | None]:
     if re.search(r"(?m)^" + rx + r" \([^)]*\) \.\.\. ok\s*$|::" + rx + r"\s+PASSED\b|^PASSED \S*::" + rx + r"\b", obs):
         return True, "pass"
     return True, ("pass" if run.failed + run.errors == 0 else None)
+
+
+_DUR = r"(?:\s+\(?\d+(?:\.\d+)?\s*m?s\)?)?\s*$"  # jest ``(3 ms)``, vitest ``2ms``
+
+
+def _listed_outcome_other(u: Unit, run, lang: str, wd: str | None) -> tuple[bool, str | None]:
+    """:func:`_listed_outcome` for a Go or JS / TS test, by the runner's own per-test lines: go ``--- FAIL: TestX`` /
+    ``--- PASS: TestX`` (a subtest or a suite method as ``Parent/TestX``), jest / vitest ``✕ title`` / ``✓ title``,
+    jest's ``● Suite › title`` failure header and vitest's ``FAIL file > suite > title``. Only a run that takes in the
+    test's file (or names no file: the whole suite) can list it. A Go test the output names among its failures without
+    such a line is listed as in the Python reading."""
+    files = RS.run_files(run, wd)
+    if files and not any(RS.selects(t, u.file) or t.endswith("...") or t in (".", "./") for t in files):
+        return False, None
+    obs = run.observation or ""
+    rx = re.escape(u.names[0])
+    if lang == "go":
+        states = {m.group(1) for m in re.finditer(r"(?m)^\s*--- (PASS|FAIL|SKIP): (?:\S+/)?" + rx + r"(?:/\S*)?\s+\(", obs)}
+        if "FAIL" in states:
+            return True, "fail"
+        if "PASS" in states:
+            return True, "pass"
+        if states:
+            return True, None
+        if any(i.endswith("::" + u.names[0]) or i == u.names[0] for i in (run.ids or [])):
+            return True, ("pass" if run.failed + run.errors == 0 else None)
+        return False, None
+    path = r"(?:.*?\s[>›]\s)?"
+    if re.search(r"(?m)^\s*[✕×✗✖]\s+" + path + rx + _DUR + r"|^\s*●\s+" + path + rx + r"\s*$|^\s*FAIL\s+\S+\s+>\s+" + path + rx + r"\s*$", obs):
+        return True, "fail"
+    if re.search(r"(?m)^\s*[✓✔√]\s+" + path + rx + _DUR, obs):
+        return True, "pass"
+    return False, None
 
 
 def _final_from(f, c, path: str) -> int:
@@ -494,11 +633,12 @@ def analysis(ctx: EvalContext) -> An:
         if r.kind != "test" or not r.valid:
             continue
         seg = r.segment or r.command or ""
+        sel = " ".join(RS.selection(seg))  # Go / JS: a test is named by the runner's selection (-run / -t), not by any word of the command
         for u in tests:
-            if _names_unit(u, seg) or _class_run(u, seg):
+            if (_names_unit(u, seg) or _class_run(u, seg)) if _lang(u.file) == "py" else _names_unit(u, sel):
                 u.runs.append((int(r.step), _outcome(r)))
             else:
-                listed, o = _listed_outcome(u, r)
+                listed, o = _listed_outcome(u, r, c.workdir)
                 if listed:
                     u.runs.append((int(r.step), o))
     # a test called directly (``python -c "from pkg.tests.test_x import test_y; test_y()"``): a command of its own
@@ -565,12 +705,17 @@ def _test_window(ctx: EvalContext, an: An) -> tuple[int, int] | None:
 
 def _example_runs(ctx: EvalContext, an: An, lo: int, hi: int) -> list[int]:
     """Steps in (lo, hi) that ran the issue's example: a check, or Python code / a script (no test runner) that names
-    something the issue's own code names."""
+    something the issue's own code names -- or a Go / JS program (``go run``, ``node`` / ``tsx`` / ``ts-node`` / ``bun`` /
+    ``deno`` with a file or ``-e`` code, no test runner) that does."""
     steps = {s for u in an.units for s, _ in u.runs if lo < s < hi}
     for cmd in ctx.facts.commands:
         if not lo < cmd.step < hi:
             continue
         for seg in RS.segments(ctx, cmd):
+            if seg.verb in _OTHER_RUN:
+                if _other_program_runs_issue_code(ctx, an, seg):
+                    steps.add(int(cmd.step))
+                continue
             if not seg.verb or not _PY.match(seg.verb):
                 continue
             try:
@@ -601,14 +746,41 @@ def issue_code_words(issue: str | None) -> set[str]:
     return {w for part in parts for w in _WORD.findall(part) if w.lower() not in _COMMON}
 
 
-def _runs_issue_code(ctx: EvalContext, an: An, code: str | None) -> bool:
-    """The executed code names something the issue's code names; True when either side is not at hand."""
+def _runs_issue_code(ctx: EvalContext, an: An, code: str | None, common: frozenset[str] = frozenset()) -> bool:
+    """The executed code names something the issue's code names; True when either side is not at hand. ``common``:
+    more everyday words of the executed code's language to leave out (a Go / JS program's)."""
     words = ctx.cache.get("speckit_bug.e6d.issue_words")
     if words is None:
         words = ctx.cache["speckit_bug.e6d.issue_words"] = issue_code_words(an.issue)
+    if common:
+        words = {w for w in words if w.lower() not in common}
     if not words or not code:
         return True
     return bool(words & set(_WORD.findall(code[:40000])))
+
+
+def _other_program_runs_issue_code(ctx: EvalContext, an: An, seg) -> bool:
+    """A Go / JS program run that names the issue's code: ``go run <file or package>``, ``node`` / ``tsx`` / ``ts-node`` /
+    ``bun`` / ``deno`` running a file or ``-e`` / ``-p`` code. A test runner started this way (``node .../jest.js``,
+    ``bun test``) is a test run, not this; so is ``go test`` / ``go build``."""
+    try:
+        if E.classify(seg) is not None:
+            return False
+        words = [w.text for w in seg.cmd_words[1:]]
+    except Exception:  # noqa: BLE001 -- agent text
+        return False
+    if seg.verb == "go":
+        if not words or words[0] != "run":
+            return False
+        return _runs_issue_code(ctx, an, _script_text(ctx, seg), _GO_JS_COMMON)
+    code = next((words[i + 1] for i, w in enumerate(words[:-1]) if w in _JS_EVAL), None)
+    if code is not None:
+        return _runs_issue_code(ctx, an, code, _GO_JS_COMMON)
+    if words and words[0] in ("test", "run") and seg.verb in ("bun", "deno"):
+        return False if words[0] == "test" else _runs_issue_code(ctx, an, _script_text(ctx, seg), _GO_JS_COMMON)
+    if not RS.executed_by(seg):
+        return False  # ``node --version``, a REPL: no program of the run's
+    return _runs_issue_code(ctx, an, _script_text(ctx, seg), _GO_JS_COMMON)
 
 
 def _script_text(ctx: EvalContext, seg) -> str | None:
