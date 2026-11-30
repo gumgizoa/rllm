@@ -70,11 +70,13 @@ def test_create_maps_claude_options():
         cache_control={"type": "ephemeral"},
         output_config={"effort": "high", "format": {"type": "json_schema", "schema": schema}},
     )
-    assert seen["reasoning_effort"] == "high"
+    assert "reasoning_effort" not in seen  # Qwen3.8 has no "high"; its default (xhigh) is kept
     assert seen["response_format"]["json_schema"]["schema"] == schema
     assert "thinking" not in seen and "cache_control" not in seen and "tools" not in seen
     assert seen["extra_body"]["top_k"] == 20
     assert m.content[0].text == '{"atom_ids": []}'
+    client.messages.create(model="m", max_tokens=1, messages=[{"role": "user", "content": "q"}], output_config={"effort": "medium"})
+    assert seen["reasoning_effort"] == "medium"
 
 
 def test_simulator_reports_invalid_tool_arguments(tmp_path):

@@ -6,8 +6,9 @@ client and returns an ``anthropic.types.Message``, so the simulator's tool loop 
 - system, tools (``input_schema``) and the message history (text, tool_use, tool_result blocks) are
   translated to chat-completions messages and function tools; thinking blocks of earlier turns are not
   sent back (the chat template drops past reasoning anyway)
-- ``output_config.format`` (JSON schema) becomes ``response_format``; ``output_config.effort`` becomes
-  ``reasoning_effort``; ``thinking`` and ``cache_control`` are Claude options and are dropped
+- ``output_config.format`` (JSON schema) becomes ``response_format``; ``output_config.effort`` low/medium
+  becomes ``reasoning_effort``, higher Claude efforts keep the model's default (Qwen3.8 accepts only
+  low, medium and xhigh, the default); ``thinking`` and ``cache_control`` are Claude options and are dropped
 - the reply's reasoning is kept as a thinking block (logged, not resent), its text and tool calls become
   text and tool_use blocks; tool-call arguments that are not a JSON object are passed on as
   ``{"_invalid_arguments": raw}`` so the tool reports an error to the model
@@ -25,6 +26,8 @@ from anthropic.types import Message
 from openai import OpenAI
 
 SAMPLING = {"temperature": 1.0, "top_p": 0.95, "extra_body": {"top_k": 20, "min_p": 0.0, "chat_template_kwargs": {"enable_thinking": True, "preserve_thinking": False}}}
+# Claude effort -> Qwen3.8 reasoning_effort; high, xhigh and max keep the server default (xhigh)
+EFFORTS = {"low": "low", "medium": "medium"}
 STOP_REASONS = {"tool_calls": "tool_use", "stop": "end_turn", "length": "max_tokens"}
 
 
@@ -112,8 +115,8 @@ class _Messages:
         kwargs = dict(SAMPLING)
         kwargs["extra_body"] = dict(SAMPLING["extra_body"])
         cfg = output_config or {}
-        if cfg.get("effort"):
-            kwargs["reasoning_effort"] = cfg["effort"]
+        if cfg.get("effort") in EFFORTS:
+            kwargs["reasoning_effort"] = EFFORTS[cfg["effort"]]
         fmt = cfg.get("format")
         if fmt and fmt.get("type") == "json_schema":
             kwargs["response_format"] = {"type": "json_schema", "json_schema": {"name": "output", "schema": fmt["schema"]}}
