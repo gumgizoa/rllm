@@ -398,6 +398,34 @@ def validate(r: Rubric) -> None:
     kind = ((r.scoring or {}).get("matrix") or {}).get("kind")
     if kind not in MATRIX_KINDS:
         errors.append(f"scoring.matrix.kind {kind!r} (one of {MATRIX_KINDS[1:]})")
+    matrix = (r.scoring or {}).get("matrix") or {}
+    bad = [x for x in matrix.get("optional") or () if x not in {st.id for st in r.stages}]
+    if bad:
+        errors.append(f"scoring.matrix.optional: unknown stages {bad}")
+    if matrix.get("substance") not in (None, "ramp"):
+        errors.append(f"scoring.matrix.substance {matrix.get('substance')!r} (ramp)")
+    if matrix.get("weighted") not in (None, True, False):
+        errors.append(f"scoring.matrix.weighted {matrix.get('weighted')!r} (true / false)")
+    if matrix.get("gates") not in (None, "multiply"):
+        errors.append(f"scoring.matrix.gates {matrix.get('gates')!r} (multiply)")
+    forbidden = matrix.get("forbidden")
+    if forbidden is not None and isinstance(forbidden, dict) and "deduct" in forbidden:
+        if "factor" in forbidden or not all(0.0 < float(d) <= 1.0 for d in [forbidden["deduct"], *(forbidden.get("rules") or {}).values()]):
+            errors.append(f"scoring.matrix.forbidden {forbidden!r}: {{deduct: d, rules: {{rule: d}}}}, every d in (0, 1], no factor")
+    elif forbidden is not None and not (
+        isinstance(forbidden, dict)
+        and all(0.0 <= float(f) < 1.0 for f in [forbidden.get("factor", 0.5), *(forbidden.get("rules") or {}).values()])
+    ):
+        errors.append(f"scoring.matrix.forbidden {forbidden!r}: {{factor: f, rules: {{rule: f}}}}, every f in [0, 1)")
+    kind_weights = matrix.get("kind_weights")
+    if kind_weights is not None and not (isinstance(kind_weights, dict) and kind_weights and all(c in CATEGORIES[1:] and c != "R" and isinstance(w, (int, float)) and w > 0 for c, w in kind_weights.items())):
+        errors.append(f"scoring.matrix.kind_weights {kind_weights!r}: {{category: weight > 0}}, categories of {CATEGORIES[1:]} other than R")
+    rounds = matrix.get("rounds")
+    ids = [st.id for st in r.stages]
+    if rounds is not None and not (
+        isinstance(rounds, dict) and all(k in ids and v in ids and k != v and v not in rounds for k, v in rounds.items())
+    ):
+        errors.append(f"scoring.matrix.rounds {rounds!r}: {{later round stage: its first round stage}}, known stages, one level")
     scale = (r.scoring or {}).get("process_scale")
     if scale not in PROCESS_SCALES:
         errors.append(f"scoring.process_scale {scale!r} (one of {PROCESS_SCALES[1:]})")

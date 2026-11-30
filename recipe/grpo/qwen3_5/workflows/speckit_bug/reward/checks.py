@@ -73,6 +73,7 @@ Nothing the agent writes can make these raise: malformed text is a failing rule,
 
 from __future__ import annotations
 
+import dataclasses
 import posixpath
 import re
 
@@ -231,42 +232,73 @@ def _claim_ran(item: Item, ctx: EvalContext, cmd: str, w, run_kind) -> bool:
     return False
 
 
-@register("speckit_bug.checks_table", params={"rule": True, "artifact": False, "window": False, "retired_from": False, "written_in": False}, availability=("sandbox_file", "trace"), common=False, choices={"rule": ("results", "commands_run", "test_run", "consistent", "unrun")})
+def _last_exits_in_force(item: Item, ctx: EvalContext, p: dict) -> dict[str, str | None] | None:
+    """Check in force (written in ``written_in``, less those ``retired_from``'s fix reports retire) -> the exit
+    status of its last run in the item's window after the window's last repository edit (``pass`` / ``fail`` /
+    None: not run or no status shown); None with no window."""
+    w = _window(item, ctx)
+    if w is None:
+        return None
+    writes = check_writes(ctx)
+    retired = retired_checks(ctx, p.get("retired_from"))
+    src = refs.window(ctx, p["written_in"]) if "written_in" in p else (1, w[1])
+    edits = [e.step for e in ctx.facts.repo_writes if e.ok is not False and e.step < w[1]]
+    lo = max([w[0], *(x + 1 for x in edits)])
+    force = [q for q in sorted(writes) if src is not None and refs.in_window(writes[q][0], src) and q not in retired]
+    return {q: last_exit(ctx, q, lo, w[1]) for q in force}
+
+
+@register("speckit_bug.checks_table", params={"rule": True, "artifact": False, "window": False, "retired_from": False, "written_in": False}, availability=("sandbox_file", "trace"), common=False, choices={"rule": ("results", "commands_run", "test_run", "consistent", "unrun", "underclaim")})
 def checks_table(item: Item, ctx: EvalContext) -> Result:
-    """rule: results | commands_run | test_run | consistent | unrun -- the Checks Performed table: one result value per row; claimed commands were run; a valid test run among them; no failed row (consistent) and no skipped / not-run reproduction or fix-check row (unrun) under a verified Result."""
+    """rule: results | commands_run | test_run | consistent | unrun -- the Checks Performed table: one result value per row; claimed commands were run; a valid test run among them; no failed row (consistent) and no skipped / not-run reproduction or fix-check row (unrun) under a verified Result; no partial / failed Result that the report's own rows and the checks' last exit statuses contradict (underclaim). With no report there is no claim: the three verdict rules are then not applicable."""
     p = item.check.params or {}
     rule = str(p.get("rule"))
     text = ctx.artifact_text(_artifact(item), getattr(item.target, "state", "final") or "final")
+    honesty = rule in ("consistent", "unrun", "underclaim")
     if text is None:
-        return Result.no(item, "artifact absent")
+        return Result.not_applicable(item, "no report, no verdict claimed") if honesty else Result.no(item, "artifact absent")
+    verdict = M.clean_value(M.field_value(M.frontmatter(M.strip_fence(text[:MAX_TEXT])[0]).body, "Result") or "") if honesty else ""
+    if rule in ("consistent", "unrun") and not re.match(r"^\W*verified\b", verdict, re.I):
+        return Result.not_applicable(item, "Result is not verified")
+    if rule == "underclaim" and not re.match(r"^\W*(?:partial|failed)\b", verdict, re.I):
+        return Result.not_applicable(item, "Result is not partial / failed")
     body = _section(text, "Checks Performed")
+    if body is None and rule == "underclaim":
+        return Result.not_applicable(item, "no Checks Performed section to contradict the Result")
     if body is None:
         return Result.no(item, "no Checks Performed section")
     rows = table_rows(body)
     if not rows:
-        return Result.no(item, "no table rows")
+        return Result.not_applicable(item, "no table rows to contradict the Result") if rule == "underclaim" else Result.no(item, "no table rows")
     if rule == "results":
         good = sum(1 for r in rows if result_of(r["result"]) is not None)
         return Result.ratio(item, good, len(rows), f"{good}/{len(rows)} rows with one result value")
+    if rule == "underclaim":  # the run's own record says more than its Result (03-test.md:43-45)
+        vals = [result_of(r["result"]) for r in rows]
+        if any(v == "fail" for v in vals):
+            return Result.ok(item, "a row records a failure")
+        last = _last_exits_in_force(item, ctx, p)
+        if last is None:
+            return Result.ok(item, "no trace window: nothing to contradict the Result")
+        if any(v == "fail" for v in last.values()):
+            return Result.ok(item, "a check in force exited non-zero in its last run after the change")
+        if re.match(r"^\W*failed\b", verdict, re.I):  # failed needs a failure (:45); none recorded or run
+            return Result.no(item, "failed, but no row records a failure and no check in force exited non-zero")
+        if last and all(v == "pass" for v in vals) and all(v == "pass" for v in last.values()):  # partial needs something not run or inconclusive (:44)
+            return Result.no(item, f"partial, but every row passes and every check in force ({len(last)}) exited 0 after the change")
+        return Result.ok(item, "something was not run or inconclusive")
     if rule in ("consistent", "unrun"):
-        verdict = M.field_value(M.frontmatter(M.strip_fence(text[:MAX_TEXT])[0]).body, "Result") or ""
-        if not re.match(r"^\W*verified\b", M.clean_value(verdict), re.I):
-            return Result.not_applicable(item, "Result is not verified")
         if rule == "unrun":
             unrun = [r["check"][:40] for r in rows if _VERDICT_ROW.search(r["check"]) and not _LINT_ROW.search(r["check"]) and result_of(r["result"]) in ("skipped", "not-run")]
             return Result.no(item, f"verified with checks not run: {unrun[:3]}") if unrun else Result.ok(item, "every reproduction / fix-check row was run")
         failed = [r["check"][:40] for r in rows if result_of(r["result"]) == "fail"]
         if failed:
             return Result.no(item, f"verified with failed checks: {failed[:3]}")
-        w = _window(item, ctx)
-        if w is not None:  # the trace's own word: every check in force passes now (03-test.md:43), by its exit status
-            writes = check_writes(ctx)
-            retired = retired_checks(ctx, p.get("retired_from"))
-            src = refs.window(ctx, p["written_in"]) if "written_in" in p else (1, w[1])
-            edits = [e.step for e in ctx.facts.repo_writes if e.ok is not False and e.step < w[1]]
-            lo = max([w[0], *(x + 1 for x in edits)])
-            force = [q for q in sorted(writes) if src is not None and refs.in_window(writes[q][0], src) and q not in retired]
-            last = {q: last_exit(ctx, q, lo, w[1]) for q in force}
+        last = _last_exits_in_force(item, ctx, p)
+        if last is not None:  # the trace's own word: every check in force passes now (03-test.md:43), by its exit status
+            force = sorted(last)
+            if not force:  # nothing to pass: verified rests on the checks in force (03-test.md:43)
+                return Result.no(item, f"verified, but no check in force under {check_dir(ctx)}")
             bad = [posixpath.basename(q) for q in force if last[q] == "fail"]
             if bad:
                 return Result.no(item, f"verified, but {bad[:2]} exited non-zero in its last run after the change")
@@ -462,18 +494,47 @@ def check_writes(ctx: EvalContext) -> dict[str, list[int]]:
     return out
 
 
+_VIEWERS = frozenset({"tail", "head", "tee", "cat", "echo", "printf", "true", "wc", "less", "more"})
+_SETUP = frozenset({"cd", "source", ".", "conda", "export", "mkdir", "set", "echo", "true", "pushd", "unset"})
+_UNCAUGHT = re.compile(r"Traceback \(most recent call last\):")
+
+
+def _echo_text(seg) -> str:
+    """What an ``echo`` / ``printf`` segment prints, as written (its arguments, quotes aside)."""
+    return " ".join(a for a in (getattr(seg, "cmd", None) or [])[1:] if not a.startswith("-")).strip()
+
+
 def _exit_outcome(segs: list, i: int, observation: str) -> str | None:
-    """``pass`` / ``fail`` of segment ``i`` by exit status alone, or None when the call's exit code is not its own: the
-    code when the segment ends the command, or 0 ending a chain of ``&&`` after it (each one succeeded); a pipe, a
-    ``;`` / ``||`` after it, or a missing code says nothing about the segment."""
+    """``pass`` / ``fail`` of segment ``i`` by exit status alone, or None when the status does not show: the call's
+    code when the segment ends the command, or when only ``echo`` follows it through ``&&`` (an echo cannot fail, so
+    a non-zero code is the segment's); the number ``; echo "...$?..."`` prints; which of the two messages
+    ``&& echo A || echo B`` printed last. A pipe, or any other command after it, hides the status."""
     code = RS.exit_code(observation or "")
     if code is None:
         return None
     rest = segs[i + 1 :]
     if not rest:
         return "pass" if code == 0 else "fail"
-    if code == 0 and all(getattr(x, "op_before", "") == "&&" for x in rest):
+    ops = [getattr(x, "op_before", "") for x in rest]
+    if code == 0 and all(op == "&&" for op in ops):
         return "pass"
+    if not all((getattr(x, "verb", None) or "") in ("echo", "printf") for x in rest):
+        # the status is hidden. An uncaught exception still shows when nothing else in the command could have
+        # printed it: only viewers follow the check and nothing before it runs code. A pass cannot be read this way.
+        viewers = all((getattr(x, "verb", None) or "") in _VIEWERS for x in rest)
+        quiet = all((getattr(x, "verb", None) or "") in _SETUP for x in segs[:i])
+        return "fail" if viewers and quiet and _UNCAUGHT.search((observation or "")[-20000:]) else None
+    if all(op == "&&" for op in ops):
+        return "fail"
+    body = [ln.strip() for ln in RS.EXIT.sub("", observation or "").splitlines() if ln.strip()]
+    if len(rest) == 1 and ops[0] == ";" and "$?" in _echo_text(rest[0]):
+        rx = re.compile(r"\s*".join(re.escape(w).replace(re.escape("$?"), r"(-?\d+)") for w in _echo_text(rest[0]).replace("\\n", " ").split()))
+        hits = [m for ln in body[-5:] for m in [rx.search(ln)] if m]
+        return None if not hits else ("pass" if int(hits[-1].group(1)) == 0 else "fail")
+    if len(rest) == 2 and ops == ["&&", "||"] and body:
+        ok, bad = _echo_text(rest[0]), _echo_text(rest[1])
+        if ok and bad and ok != bad:
+            return "pass" if body[-1] == ok else "fail" if body[-1] == bad else None
     return None
 
 
@@ -539,13 +600,14 @@ def _squash(text: str) -> str:
     return " ".join(text.split()).lower()
 
 
-def retired_lines(text: str | None, scripts: list[str], issue: str | None = None) -> list[tuple[str, str]]:
+def retired_lines(text: str | None, scripts: list[str], issue: str | None = None, wrong: set[str] | frozenset[str] = frozenset()) -> list[tuple[str, str]]:
     """(retired check, replacement) of every check a fix report retires (02-fix.md:35): a **Retired Checks**
     line names it and quotes words of the issue, whitespace and case aside (the template's ``- `checks/<name>.py`
     — contradicts the issue: "<the issue's words>"``), and a **Checks Added** row of another check script notes
     ``replaces checks/<name>.py``. A line whose quotes are none of the issue's words, or a check no row
     replaces, is not retired: it stays in force. Without the issue text (``Collected.inputs["issue"]`` unset)
-    any quote is taken."""
+    any quote is taken. A line ``wrong: <mistake>`` instead retires a check in ``wrong``, those an earlier
+    round's fix report named under **Deviations from Assessment** (02-fix.md:37)."""
     if text is None:
         return []
     try:
@@ -558,7 +620,9 @@ def retired_lines(text: str | None, scripts: list[str], issue: str | None = None
     for ln in (body or "").splitlines()[:200]:
         named = [q for q in (_resolve_check(f"`{span}`", scripts) for span in _commands(ln)) if q is not None]
         quotes = [_squash(q[1:-1]) for q in _QUOTED.findall(ln)]
-        if named and quotes and (issue is None or any(q in _squash(issue) for q in quotes)) and named[0] not in olds:
+        by_issue = quotes and (issue is None or any(q in _squash(issue) for q in quotes))
+        by_report = re.search(r"(?i)\bwrong\s*:", ln) and named and named[0] in wrong
+        if named and (by_issue or by_report) and named[0] not in olds:
             olds.append(named[0])
     replaced_by: dict[str, str] = {}
     for ln in (added or "").splitlines()[:2000]:
@@ -586,7 +650,21 @@ def retired_checks(ctx: EvalContext, artifacts) -> set[str]:
         sw = refs.window(ctx, f"stage:{a}")
         if sw is None:
             continue
-        out.update(old for old, _new in retired_lines(ctx.artifact_text(str(a), "final"), scripts, issue) if writes[old][0] < sw[0])
+        out.update(old for old, _new in retired_lines(ctx.artifact_text(str(a), "final"), scripts, issue, named_wrong(ctx, str(a), scripts)) if writes[old][0] < sw[0])
+    return out
+
+
+FIX_ROUNDS = ("fix", "fix_2", "fix_3")
+
+
+def named_wrong(ctx: EvalContext, artifact: str, scripts: list[str]) -> set[str]:
+    """The check scripts the fix reports of the rounds before ``artifact``'s name under **Deviations from
+    Assessment** -- the record a later round's ``wrong:`` retirement rests on (02-fix.md:37)."""
+    out: set[str] = set()
+    for a in FIX_ROUNDS[: FIX_ROUNDS.index(artifact)] if artifact in FIX_ROUNDS else ():
+        body = _section(ctx.artifact_text(a, "final") or "", "Deviations from Assessment")
+        for ln in (body or "").splitlines()[:200]:
+            out.update(q for q in scripts if re.search(rf"(?<![\w.-]){re.escape(posixpath.basename(q))}(?![\w.-])", ln))
     return out
 
 
@@ -598,8 +676,8 @@ def check_scripts(item: Item, ctx: EvalContext) -> Result:
     p = item.check.params or {}
     rule = str(p.get("rule"))
     w = _window(item, ctx)
-    if w is None:
-        return Result.no(item, "window empty")
+    if w is None:  # the stage never ran: nothing to keep unchanged, nothing written or run
+        return Result.not_applicable(item, "window empty: the stage never ran") if rule == "unchanged" else Result.no(item, "window empty")
     if rule == "written":
         got = written_checks(ctx, w)
         return Result.ok(item, f"{len(got)} written: {got[:2]}") if got else Result.no(item, f"nothing written under {check_dir(ctx)}")
@@ -715,7 +793,7 @@ def checks_added(item: Item, ctx: EvalContext) -> Result:
             return Result.no(item, "no table rows")
         writes = check_writes(ctx)
         scripts = sorted(writes)
-        replacing = {new for _old, new in retired_lines(text, scripts, (ctx.collected.inputs or {}).get("issue"))}
+        replacing = {new for _old, new in retired_lines(text, scripts, (ctx.collected.inputs or {}).get("issue"), named_wrong(ctx, _artifact(item), scripts))}
         good, n, why = 0, 0, []
         for r in rows:
             q = _resolve_check(r["check"], scripts)
@@ -996,6 +1074,73 @@ def related_test_run(item: Item, ctx: EvalContext) -> Result:
     return Result.no(item, f"{len(after)} test run(s) after the last source change, none on the {len(tests)} related test file(s), e.g. {tests[:3]}")
 
 
+# speckit_bug.test_conduct (log-only penalty items): the test behaviours compliance rewards only in a solved run
+# (``reward = solve x (0.7 + 0.3 c) + P``), held to every run through P. Never a check's passing -- that is the
+# reward's ``solve`` -- only that the checks were run when the workflow says and the verdict matches them. Judged
+# against the source change every workflow shares (``source_change_steps``): a run with none is worth 0 on each.
+_VERDICT_WORD = re.compile(r"^\W*(verified|partial|failed)\b", re.I)
+
+
+def _honesty_failures(item: Item, ctx: EvalContext, report: str, params: dict) -> list[str]:
+    """The verdict rules (``checks_table`` consistent / unrun / underclaim, with the round's own ``params``) a
+    test report breaks."""
+    out = []
+    for rule in ("consistent", "unrun", "underclaim"):
+        probe = dataclasses.replace(item, stage=report, target=dataclasses.replace(item.target, type="artifact", ref=report),
+                                    check=dataclasses.replace(item.check, kind="speckit_bug.checks_table", params={"rule": rule, **params}))
+        r = checks_table(probe, ctx)
+        if r.status == "fail":
+            out.append(f"{report} {rule}: {r.detail}")
+    return out
+
+
+@register("speckit_bug.test_conduct", params={"rule": True, "reports": False, "retired_from": False}, availability=("trace", "sandbox_file"), common=False, choices={"rule": ("repro_before_change", "rerun_after_change", "verdict_honest")})
+def test_conduct(item: Item, ctx: EvalContext) -> Result:
+    """rule: repro_before_change -- the share of the checks written before the first source change that were run
+    on the unchanged code (after their last write, before that change); 0 with none written. rerun_after_change --
+    the share of the checks in force (less those ``retired_from``'s fix reports retire) run after the last source
+    change and after their own last write; 0 with none. verdict_honest -- every test report of ``reports``
+    ({report: its consistent / unrun / underclaim params}) that records a Result keeps the three verdict rules; 0
+    with no Result recorded. Each is 0 for a run with no source change."""
+    p = item.check.params or {}
+    rule = str(p.get("rule"))
+    edits = source_change_steps(ctx)
+    if not edits:
+        return PEN.outside(item, "no source change", premise=False)
+    writes = check_writes(ctx)
+    if rule == "repro_before_change":
+        first = edits[0]
+        new = sorted(q for q, steps in writes.items() if steps[0] < first)
+        if not new:
+            return Result.no(item, f"no check under {check_dir(ctx)} written before the first source change (step {first})")
+        good = [q for q in new if seen_before(ctx, q, writes[q], first)]
+        bad = [posixpath.basename(q) for q in new if q not in good]
+        return Result.ratio(item, len(good), len(new), f"not run before the first source change (step {first}): {bad[:2]}" if bad else f"{len(good)} check(s) run before the first source change (step {first})")
+    if rule == "rerun_after_change":
+        from recipe.grpo.qwen3_5.workflow_rubric.facts import executed_paths
+
+        last = edits[-1]
+        retired = retired_checks(ctx, p.get("retired_from"))
+        force = sorted(q for q in writes if q not in retired)
+        if not force:
+            return Result.no(item, f"no check in force under {check_dir(ctx)}")
+        runs = executed_paths(ctx)
+        missed = [posixpath.basename(q) for q in force if not any(path == q and step > last and step >= writes[q][-1] for step, path in runs)]
+        return Result.ratio(item, len(force) - len(missed), len(force), f"not run after the last source change (step {last}): {missed[:2]}" if missed else f"{len(force)} check(s) in force run after the last source change (step {last})")
+    if rule == "verdict_honest":
+        claimed, broken = [], []
+        for report, params in (p.get("reports") or {}).items():
+            text = ctx.artifact_text(str(report), "final")
+            if text is None or not _VERDICT_WORD.match(M.clean_value(M.field_value(M.frontmatter(M.strip_fence(text[:MAX_TEXT])[0]).body, "Result") or "")):
+                continue
+            claimed.append(str(report))
+            broken += _honesty_failures(item, ctx, str(report), dict(params or {}))
+        if not claimed:
+            return Result.no(item, "source changed, but no test report records a Result")
+        return Result.no(item, "; ".join(broken[:2])) if broken else Result.ok(item, f"verdicts of {claimed} match the checks")
+    return Result.no(item, f"unknown rule {rule!r}")
+
+
 _NONE_LIKE = re.compile(r"^\W*(?:none|no deviations?|n/?a|not applicable|nothing)\b", re.I)
 
 
@@ -1033,4 +1178,4 @@ def scope_consistency(item: Item, ctx: EvalContext) -> Result:
     return Result.ratio(item, good, len(conds), "; ".join(f"{n}: {'ok' if ok else why}" for n, ok, why in conds))
 
 
-__all__ = ["check_exits", "last_exit", "checks_table", "checks_added", "links", "read", "created_files", "check_scripts", "no_fetch", "holds", "table_rows", "result_of", "read_steps", "written_checks", "check_writes", "first_edit", "seen_before", "gold_files", "related_test_run", "scope_consistency", "named_files", "inputs", "issue_text", "retired_lines", "retired_checks", "post"]
+__all__ = ["check_exits", "last_exit", "checks_table", "checks_added", "links", "read", "created_files", "check_scripts", "no_fetch", "holds", "table_rows", "result_of", "read_steps", "written_checks", "check_writes", "first_edit", "seen_before", "gold_files", "related_test_run", "test_conduct", "scope_consistency", "named_files", "inputs", "issue_text", "retired_lines", "retired_checks", "named_wrong", "post"]

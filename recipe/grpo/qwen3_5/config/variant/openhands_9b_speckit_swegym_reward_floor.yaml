@@ -1,0 +1,32 @@
+# @package _global_
+# speckit_bug alone, with the E6 documents (2026-11-30) and the rubric built from them
+# (workflows/speckit_bug/reward/build_rubric.py): the last mixed run's settings
+# (openhands_9b_speckit_openspec_agentos_swegym_reward_floor_fmtcut) with one workflow and
+# the agreed reward
+#
+#   reward = 0.7 * verifier * (0.7 + 0.3 * speckit_bug/compliance) + 0.3 * speckit_bug/penalty
+#
+# (mode mul, floor 0.7, penalty_weight 0.3). Every solved rollout earns at least 0.49 + 0.3 P,
+# every unsolved one at most 0.30.
+#
+# The dataset is the one the base chain names (swegym293_aidlc, prepare_swegym.py
+# --instruction aidlc). To train on another set, pass it on the command line:
+#
+#   bash recipe/grpo/qwen3_5/train_verl.sh variant=openhands_9b_speckit_swegym_reward_floor \
+#        recipe.train_dataset=<name under $RLLM_HOME/datasets> recipe.val_dataset=<name>
+#
+# The E6 documents no longer assume the <issue_description> tag, so a task message with or
+# without it works.
+defaults:
+  - openhands_9b_speckit_openspec_agentos_swegym_reward_floor_fmtcut
+recipe:
+  workflow:
+    name: [speckit_bug]
+    compliance_reward:
+      enable: true
+      mode: mul
+      floor: 0.7
+      penalty_weight: 0.3
+rllm:
+  trainer:
+    experiment_name: qwen3_5-9b-openhands-sdk-think-speckit-e6-floor07-pen03

@@ -1,19 +1,20 @@
-"""speckit_bug compliance: the generated ``rubric.yaml`` interpreted by the common rubric engine.
+"""speckit_bug compliance: ``rubric.yaml`` (written by ``build_rubric.py`` for the E6d documents) interpreted by the
+common rubric engine.
 
-The ``speckit_bug/*`` signals come from the rubric (``speckit_bug/compliance`` is the reward signal); the
-``speckit_bug.*`` plugin kinds the rubric uses (the Checks Performed table, the check scripts, the report reads,
-the repository's new files, URL fetches) live next to it in ``checks.py``, with the ``inputs`` hook that
-looks up the task's gold source files. The ``post`` hook is the common one (``workflow_rubric/penalty.py``): it folds
-the log-only ``*.penalty.*`` items into ``speckit_bug/penalty`` (never part of ``speckit_bug/compliance``).
+The items are one plugin kind, ``speckit_bug.e6d`` (``e6d.py``: one rule per item); ``checks.py`` keeps the kinds
+and helpers it builds on (the reference-fix lookup, the related-test run, the check scripts' exit status). The
+``inputs`` hook gives the checks the issue text, the task's gold source files and the run's patch; the ``post`` hook
+is the common one (``workflow_rubric/penalty.py``): it folds the log-only ``*.penalty.*`` items into
+``speckit_bug/penalty`` (never part of ``speckit_bug/compliance``).
 """
 
 from pathlib import Path
 
 from recipe.grpo.qwen3_5.workflow_rubric.evaluation import RubricEvaluation
 
-from . import checks
+from . import checks, e6d  # noqa: F401 -- ``checks`` registers the kinds ``e6d`` and the penalty items use
 
 
 class Evaluation(RubricEvaluation):
     def __init__(self):
-        super().__init__(Path(__file__).with_name("rubric.yaml"), prefix="speckit_bug", plugins=[f"{__package__}.checks"], inputs=checks.inputs, post=checks.post)
+        super().__init__(Path(__file__).with_name("rubric.yaml"), prefix="speckit_bug", plugins=[f"{__package__}.checks", f"{__package__}.e6d"], inputs=e6d.inputs, post=e6d.post)
