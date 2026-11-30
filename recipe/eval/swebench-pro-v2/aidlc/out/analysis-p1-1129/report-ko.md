@@ -14,7 +14,7 @@
   sampling `qwen3_5.yaml`. 작업 106개(`out/atoms-v3/c6-task-indices.txt`) × C2, C6-L2.
 - **비교 대상**: 이전 9B 전체 실행 `full-qwen35-9b-1126`(재실행분으로 교체).
 - **주의**: 두 실행 사이에 workflow 다이어트(11-27), UAT 재설계(11-29), P1 prefix가 함께 바뀌었습니다.
-  아래 차이는 이 셋의 합입니다. 9B base로 같은 106개에 C1을 돌린 기록은 없어서 C1은 비교하지 못했습니다.
+  아래 차이는 이 셋의 합입니다. 9B base로 같은 106개에 C1을 돌린 기록은 없어서 C1은 이후 따로 측정했습니다(3장).
 
 ## 1. 출발점: 기준선에서 본 문제 (base-qwen35-9b-1129, 31개 subset)
 
@@ -48,6 +48,21 @@
 | C6-L2 | 33/106 (31.1%) | **42/106 (39.6%)** | +9 | 16 / 7 | 0.09 |
 | C6-L2 before UAT | 27/106 (25.5%) | **39/106 (36.8%)** | +12 | 18 / 6 | **0.02** |
 
+- **C1** (`c1-qwen35-9b-1130`, 2026-11-30, 같은 106개, workflow 없음): **39/106 (36.8%)**. 종료 finish 86, 메시지 18, 오류 1, stuck 1.
+  중앙값 step 62, peak prompt 72K (이번 C2 148 / 151K, C6 176 / 202K).
+
+  | C1 vs | C1만 해결 / 상대만 해결 | McNemar p | C1만 푼 작업의 상대 종료 사유 |
+  | --- | --- | --- | --- |
+  | 이전 C2 (38) | 11 / 10 | 1.00 | context 초과 5, 정상 완료 4, step 한도 2 |
+  | 이전 C6 (33) | 16 / 10 | 0.33 | context 초과 7, stalled 6, step 한도 2, UAT 소진 1 |
+  | 이전 C6 before UAT (27) | 19 / 7 | **0.03** | |
+  | 이번 C2 (43) | 13 / 17 | 0.59 | 정상 완료 8, context 초과 4, step 한도 1 |
+  | 이번 C6 (42) | 12 / 15 | 0.70 | context 초과 6, step 한도 3, UAT 소진 3 |
+  | 이번 C6 before UAT (39) | 12 / 12 | 1.00 | |
+
+  이전 실험의 C6 before UAT는 C1보다 유의하게 낮았지만, 이번 실험은 C2, C6 모두 C1과 같거나 약간 높습니다(유의하지 않음).
+  C1과 엇갈린 작업이 25~30개로 많아(셋 중 하나라도 푼 작업 61개, 셋 다 푼 작업 20개) rollout 1회의 변동이 큽니다.
+  C1만 푼 작업을 workflow 조건이 놓친 이유는 예산 초과가 절반 정도입니다.
 - C6 before UAT = 첫 finish 시점 patch의 판정. UAT에 가지 못한 rollout은 실패.
 - UAT 도달 48 → 80. UAT로 추가 해결은 이전 6건, 이번 3건.
 - 종료 사유
@@ -292,14 +307,14 @@ context 초과 rollout은 simulator 코드 지적이 계속됩니다(C6 105건, 
 2. CG가 가장 약한 stage(clean 37~44%): 자동 승인, "고치고 BT로 바로" 진행, plan 체크 누락.
    - 후보: CG gate에서 체크 안 된 단계를 수정 요청에 넣기, CGP 승인 메시지에 체크 지시 한 줄 추가.
 3. 미뤄 둔 것: fallback 메시지 보강(승인 방법, 반복 문구), tool call이 텍스트로 나오는 문제.
-4. 9B C1: `c1-qwen35-9b-1130`으로 측정 중(2026-11-30 시작). 끝나면 resolve 표에 추가합니다.
+4. 9B C1은 측정 완료(3장). 반복 실행이 없어 rollout 1회 변동을 따로 추정하지 못했습니다.
 
 ## 12. 재현
 
 - 실행: `out/launch/launch_9b_p1_1129.sh` (probe: `out/prompt-exp/probe.sh`, `full.sh`).
 - 분석 스크립트(`out/analysis-p1-1129/`): `compare.py`, `mcnemar.py`, `abandoned.py`, `corr.py`, `plan_checked.py`,
   `plan_checked2.py`, `plan_checked_resolve.py`, `clean_stages.py`, `recovery_corr.py`, `context_overflow.py`,
-  `context_commands.py`, `heredoc_echo.py`, `cg_bt_feedback.py`.
+  `context_commands.py`, `heredoc_echo.py`, `cg_bt_feedback.py`, `c1_compare.py`. C1 실행: `out/launch/launch_9b_c1_1130.sh`.
   실행: `RLLM_HOME=/data/MMI/eungizoa/rllm-home /workspace/rllm/.venv/bin/python out/analysis-p1-1129/<script>.py`.
 - `analyze.py <run>`에 clean stage 절 포함.
 - 커밋: f840aec1(harness 옵션, prefix), 1b5e8562, 3e9a8b98, 35cffe26, a1c19d7a, 9f0f8d49, 1aa8dba3(clean stage 지표), 37f7cc03, 87c24056, 161aaf98, f84259bf.
