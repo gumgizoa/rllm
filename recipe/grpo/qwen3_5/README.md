@@ -138,6 +138,12 @@ training on a *different* dataset.
 # Fused kernels for Qwen3.5's linear-attention layers -- not optional, see below.
 uv pip install flash-linear-attention==0.5.2
 
+# verl 0.8.0's DataProto -> TensorDict conversion asserts tensordict >= 0.10 at the first
+# weight update (after the whole first batch has rolled out), and the extras resolve to 0.8.3
+# against torch 2.11. Pin it, and check it before a long run.
+uv pip install tensordict==0.10.0
+python -c "import tensordict; assert tensordict.__version__ >= '0.10', tensordict.__version__"
+
 # Backport verl PR #6660 (in v0.9.0; rLLM pins verl==0.8.0). Fixes Qwen3.5 linear
 # attention under sequence packing and Ulysses SP. Idempotent; --revert undoes it.
 bash recipe/grpo/qwen3_5/scripts/apply_verl_patches.sh
