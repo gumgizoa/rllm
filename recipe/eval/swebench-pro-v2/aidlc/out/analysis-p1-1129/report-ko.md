@@ -73,6 +73,34 @@
 
 ### 4.2 영역 점수 (영역 집계 프로토타입, rollout 평균)
 
+영역은 개별 준수 항목을 묶은 것입니다(정의: `out/analysis-uat-1129/areas.py`). rollout 하나에서
+
+1. 항목별 점수: turn 항목은 해당 없는 turn을 뺀 통과 turn 비율(0~1), stage 항목은 rollout 끝 판정으로
+   stage마다 통과 1 / 실패 0, run 항목은 rollout 전체의 비율입니다.
+2. 영역 점수 = 그 영역 항목 점수의 단순 평균(가중치 없음).
+3. 전체 점수 = 영역 점수의 단순 평균. 표의 값은 이를 rollout 106개에 대해 평균한 것입니다.
+
+| 영역 | turn 항목 | stage 항목 | run 항목 |
+| --- | --- | --- | --- |
+| flow (흐름) | gate에서 turn 종료, finish 오용 없음, finish 누락 없음, 한 turn에 stage 하나, WD turn 종료 | - | 승인된 stage 비율, 이탈 없는 stage 비율 |
+| interaction (질문/승인) | 채팅으로 질문하지 않음, gate 아닌 곳에서 turn 종료 안 함, 질문 파일 경로와 stage, 답 미리 채우지 않음, 질문과 승인 요청 섞지 않음, 완료 메시지 형식 | RA/AD/FD 질문함, 답 안 받은 질문 없음 | - |
+| artifacts (산출물) | - | RE/RA/AD/FD/BT 문서 섹션, CGP plan 형식, CG plan 체크 | - |
+| records (기록) | audit 덧붙이기만 함 | stage별 aidlc-state 갱신 | - |
+| code (코드 시점) | - | RE에서 코드 없음, CGP 전 코드 없음, 중복 파일 없음, CG에서 코드 변경 | - |
+| uat (C6만) | UAT turn 항목(finish로 제출, 다른 문서 건드리지 않음, acceptance 파일과 섹션, 코드 변경) | - | - |
+
+stage 항목은 stage마다 따로 셉니다(예: records에는 RE, RA, ... 각각의 상태 갱신이 들어갑니다).
+이전 실험에서는 WP 관련, `re_timestamp`, `fd_files`, `code_summary`가 같은 영역에 들어갔습니다.
+
+해석할 때 주의할 점:
+
+- 영역마다 항목 수가 다른데 영역끼리는 같은 가중치로 평균합니다.
+- 한 영역 안에 성격이 다른 항목이 섞여 있습니다. flow에는 과정 지표(이탈, 승인)와 turn 행동이,
+  interaction에는 완료 메시지 형식 같은 형식 항목이 있고, artifacts는 거의 전부 문서 형식 항목입니다.
+  그래서 형식 항목을 뺀 과정 지표로 clean stage(4.3)를 따로 만들었습니다.
+- 실험 사이에 항목 구성이 달라, 영역 점수 차이의 일부는 구성 변화에서 옵니다.
+- 아직 프로토타입입니다(집계 방법은 나중에 정하기로 함). `analyze.py`의 정식 지표는 항목별 비율과 clean stage입니다.
+
 | 영역 | 이전 C2 | 이전 C6 | 이번 C2 | 이번 C6 |
 | --- | --- | --- | --- | --- |
 | flow | 0.65 | 0.60 | 0.88 | 0.88 |
@@ -209,19 +237,69 @@ hidden atom을 모두 회수했는지로 나누면:
   다 받아도 해결은 38% 정도입니다. 회수는 해결의 **거의 필요조건이지만 충분조건은 아닙니다**.
 - 이번 C6의 남은 실패는 정보 부족보다 구현 품질과 예산(context 초과 30, step 한도 12) 쪽에 있습니다.
 
-## 9. 남은 과제
+## 9. context 초과 원인
 
-1. C6 예산 초과 42건: RA/AD/FD 수정 요청 turn 누적, CG 전 context 소모.
+방법: 마지막 prompt를 내용 종류별로 9B tokenizer로 분해(`context_breakdown.py --model`), turn별 prompt 증가를 stage에 배정
+(`context_overflow.py`), terminal 명령 종류별 인자와 출력 크기(`context_commands.py`), heredoc 명령 출력의 토큰 수(`heredoc_echo.py`).
+대상은 context 초과 C2 16, C6 30개이고 정상 종료 rollout과 비교했습니다.
+
+1. **heredoc echo (가장 큼)**: `cat > file << 'EOF'`로 파일을 쓰면 terminal 도구가 본문 전체를 줄마다 escape code
+   (`ESC[?2004l ESC[?2004h`)를 붙여 출력으로 되돌려 줍니다(출력당 30,000자에서 잘림). 내용이 인자와 출력으로 두 번 들어갑니다.
+
+   | | heredoc 호출 | 인자 | 되돌아온 출력 | 전체 도구 입출력 중 비중 |
+   | --- | --- | --- | --- | --- |
+   | C2 정상 종료 | 32 | 52K자 | 99K자 | 26% |
+   | C2 context 초과 | 48 | 121K자 | 334K자 | 46% |
+   | C6 정상 종료 | 38 | 63K자 | 124K자 | 28% |
+   | C6 context 초과 | 54 | 136K자 | 307K자 | 44% |
+
+   context 초과 rollout의 echo 출력은 중앙값 C2 107K, C6 117K 토큰(한도 262K의 41~44%)이고, 46개 모두 55K 토큰 이상입니다.
+   harness의 terminal 동작이라 C1을 포함한 모든 조건과 이전 실험에 똑같이 적용됩니다.
+2. **CG 반복 수정**: stage별 증가 중앙값에서 CG가 가장 크게 다릅니다(C2 94K vs 25K, C6 64K vs 26K, turn 4 vs 2).
+   수정 요청마다 코드 파일 전체를 heredoc으로 다시 씁니다(코드 heredoc 9.5회 vs 4.7회). C6는 RA/AD/FD 수정 요청도 많습니다(8.5 vs 5.5회).
+3. 터진 위치: C2 CG 7, BT 8 / C6 CG 7, BT 13, UAT 10. 같은 문서 반복 읽기는 정상 종료와 차이가 없었습니다.
+
+해결 후보(미적용): harness에서 heredoc echo 제거(권장, 모든 조건에 공평), file_editor로 파일을 쓰도록 prompt 유도.
+1번은 이전 실험과 context 조건이 달라지므로 적용 시점을 정해야 합니다.
+
+## 10. CG/BT를 반복하는 이유와 피드백 내용
+
+방법(`cg_bt_feedback.py`): UAT를 뺀 CG/BT turn의 응답 종류, Request Changes 항목의 출처(simulator = atom 대비 지적,
+script = gate 형식 검사), atom 종류(작업 설명에 있는 visible / 숨긴 hidden), 같은 atom을 이전에 지적했는지(반복)를 셌습니다.
+
+CG: 거의 전부 simulator Request Changes입니다.
+
+| | C2 정상 | C2 context 초과 | C6 정상 | C6 context 초과 |
+| --- | --- | --- | --- | --- |
+| rollout당 CG turn | 2.2 | 2.8 | 2.4 | 3.2 |
+| 지적 중 simulator 출처 | 145/152 | 125/125 | 143/147 | 234/234 |
+| 그중 작업 설명에 이미 있는 요구사항 | 63% | 70% | 70% | 59% |
+| 그중 이미 지적받은 atom(반복) | 48% | 63% | 58% | 58% |
+| Request Changes당 항목 수(중앙값) | 2 | 3 | 2 | 3 |
+
+지적 유형(작업명 없이 바꿔 씀): 메서드 위치가 잘못돼 명세된 이름으로 노출되지 않음, 함수 이름/시그니처가 명세와 다름,
+전용 에러 타입 대신 일반 에러, 기본값/파라미터 순서/반환 형식 불일치. 요구사항을 모두 받는 C2에서도 같아서,
+정보 부족보다 구현 능력과 피드백 반영 실패가 원인입니다.
+
+BT: 정상 종료 rollout은 gate script의 형식 지적이 주(BT 요약 섹션 누락 C2 112, C6 85건, 테스트 기록 항목 35/24건)이고,
+context 초과 rollout은 simulator 코드 지적이 계속됩니다(C6 105건, 그중 94%가 CG에서 이미 받은 지적).
+
+개선 후보: 지적을 한 번에 하나씩 주거나 반복 지적 표시, 파일 전체 재작성 대신 부분 수정(str_replace) 유도, heredoc echo 제거.
+
+## 11. 남은 과제
+
+1. C6 예산 초과 42건: heredoc echo(9장)와 CG 반복 수정(10장)이 주원인.
 2. CG가 가장 약한 stage(clean 37~44%): 자동 승인, "고치고 BT로 바로" 진행, plan 체크 누락.
    - 후보: CG gate에서 체크 안 된 단계를 수정 요청에 넣기, CGP 승인 메시지에 체크 지시 한 줄 추가.
 3. 미뤄 둔 것: fallback 메시지 보강(승인 방법, 반복 문구), tool call이 텍스트로 나오는 문제.
-4. 9B C1 실행이 없어 workflow 없는 경우와의 비교는 아직 못 했습니다.
+4. 9B C1: `c1-qwen35-9b-1130`으로 측정 중(2026-11-30 시작). 끝나면 resolve 표에 추가합니다.
 
-## 10. 재현
+## 12. 재현
 
 - 실행: `out/launch/launch_9b_p1_1129.sh` (probe: `out/prompt-exp/probe.sh`, `full.sh`).
 - 분석 스크립트(`out/analysis-p1-1129/`): `compare.py`, `mcnemar.py`, `abandoned.py`, `corr.py`, `plan_checked.py`,
-  `plan_checked2.py`, `plan_checked_resolve.py`, `clean_stages.py`, `recovery_corr.py`.
+  `plan_checked2.py`, `plan_checked_resolve.py`, `clean_stages.py`, `recovery_corr.py`, `context_overflow.py`,
+  `context_commands.py`, `heredoc_echo.py`, `cg_bt_feedback.py`.
   실행: `RLLM_HOME=/data/MMI/eungizoa/rllm-home /workspace/rllm/.venv/bin/python out/analysis-p1-1129/<script>.py`.
 - `analyze.py <run>`에 clean stage 절 포함.
-- 커밋: f840aec1(harness 옵션, prefix), 1b5e8562, 3e9a8b98, 35cffe26, a1c19d7a, 9f0f8d49, 1aa8dba3(clean stage 지표), 37f7cc03.
+- 커밋: f840aec1(harness 옵션, prefix), 1b5e8562, 3e9a8b98, 35cffe26, a1c19d7a, 9f0f8d49, 1aa8dba3(clean stage 지표), 37f7cc03, 87c24056, 161aaf98, f84259bf.
