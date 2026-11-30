@@ -95,20 +95,21 @@ def final_source_files(ctx: EvalContext) -> list[str]:
 
 
 def final_change_steps(ctx: EvalContext) -> list[int]:
-    """Steps of speckit_bug's source changes, in order: the run's writes to a source file of the final change
-    (:func:`final_source_files`), git putting content back wholesale (an ``unknown`` write) aside; a ``git checkout --
-    P`` / ``git restore P`` of such a file (op ``restore``) counts, as the edit it was read as before.
+    """Steps of speckit_bug's source changes, in order: every authored write to an application source file, kept by
+    the final change or put back (facts.is_change_write: code touched is code changed, whatever became of it), and
+    every write to a source file of the final change (:func:`final_source_files`), its config files included -- a fix
+    that lives in setup.cfg or package.json is a source change. Git putting content back wholesale (an ``unknown``
+    write) is none; a ``git checkout -- P`` / ``git restore P`` of a changed file (op ``restore``) is one.
 
-    This is the definition the E6d rubric and its stage documents were written against ("before the first source
-    change": the code as handed in; "after the last source change": the code handed back). facts.source_change_steps
-    was widened since to every application-source write, kept by the final change or not, and to no config file:
-    read through it, a check that failed on code edited and put back no longer counted as failing before the change
-    (B5), and a check written before a config change and run after it read as changed after the change (R2)."""
+    facts.source_change_steps alone leaves config files out, which moved a run's first change past a config fix
+    (S1, B2, R2 read against the wrong step); the final change's files alone left out code edited and put back, so
+    an edit tried after test.md was no further attempt (R3, S3). Whether the run changed the source at all is the
+    final change's (An.changed), not this."""
     cached = ctx.cache.get("speckit_bug.final_change_steps")
     if cached is not None:
         return cached
     keep = set(final_source_files(ctx))
-    out = sorted(int(e.step) for e in ctx.facts.repo_writes if e.ok is not False and e.op != "unknown" and e.path in keep)
+    out = sorted(int(e.step) for e in ctx.facts.repo_writes if e.ok is not False and e.op != "unknown" and (e.path in keep or F.is_change_write(ctx, e)))
     ctx.cache["speckit_bug.final_change_steps"] = out
     return out
 

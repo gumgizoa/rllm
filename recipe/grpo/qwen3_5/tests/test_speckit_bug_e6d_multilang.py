@@ -300,7 +300,7 @@ def test_the_order_items_are_timed_by_writes_to_the_final_changes_source_files()
 
     def ctx(writes, diff):
         f = SimpleNamespace(repo_writes=[SimpleNamespace(step=s, op=op, path=p, ok=True) for s, op, p in writes])
-        c = SimpleNamespace(diff=diff, workdir="/testbed", files={})
+        c = SimpleNamespace(diff=diff, workdir="/testbed", files={}, base_present={p: True for p in ("pkg/mod.py", "pkg/other.py", "setup.cfg", "tests/test_mod.py")})
         return SimpleNamespace(facts=f, collected=c, cache={"change_paths": set(diff)})
 
     # an edit put back (other.py is not in the final change), a config file of the final change, a restore of a kept file
@@ -308,4 +308,18 @@ def test_the_order_items_are_timed_by_writes_to_the_final_changes_source_files()
              (14, "restore", "pkg/mod.py"), (15, "edit", "pkg/mod.py"), (16, "unknown", "pkg/mod.py"), (17, "edit", "tests/test_mod.py")],
             {"pkg/mod.py": "M", "setup.cfg": "M", "tests/test_mod.py": "M"})
     assert K.final_source_files(x) == ["pkg/mod.py", "setup.cfg"]
-    assert K.final_change_steps(x) == [8, 12, 14, 15]
+    assert K.final_change_steps(x) == [5, 6, 8, 12, 14, 15]  # the edit to other.py put back counts too
+
+
+def test_an_edit_put_back_is_still_a_source_change_and_a_config_fix_is_one():
+    from types import SimpleNamespace
+
+    from recipe.grpo.qwen3_5.workflows.speckit_bug.reward import checks as K
+
+    f = SimpleNamespace(repo_writes=[SimpleNamespace(step=s, op=op, path=p, ok=True) for s, op, p in
+                                     [(3, "edit", "pkg/other.py"), (4, "restore", "pkg/other.py"), (8, "edit", "setup.cfg"), (12, "edit", "pkg/mod.py"),
+                                      (16, "unknown", "pkg/mod.py"), (17, "edit", "tests/test_mod.py"), (20, "edit", "pkg/other.py")]])
+    c = SimpleNamespace(diff={"pkg/mod.py": "M", "setup.cfg": "M", "tests/test_mod.py": "M"}, workdir="/testbed", files={}, base_present={p: True for p in ("pkg/mod.py", "pkg/other.py", "setup.cfg", "tests/test_mod.py")})
+    ctx = SimpleNamespace(facts=f, collected=c, cache={"change_paths": {"pkg/mod.py", "setup.cfg", "tests/test_mod.py"}}, rubric=None)
+    # other.py edited and put back (3, 4) and touched again after the last kept change (20); the config fix (8)
+    assert K.final_change_steps(ctx) == [3, 4, 8, 12, 20]
