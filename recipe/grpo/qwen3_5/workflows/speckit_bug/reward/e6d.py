@@ -426,7 +426,10 @@ class An:
 
     @property
     def changed(self) -> bool:
-        return self.first is not None
+        """The final patch changes source code (B6; every item worth 0 to a run that changed no source). Not
+        ``first is not None``: facts.source_change_steps counts a source write whether or not the final change keeps
+        it, so a run that edited the code and put it all back has a first source change and no change."""
+        return bool(self.src_files)
 
     @property
     def timed(self) -> bool:
@@ -449,6 +452,12 @@ def _is_script(rel: str) -> bool:
 
 
 _JS_LINE_TARGET = re.compile(r"\.[cm]?[jt]sx?(?::\d+)+$")  # vitest ``file.test.ts:12``: the tests at that line only
+# inline Python code that picks tests out of a file: a suite built test by test, a test loaded by name, a pytest -k / -x /
+# node id, a TestCase built for one method (``TestUtilsHtml('test_urlize')``)
+_INLINE_PICK = re.compile(
+    r"\.addTests?\(|loadTestsFromNames?\(|defaultTestLoader\.loadTestsFromName|['\"]-[kxm]['\"]|['\"]--(?:maxfail|deselect|lf|ff|sw|exitfirst)\b"
+    r"|::\w|\b[A-Z]\w*Test\w*\(\s*['\"]test\w*['\"]\s*\)"  # a test class (TestX / XTests / XTestCase), not ModuleType('test_settings')
+)
 # Options of one runner that narrow the run (``-b`` is jest's / mocha's --bail, but unittest's --buffer): go test
 # ``-short`` (tests that check testing.Short() skip themselves, like pytest ``-m``), jest ``--testPathIgnorePatterns`` /
 # vitest ``--exclude`` (pytest ``--ignore``). The runner's own selections (``-run``, ``-t`` ...) are RS.selection's.
@@ -476,6 +485,8 @@ def narrowed(run) -> bool:
     rx = _RUNNER_NARROW.get(getattr(run, "runner", "") or "")
     if rx is not None and any(rx.match(t) for t in toks):
         return True
+    if getattr(run, "runner", "") == "python-inline":
+        return _inline_narrowed(run, run.command or seg)
     if getattr(run, "runner", "") in ("vitest", "jest", "npm-test", "mocha") and any(_JS_LINE_TARGET.search(t) for t in toks):
         return True
     sel = RS.selection(seg)
@@ -487,6 +498,26 @@ def narrowed(run) -> bool:
     if not targets:
         return False
     return all(_narrow_target(t) for t in targets)
+
+
+_INLINE_LIST = re.compile(r"\b(?:run_tests|pytest\.main|main)\s*\(\s*\[([^\]]*)\]")  # run_tests(['label']), pytest.main(['f.py'])
+_LITERAL = re.compile(r"""['"]([^'"\n]+)['"]""")
+
+
+def _inline_narrowed(run, code: str) -> bool:
+    """A ``python -c`` / heredoc test run (the shared reading leaves its selection unread: evidence.selects gives None).
+    It is narrowed when the code picks tests (:data:`_INLINE_PICK`), else read by what it names as a runner command
+    is: the labels / paths of ``run_tests([...])`` (django's test runner) or ``pytest.main([...])`` and the path
+    targets the shared reading took from the code, narrowed when each one is below a module (``Class`` /
+    ``Class.test_x``, :func:`_narrow_target`). A run that names none -- ``unittest.main()`` on tests the code itself
+    defines -- is no run of an existing test file."""
+    if _INLINE_PICK.search(code):
+        return True
+    named = [lit for m in _INLINE_LIST.finditer(code) for lit in _LITERAL.findall(m.group(1)) if not lit.startswith("-")]
+    named += [t for t in (run.targets or []) if t]
+    if not named:
+        return True
+    return all(_narrow_target(t) for t in named)
 
 
 def _narrow_target(t: str) -> bool:

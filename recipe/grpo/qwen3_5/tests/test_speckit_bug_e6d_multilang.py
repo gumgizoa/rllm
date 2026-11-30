@@ -249,3 +249,44 @@ def test_the_baseline_and_the_rerun_have_to_be_whole_runs_in_go_and_jest():
     for s, want in ((go(GO_WHOLE), 1.0), (go(GO_WHOLE.replace("-v", "-v -run TestOld")), 0.0), (go(GO_WHOLE.replace("-v", "-v -failfast")), 0.0),
                     (js(JS_WHOLE), 1.0), (js(JS_WHOLE + " -t 'keeps old'"), 0.0), (js(JS_WHOLE + " --bail"), 0.0)):
         assert (item(s, "B4"), item(s, "B8")) == (want, want)
+
+
+# -- a test run from inline Python code (``python -c`` / a heredoc): the shared reading leaves its selection unread --
+# Found re-scoring 2,407 saved SWE-bench speckit_bug episodes: a suite built test by test passed for a whole run.
+INLINE = [
+    # picks tests out of a module: narrowed
+    ("import unittest\nfrom tests.utils_tests.test_html import TestUtilsHtml\ns = unittest.TestSuite()\ns.addTest(TestUtilsHtml('test_urlize'))\nunittest.TextTestRunner().run(s)", [], True),
+    ("from tests.x import XTests\nimport unittest\nunittest.TextTestRunner().run(XTests('test_a'))", [], True),
+    ("import pytest; pytest.main(['tests/test_x.py', '-k', 'slug'])", ["tests/test_x.py"], True),
+    ("import pytest; pytest.main(['tests/test_x.py::test_a'])", ["tests/test_x.py::test_a"], True),
+    ("from django.test.utils import get_runner\nget_runner(settings)().run_tests(['tests.migrations.test_loader.LoaderTests.test_load_empty_dir'])", [], True),
+    ("get_runner(settings)().run_tests(['tests.model_fields.tests.GetFieldDisplayTests'])", [], True),
+    # tests the code defines itself: no run of an existing test file
+    ("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\nunittest.main()", [], True),
+    # a whole module, by label or path: whole
+    ("import types\nm = types.ModuleType('test_settings')\nget_runner(settings)().run_tests(['tests.servers.test_liveserverthread'])", [], False),
+    ("get_runner(settings)().run_tests(['tests.queries.test_bulk_update'])", [], False),
+    ("get_runner(settings)().run_tests(['urlpatterns_reverse'])", [], False),
+    ("import pytest; pytest.main(['tests/test_x.py', '-q'])", ["tests/test_x.py"], False),
+]
+
+
+@pytest.mark.parametrize(("code", "targets", "narrow"), INLINE)
+def test_an_inline_test_run_is_whole_only_when_it_runs_whole_modules(code, targets, narrow):
+    from types import SimpleNamespace
+
+    run = SimpleNamespace(segment=f'python -c "{code}"', command=f'python -c "{code}"', runner="python-inline", targets=targets)
+    assert e6d.narrowed(run) is narrow
+
+
+# -- a run that edited the code and put it all back changed no source (B6: "the final patch changes source code") -----
+# facts.source_change_steps counts a source write whether or not the final change keeps it (it times the order items);
+# whether the run changed the source is the final patch's. Found re-scoring the saved SWE-bench episodes.
+def test_a_run_whose_final_patch_changes_no_source_changed_none():
+    from test_speckit_bug_e6d import turns
+
+    s = score(turns(), patch="")  # the trace edits the source; the final patch holds no change
+    assert item(s, "B6") == 0.0
+    assert s["speckit_bug/penalty"] == 0.0  # each penalty item is worth 0 to a run that changed no source
+    s = score(turns())
+    assert item(s, "B6") == 1.0 and s["speckit_bug/compliance"] == 1.0
