@@ -170,7 +170,10 @@ def _tasks_rule(text: str, params: dict):
 
 def test_a_verification_group_named_by_its_title_and_task_lines_is_no_implementation_group():
     first, total = _params("agentos_bugfix_tasks.test_first"), _params("agentos_bugfix_tasks.total")
-    assert first.get("wide_words") is True and total.get("wide_words") is True and total.get("impl_counts") is True
+    assert first.get("wide_words") is True
+    # the rubric review of 2026-11-27 (B): Total Tasks is a line with a number; the count below is the rule's, by its parameters
+    assert total == {"rule": "total", "line_only": True}
+    total = {"rule": "total", "wide_words": True, "impl_counts": True}
     # s23_getmoto__moto-7365_6: group 2 reviews, writes and runs tests -- only group 1 is judged test-first
     r = _tasks_rule(MOTO, first)
     assert r.status == "pass" and r.detail == "1 groups test first, run last"

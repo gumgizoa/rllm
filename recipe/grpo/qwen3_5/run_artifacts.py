@@ -15,6 +15,12 @@ keeps through enrichment into the episode JSON:
                         the shape a scorer's ``collect`` returns, so ``score(task, episode,
                         workflow_outputs)`` runs on a saved episode as it did in the sandbox
     workflow_outputs_skipped  path -> size of files past ``MAX_OUTPUT_BYTES`` in total
+    workflow_output_dirs  every directory under the ``output_dirs`` (themselves included), sorted: a
+                        directory the run made and left empty holds no file, so the files alone
+                        cannot say it is there; at most ``MAX_OUTPUT_DIRS``
+                        (``workflow_output_dirs_truncated``). Absent when the listing did not run.
+    sandbox_date        the sandbox's date (``YYYY-MM-DD``) when the agent started, the date a run
+                        reads with ``date``; absent when there is no start marker
     stray_files         path -> size of files created or changed while the agent ran under
                         ``/tmp`` and the workflow's ``container_dir``, outside the output dirs
                         (a report written to the wrong place, an edited workflow document);
@@ -31,11 +37,13 @@ exec's text channel cannot mangle them.
 from __future__ import annotations
 
 import base64
+import re
 import shlex
 
 MARKER = "/opt/rllm-collect-start"
 MAX_PATCH_BYTES = 1_000_000
 MAX_OUTPUT_BYTES = 1_000_000
+MAX_OUTPUT_DIRS = 2000
 MAX_STRAY_FILES = 500
 # Created by tools the agent runs, not by the agent: pytest's tmp_path, bytecode, openhands-sdk's
 # file_editor undo history.
@@ -59,6 +67,8 @@ def collect_command(workdir: str | None, output_dirs: tuple[str, ...], stray_roo
         "g() { git -c 'safe.directory=*' \"$@\"; }",
         f"base=$(cat {MARKER} 2>/dev/null)",
         f'echo "{_M} base $base"',
+        # the marker's mtime is the agent's start
+        f'[ -e {MARKER} ] && echo "{_M} date $(date -r {MARKER} +%Y-%m-%d 2>/dev/null)"',
     ]
     if workdir:
         lines += [
@@ -90,6 +100,11 @@ def collect_command(workdir: str | None, output_dirs: tuple[str, ...], stray_roo
             f'    total=$((total + sz)); echo "{_M} file $f"; base64 -w0 "$f"; echo',
             '  done < <(find "$d" -type f 2>/dev/null | LC_ALL=C sort)',
             "done",
+            # after the files, so a listing cut short never hides a file
+            f'echo "{_M} dirs"',
+            f"for d in {' '.join(q(d) for d in output_dirs)}; do",
+            f"  [ -d \"$d\" ] && find \"$d\" -type d -printf '{_M} dir %p\\n' 2>/dev/null",
+            f"done | LC_ALL=C sort | head -n {MAX_OUTPUT_DIRS + 1}",
         ]
     if stray_roots:
         lines.append(f"find {' '.join(q(r) for r in stray_roots)} \\( {prune} \\) -prune -o -type f -newer {MARKER} -printf '{_M} stray %s %p\\n' 2>/dev/null | head -n {MAX_STRAY_FILES + 1}")
@@ -107,6 +122,7 @@ def parse(output: str) -> dict:
     outputs: dict[str, str] = {}
     skipped: dict[str, int] = {}
     stray: dict[str, int] = {}
+    dirs: list[str] | None = None  # None until the listing's header line: not listed is not "none there"
     pending: str | None = None  # "patch" or a file path: the next line is its base64
     for line in (output or "").splitlines():
         if pending is not None:
@@ -129,6 +145,14 @@ def parse(output: str) -> dict:
             art["patch_error"] = rest.strip()
         elif kind == "file":
             pending = rest
+        elif kind == "date":
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", rest.strip()):
+                art["sandbox_date"] = rest.strip()
+        elif kind == "dirs":
+            dirs = []
+        elif kind == "dir":
+            if dirs is not None and rest:
+                dirs.append(rest)
         elif kind == "skipped":
             size, _, path = rest.partition(" ")
             skipped[path] = int(size)
@@ -141,6 +165,11 @@ def parse(output: str) -> dict:
         art["workflow_outputs"] = outputs
     if skipped:
         art["workflow_outputs_skipped"] = skipped
+    if dirs is not None:
+        if len(dirs) > MAX_OUTPUT_DIRS:
+            dirs = dirs[:MAX_OUTPUT_DIRS]
+            art["workflow_output_dirs_truncated"] = True
+        art["workflow_output_dirs"] = dirs
     if len(stray) > MAX_STRAY_FILES:
         stray = dict(list(stray.items())[:MAX_STRAY_FILES])
         art["stray_files_truncated"] = True

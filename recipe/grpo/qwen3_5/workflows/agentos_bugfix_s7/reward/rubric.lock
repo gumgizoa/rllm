@@ -1,0 +1,62 @@
+{
+ "generator": "agentos_bugfix_s7.derive_rubric (no model)",
+ "derived_from": {
+  "path": "../agentos_bugfix_s3/reward/rubric.yaml",
+  "sha256": "069bdc2c75bd55912f6d366153b37b736d462b169d31bfadf98a41ce3fcd99e0"
+ },
+ "rubric_sha256": "f4cca8a6186dabdaed4a69d10a881ce61d928d033981be5a2f8277f19af53c99",
+ "sources": {
+  "docs/commands/create-tasks/create-tasks.md": "1ba16d2daefe78e6dc8d84a9fe04edff566a70ae6c66b8874b1890c5d6f35492",
+  "docs/commands/implement-tasks/implement-tasks.md": "6c9f91000f6fd82f1bdac3f47c391c36dc33d4dae67e7fa2e1abe653d961dbf2",
+  "docs/overview.md": "74c977de5e7f9dd47cc26f41de32ebe5f921d6a67440e7adbb53506f41c4f58f",
+  "instruction.md": "c8b8a8b44e9b4e6482c537c9704b8bdad498c44d8b2189951a7ebeffbb746beb",
+  "system-prompt.j2": "f855a486892d45f5a6031c0638b6ef3d51b06191e386c459c693778e93072d84"
+ },
+ "report": {
+  "dropped_items": [
+   "agentos_bugfix_s7.global.penalty.plan_files.named",
+   "agentos_bugfix_s7.global.penalty.plan_files.named_equals_patch",
+   "agentos_bugfix_s7.global.penalty.plan_files.named_covers_gold"
+  ],
+  "moved_items": [],
+  "dropped_sources": [],
+  "items_without_source": [],
+  "reworded_quotes": 1,
+  "dropped_conflicts": [],
+  "dropped_appendix": 0,
+  "evidence_lines": {
+   "rewritten": 19,
+   "unchanged": 99,
+   "by": {
+    "line of the origin a quote names": 2,
+    "quote": 51,
+    "line, in the item's sources": 65
+   },
+   "elsewhere": [
+    "agentos_bugfix_s7.create_tasks.run.doc_read.ct: WS:88",
+    "agentos_bugfix_s7.global.run.agentos_bugfix_s7_paths_written.scratch_outside_checks: CW:87"
+   ]
+  },
+  "review": {
+   "unscored_note": [
+    "agentos_bugfix_s7.create_tasks.tasks.unimplemented",
+    "agentos_bugfix_s7.create_tasks.unimplemented.unimplemented",
+    "agentos_bugfix_s7.create_tasks.unimplemented.unimplemented.3",
+    "agentos_bugfix_s7.create_tasks.unimplemented.unimplemented.4",
+    "agentos_bugfix_s7.implement_tasks.unimplemented.unimplemented",
+    "agentos_bugfix_s7.implement_tasks.unimplemented.unimplemented.2",
+    "agentos_bugfix_s7.implement_tasks.unimplemented.unimplemented.8",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.2",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.3",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.4",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.5",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.6",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.9",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.10",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.12",
+    "agentos_bugfix_s7.global.unimplemented.unimplemented.13"
+   ]
+  }
+ }
+}

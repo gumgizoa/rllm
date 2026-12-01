@@ -324,6 +324,9 @@ def feature_json(item: Item, ctx: EvalContext) -> Result:
     p = item.check.params or {}
     if str(p.get("rule")) == "single":
         dirs = feature_dirs(ctx)
+        if len(dirs) < 2 and "dirs" in (getattr(ctx.collected, "unknown", None) or ()):
+            # a saved episode whose record lists no directories: a feature directory left empty would not show
+            return Result.unavailable(item, f"the record lists no directories: {len(dirs)} feature directory(ies) hold a file")
         if len(dirs) == 1:
             return Result.ok(item, dirs[0])
         return Result.no(item, f"{len(dirs)} feature directories: {[posixpath.basename(d) for d in dirs][:5]}")

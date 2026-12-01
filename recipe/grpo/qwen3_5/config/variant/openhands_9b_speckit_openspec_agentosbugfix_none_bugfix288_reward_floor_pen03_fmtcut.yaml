@@ -1,0 +1,41 @@
+# @package _global_
+#
+# openhands_9b_speckit_openspec_agentosbugfix_bugfix288_reward_floor_pen03_fmtcut with a fourth
+# route, `none` (the plain harness, no workflow document), trained on the binary verifier reward:
+#
+#   speckit_bug / openspec_ff / agentos_bugfix:  0.7 * solve * (0.7 + 0.3 * c) + 0.3 * penalty
+#   none:                                        solve (1 / 0)
+#
+# The data is bugfix288_wf4 -- the same 288 tasks with each task pinned to a route (column
+# recipe_workflow, which the harness takes over its hash pick): 72 per route, every language split
+# evenly across the four (javascript 1-2 each), a repo's tasks spread over them
+# (scripts/prepare_bugfix.py --workflow-mix). The hash pick alone gives `none` 84 of 288 at seed 0
+# and no seed below 2000 splits 72/72/72/72.
+#
+# Without train.py's `none` check the penalty term would reach the `none` route too: it carries no
+# penalty signal, so P = 1 and its reward would be 0.7 * solve + 0.3 -- binary, but with advantages
+# cut to 0.7 of the workflow-free arm's. With it (`_none_route_check`), a `none` episode skips the
+# compliance and penalty terms; the budget scale (0.5 for a solve that ran out of turns or time)
+# applies to every route as before.
+#
+# Scales differ by route, and RLOO here does not divide by the group's std: a `none` group's
+# advantages span 0..1, a workflow group's solve-vs-fail gap is 0.19..1.0. Compare per-route
+# curves (<workflow>/*, and the `none` share of solves), not the pooled reward.
+#
+#   RLLM_HOME=/opt/dlami/nvme/rllm-home python recipe/grpo/qwen3_5/scripts/prepare_bugfix.py \
+#       --name bugfix288_wf4 --workflow-mix speckit_bug,openspec_ff,agentos_bugfix,none
+#   RLLM_REUSE_TASK_IMAGES=1 bash recipe/grpo/qwen3_5/train_verl.sh \
+#       variant=openhands_9b_speckit_openspec_agentosbugfix_none_bugfix288_reward_floor_pen03_fmtcut \
+#       rllm.workflow.n_parallel_tasks=64 recipe.sandbox_concurrency=64 trainer.max_actor_ckpt_to_keep=5
+
+defaults:
+  - openhands_9b_speckit_openspec_agentosbugfix_bugfix288_reward_floor_pen03_fmtcut
+
+recipe:
+  train_dataset: bugfix288_wf4
+  workflow:
+    name: [speckit_bug, openspec_ff, agentos_bugfix, none]
+
+rllm:
+  trainer:
+    experiment_name: qwen3_5-9b-openhands-sdk-think-bugfix288wf4-speckit-openspec-agentosbugfix-none-floor07-pen03-fmtcut-topp1-2

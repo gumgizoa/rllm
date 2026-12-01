@@ -385,7 +385,7 @@ def test_an_absent_artifact_counts_as_not_read():
 def test_the_create_tasks_read_item_keeps_the_old_reading_of_an_absent_artifact():
     """User decision 2026-11-21: D-4 is on for every read item but the create-tasks one."""
     reads = {it["id"]: it["check"]["params"] for it in RUBRIC["items"] if it["check"]["kind"] == "agentos_bugfix.read"}
-    assert len(reads) == 5
+    assert len(reads) == 4  # read.tasks went with its sentence (the rubric review of 2026-11-27, E-1)
     assert [i for i, p in reads.items() if not p.get("absent_unread")] == ["agentos_bugfix.create_tasks.run.agentos_bugfix_read.spec_inputs"]
     p = reads["agentos_bugfix.create_tasks.run.agentos_bugfix_read.spec_inputs"]
     assert p.get("written_before") is True and p["artifacts"] == ["spec", "requirements"]

@@ -66,7 +66,7 @@ def test_create_tasks_says_the_sections_stay_and_the_section_item_cites_it():
 def test_create_tasks_format_items_read_the_stage_end_file():
     for i, it in ITEMS.items():
         if i.startswith("create_tasks.tasks.") and it["check"]["kind"] != "unimplemented":
-            want = "final" if i.endswith(".artifact_exists") else "stage_end"
+            want = "stage_end"  # the gate too, since the rubric review of 2026-11-27 (A): implement_tasks' gate reads the final file
             assert it["target"]["state"] == want, i
 
 
@@ -116,7 +116,8 @@ def _tasks_rule(text: str, params: dict, state: str = "stage_end"):
 
 def test_a_group_without_a_sub_task_is_counted():
     p = _item_params("create_tasks.tasks.item_format.subtasks")
-    assert p == {"rule": "group_subtasks"}
+    assert p == {"rule": "group_subtasks", "nested_subtasks": True}  # the rubric review of 2026-11-27 (B): list items count too
+    p = {"rule": "group_subtasks"}  # the rule on numbered sub-tasks alone
     two = "#### Task Group 1: Fix\n- [ ] 1.0 Fix\n  - [ ] 1.1 Write tests\n#### Task Group 2: Verify Documentation Updates\n- [ ] 2.0 Check the docs\n"
     r = _tasks_rule(two, p)
     assert r.status == "fail" and r.score == 0.5
@@ -158,7 +159,8 @@ def test_wide_words_off_keeps_the_word_lists():
 
 def test_total_tasks_may_leave_the_review_group_out():
     p = _item_params("create_tasks.tasks.agentos_bugfix_tasks.total")
-    assert p.get("impl_counts") is True
+    assert p == {"rule": "total", "line_only": True}  # the rubric review of 2026-11-27 (B): the line, not the count
+    p = {"rule": "total", "wide_words": True, "impl_counts": True}  # the count, by the rule's parameters
     text = "Total Tasks: {}\n" + _groups(("Fix", ["Write tests", "Change src/a.py", "Run the tests"]), ("Test Review & Gap Analysis", ["Review tests", "Run tests"]))
     # task lines 7, sub-tasks 5, groups 2; the implementation group alone: 4 lines, 3 sub-tasks, 1 group
     for n in (7, 5, 2, 4, 3, 1):

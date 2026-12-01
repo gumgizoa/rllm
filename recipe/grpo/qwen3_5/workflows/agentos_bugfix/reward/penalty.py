@@ -54,6 +54,14 @@ The spec folder as a shell variable
     variable's value known (``checks.SHELL_VARS``, ``engine.evaluate``), and the items are judged inside that replay,
     so a ``cat > $SPEC_PATH/tasks.md`` is a version of tasks.md like any other.
 
+The same code under another workflow's name
+    The workflows derived from agentos_bugfix (agentos_bugfix_s3, agentos_bugfix_s7) take these items from this module as
+    it is: their ``reward/checks.py`` registers :data:`KIND`'s function under ``<workflow>.penalty`` and their
+    ``eval.py`` passes :func:`inputs` and :func:`post`. Nothing here reads the workflow's name: an item is told by its
+    ``rule``, and the signals are named without the workflow (``workflow_rubric/penalty.py``). A rubric need not hold
+    every item: agentos_bugfix_s7's, whose task list states no code change, holds the seven test items and none of the
+    three about the named files.
+
 A name matches a file when the paths are equal or one is the tail of the other (``facts.same_file``: ``slug.py``
 matches ``textkit/slug.py``). Source files only, on every side: test files, generated files and the run's own scripts
 (``facts.is_run_script``) are not counted.
@@ -76,6 +84,7 @@ from ....workflow_rubric.schema import Item
 from ...agentos_v2.reward import checks as C
 from . import penalty_tests
 
+KIND = "agentos_bugfix.penalty"  # the kind of every penalty item; a derived workflow registers it under its own name
 GROUP = "agentos_bugfix.global.penalty.plan_files"
 RULES = ("named", "named_equals_patch", "named_covers_gold")
 # judged against the reference fix: a solved rollout is not paid by these (``PEN.post(unsolved_only=...)``)
@@ -87,7 +96,7 @@ _PATH = re.compile(rf"(?<![\w/.-])[~./]*(?:[\w.-]+/)*[\w.-]+\.{_EXT}\b")
 _URL = re.compile(r"\b[a-z][a-z0-9+.-]*://\S+", re.I)
 _TABLES = re.compile(r"(?:^|/)\w*(?:parse|lex)tab\.py$")  # ply's generated tables
 # tasks.md: a task line (checkbox and / or number), and what a task about tests says
-_HEAD = re.compile(r"^(\s*)[-*+]\s*(?:(\[[ xX]?\]|⚠️|⚠)\s*)?(?:(\d+(?:\.\d+)+)[.:)]?\s+)?(.*)$")
+_HEAD = re.compile(r"^(\s*)[-*+]\s*(?:(\[[ xX!]?\]|⚠️|⚠)\s*)?(?:(\d+(?:\.\d+)+)[.:)]?\s+)?(.*)$")
 _WRITE_TESTS = re.compile(r"\b(write|add|create|implement|extend|update)\b[^.]*\btests?\b", re.I)
 _RUN_TESTS = re.compile(r"\b(run|re-?run|execute|ensure|verify|confirm|check)\b[^.]*\btests?\b|^tests?\b", re.I)
 _REVIEW_TESTS = re.compile(r"\b(review|analy[sz]e)\b[^.]*\b(tests?|coverage|gaps?)\b", re.I)
@@ -291,7 +300,7 @@ def measure(ctx: EvalContext) -> dict[str, Any]:
     }
 
 
-@register("agentos_bugfix.penalty", params={"rule": True}, availability=("trace", "related_tests"), common=False, choices={"rule": (*FILE_RULES, *TEST_RULES)})
+@register(KIND, params={"rule": True, "cut_checks": False}, availability=("trace", "related_tests"), common=False, choices={"rule": (*FILE_RULES, *TEST_RULES)})
 def penalty(item: Item, ctx: EvalContext) -> Result:
     """rule: plan_files.<named | named_equals_patch | named_covers_gold>, or a test item of
     implement-tasks (phase2_run.existing_and_own, phase2_fail.<...>, phase3_run.existing_and_own, phase3_fail.<...>) --
@@ -310,8 +319,11 @@ def penalty(item: Item, ctx: EvalContext) -> Result:
         return Result.ok(item, m["detail"]) if v else Result.no(item, m["detail"])
     if rule not in TEST_RULES:
         return Result.no(item, f"unknown rule {rule!r}")
-    if TESTS not in ctx.cache:
-        ctx.cache[TESTS] = penalty_tests.measure(ctx)
+    if TESTS not in ctx.cache:  # PHASE 3 is read from the last code change too (``penalty_tests.Timeline``);
+        # ``cut_checks``: a check script made to pass by taking checks out of it has not passed again. One reading per
+        # run: every test item of a rubric carries the same parameter
+        pp = item.check.params or {}
+        ctx.cache[TESTS] = penalty_tests.measure(ctx, cut_checks=bool(pp.get("cut_checks")))
     tests = ctx.cache[TESTS]
     if tests is None:
         return Result.unavailable(item, "the code root is not known")
@@ -342,11 +354,48 @@ def inputs(task: Any, episode: Any) -> dict[str, Any]:
     return out
 
 
+# What a run did and how its main items came out, reported beside the scores (the rubric audit of 2026-11-26). A stage
+# that a gate or its structure items bring to 0 scores the same for a run that changed and tested the code without a
+# report and for one that wrote a report about nothing; and the mean of ninety items hides the few that say whether the
+# verification can be trusted. These signals are logged only: no score reads them. ``did_*``: 1.0 / 0.0 for an item
+# that passed / failed; ``core_*``: the item's score. An item that was not judged (not applicable, unavailable) is left out.
+DID = {
+    "did_tasks": "create_tasks.tasks.artifact_exists",
+    "did_code_change": "implement_tasks.run.code_change",
+    "did_own_test": "implement_tasks.run.agentos_bugfix_checks.written",
+    "did_report": "implement_tasks.final_verification.artifact_exists",
+}
+CORE = {
+    "core_own_tests_pass": "implement_tasks.run.agentos_bugfix_checks.pass_last",
+    "core_phase3_run": "implement_tasks.run.agentos_bugfix_verify.suite_run",
+    "core_code_frozen": "implement_tasks.run.agentos_bugfix_verify.code_frozen",
+    "core_ticked_after_work": "implement_tasks.tasks.agentos_bugfix_tasks.ticked_after_work",
+    "core_test_counts": "implement_tasks.final_verification.agentos_bugfix_report.test_counts",
+    "core_overall_status": "implement_tasks.final_verification.agentos_bugfix_report.overall_status",
+}
+
+
+def behaviour(report: Any) -> dict[str, float]:
+    """The ``did_*`` and ``core_*`` signals of a finished report (:data:`DID`, :data:`CORE`)."""
+    results = getattr(report, "results", None) or {}
+    out: dict[str, float] = {}
+    wf = next(iter(results), "agentos_bugfix.").split(".", 1)[0]  # a derived workflow's ids hold its own name, twice
+    for names, as_score in ((DID, False), (CORE, True)):
+        for name, item in names.items():
+            r = results.get(wf + "." + item.replace("agentos_bugfix_", wf + "_"))
+            if r is not None and r.status in ("pass", "fail"):
+                out[name] = float(r.score) if as_score else float(r.status == "pass")
+    return out
+
+
 def post(report: Any) -> dict[str, float]:
     """The penalty signals of a finished report: the common ones (``workflow_rubric/penalty.py``: ``penalty``, each
     item, ``penalty_applies.<item>``, ``penalty_unavailable``; ``penalty_solved``, the mean with ``named_covers_gold``
-    worth 1, which a solved rollout is paid by), the mean of each group, and what the file items were judged on."""
-    out = PEN.post(report, unsolved_only=UNSOLVED_ONLY)
+    worth 1, which a solved rollout is paid by), the mean of each group, and what the file items were judged on; and
+    what the run did and its main items (:func:`behaviour`). ``penalty`` is the mean of the items' groups (plan_files,
+    phase2_run, phase2_fail, phase3_run, phase3_fail), not of the items: several items that one fact settles weigh as one."""
+    out = PEN.post(report, unsolved_only=UNSOLVED_ONLY, groups=True)
+    out.update(behaviour(report))
     for name, prefix in (("penalty_plan_files", "global.penalty.plan_files."), ("penalty_tests", "implement_tasks.penalty.")):
         values = [v for k, v in out.items() if k.startswith(prefix)]
         if values:

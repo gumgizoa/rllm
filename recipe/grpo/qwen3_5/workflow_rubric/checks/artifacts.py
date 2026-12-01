@@ -149,6 +149,15 @@ def _locations_found(ctx: EvalContext, art: Artifact) -> int:
     return sum(1 for loc in art.locations if any(_location_regex(ctx, loc).fullmatch(p) for p in pool))
 
 
+def _unrecorded(ctx: EvalContext, what: str) -> bool:
+    """A saved episode's record does not hold ``what`` (``dirs``, ``today``): ``Collected.unknown``."""
+    return what in (getattr(ctx.collected, "unknown", None) or ())
+
+
+# what a check answers for a directory it did not find when the record lists no directories
+_NO_DIR_LISTING = "the record lists no directories: one left empty cannot be told from one never made"
+
+
 # --------------------------------------------------------------------------------------------
 # Existence and paths
 # --------------------------------------------------------------------------------------------
@@ -167,11 +176,15 @@ def artifact_exists(item: Item, ctx: EvalContext) -> Result:
         t = ctx.artifact_text(aid, "stage_end")
         return Result.ok(item, "written by stage end") if t and t.strip() else Result.no(item, "absent or empty at stage end")
     if not path:
+        if art.kind == "dir" and _unrecorded(ctx, "dirs"):
+            return Result.unavailable(item, _NO_DIR_LISTING)
         return Result.no(item, "absent")
     if art.exclusive:
         n = _locations_found(ctx, art)
         if n > 1:
             return Result.no(item, f"found at {n} locations (must be one)")
+        if art.kind == "dir" and len(art.locations) > 1 and _unrecorded(ctx, "dirs"):
+            return Result.unavailable(item, _NO_DIR_LISTING)  # another location may hold it too, empty
     return Result.ok(item, path)
 
 
@@ -197,6 +210,8 @@ def _mkdir_steps(ctx: EvalContext, dirs: list[str]) -> list[int]:
 
 def _dir_at_stage_end(item: Item, ctx: EvalContext, art: Artifact, path: str | None) -> Result:
     if not path:
+        if _unrecorded(ctx, "dirs"):
+            return Result.unavailable(item, _NO_DIR_LISTING)
         return Result.no(item, "absent")
     # a directory that later moved (an OpenSpec change, archived) was written where it was at the time
     from ..facts import location_paths
@@ -217,10 +232,16 @@ def _dir_at_stage_end(item: Item, ctx: EvalContext, art: Artifact, path: str | N
 def path_match(item: Item, ctx: EvalContext) -> Result:
     """The resolved path, relative to root ``relative_to`` (default ``artifact``), fully matches
     ``pattern`` (a regex; ``glob:<pattern>`` for a glob). ``today``: when the sandbox's date is known
-    (``Collected.today``, online), the path's leading ``YYYY-MM-DD`` is that day or the next (a run past midnight)."""
+    (``Collected.today``, online), the path's leading ``YYYY-MM-DD`` is that day or the next (a run past midnight).
+    A saved episode whose record holds no date (``Collected.unknown``) has a path that matches ``unavailable``: the
+    date in it was not checked, so it is not a pass."""
     p = _params(item)
-    path = ctx.facts.artifact_paths.get(_artifact_id(item))
+    aid = _artifact_id(item)
+    path = ctx.facts.artifact_paths.get(aid)
     if not path:
+        art = ctx.rubric.artifacts.get(aid)
+        if art is not None and art.kind == "dir" and _unrecorded(ctx, "dirs"):
+            return Result.unavailable(item, _NO_DIR_LISTING)
         return Result.no(item, "absent")
     base = _root(ctx, p.get("relative_to", "artifact"))
     rel = path[len(base) + 1 :] if base and path.startswith(base + "/") else path
@@ -236,6 +257,8 @@ def path_match(item: Item, ctx: EvalContext) -> Result:
             days = set()
         if days and (m is None or m.group(1) not in days):
             return Result.no(item, f"{rel}: the date is not the run's ({today})")
+    if ok and p.get("today") and not today and _unrecorded(ctx, "today"):
+        return Result.unavailable(item, f"{rel}: the record holds no date to check the path's against")
     return Result.ok(item, rel) if ok else Result.no(item, f"{rel} does not match")
 
 
@@ -305,13 +328,21 @@ def section_present(item: Item, ctx: EvalContext) -> Result:
     return Result.ok(item) if found else Result.no(item, f"no heading {p['heading']!r}")
 
 
-@register("label_present", params={"section": True, "label": True})
+def _section_absent_na(item: Item, ctx: EvalContext, p: dict, err: Result) -> Result:
+    """``absent_na``: a section the document does not have is not applicable here -- the item that asks for the
+    section counts that once (``section_present``); a missing document still fails."""
+    if p.get("absent_na") and ctx.artifact_text(_artifact_id(item), item.target.state) is not None:
+        return Result.not_applicable(item, f"{err.detail} (the section's own item counts it)")
+    return err
+
+
+@register("label_present", params={"section": True, "label": True, "absent_na": False})
 def label_present(item: Item, ctx: EvalContext) -> Result:
-    """A ``label:`` line (word-bounded) exists in the section."""
+    """A ``label:`` line (word-bounded) exists in the section. ``absent_na``: without the section, not applicable."""
     p = _params(item)
     body, err = _body(item, ctx, p["section"])
     if err:
-        return err
+        return _section_absent_na(item, ctx, p, err)
     return Result.ok(item) if M.field_value(body, str(p["label"])) is not None else Result.no(item, f"no label {p['label']!r}")
 
 
@@ -412,16 +443,20 @@ def _filled(item: Item, ctx: EvalContext, body: str, p: dict) -> tuple[bool, str
     return False, detail
 
 
-@register("field_filled", params={"section": True, "label": False, "placeholders": False, "none_vocab": False, "per_block": False, "min_items": False})
+@register("field_filled", params={"section": True, "label": False, "placeholders": False, "none_vocab": False, "per_block": False, "min_items": False, "absent_na": False})
 def field_filled(item: Item, ctx: EvalContext) -> Result:
     """The label's value (or the section's content) is present and not a placeholder; a none value
-    is judged by ``item.none_allowed``. ``per_block``: every block under matching headings (ratio)."""
+    is judged by ``item.none_allowed``. ``per_block``: every block under matching headings (ratio). ``absent_na``: a
+    section or a label the document does not have is not applicable -- what is judged is the value of one that is there
+    (the items asking for the section and the label count a missing one)."""
     p = _params(item)
     body, err = _body(item, ctx, p["section"])
     if err:
-        return err
+        return _section_absent_na(item, ctx, p, err)
     pb = p.get("per_block")
     if not pb:
+        if p.get("absent_na") and p.get("label") and _fill_state(body, p)[0] == "absent":
+            return Result.not_applicable(item, f"no label {p['label']!r} (the label's own item counts it)")
         ok, detail = _filled(item, ctx, body, p)
         return Result.ok(item, detail) if ok else Result.no(item, detail)
     blocks = M.subsections(body, pb.get("heading_pattern"), pb.get("level")) if isinstance(pb, dict) else M.subsections(body)
@@ -462,11 +497,12 @@ def _mixed_or_contradicted(nv: str, start: str, vals: list[str]) -> str:
     return ""
 
 
-@register("field_enum", params={"section": True, "label": True, "values": True, "prefix_ok": False, "strict_prefix": False})
+@register("field_enum", params={"section": True, "label": True, "values": True, "prefix_ok": False, "strict_prefix": False, "lead_mark": False})
 def field_enum(item: Item, ctx: EvalContext) -> Result:
     """The value is one of ``values`` (case-insensitive); ``prefix_ok``: starts with one at a word
     boundary (``failure (missing module)``) -- a copied ``a | b`` choice never passes. ``strict_prefix``: such a value
-    also fails when it mixes two allowed values or adds a failure to the first (all-good) one."""
+    also fails when it mixes two allowed values or adds a failure to the first (all-good) one. ``lead_mark``: a mark
+    in front of the value (an emoji, a symbol: ``✅ Passed`` where the allowed value is ``Passed``) is not part of it."""
     p = _params(item)
     body, err = _body(item, ctx, p["section"])
     if err:
@@ -478,6 +514,8 @@ def field_enum(item: Item, ctx: EvalContext) -> Result:
     if v is None:
         return Result.no(item, f"no label {label!r}")
     nv = _norm_enum(v)
+    if p.get("lead_mark"):
+        nv = re.sub(r"^[^\w]+", "", nv)
     vals = [_norm_enum(str(x)) for x in p["values"]]
     if nv in vals:
         return Result.ok(item, nv)
@@ -1106,10 +1144,15 @@ def cross_ref(item: Item, ctx: EvalContext) -> Result:
     return Result(item.id, "pass" if ok else "fail", _relation_score(L, R, rel, ok), detail or rel)
 
 
+# a fenced code block inside the document: ``` or ~~~ to the same fence
+_CODE_BLOCK = re.compile(r"(?ms)^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\1[ \t]*$")
+
+
 @register("no_template_residue", params={"patterns": True, "section": False})
 def no_template_residue(item: Item, ctx: EvalContext) -> Result:
     """None of the residue regexes occur in the section (or document), HTML comments excepted;
-    score = fraction of patterns absent. A missing section fails (deleting it hides nothing)."""
+    score = fraction of patterns absent. A missing section fails (deleting it hides nothing). Fenced code blocks are not
+    looked in either -- a ``...`` line there shortens quoted code; the template's fill-ins are not code."""
     p = _params(item)
     text = _text(item, ctx)
     if text is None:
@@ -1118,6 +1161,7 @@ def no_template_residue(item: Item, ctx: EvalContext) -> Result:
     if scope is None:
         return Result.no(item, f"section {p.get('section')!r} absent")
     scope = M.strip_comments(scope)
+    scope = _CODE_BLOCK.sub("", scope)
     pats = [p["patterns"]] if isinstance(p["patterns"], str) else list(p["patterns"])
     found = [pat for pat in pats if re.search(str(pat), scope, re.M)]
     if not pats:

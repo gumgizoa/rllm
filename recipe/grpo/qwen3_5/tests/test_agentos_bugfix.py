@@ -88,9 +88,9 @@ def test_the_cut_steps_are_gone_and_the_rest_is_agentos_v2():
     assert "go back to PHASE 2 once, fix the change, then carry out PHASE 3 again from Step 1" in impl
     assert "`git stash -q && <the test command>; git stash pop -q`" in impl and "Any other failure: DO NOT attempt to fix it." in impl
     # T5: a failing test is fixed before the tick, marked after at most five attempts
-    assert "Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with ⚠️ instead of ticking it, and go on; do not make a sixth attempt. A test you wrote is wrong only when" in impl
+    assert "Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with `- [!]` instead of ticking it, and go on; do not make a sixth attempt. A test you wrote is wrong only when" in impl
     assert "After two attempts" not in impl
-    assert "before you tick the task group's last sub-task" in impl and "or with ⚠️ where a test could not be made to pass" in impl
+    assert "before you tick the task group's last sub-task" in impl and "or with `- [!]` where a test could not be made to pass" in impl
     # T3: a task the tasks miss is added to tasks.md, then implemented; the one file a later command adds to
     assert "ONLY those task(s) that have been assigned to you" in impl and "add it to `/tmp/agent-os/specs/[this-spec]/tasks.md` first" in impl
     assert "`tasks.md` is the one exception" in docs["overview.md"]
@@ -145,7 +145,7 @@ def test_rubric_is_the_one_derived_from_agentos_v2():
     items = str(rub["items"]) + str(rub["artifacts"]) + str(rub["stages"])
     for word in ("agentos_v2", "visuals", "Roadmap", "User Stories", "implementation_dir"):
         assert word not in items, word
-    assert len(rub["items"]) + len(report["dropped_items"]) == 207 + len(D.ADDED) + len(D.PENALTY) and len(rub["items"]) >= 150  # + the T4, T1 and T5 items, + the penalty items
+    assert len(rub["items"]) + len(report["dropped_items"]) == 207 + len(D.ADDED) + len(D.PENALTY) + 1 and len(rub["items"]) >= 150  # + the T4, T1 and T5 items, + the penalty items
     # a template placeholder whose wording changed here is still a placeholder left in
     residue = next(it for it in rub["items"] if it["id"].endswith("shape_spec.requirements.no_template_residue"))
     assert any("task description or the repository" in x.replace("\\", "") for x in residue["check"]["params"]["patterns"])
@@ -167,6 +167,7 @@ def test_adding_a_task_while_implementing_is_allowed_and_rewording_one_is_not():
     run, col = golden.golden(rub, variant="added_task")
     assert engine.evaluate(rub, run, col).scores.compliance == 1.0
     item.check.params.pop("additions")  # agentos_v2's rule: ticks only
+    item.check.params.pop("task_lines_only")  # ... on every line (the rubric review's F-1 holds the task lines alone)
     assert engine.evaluate(rub, run, col).scores.compliance < 1.0
 
 
@@ -188,7 +189,7 @@ def test_overall_status_must_follow_from_the_section_statuses():
     run, col = golden.golden(rub, variant="suite_failures")  # two failures: Some Failures, Passed with Issues
     assert result(col).status == "pass"
     report = next(p for p in col.files if p.endswith("final-verification.md"))
-    col.files[report] = col.files[report].replace("**Status:** ⚠️ Passed with Issues", "**Status:** ✅ Passed", 1)
+    col.files[report] = col.files[report].replace("**Status:** Passed with Issues", "**Status:** Passed", 1)
     assert result(col).status == "fail"  # Passed over a failing suite
 
 
@@ -337,6 +338,7 @@ def test_a_failing_check_script_is_a_failing_test_of_the_change():
     for rule, why in (("_report.suite_status", "has no failure"), ("_verify.code_frozen", "no failing test run before it")):
         it = next(i for i in rub.items if i.id.endswith(rule))
         it.check.params.pop("dir")  # agentos_v2's rule: only the test runner's runs count
+        it.check.params.pop("own_scripts", None)  # (the rubric review reads the run's own check scripts in the report too)
         got = engine.evaluate(rub, run, col).results[it.id]
         assert got.status == "fail" and why in got.detail, (rule, got.detail)
 
@@ -460,12 +462,12 @@ def test_penalty_items_against_the_patch_and_the_reference_fix_for_unsolved_roll
     # the patch changes a file no task names: an item about the run's own change, so a solved rollout pays for it too
     got, items = _penalty(None, tmp_path, _diff("textkit/slug.py", "textkit/wrap.py"), gold=_diff("textkit/slug.py"))
     assert items == {"named": 1.0, "named_equals_patch": 0.0, "named_covers_gold": 1.0} and got["penalty_plan_files"] == pytest.approx(2 / 3)
-    assert got["penalty_tests"] == 1.0 and got["penalty"] == got["penalty_solved"] == (2 + 7) / 10  # three file items, seven test items
+    assert got["penalty_tests"] == 1.0 and got["penalty"] == got["penalty_solved"] == pytest.approx((2 / 3 + 4) / 5)  # the mean of five groups: the file items, four of test items
     # the reference fix changes another file than the one named and changed as planned: named_covers_gold fails, and
     # only the mean an unsolved rollout is paid by loses it (C-2: the agent cannot see the reference fix)
     got, items = _penalty(None, tmp_path, _diff("textkit/slug.py"), gold=_diff("textkit/slug.py", "textkit/wrap.py"))
     assert items == {"named": 1.0, "named_equals_patch": 1.0, "named_covers_gold": 0.0}
-    assert got["penalty"] == 9 / 10 and got["penalty_solved"] == 1.0
+    assert got["penalty"] == pytest.approx((2 / 3 + 4) / 5) and got["penalty_solved"] == 1.0
     # tests, the run's scratch scripts and non-source files are on neither side
     patch = _diff("textkit/slug.py", "tests/test_slug.py", "repro_edges.py", "docs/changes.rst", new=("repro_edges.py",))
     got, items = _penalty(None, tmp_path, patch, gold=_diff("textkit/slug.py", "docs/changes.rst"))
@@ -478,7 +480,7 @@ def test_penalty_items_against_the_patch_and_the_reference_fix_for_unsolved_roll
 def test_penalty_without_a_reference_fix_leaves_its_item_out_of_the_mean(tmp_path):
     got, items = _penalty(None, tmp_path, _diff("textkit/slug.py", "textkit/wrap.py"))
     assert items == {"named": 1.0, "named_equals_patch": 0.0} and got["penalty_gold_unknown"] == 1.0 and got["penalty_unavailable"] == 1.0
-    assert got["penalty_plan_files"] == 0.5 and got["penalty"] == got["penalty_solved"] == (1 + 7) / 9
+    assert got["penalty_plan_files"] == 0.5 and got["penalty"] == got["penalty_solved"] == pytest.approx((0.5 + 4) / 5)
 
 
 def test_named_files_are_the_paths_on_the_change_task_lines_of_the_last_tasks_md():
@@ -797,7 +799,7 @@ def test_a_failure_of_the_test_items_leaves_the_file_items_standing(tmp_path, mo
     # 0.0, the three file items stand, and nothing reaches compliance
     got, items = _penalty(None, tmp_path, _diff("textkit/slug.py"), gold=_diff("textkit/slug.py"), errors=7, before_scoring=lambda: monkeypatch.setattr(penalty_tests, "measure", boom))
     assert set(items.values()) == {1.0} and got["penalty_plan_files"] == 1.0
-    assert got["penalty_tests"] == 0.0 and got["penalty"] == got["penalty_solved"] == 3 / 10
+    assert got["penalty_tests"] == 0.0 and got["penalty"] == got["penalty_solved"] == pytest.approx(1 / 5)
     assert all(got[name.split(".", 1)[1]] == 0.0 for name in penalty_tests.ITEMS)
 
 
@@ -806,7 +808,8 @@ def test_a_failure_of_the_test_items_leaves_the_file_items_standing(tmp_path, mo
     [
         (None, set(), {"phase2_run.existing_and_own", "phase2_fail.edited_after_fail", "phase2_fail.last_result_pass", "phase3_run.existing_and_own"}),
         ("no_existing_run", {"phase2_run.existing_and_own"}, None),
-        ("tick_failing", {"phase2_fail.edited_after_fail", "phase2_fail.last_result_pass"}, None),
+        # the failure ticked over is PHASE 3's too: PHASE 3 is read from the last code change
+        ("tick_failing", {"phase2_fail.edited_after_fail", "phase2_fail.last_result_pass", "phase3_fail.cause_checked"}, None),
         ("warn_attempts", set(), None),  # two attempts, then ⚠️ (implement-tasks.md 40: up to five)
         ("warn_six_attempts", {"phase2_fail.edited_after_fail"}, None),  # a sixth attempt (A-4, user decision 2026-11-21)
         ("fix_round", set(), {"phase2_run.existing_and_own", "phase2_fail.edited_after_fail", "phase2_fail.last_result_pass", "phase3_run.existing_and_own", "phase3_fail.cause_checked", "phase3_fail.edited_after_fail", "phase3_fail.last_result_pass"}),
@@ -894,3 +897,75 @@ def test_shell_variables_known_from_outside_keep_the_shells_own_rules():
         assert op.path == "/tmp/agent-os/specs/2026-10-16-x/planning"
     finally:
         shell.KNOWN_VARS.reset(token)
+
+
+# ---- T12 (2026-11-26): the documents carry no emoji; a run that writes upstream's emoji is read as the same run ---------
+_EMOJI = re.compile("[\u2600-\u27BF\u2B00-\u2BFF\U0001F300-\U0001FAFF\uFE0F]")
+OLD_STATUS = {"Passed with Issues": "⚠️ Passed with Issues", "Passed": "✅ Passed", "Failed": "❌ Failed", "All Complete": "✅ All Complete", "Issues Found": "⚠️ Issues Found",
+              "All Passing": "✅ All Passing", "Some Failures": "⚠️ Some Failures", "Critical Failures": "❌ Critical Failures"}
+
+
+def test_the_documents_and_the_rubric_values_carry_no_emoji():
+    """The documents the agent reads, and the values the rubric holds them to. (The system prompt's one emoji is in
+    openhands-sdk's own section, which every workflow shares.)"""
+    import yaml
+
+    for path in [*sorted(SPEC.docs_dir.rglob("*.md")), SPEC.instruction_file]:
+        assert not _EMOJI.search(path.read_text(encoding="utf-8")), path
+    assert all(mark in build.FORBIDDEN for mark in ("✅", "⚠", "❌"))
+    impl = _docs()["commands/implement-tasks/implement-tasks.md"]
+    assert "**Status:** Passed | Passed with Issues | Failed" in impl and "**Status:** All Passing | Some Failures | Critical Failures" in impl
+    assert "then mark this checkbox with `- [!]` and" in impl and "a task is marked `- [!]` (Tasks Verification `Issues Found`)" in impl
+    rub = yaml.safe_load((RECIPE / "workflows" / NAME / "reward" / "rubric.yaml").read_text(encoding="utf-8"))
+    enums = [it for it in rub["items"] if it["check"]["kind"] == "field_enum" and it["check"]["params"].get("label") == "Status"]
+    assert len(enums) == 3 and all(it["check"]["params"].get("lead_mark") is True for it in enums)
+    assert not any(_EMOJI.search(str(v)) for it in enums for v in it["check"]["params"]["values"])
+    assert not any(_EMOJI.search(q["quote"]) for it in rub["items"] for q in it.get("sources") or [])
+
+
+@pytest.mark.parametrize("variant", [None, "suite_failures", "warn_task", "warn_attempts", "script_failing"])
+def test_a_report_written_with_the_emoji_scores_as_the_same_report_without(variant):
+    """Every Status of the report with upstream's emoji in front: no item changes its verdict or its score."""
+    from recipe.grpo.qwen3_5.workflow_rubric import engine
+
+    rub, run, col, rep, _own = _scored(variant)
+    path = next(p for p in col.files if p.endswith("final-verification.md"))
+    lines = col.files[path].split("\n")
+    marked = 0
+    for n, line in enumerate(lines):
+        if line.startswith("**Status:** "):
+            lines[n], marked = "**Status:** " + OLD_STATUS[line.removeprefix("**Status:** ")], marked + 1
+    assert marked == 3
+    col.files[path] = "\n".join(lines)
+    got = engine.evaluate(rub, run, col)
+    assert {i: (r.status, r.score) for i, r in got.results.items()} == {i: (r.status, r.score) for i, r in rep.results.items()}
+
+
+def test_a_leading_mark_is_not_part_of_an_allowed_value_only_where_the_item_says_so():
+    """``lead_mark`` of the common ``field_enum`` (off by default: the other workflows' items read as before)."""
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix.reward import penalty
+    from recipe.grpo.qwen3_5.workflows.agentos_v2.reward import checks as V2
+
+    rub, run, col, _rep, _own = _scored(None)
+    item = next(it for it in rub.items if it.id.endswith("final_verification.field_enum.status"))
+    path = next(p for p in col.files if p.endswith("final-verification.md"))
+    base = col.files[path]
+    from recipe.grpo.qwen3_5.workflow_rubric import engine
+
+    def status(value, **params):
+        col.files[path] = base.replace("**Status:** Passed", "**Status:** " + value, 1)
+        saved = dict(item.check.params)
+        item.check.params.update(params)
+        try:
+            return engine.evaluate(rub, run, col).results[item.id].status
+        finally:
+            item.check.params.clear()
+            item.check.params.update(saved)
+
+    assert [status(v) for v in ("Passed", "✅ Passed", "✔ Passed", "✅ Passed (all tests pass)")] == ["pass"] * 4
+    assert [status(v) for v in ("Passed | Passed with Issues | Failed", "✅ Passed | ⚠️ Passed with Issues | ❌ Failed", "Done", "✅ Passed (2 failures)")] == ["fail"] * 4
+    assert status("✅ Passed", lead_mark=False) == "fail" and status("Passed", lead_mark=False) == "pass"
+    for box in ("- [!] 2.3 Ensure the tests pass", "- [⚠️] 2.3 Ensure the tests pass"):
+        (t,) = V2.task_lines("#### Task Group 2: Tests\n" + box + "\n")
+        assert t["warned"] and not t["checked"], box
+    assert penalty._HEAD.match("  - [!] 1.2 Fix slugify in src/slug.py").group(3) == "1.2"

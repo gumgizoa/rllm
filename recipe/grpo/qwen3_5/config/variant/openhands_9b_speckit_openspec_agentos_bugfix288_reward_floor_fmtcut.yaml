@@ -1,0 +1,36 @@
+# @package _global_
+#
+# openhands_9b_speckit_openspec_agentos_swegym_reward_floor_fmtcut with the training tasks
+# swapped from SWE-Gym (swegym293_aidlc) to SWE-RL bugfix (bugfix288). Everything else is
+# inherited unchanged: the three-workflow mix, reward floor 0.7, the malformed-tool-call cut,
+# 250 turns in 262144, timeouts (agent 3600 s, verifier 1000 s from rllm_grpo.yaml), batch 32 x
+# rollout.n, save every step, test_freq 3, 3 epochs, and validation (swegym_val23_aidlc pinned
+# to AI-DLC), so val/* stays comparable with the swegym run.
+#
+# bugfix288: 288 review-261120 bugfix tasks Qwen3.5-9B solved 1-7 times in 8, equal share per
+# language (python/typescript/go 94, javascript 6 -- 59 of the 61 javascript candidates are one
+# repo), round-robin over repos (at most 4 per repo). 288 = 32 x 9, so an epoch is 9 steps with
+# nothing dropped, as with swegym293; 3 epochs = 27 steps. Selection:
+# $RLLM_HOME/datasets/bugfix_q9b_signal_261120/selection/ (README there).
+#
+# The bugfix instruction is the task's bare instruction.md (issue text), not swegym293_aidlc's
+# "<uploaded_files> /testbed ..." wrapper: the pass@8 counts were measured with it. Grading is
+# each task's own tests/test.sh (grader 1.2/1.3 hardening included).
+#
+#   RLLM_HOME=/opt/dlami/nvme/rllm-home python recipe/grpo/qwen3_5/scripts/prepare_bugfix.py
+#   # prebuilt images (s3://kfmai3/coding/swe-feature/images/, README section 3) restored and
+#   # tagged rllm-task-<id>, then reused instead of rebuilt:
+#   RLLM_REUSE_TASK_IMAGES=1 bash recipe/grpo/qwen3_5/train_verl.sh \
+#       variant=openhands_9b_speckit_openspec_agentos_bugfix288_reward_floor_fmtcut \
+#       rllm.workflow.n_parallel_tasks=64 recipe.sandbox_concurrency=64 trainer.max_actor_ckpt_to_keep=5
+
+defaults:
+  - openhands_9b_speckit_openspec_agentos_swegym_reward_floor_fmtcut
+
+recipe:
+  train_dataset: bugfix288
+  train_split: train
+
+rllm:
+  trainer:
+    experiment_name: qwen3_5-9b-openhands-sdk-think-bugfix288-speckit-openspec-agentos-floor07-fmtcut-topp1
