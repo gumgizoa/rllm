@@ -132,6 +132,21 @@ def test_outputs_in_the_scorer_shape_and_stray_files_by_name(box):
     assert art["stray_files"] == {str(box["stray"] / "misplaced.md"): len("a report in the wrong place\n")}
 
 
+def test_directories_are_listed_with_the_empty_ones_and_the_start_date(box):
+    (box["out"] / "specs" / "2026-11-26-a b" / "verifications").mkdir(parents=True)  # made, never written into
+    art = _collect(box)
+    out = str(box["out"])
+    assert art["workflow_output_dirs"] == [out, f"{out}/checks", f"{out}/specs", f"{out}/specs/2026-11-26-a b", f"{out}/specs/2026-11-26-a b/verifications"]
+    assert "workflow_output_dirs_truncated" not in art
+    assert art["sandbox_date"] == time.strftime("%Y-%m-%d", time.localtime(Path(run_artifacts.MARKER).stat().st_mtime))
+
+
+def test_an_output_dir_that_was_never_made_lists_no_directory(box, monkeypatch):
+    monkeypatch.setattr(sys.modules[__name__], "_agent_works", lambda b: None)
+    art = _collect(box)
+    assert art["workflow_output_dirs"] == [] and "workflow_outputs" not in art
+
+
 def test_size_caps(box, monkeypatch):
     monkeypatch.setattr(run_artifacts, "MAX_PATCH_BYTES", 50)
     monkeypatch.setattr(run_artifacts, "MAX_OUTPUT_BYTES", 10)

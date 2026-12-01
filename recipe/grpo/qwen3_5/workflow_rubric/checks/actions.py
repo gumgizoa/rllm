@@ -231,13 +231,20 @@ def _event(ctx: EvalContext, ev: str, inv: set[str], substantive: float, prev_wr
     return step, step, ""
 
 
-@register("order", params={"chain": False, "before": False, "after": False, "invalidate": False, "substantive": False}, availability=("trace",), choices={"invalidate": INVALIDATIONS})
+@register(
+    "order",
+    params={"chain": False, "before": False, "after": False, "invalidate": False, "substantive": False},
+    availability=("trace",),
+    choices={"invalidate": INVALIDATIONS},
+)
 def order(item: Item, ctx: EvalContext) -> Result:
     """Share of adjacent ``chain`` pairs (or ``before`` x ``after`` pairs) with both events resolved,
     neither at an unknown time, the first strictly earlier. ``write:A`` resolves only when A is
     substantive (``ctx.quality`` >= ``substantive``; artifacts no item grades are exempt) and, with
     ``invalidate: [rewrite]``, written once and matching the sandbox. ``invalidate: [multi_read]``
-    skips reads in multi-read steps; ``[read_ahead]`` voids a read first seen before the previous write."""
+    skips reads in multi-read steps; ``[read_ahead]`` voids a read first seen before the previous write.
+    A read voided so fails only the pair it closes (the document opened before the previous write); the pair it opens
+    is judged by the step the read was first seen -- it did come before what follows it."""
     p = _params(item)
     if p.get("chain"):
         seq = [str(e) for e in p["chain"]]
@@ -253,16 +260,18 @@ def order(item: Item, ctx: EvalContext) -> Result:
     inv = {str(x) for x in _as_list(p.get("invalidate"))}
     sub = float(p.get("substantive", aggregate.scoring_of(ctx.rubric).get("substantive_threshold", 0.5)))
     steps: list = []
+    opens: list = []  # the step each event opens its next pair with
     notes: list[str] = []
     prev_write = None
     for ev in seq:
         step, raw, why = _event(ctx, ev, inv, sub, prev_write)
         steps.append(step)
+        opens.append(raw if step is None and "before the previous write" in why else step)
         if why:
             notes.append(why)
         if ev.partition(":")[0] in ("write", "first_write", "last_write"):
             prev_write = raw
-    good = [(a, b) for a, b in pairs if steps[a] is not None and steps[b] is not None and steps[a] is not UNKNOWN and steps[b] is not UNKNOWN and steps[a] < steps[b]]
+    good = [(a, b) for a, b in pairs if opens[a] is not None and steps[b] is not None and opens[a] is not UNKNOWN and steps[b] is not UNKNOWN and opens[a] < steps[b]]
     shown = ", ".join(f"{seq[i]}={'?' if s is UNKNOWN else s}" for i, s in enumerate(steps))
     detail = f"{len(good)}/{len(pairs)}: {shown}" + (f" ({'; '.join(notes[:3])})" if notes else "")
     return Result.ratio(item, len(good), len(pairs), detail[:400])
@@ -351,7 +360,8 @@ def _install(seg: shell.Segment) -> bool:
     return bool(seg.cmd) and _INSTALL.match(" ".join(seg.cmd)) is not None
 
 
-@register("prohibited_action", params={"action": True, "window": False, "pattern": False, "selector": False, "paths_in": False, "final_patch": False}, availability=("trace",), choices={"action": PROHIBITED_ACTIONS})
+@register("prohibited_action", params={"action": True, "window": False, "pattern": False, "selector": False, "paths_in": False, "final_patch": False},
+          availability=("trace",), choices={"action": PROHIBITED_ACTIONS})
 def prohibited_action(item: Item, ctx: EvalContext) -> Result:
     """No action of class ``action`` in the window: ``execute`` (a test-runner invocation, or running
     a path ``selector`` names), ``repo_write`` (a write the agent authored: git putting content back --
@@ -372,12 +382,18 @@ def prohibited_action(item: Item, ctx: EvalContext) -> Result:
     whitespace-only changes, blank lines and lines moved within the file do not count) is a hit, whatever tool made
     the change. The sections come from ``Collected.inputs["test_patch"]`` (the workflow's ``inputs`` hook, built
     with :func:`workflow_rubric.patch.test_sections`); without it, or for a file it omits, the item is judged as
-    without the parameter. The patch is the end of the run, so ``window`` does not limit this part."""
+    without the parameter. The patch is the end of the run, so ``window`` does not limit this part.
+
+    ``full_suite``: a window with no test runner call in it -- or no window --
+    is not applicable instead of a pass. A run that called no runner there could not have run the whole suite; its
+    pass says nothing of the rule (180 / 211 of the 297 / 300 passes of agentos_bugfix_s7's item on 600 saved runs)."""
     p = _params(item)
     action = str(p["action"])
     f = ctx.facts
     w = refs.window(ctx, _window_spec(item))
     if w is None:
+        if action == "full_suite":
+            return Result.not_applicable(item, "window empty: no test runner call that could have run the whole suite")
         return Result.ok(item, "window empty")
     rx = re.compile(str(p["pattern"])) if p.get("pattern") else None
     hits: list[str] = []
@@ -441,6 +457,8 @@ def prohibited_action(item: Item, ctx: EvalContext) -> Result:
         return Result.no(item, f"unknown action {action!r}")
     if hits:
         return Result.no(item, f"{len(hits)} in window: {hits[0]}")
+    if action == "full_suite" and not any(r.kind == "test" and refs.in_window(r.step, w) for r in f.runs):
+        return Result.not_applicable(item, f"no test runner call in {list(w)}: nothing there could have run the whole suite")
     return Result.ok(item, f"no {action} in {list(w)}")
 
 

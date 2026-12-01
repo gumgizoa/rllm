@@ -114,7 +114,8 @@ def test_only_the_agentos_bugfix_item_turns_it_on():
         for it in yaml.safe_load(rub.read_text(encoding="utf-8"))["items"]:
             if it["check"]["kind"] == "prohibited_action" and (it["check"].get("params") or {}).get("final_patch"):
                 on.append(it["id"])
-    assert on == ["agentos_bugfix.global.run.prohibited_action.test_file_write"]
+    # agentos_bugfix's item, and the same item in the rubrics derived from it (agentos_bugfix_s3, and agentos_bugfix_s7 from that)
+    assert on == [f"{wf}.global.run.prohibited_action.test_file_write" for wf in ("agentos_bugfix", "agentos_bugfix_s3", "agentos_bugfix_s7")]
 
 
 def test_the_golden_sed_variant_fails_only_through_the_patch():

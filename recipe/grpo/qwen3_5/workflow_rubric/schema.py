@@ -21,7 +21,8 @@ Item fields (the ones every workflow shares):
     none_allowed      ``yes`` | ``no`` | ``unspecified`` | ``{if: <predicate>}`` | ``-`` (not a field)
     applies_when      a predicate (:mod:`.refs`) the engine can evaluate, or ``None``
     weight            relative weight inside its stage
-    gate              ``None`` | ``{zero_stage: true}`` | ``{cap_stage: <float>}``
+    gate              ``None`` | ``{zero_stage: true}`` | ``{cap_stage: <float>}``, either with ``below: <float>``
+                      (the gate fires only on a fail scored under it; see :mod:`.aggregate`)
     availability      inputs the check needs: ``sandbox_file``, ``diff``, ``base_tree``, ``trace``,
                       ``related_tests`` (``Collected.related_tests``; read from the sandbox only for a rubric that asks)
     sources           ``[{doc, lines: [a, b], quote}]`` -- ``doc`` is a source id from ``sources``
@@ -387,8 +388,12 @@ def validate(r: Rubric) -> None:
                 errors.append(f"{where}: source doc {s.doc!r} not in sources")
         if i.template and not re.fullmatch(r"C-[AF]\d+", i.template):
             errors.append(f"{where}: template {i.template!r}")
-        if i.gate and not set(i.gate) <= {"zero_stage", "cap_stage"}:
+        if i.gate and not set(i.gate) <= {"zero_stage", "cap_stage", "below"}:
             errors.append(f"{where}: gate {i.gate}")
+        if i.gate and "below" in i.gate:
+            b = i.gate["below"]
+            if isinstance(b, bool) or not isinstance(b, int | float) or not 0 < float(b) <= 1 or set(i.gate) == {"below"}:
+                errors.append(f"{where}: gate {i.gate}: below is a score in (0, 1] next to zero_stage or cap_stage")
         if i.category not in CATEGORIES:
             errors.append(f"{where}: category {i.category!r}")
     if (r.scoring or {}).get("aggregate") not in AGGREGATES:

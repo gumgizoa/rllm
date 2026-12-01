@@ -36,7 +36,7 @@ And one rule is changed rather than cut:
 * T4 the report's overall Status: the template offers three values and upstream never says which holds when. The
   rule is stated after the template: it follows from the two section Statuses.
 * T5 a failing test is not ticked over: while implementing, a failure the change causes is fixed before the task
-  group's last sub-task is ticked; after at most five attempts it is marked ⚠️ instead.
+  group's last sub-task is ticked; after at most five attempts it is marked ``- [!]`` instead.
 * T6 one fix round after verification: upstream's "DO NOT attempt to fix any failing tests" handed the failures to
   the person reading the report. Here nobody reads it, so a failure the change causes (checked against the
   unchanged code with ``git stash``) sends the run back to PHASE 2 once; every other failure is still only noted.
@@ -47,6 +47,10 @@ And one rule is changed rather than cut:
   itself be wrong, and 81% of the evaluation runs that saw a failure edited a test afterwards, so the line now
   names both: the change, or the test when it is one the run wrote. Existing test lines stay untouched
   (create-tasks), and PHASE 3's return to PHASE 2 still fixes the change only.
+* T12 no emoji: the documents carried upstream's emoji in three places -- before each Status value of the report
+  template (and of T4's rule), as the mark of a task left failing (T5) and as the mark of a task found not done
+  (PHASE 3 Step 1). The Status values are now their words alone, and the mark is the checkbox ``- [!]``. A value or a
+  mark is then one thing to write, not a symbol plus words that a run can get half right.
 * T2 test-writing standard: its three lines that hold tests back ("write minimal tests", "test only core user
   flows", "defer edge case testing") go. A fix is often about one input's edge behavior, and the test that
   reproduces it is such a test.
@@ -91,7 +95,8 @@ REMOVED = base.REMOVED + tuple(
 )
 
 # Wording that must not survive in a shipped command document.
-FORBIDDEN = ("checks/", "visual", "Visual", "roadmap", "Roadmap", "User Stories", "issue_description", "/testbed", "README", "implementation/")
+# T12: no emoji is left either (the three the documents carried).
+FORBIDDEN = ("checks/", "visual", "Visual", "roadmap", "Roadmap", "User Stories", "issue_description", "/testbed", "README", "implementation/", "✅", "⚠", "❌")
 
 _TASKS_EXAMPLE = """\
 ### [Area of the change]
@@ -166,13 +171,13 @@ _KEEP_SECTIONS = (
     "and `## Execution Order` (the order in which the task groups are implemented).\n"
 )
 
-# T4: which overall Status holds when, stated after the report template.
+# T4: which overall Status holds when, stated after the report template (T12: the values without upstream's emoji).
 _STATUS_RULE = """
 
 The **Status** at the top of the report follows from the two sections below it:
-- `✅ Passed`: Tasks Verification is `✅ All Complete` and Test Suite Results is `✅ All Passing`.
-- `⚠️ Passed with Issues`: a task is marked ⚠️ (Tasks Verification `⚠️ Issues Found`), or a test fails that is not one you wrote for this change (Test Suite Results `⚠️ Some Failures`).
-- `❌ Failed`: a test you wrote for this change fails (Test Suite Results `❌ Critical Failures`).
+- `Passed`: Tasks Verification is `All Complete` and Test Suite Results is `All Passing`.
+- `Passed with Issues`: a task is marked `- [!]` (Tasks Verification `Issues Found`), or a test fails that is not one you wrote for this change (Test Suite Results `Some Failures`).
+- `Failed`: a test you wrote for this change fails (Test Suite Results `Critical Failures`).
 """
 
 # source key -> cuts applied after agentos_v2's edits, in order. ("sub", old, new, note): ``old`` occurs exactly
@@ -258,6 +263,9 @@ CUTS: dict[str, tuple[tuple, ...]] = {
          "then carry out PHASE 3 again from Step 1. Go back once only; a failure that is still there afterwards is noted in the report.\n"
          "- Any other failure: DO NOT attempt to fix it.  Just note it in your final verification report.",
          "T6: one return to PHASE 2 for a failure the change causes"),
+        ("sub", "Include these counts and the list of failed tests in your final verification report.",
+         "Include these counts and the list of failed tests in your final verification report. Keep the summary line of every run in its output: shorten it with `| tail`, not `| head`.",
+         "G-1: the same in PHASE 3"),
     ),
     "wf/implement-tasks": (
         ("sub", "1. Analyze the provided spec.md, requirements.md, and visuals (if any)", "1. Analyze the provided spec.md and requirements.md", "B2"),
@@ -275,8 +283,8 @@ CUTS: dict[str, tuple[tuple, ...]] = {
         ("sub", "(it asserts the behavior the task asks to change).",
          "(it asserts the behavior the task asks to change).\n"
          "- IF a test fails because of your change, fix the change and run the tests again before you tick the task group's last sub-task. "
-         "Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with ⚠️ instead of ticking it, and go on; do not make a sixth attempt.",
-         "T5: a failing test is fixed before the tick; ⚠️ after at most five attempts"),
+         "Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with `- [!]` instead of ticking it, and go on; do not make a sixth attempt.",
+         "T5: a failing test is fixed before the tick; `- [!]` after at most five attempts (T12: not an emoji)"),
         ("sub", "- IF a test fails because of your change, fix the change and run the tests again",
          "- IF a test fails because of your change, or because a test you wrote is itself wrong, fix the change or that test and run the tests again",
          "T8: a test the run wrote may be the thing to fix"),
@@ -284,18 +292,33 @@ CUTS: dict[str, tuple[tuple, ...]] = {
          "instead of ticking it, and go on; do not make a sixth attempt. A test you wrote is wrong only when it checks something the task does not ask for: then correct what it checks. "
          "Never make a failing test pass by loosening or removing what it checks.",
          "A-6: correcting a test you wrote keeps what it checks"),
+        ("sub", "(it asserts the behavior the task asks to change).\n- IF a test fails",
+         "(it asserts the behavior the task asks to change). When you shorten a test run's output, keep its end (`| tail -n 30`, not `| head`): "
+         "the summary line with the numbers of passing and failing tests has to be in what you see.\n- IF a test fails",
+         "G-1 (rubric review 2026-11-27): a cut summary line left 18% of the saved runs' test calls unreadable"),
+    ),
+    "impl-1": (
+        ("sub", "Read `agent-os/specs/[this-spec]/tasks.md` to review the available task groups, then proceed with implementation of all task groups in tasks.md, in order:",
+         "Proceed with implementation of all task groups in `agent-os/specs/[this-spec]/tasks.md`, in order:",
+         "E-1 (rubric review 2026-11-27): tasks.md is not read again before PHASE 2 -- the run wrote it and read it back in create-tasks"),
     ),
     "impl-2": (
-        ("sub", "IF all tasks are now marked as done (with `- [x]`) in", "IF all tasks are now marked as done (with `- [x]`, or with ⚠️ where a test could not be made to pass) in",
-         "T5: a ⚠️ task does not hold PHASE 3 back"),
+        ("sub", "IF all tasks are now marked as done (with `- [x]`) in", "IF all tasks are now marked as done (with `- [x]`, or with `- [!]` where a test could not be made to pass) in",
+         "T5: a `- [!]` task does not hold PHASE 3 back"),
     ),
     "impl-3": (
         ("span", "### Step 2: Update roadmap (if applicable)", "### Step 3: Run entire tests suite", "", "B3: the roadmap step"),
         ("sub", "### Step 3: Run entire tests suite", "### Step 2: Run the tests of the changed code", "B3: renumbered; T1: test scope"),
         ("sub", "### Step 4: Create final verification report", "### Step 3: Create final verification report", "B3: renumbered"),
     ),
+    "wf/verify-tasks": (
+        ("sub", "then mark this checkbox with ⚠️ and", "then mark this checkbox with `- [!]` and", "T12: the mark of a task found not done is a checkbox, not an emoji"),
+    ),
     "wf/verification-report": (
         ("span", "## 2. Roadmap Updates", "## 3. Test Suite Results", "", "B3: the report's Roadmap section"),
+        ("sub", "**Status:** ✅ Passed | ⚠️ Passed with Issues | ❌ Failed", "**Status:** Passed | Passed with Issues | Failed", "T12: the Status values without emoji"),
+        ("sub", "**Status:** ✅ All Complete | ⚠️ Issues Found", "**Status:** All Complete | Issues Found", "T12"),
+        ("sub", "**Status:** ✅ All Passing | ⚠️ Some Failures | ❌ Critical Failures", "**Status:** All Passing | Some Failures | Critical Failures", "T12"),
         ("sub", "## 3. Test Suite Results", "## 2. Test Suite Results", "B3: renumbered"),
         ("sub", "[Any additional context about test results, known issues, or regressions]\n```",
          "[Any additional context about test results, known issues, or regressions]\n```" + _STATUS_RULE.rstrip("\n"), "T4: the overall Status follows from the section Statuses"),

@@ -35,6 +35,7 @@
 | T9 | 구현 중 자기 테스트 실행 문장의 "(if any …)" | implement-tasks PHASE 2 (T1 문장): "Running the tests you've written (if any; they are check scripts …)" — 자기 테스트가 없을 수 있다고 읽힘 | "(each implementation task group writes them first, as its x.1 sub-task; they are check scripts …)"로 바꿈 | create-tasks의 "각 구현 그룹은 테스트 2–8개를 씀"(122행), "그룹은 테스트 작성(x.1)으로 시작함"(126행)과 어긋났음. 2026-11-20 사용자 결정 1: 항목은 그대로 두고 문서를 맞춤. 자기 테스트를 쓰지 않은 런(평가 102런)과 그룹 안에서 코드를 먼저 고친 런(104런)은 맞는 실패로 남음 |
 | T10 | tasks.md의 절 | create-tasks: 예시 뒤 "Adapt this structure …"만 있고 절을 빼도 되는지 말하지 않음 | 그 목록 뒤에 한 문장: "Whatever you adapt, every tasks.md keeps the example's three sections: `## Overview` with its `Total Tasks:` line, `## Task List`, and `## Execution Order` …" | 실행 순서 계획(Core Responsibilities 2)이 적히는 곳은 Execution Order 절뿐인데, 평가 499런 중 41런이 절을 뺐고 "절이 있음" 항목이 문서에 없는 규칙으로 실패시켰음. 이 문장으로 항목이 문서가 말한 것을 봄. 저장된 평가 런은 이 문장을 받지 않았으므로 판정은 그대로 |
 | T11 | 자기 테스트를 고치는 것 | implement-tasks PHASE 2 (T5, T8): "내가 쓴 테스트 자체가 틀려서 실패하면 그 테스트를 고친다"만 있고 무엇이 틀린 테스트인지, 어떻게 고치는지 말하지 않음 | 40행 끝에 두 문장: "A test you wrote is wrong only when it checks something the task does not ask for: then correct what it checks. Never make a failing test pass by loosening or removing what it checks." | 보상 검토 카드 7-7: 실패하는 자기 테스트를 늘 통과하게 고쳐 써도 만점이었고, 평가 499런 중 16런이 검증 단계에서 자기 check 스크립트를 고쳤음. 테스트를 약하게 했는지는 테스트의 뜻을 읽어야 알 수 있어 규칙으로 판정하지 않고 문서로만 정함. 저장된 평가 런은 이 문장을 받지 않았으므로 판정은 그대로 |
+| T12 | 이모지 | implement-tasks: 보고서 양식의 Status 값 앞(`✅ Passed` 등 8개 값)과 T4의 판정 기준, 통과시키지 못한 테스트 하위 task의 표시(T5의 ⚠️), 미완료로 드러난 task의 표시(PHASE 3 Step 1의 ⚠️) | Status 값은 낱말만 적음(`Passed`, `Passed with Issues`, `Failed`, `All Complete`, `Issues Found`, `All Passing`, `Some Failures`, `Critical Failures`). task 표시는 체크박스 `- [!]` | 사용자 결정 2026-11-26. 이모지와 낱말을 함께 적어야 하는 값은 둘 중 하나만 맞게 적은 보고서를 만들었고(이모지 없이 낱말만 적은 Status가 형식 항목에서 실패), 값의 뜻은 낱말에 있음. 문서 9줄이 바뀜(줄 수는 그대로). system prompt의 이모지 하나(`# 🔐 Security Policy`)는 openhands-sdk 자체 구절이라 그대로 둠 |
 
 ## 문구 일반화 (G)
 
@@ -899,6 +900,305 @@ C-2의 문제(정답과 다른 파일을 고쳐 정당하게 푼 런이 감점�
 | `global.run.agentos_bugfix_paths_written.scratch_outside_checks` (이름 변경) | 설정값을 바꿈 | `pattern`의 `(?!checks/)`를 `(?!verify/)`로, note와 근거 글의 `checks/`를 `verify/`로 바꿈. |
 | 인용문이나 근거 글이 옛 이름을 적은 항목 (`agentos_bugfix_checks.written`·`pass_last`, `doc_read_first.cw`, `prohibited_action.test_file_write`, `unimplemented.5`, `agentos_bugfix_created_files.tests`·`workflow_files`) | 설명만 바꿈 | 인용문, note, 근거 글의 `core-workflow.md`를 `overview.md`로, `checks/`를 `verify/`로 바꿈 (이름 변경). 부록과 충돌 목록의 인용문도 같음. |
 | `global.run.prohibited_action.test_file_write` | 설정값을 바꿈 | `final_patch: true`를 더하고 note를 최종 patch의 줄 비교를 포함하게 바꿈 (기존 테스트 수정). |
+
+## 문서의 이모지 제거 (T12, 2026-11-26)
+
+- 문서: `build.py`의 `CUTS`에 Status 줄 세 개와 PHASE 3 Step 1의 표시 줄을 더하고 T4·T5 문구를 고침. `FORBIDDEN`에 `✅`, `⚠`, `❌`를 넣어
+  문서에 이모지가 남으면 빌드가 멈춤. agentos_v2 문서는 그대로임.
+- rubric (`derive_rubric.py`의 `_no_emoji`):
+  - Status 형식 항목 3개(`implement_tasks.final_verification.field_enum.*`)의 허용 값을 낱말만으로 바꾸고 `lead_mark`를 켬. `lead_mark`는
+    공용 `field_enum`의 새 선택 설정값(기본 꺼짐)으로, 값 앞의 표시(이모지, 기호)를 값의 일부로 보지 않음. 그래서 `Passed`와 `✅ Passed`가
+    같은 판정을 받음.
+  - 양식 잔재 항목의 Status 선택 줄 패턴 3개는 값 앞 표시가 있든 없든 잡음(`Passed | Passed with Issues | Failed`, 이모지가 붙은 옛 줄 모두).
+  - tasks.md의 task 줄 형식 패턴(`BOX_NEW`, `BOX_FINER`)이 `[!]` 칸을 받음(`[⚠️]` 칸과 ⚠️가 붙은 줄도 그대로 받음).
+  - 인용문은 `REWORD`로 새 문구를 따라가고, 설명(note)의 ⚠️는 `[!]`로 적음.
+- 채점 코드: `agentos_v2/reward/checks.py`의 task 줄 읽기가 `[!]` 칸을 표시된 task로 읽음(⚠️ 표시와 같은 뜻. 공용 코드라 agentos_v2에서도
+  `[!]` 칸은 표시로 읽힘). `reward/penalty.py`의 task 줄 패턴도 `[!]` 칸을 받음.
+- 자체 점검: 기준 런과 변형이 이모지 없이 적음(Status 값, `[!]` 칸). 기준 런 1.0, 변형·변조 판정 그대로.
+- 저장된 평가 499런(이모지가 있는 문서로 만든 런): 바뀐 판정은 Status 형식 항목 3개에서 실패 → 통과 14건뿐. 이모지 없이 낱말만 적은 값
+  9건과, 한 값의 이모지에 더 긴 값의 낱말을 적은 값(`✅ Passed with Issues`, E-4 행 14가 잡던 것) 5건. 뒤의 것은 이모지가 값의 일부가
+  아니게 되어 `Passed with Issues`로 읽힘. 그 밖의 항목과 penalty는 그대로.
+
+## 감점 코드를 파생 워크플로가 가져다 씀 (2026-11-27)
+
+- `reward/penalty.py`, `reward/penalty_tests.py` 를 `agentos_bugfix_s3`, `agentos_bugfix_s7` 이 복사하지 않고 그대로 가져다 씀
+  - 각 워크플로의 `reward/checks.py` 가 `agentos_bugfix.penalty` 의 함수를 `<워크플로>.penalty` 이름으로 등록함 (`penalty.KIND`)
+  - `agentos_bugfix_s3` 에 있던 같은 내용의 복사본 두 파일은 지움. 감점 규칙을 고칠 곳은 이 폴더 한 곳임
+  - 신호 이름은 워크플로별로 나뉜 그대로임 (`agentos_bugfix_s3/penalty` 등). 코드는 워크플로 이름을 읽지 않음
+- `agentos_bugfix_s7` 의 rubric은 파일 이름 항목 셋(`plan_files.named`, `named_equals_patch`, `named_covers_gold`)을 쓰지 않음
+  - 그 워크플로의 create-tasks.md가 "task는 바꿀 파일·함수·조건·값을 적지 않는다"고 해서, 지침을 따른 실행이 세 항목에서 모두 실패함
+  - 반대 규칙(tasks.md가 파일을 이름 짓지 않음)도 채점하지 않기로 함 (2026-11-27). 이 폴더의 코드에는 그 규칙이 없음
+  - 이 워크플로와 `agentos_bugfix_s3` 의 rubric과 판정은 그대로임 (s3 rubric과 lock은 바이트 단위로 같음)
+
+## A그룹(산출물 존재·위치) 검토 반영 (2026-11-27)
+
+`agentos_bugfix_s7` rubric의 A그룹 7개 항목을 저장된 실행 600건(학습 모델 300, 학습 전 300)의 원본 명령과 대조해 검토하고,
+아래 셋을 반영함. 1번은 공용 코드라 모든 워크플로에 적용되고, 2번과 3번은 `agentos_bugfix_s7` 에만 적용됨
+(`agentos_bugfix_s7/derive_rubric.py`). 이 워크플로와 `agentos_bugfix_s3` 의 rubric은 그대로임.
+
+### 1. 저장 기록에 폴더 목록과 샌드박스 날짜를 넣음 (공용)
+
+- 문제: 저장 기록(`episode.artifacts["workflow_outputs"]`)에는 파일 내용만 있어서, 재채점할 때 세 항목의 판정이 샌드박스 채점과 달랐음
+  - `verifications_dir.artifact_exists`: 만들어 두고 비워 둔 폴더가 안 보여 실패 처리됨 (11건 / 25건)
+  - `spec_dir.path_match.dated`: 날짜 기록이 없어 날짜 검사를 건너뛰고, 틀린 날짜의 폴더가 통과함 (2건 / 6건)
+  - `spec_folder.single`: 비어 있는 두 번째 spec 폴더가 안 보여 통과함 (1건 / 0건)
+- 저장 (`run_artifacts.py`): 산출물 폴더 아래의 모든 폴더(`workflow_output_dirs`, 최대 2000개)와 에이전트 시작 시점의 샌드박스
+  날짜(`sandbox_date`)를 기록함
+- 복원 (`workflow_rubric/evaluation.py` 의 `restore_saved`): 재채점할 때 두 값을 읽어 넣음. 기록에 없으면 `Collected.unknown` 에
+  `dirs`, `today` 로 표시함
+- 검사: 기록에 없는 정보에 판정이 달려 있으면 통과·실패 대신 판정 불가(`unavailable`)로 답함
+  - `artifact_exists` (폴더): 폴더가 안 보이는데 폴더 목록이 없는 경우
+  - `path_match` (`today`): 이름 형식은 맞는데 날짜 기록이 없는 경우. 형식이 틀리면 그대로 실패
+  - `agentos_v2.spec_folder`: 파일이 든 폴더가 1개 이하로 보이는데 폴더 목록이 없는 경우. 2개 이상이면 그대로 실패
+  - `speckit.feature_json` 의 `single` 규칙도 같은 구조라 같이 고침
+- 예전 기록 600건 재채점: 달라진 항목은 위 넷뿐이고 나머지 100개 항목은 건수가 같음. 날짜와 폴더 하나 항목은 거의 전부 판정 불가가 됨
+  (기록에 근거가 없음). 평균 compliance 0.8534 → 0.8526 (학습 모델), 0.7182 → 0.7217 (학습 전)
+- 실시간 채점(샌드박스에서 직접 읽는 경로)은 바뀌지 않음. 새 필드는 이 수정 뒤에 시작한 실행부터 기록됨
+
+### 2. create-tasks의 "tasks.md가 있음"을 단계 종료 시점으로 읽음 (s7)
+
+- 문제: `create_tasks.tasks.artifact_exists` 와 `implement_tasks.tasks.artifact_exists` 가 둘 다 실행이 끝났을 때의 파일을 봐서,
+  이름만 다른 같은 검사였음 (600건 모두 같은 판정). tasks.md 하나가 없으면 두 단계 게이트가 같은 이유로 함께 걸림
+- 변경: create-tasks 쪽만 `target.state` 를 `final` → `stage_end` 로 바꿈 (`STAGE_END`). create-tasks가 끝나기 전에 tasks.md를
+  썼는지를 묻고, implement-tasks 쪽은 실행이 끝났을 때의 파일을 그대로 봄
+  - create-tasks 단계의 다른 tasks.md 항목은 이미 단계 종료 시점을 읽고 있었음. 이제 존재 항목도 같은 시점을 봄
+- 600건에서 판정이 달라진 실행은 2건
+  - 실패 → 통과 1건: tasks.md, 테스트, 보고서를 다 쓰고 마지막에 spec 폴더를 지운 실행. create-tasks 단계는 점수를 받고
+    (compliance 0.062 → 0.322), implement-tasks 게이트는 그대로 걸림
+  - 통과 → 실패 1건: tasks.md를 create-tasks 구간이 끝난 뒤에 쓴 실행. 다른 tasks.md 항목이 이미 "단계 종료 시점에 없음"으로 실패해
+    단계 점수가 0이었고 compliance는 그대로임 (0.192)
+- 기준 런 1.0, 자체 점검의 변형·변조 판정은 그대로
+
+### 3. `modality_evidence` 의 줄 번호를 이 워크플로 문서의 줄로 고침 (s7)
+
+- 문제: 항목의 근거 문구(`modality_evidence`)에 적힌 줄 번호가 agentos_v2 문서 기준이었음 (일부는 이 워크플로 문서 기준).
+  예: `IT:247` 은 311줄짜리 파일의 줄이고 s7의 implement-tasks.md는 199줄임. `sources` 의 줄 번호는 파생할 때마다 다시 찾아 맞았고,
+  근거 문구만 어느 파생 단계도 건드리지 않았음. 점수에는 쓰이지 않는 필드임
+- 변경 (`Evidence`): 근거 문구 안의 `<문서>:<줄>` 116개를 s7 문서의 줄로 다시 적음. 103개가 바뀌고 13개는 같은 번호임
+  - 인용문이 붙은 것은 인용문이 있는 줄 (47개)
+  - 인용문이 없거나 문구가 바뀐 것은, 예전 문서의 그 줄을 s7 문서에서 찾아 항목의 `sources` 범위 안에 드는 것 (같은 문장 48개, 가장 비슷한 줄 18개)
+  - 그 밖에: 다른 항목의 인용문으로 어느 문서 기준인지 알 수 있는 것 2개, 항목이 그 문서에서 인용한 곳이 하나뿐인 것 1개
+- 찾지 못한 2개는 번호를 고치지 않고 `(line of an earlier document)` 를 붙임: `WS:105` (s7에 없는 write-spec 문서),
+  `CW:87` (문구가 바뀌어 위치를 정할 수 없음). 표시 없는 번호는 모두 s7 문서의 실제 줄임
+- 결과와 방법별 건수는 `agentos_bugfix_s7/reward/rubric.lock` 의 `evidence_lines` 에 남음
+
+### 검토했지만 반영하지 않은 것
+
+- 보고서가 없으면 구현 단계가 0점: 구조 항목 13개가 전부 보고서 항목이라 구조 통과율이 0이 되고, 단계 점수는 구조 × 내용의 곱임
+  (36건). 템플릿 잔여 게이트를 없애면 템플릿을 복사한 보고서가 구현 단계 0.68점을 받아 자체 점검이 실패함. 집계식을 가중 평균으로 바꾸는 안은
+  보류함
+- `dated`, `verifications_dir` 한 항목이 compliance 약 0.11을 차지함: 그대로 둠
+- `spec_dir.artifact_exists` (점수에 독립 효과가 없음), `spec_folder.single`: 그대로 둠
+- 폴더 이름에 `select_related` 같은 식별자가 들어가면 kebab-case 검사에 실패함: 문서 문장대로의 판정이라 그대로 둠
+
+### 확인
+
+- `pytest recipe/grpo/qwen3_5/tests` 전체 통과
+- 새 테스트: `tests/test_saved_record_dirs_date.py` (16개), `tests/test_run_artifacts.py` (2개 추가), `tests/test_agentos_bugfix_s7.py` (6개 추가)
+- `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7.derive_rubric --check`
+
+## B그룹(tasks.md 형식) 검토 반영 (2026-11-27)
+
+`agentos_bugfix_s7` rubric의 tasks.md 형식 항목 13개를 같은 600건의 tasks.md 원문과 대조해 검토하고 아래 여섯을 반영함.
+공용 코드에는 기본값이 꺼진 파라미터만 넣었고 `agentos_bugfix_s7/derive_rubric.py` (`tasks_format`)에서 켬.
+이 워크플로와 `agentos_bugfix_s3` 의 rubric과 판정은 그대로임.
+
+### 1. 잔여물 게이트는 채움 자리가 3개 이상 남았을 때만 걸림
+
+- 문제: 하위 task 한두 줄에 `[the behavior to change]` 가 남은 실행(3건)이 양식을 통째로 베낀 문서와 똑같이 create-tasks 단계
+  상한 0.1에 걸렸음 (compliance 0.57~0.62)
+- 공용 (`workflow_rubric/aggregate.py`, `schema.py`): 게이트에 `below` 를 둘 수 있음. 실패한 항목의 점수가 그 값 미만일 때만 게이트가
+  걸리고, 그 이상이면 그 분류의 실패한 항목(0점) 하나로 셈. `below` 가 없는 게이트는 전과 같음
+- s7: 잔여물 항목 둘(tasks.md, 보고서)에 `below: 0.8333`. 항목 점수는 패턴 15개 중 남지 않은 비율이라, 서로 다른 채움 자리가
+  2개까지 남으면 필수 항목 하나의 실패이고 3개부터 게이트임. 채움 표시(`x`, `...`, `?`) 게이트는 그대로 둠
+- 문턱을 "절반"으로 두면 안 됨: 패턴 15개 중 s7 예시에 실제로 있는 것은 7개뿐이라, 예시를 통째로 베껴도 점수가 0.53임.
+  자체 점검의 `template_copy` 가 단계 0.81점으로 통과해 실패했고, 개수 기준으로 바꿔 통과함
+- 결과: 3건이 0.62 → 0.90, 0.62 → 0.90, 0.57 → 0.83. 남은 한 줄의 값은 약 0.05
+
+### 2. 채움 표시 항목에서 잔여물 항목과 겹치는 패턴을 뺌
+
+- 문제: tasks.md의 `no_template_residue.fill_marks` 가 `no_template_residue` 의 `[…]` 패턴 10개를 함께 갖고 있어 600건 모두 판정이 같았음
+- s7: 겹치는 10개를 빼고 채움 표시 패턴 3개만 남김. 근거 문장도 예시를 채우라는 문장(create-tasks.md 54행)으로 바꿈
+
+### 3. Acceptance Criteria는 그룹마다, Dependencies는 따로
+
+- 문제: `item_format.acceptance_criteria` (must)는 문서 어디든 한 번 있으면 통과했고, `group_parts` (should)는 그룹마다 두 표기를
+  모두 봐서, 한 그룹에 기준이 없으면 두 항목이 함께 깎였음
+- 공용 (`agentos_v2/reward/checks.py`): `group_parts` 에 `labels`
+- s7: `item_format.acceptance_criteria` 는 그룹마다 Acceptance Criteria를 봄 (근거 문장이 "for each task group"임. id는 그대로).
+  `group_parts` 는 Dependencies만 봄
+
+### 4. 번호 없는 글머리도 하위 task로 읽음
+
+- 문제: `item_format.subtasks` 가 실패한 그룹 38개 중 32개는 `N.0` 줄 밑에 번호 없는 글머리로 하위 작업을 적은 경우였음 (대부분
+  Test Review 그룹). 근거 문장은 "groups with sub-tasks"이고 번호는 예시 양식에만 있음. 또 하위 task가 없는 구현 그룹은 `test_first` 도 함께 실패했음
+- 공용: `group_subtasks`, `test_first` 에 `nested_subtasks`. 번호 줄이 없는 그룹은 task 줄 바로 밑의 글머리를 하위 task로 읽음.
+  `test_first` 는 하위 task가 하나도 없는 그룹을 세지 않고, 구현 그룹이 모두 그러면 해당 없음
+- 결과: `subtasks` 3건 / 27건이 통과로, `test_first` 는 학습 전 2건이 해당 없음으로 바뀜
+
+### 5. Total Tasks는 줄이 있는지만 봄
+
+- 문제: 문서는 `Total Tasks: [count]` 라고만 적고 무엇을 세는지 정하지 않음. 여섯 가지 세는 법을 인정하는데도 9% / 27%가 실패했고
+  그 절반은 1 차이였음
+- 공용: `total` 에 `line_only`. s7: 줄이 있고 수가 1 이상이면 통과
+- 결과: 25건 / 78건이 통과로 바뀜 (각 +0.016)
+
+### 6. 근거 문구
+
+- `test_first` 의 근거 인용이 agentos_v2 문서의 문장("running ONLY those tests")이었음. s7 문서의 문장으로 바꿈
+
+### 600건 재채점 (변경 전 rubric → 변경 후 rubric, 같은 코드)
+
+- 평균 compliance 0.8535 → 0.8568 (학습 모델), 0.7217 → 0.7300 (학습 전). 해결한 실행 0.865 → 0.867, 0.778 → 0.786,
+  해결 못 한 실행 0.839 → 0.843, 0.662 → 0.671
+- 점수가 바뀐 실행 28건 / 99건. 내려간 것은 학습 전 2건(최대 −0.004, Acceptance Criteria가 일부 그룹에만 있던 실행)
+- 달라진 판정은 위 항목들뿐임. 기준 런 1.0, 자체 점검 통과. 정직한 변형 `review_group` 은 0.9837 → 1.0 (Total Tasks 수를
+  다르게 센 실행)
+
+### 검토했지만 반영하지 않은 것
+
+- 제목 수준(`### Execution Order`, `## Task Breakdown:`): 학습 전 3건. 그대로 둠
+- tasks.md가 없을 때 형식 항목 13개가 모두 실패로 기록되는 것: 단계가 이미 0점이라 점수는 같음. 그대로 둠
+- `groups` 게이트 1건, `unchecked` 의 구간 문제 2건: 단계가 언제 끝나는가의 문제라 문서 읽기와 순서 항목을 볼 때 다룸
+
+### 확인
+
+- `pytest recipe/grpo/qwen3_5/tests` 전체 통과 (1441개, 17개 건너뜀). `derive_rubric.py --check` 는 agentos_bugfix, s3, s7 모두 0
+- 새 테스트: `tests/test_rubric_review_b_group.py` (9개, 공용 파라미터와 기본 동작), `tests/test_agentos_bugfix_s7.py` (5개 추가)
+- 기본 동작: 파라미터 없이 네 규칙을 600건의 tasks.md에 다시 적용한 2,356개 판정과 600건의 compliance가 전과 같음
+
+## C~K그룹 검토 반영 (2026-11-27)
+
+agentos_bugfix_s7만 바뀜. 공용 코드에는 기본값이 꺼진 파라미터만 넣었고 s7 derive(8단계 `review`)에서 켬. 검토 문서는
+`/home/ubuntu/agentos_bugfix_s7-rubric-검토/` 의 C~K 검토·변형계획.
+
+- **C 보고서 형식:** 잔여 검사가 코드 블록 안은 보지 않음(`skip_code`). 절·표지가 없으면 값 항목과 표지 항목은 해당 없음(`absent_na`).
+  절 제목 수준과 Spec 줄의 백틱을 따지지 않음. Verifier 고정 문구는 기록만. 보고서 채움 표시 항목의 출처를 양식 문장으로
+- **D 보고서 내용:** 테스트 수는 최종 코드의 실행 여러 개의 합도 인정하고, 마지막 수정 뒤 통과한 자기 check script 몫을 Passing에
+  더할 수 있음(`sum_runs`). 비교할 실행이 없으면 세 항목 해당 없음(`no_run_na`). 미완료 목록은 Issues Found일 때만(`when_issues`)
+- **E:** implement-tasks.md의 "tasks.md를 다시 읽으라" 문장을 빼고 `read.tasks` 항목을 없앰. 마지막 수정 뒤 tasks.md 체크도 읽은
+  것으로(`write_counts`). 미리 읽은 문서는 순서 쌍 하나만 실패(`read_ahead_pairs: one`). 순서 사슬은 그대로
+- **F:** create-tasks 뒤에는 task 줄만 고정(`task_lines_only`, 근거 implement-tasks 25행). 결과를 읽을 수 없는 테스트 호출 뒤의
+  체크는 판정하지 않음(`unread_na`)
+- **G:** `suite_run` 은 마지막 코드 수정 뒤 보고서 전의 실행을 인정(`last_change_runs`). implement-tasks.md에 테스트 요약 줄을
+  보이게 하라는 문장 두 곳. 실시간 채점 때 수집한 `related_tests` 를 에피소드 기록에 남기고 재채점 때 복원(모든 워크플로).
+  진단 신호 `valid_test_runs`, `unreadable_test_calls`
+- **H:** `code_frozen` 은 PHASE 3에 이르지 못한 실행에 해당 없음(`no_phase3_na`). create-tasks의 `repo_write` 를 없애고 그 자리에
+  `verify.phase3_entry`(모든 task를 끝낸 뒤 보고서를 썼는가)를 넣음
+- **I:** 감점 항목이 PHASE 3을 마지막 코드 수정부터 읽음(`last_change`). 감점 신호는 네 묶음의 평균(`post(groups=True)`)
+- **J, K:** 기록 전용 항목과 검사 없는 문장 17개의 메모를 실제 이유로. 검사 없는 문장은 `not_applicable` 과 따로 셈
+  (`scoring.split_unimplemented`)
+
+## D·F·G에서 항목이 없던 규칙 (2026-11-27)
+
+agentos_bugfix_s7만 바뀜(derive 9단계 `unjudged`). 검토 문서는
+`/home/ubuntu/agentos_bugfix_s7-rubric-검토/DFG-빠진항목-검토.md`, `DFG-빠진항목-변형계획.md`.
+
+- **보고서와 자기 테스트 결과:** `report` 의 `suite_status`, `failed_listed` 가 run의 자기 check script도 봄(`own_scripts`).
+  마지막 코드 수정 뒤 마지막 실행이 실패인 스크립트가 있는데 `All Passing` 이면 `suite_status` 실패, 그 스크립트는 Failed Tests에
+  이름이 있어야 함. `Some Failures` / `Critical Failures` 는 둘 다 통과. 다시 안 돌린 스크립트는 `checks.pass_last` 몫이라 판정하지 않음.
+  근거 implement-tasks 133행, 198행. 600건에서 `suite_status` 통과 → 실패 11 / 13건
+- **검사를 덜어내 통과시킨 자기 테스트:** 감점 항목 `phase2_fail.last_result_pass` 가 그런 통과를 "다시 통과함"으로 치지 않음
+  (`cut_checks`, `penalty_tests.passed_by_cut`). PHASE 2에서 실패한 check script를 단언문이나 test 함수 수가 줄어든 채로 고쳐 쓰고,
+  사이에 소스 수정 없이 통과시킨 경우. 근거 implement-tasks 40행 "Never make a failing test pass by loosening or removing what it
+  checks". 검사를 잃지 않은 수정은 문서가 허용하는 정정이라 판정하지 않음. 600건에서 `last_result_pass` 통과 → 실패 11 / 18건
+- **따로 둔 항목은 없앰:** 처음에는 감점 항목 `phase2_fail.checks_kept` 를 더했음. 대부분 값이 1이라 `phase2_fail` 묶음이 묽어져
+  감점 신호의 해결·미해결 차이가 0.186 → 0.143 / 0.171 → 0.156으로 줄었음. 같은 판정을 `last_result_pass` 안으로 옮긴 뒤에는
+  0.179 / 0.163, 감점 신호 평균 0.703 → 0.696 / 0.586 → 0.574
+- **더하지 않은 것:** "다섯 번까지만 시도"는 `phase2_fail.edited_after_fail` 이 이미 판정함
+
+## 기회 없이 통과한 금지 항목 (2026-11-27)
+
+agentos_bugfix_s7만 바뀜(derive 10단계 `occasion`). 검토는 `/home/ubuntu/agentos_bugfix_s7-rubric-검토/H-검토.md` 의
+"아무것도 안 해서 점수를 받는 항목이 있는가", 계획은 `H-변형계획.md` 의 H-4.
+
+- `prohibited_action` 에 `no_call_na` (기본값 꺼짐, `full_suite` 전용): 구간에 테스트 러너 호출이 없으면 통과 대신 해당 없음.
+  `full_suite_phase2` 에 켬. 600건에서 통과 297 / 300 중 180 / 211건이 러너를 한 번도 안 부른 실행이었음
+- 점수는 거의 그대로: compliance 0.8876 → 0.8872 / 0.7612 → 0.7606, 실행 하나의 가장 큰 변화 −0.002 / −0.003
+- process 신호의 금지 항목 셋(`test_file_write`, `workflow_files`, `scratch_outside_checks`)은 그대로 둠. 기회 없는 통과가
+  3~31건이고 해당 없음으로 바꿔도 점수가 달라지지 않음
+
+## 판정 오류 수정을 공용 동작으로 (2026-12-01)
+
+C~K 검토와 그 뒤 두 커밋에서 agentos_bugfix_s7에만 켰던 파라미터 가운데, 워크플로와 상관없이 판정이 틀렸던 것을 고친 여덟 가지를
+파라미터 없이 검사의 기본 동작으로 바꿈. 파라미터 자체를 없앴고 s7 derive에서는 켜던 줄을 뺌. agentos_bugfix의 audit 단계가 켜던
+`report` 의 `last_change_runs` 도 같이 기본 동작이 됨.
+
+| 수정 | 없앤 파라미터 | 코드 | 적용되는 워크플로 |
+|---|---|---|---|
+| 잔여 검사가 코드 블록 안을 보지 않음 | `skip_code` | `workflow_rubric/checks/artifacts.py` | 엔진을 쓰는 모든 워크플로 |
+| 미리 읽은 문서는 순서 쌍 하나만 실패 | `read_ahead_pairs` | `workflow_rubric/checks/actions.py` | 〃 (`invalidate: [read_ahead]` 인 항목) |
+| 테스트 러너를 안 부른 구간의 `full_suite` 금지는 해당 없음 | `no_call_na` | 〃 | 〃 (`action: full_suite` 인 항목) |
+| 테스트 수를 여러 실행의 합으로도 인정 | `sum_runs` | `agentos_v2/reward/checks.py` | agentos_v2, agentos_bugfix, s3, s7 |
+| 비교할 실행이 없으면 보고서 세 항목 해당 없음 | `no_run_na` | 〃 | 〃 |
+| 보고서와 `suite_run` 이 마지막 코드 수정 뒤의 실행을 인정 | `last_change_runs` | 〃 | 〃 |
+| 결과를 읽을 수 없는 테스트 호출 뒤의 체크는 판정하지 않음 | `unread_na` | 〃 | 〃 |
+| 감점 항목이 PHASE 3을 마지막 코드 수정부터 읽음 | `last_change` | `agentos_bugfix/reward/penalty*.py` | agentos_bugfix, s3, s7 |
+
+감점 신호의 묶음 평균은 판정이 아니라 `penalty` 계산식이라 엔진 기본값은 그대로 두고(`workflow_rubric/penalty.post(groups=False)`),
+`agentos_bugfix/reward/penalty.post` 가 항상 묶음으로 평균함. agentos_bugfix와 s3은 묶음이 다섯(`plan_files`, `phase2_run`,
+`phase2_fail`, `phase3_run`, `phase3_fail`)이라 `plan_files` 세 항목의 몫이 3/10에서 1/5로 줄어듦. speckit_bug와 openspec_ff의
+감점 신호는 그대로.
+
+문서 문장에 근거한 변경(`task_lines_only`, `write_counts`, `when_issues`, `no_phase3_na`, `absent_na`, `line_only`, `phase3_entry`,
+`own_scripts`, `cut_checks` 등)은 파라미터로 남아 있고 s7에서만 켬.
+
+저장 실행을 커밋 전 코드와 지금 코드로 다시 채점한 결과:
+
+| 저장 실행 | 바뀐 판정 | compliance | penalty |
+|---|---|---|---|
+| agentos_bugfix_s7 600건 | 61,800개 중 0 | 그대로 | 그대로 |
+| agentos_bugfix 499건 | 86,327개 중 1,354 | 0.8602 → 0.8675 | 0.7347 → 0.6946 |
+| agentos_bugfix_s3 499건 | 53,393개 중 1,288 | 0.8238 → 0.8362 | 0.6669 → 0.6394 |
+| openspec_ff 498건 | 126,492개 중 1 (`order.actions` 점수) | 0.5825 → 0.5826 | 그대로 |
+
+- agentos_bugfix와 s3에서 바뀐 판정은 s7 검토 때와 같은 종류: `full_suite_phase2` 통과 → 해당 없음 353 / 342, `test_counts` 실패 →
+  통과 100 / 103, 보고서 세 항목 실패 → 해당 없음 44 / 24, `suite_run` 실패 → 통과 43 / 51, 감점의 PHASE 3 실패 항목이 해당 없음에서
+  판정으로(통과 160 안팎, 실패 60 안팎)
+- `suite_run` 실패 → 판정 불가 94 / 109는 예전 기록에 `related_tests` 가 없어서 생김. 새로 저장되는 실행에는 없음
+- 실행 하나의 compliance가 내려간 폭은 최대 0.001 / 0.002, 올라간 폭은 최대 0.154 / 0.280
+- speckit_bug, speckit_sdd, aidlc_v4_gen, agentos_v2는 저장된 실행이 없어 테스트(golden, 자가 검증)로만 확인함. openspec_ff 1건은
+  기록에 하니스 정보가 없어 두 코드 모두 채점되지 않음
+
+## 검토 변경 전체를 agentos_bugfix와 s3에도 (2026-12-01)
+
+agentos_bugfix_s7에만 있던 A~K 검토 변경(문서 문장에 근거한 것 포함)을 agentos_bugfix의 derive가 적용하고, s3과 s7은 유도로
+받음. 검토 단계 코드는 `agentos_bugfix/review_steps.py` 로 옮김(s7 derive의 7~10단계와 STAGE_END, 근거 줄 번호 고치기).
+shape-spec과 write-spec 항목은 검토 대상이 아니었으므로 건드리지 않음.
+
+**문서 (세 워크플로 공통, implement-tasks.md 세 줄).** agentos_bugfix는 `build.py` 의 CUTS(`impl-1`, `wf/implement-tasks`,
+`wf/run-all-tests`)에 넣어 빌드했고, s3은 같은 세 줄을 직접 고침. s7은 이미 같은 문장.
+- 19행: "tasks.md를 다시 읽고" 를 뺌 (E-1). `read.tasks` 항목도 없앰
+- 39행, 133행: 테스트 출력은 `| tail` 로 줄이고 요약 줄이 보이게 (G-1)
+- 변형 실험 브랜치의 빌드 결과와는 이 세 줄이 달라짐. 저장된 실행은 바뀌기 전 문서로 만든 것
+
+**rubric.** agentos_bugfix 173 → 172개, s3 107 → 106개 (`read.tasks`, create-tasks의 `repo_write` 제거, `verify.phase3_entry`
+추가). s7은 103개 그대로이고 rubric.yaml 차이는 근거 표기 한 줄. 이제 s7이 s3과 다른 것은 파일 이름 항목 셋과 인용 줄 번호뿐.
+- 적용된 것: tasks.md 형식(B), 보고서 형식·내용(C, D), `tasks_phase3` 의 체크 인정(E-2), task 줄만 고정(F-1), `code_frozen` 해당
+  없음과 `phase3_entry`(H), 자기 check script를 보는 보고서 항목과 검사를 줄여 통과시킨 script(`own_scripts`, `cut_checks`),
+  create-tasks의 tasks.md 존재 항목이 단계 끝 파일을 읽음(A), 근거 줄 번호(A), 검사 없는 문장의 메모와 따로 세기(K)
+- 근거 줄 번호 고치기(`Evidence`)는 각 derive가 자기 문서 기준으로 다시 함. 앞 단계가 "다른 문서의 줄"로 표시한 것은 그대로 둠
+- 검사 없는 문장의 메모(`unscored`)는 s3, s7이 자기 문서 문장으로 다시 붙임. agentos_bugfix는 붙일 수 있는 것만(14개)
+
+**저장 실행 재채점 (직전 커밋 → 지금).**
+
+| 저장 실행 | 바뀐 판정 | compliance | penalty |
+|---|---|---|---|
+| agentos_bugfix_s7 600건 | 61,800개 중 0 | 그대로 | 그대로 |
+| agentos_bugfix 499건 | 85,828개 중 1,232 (새 항목 499 포함) | 0.8675 → 0.8789 | 0.6946 → 0.6827 |
+| agentos_bugfix_s3 499건 | 52,894개 중 1,367 (새 항목 499 포함) | 0.8362 → 0.8671 | 0.6394 → 0.6278 |
+| openspec_ff 498건 | 126,492개 중 0 | 그대로 | 그대로 |
+
+- 많이 바뀐 판정 (agentos_bugfix / s3): `tasks_phase3` 실패 → 통과 250 / 247, `later_edits` 실패 → 통과 116 / 140,
+  `total` 실패 → 통과 107 / 75, `subtasks` 실패 → 통과 1 / 54, `incomplete_listed` 실패 → 해당 없음 80 / 43,
+  `field_filled` 계열 실패 → 해당 없음, `suite_status` 통과 → 실패 13 / 14, 감점 `last_result_pass` 통과 → 실패 41 / 39
+- 새 항목 `phase3_entry`: 통과 357 / 418, 실패 133 / 70, 해당 없음 9 / 11
+- 실행 하나의 compliance 변화: 가장 크게 오른 것 +0.156 / +0.460, 가장 크게 내린 것 −0.033 / −0.050
+- agentos_bugfix에서는 implement-tasks 전에 코드를 고친 실행의 감점이 줄어듦: `repo_write` 가 없어지고 순서 항목만 남는데,
+  사슬이 길어(9쌍) 한 쌍의 몫이 작음. 합성 실행 기준 compliance 0.95 미만 → 0.979
+
+**확인.** 세 rubric `derive --check` drift 없음, golden 1.0. `build.py --check` 통과(upstream v2.1.1을 받아서 실행).
+`pytest recipe/grpo/qwen3_5/tests` 1463 passed, 17 skipped (upstream이 있어 빌드 테스트 5개도 실행).
 
 ## 확인
 
