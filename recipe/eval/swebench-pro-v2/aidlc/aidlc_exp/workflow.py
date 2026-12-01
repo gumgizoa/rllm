@@ -102,8 +102,9 @@ class Plan:
 
 
 class Tracker:
-    def __init__(self, *, condition: str, intervention: bool, max_review_rounds: int = 3, max_stall_turns: int = 3, uat_rounds: int = 3):
+    def __init__(self, *, condition: str, intervention: bool, max_review_rounds: int = 3, max_stall_turns: int = 3, uat_rounds: int = 3, uat: bool = True):
         self.condition = condition
+        self.uat_on = uat  # C6 without UAT (uat: off): the final finish ends the episode as in C2
         self.on = intervention
         self.max_review_rounds = max_review_rounds
         self.max_stall_turns = max_stall_turns
@@ -189,7 +190,7 @@ class Tracker:
         if finish and E == "done":
             self.finishes.append({"turn": n, "after_bt": True, "gate": False})
             self.rec["compliance"] = {"finish_misuse": "pass", "turn_end_at_gate": "n/a"}
-            if self.condition == "c6":
+            if self.condition == "c6" and self.uat_on:
                 return Plan("uat", reply_type="uat")
             return self._end("completed")
         return self._workflow_turn(obs, E, judge)

@@ -98,6 +98,9 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     sim_effort: str = "high"
     uat_level: str = "L2"
     uat_rounds: int = 3
+    # "off": C6 without the UAT runner, the final finish after Build and Test ends the episode (training setting;
+    # the UAT runner also needs SWE-bench Pro's tests/config.json and image names)
+    uat: str = "on"
     condenser_max_tokens: int = 0  # 0 = no condenser; a context overflow ends the run and is scored as failed
     # Gate Router (docs/design/router-redesign.md): workflow fallbacks and warnings on or off; review rounds
     # per stage before an automatic approval; turns without progress before the episode ends (stalled)
@@ -129,7 +132,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         kwargs = dict(overrides.get("agent_kwargs") or {})
         mine = {}
         own_keys = (
-            "condition", "sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat_level", "uat_rounds", "condenser_max_tokens",
+            "condition", "sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
             "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir",
             "intervention", "max_stall_turns", "rules_dir", "instruction_prefix_file", "max_turns",
         )  # fmt: skip
@@ -143,7 +146,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
         str_keys = ("sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir")
-        for key in (*str_keys, "intervention", "rules_dir", "instruction_prefix_file"):
+        for key in (*str_keys, "intervention", "uat", "rules_dir", "instruction_prefix_file"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
         for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds", "max_stall_turns", "max_turns"):
@@ -160,6 +163,9 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             raise ValueError("intervention must be on or off")
         if self.finish_tool not in ("sdk", "neutral"):
             raise ValueError("finish_tool must be sdk or neutral")
+        self.uat = {"true": "on", "false": "off"}.get(self.uat.lower(), self.uat.lower())
+        if self.uat not in ("on", "off"):
+            raise ValueError("uat must be on or off")
         if self.uat_level not in uat.LEVELS:
             raise ValueError(f"uat_level must be one of {uat.LEVELS}")
         if not self.run_dir:
@@ -200,7 +206,9 @@ class Orchestrator:
         # AIDLC_LABEL names the condition directory, e.g. c6-L1 for one C6 feedback level
         self.log_dir = Path(h.run_dir) / (os.environ.get("AIDLC_LABEL") or self.cond) / self.iid / session
         self.log_dir.mkdir(parents=True, exist_ok=True)
-        self.tracker = workflow.Tracker(condition=self.cond, intervention=h.intervention == "on", max_review_rounds=h.max_review_rounds, max_stall_turns=h.max_stall_turns, uat_rounds=h.uat_rounds)
+        self.tracker = workflow.Tracker(
+            condition=self.cond, intervention=h.intervention == "on", max_review_rounds=h.max_review_rounds, max_stall_turns=h.max_stall_turns, uat_rounds=h.uat_rounds, uat=h.uat == "on"
+        )
         self.answers_written: dict[str, dict[int, str]] = {}  # question file -> {number: answer} written by the orchestrator
         self.judge = make_judge(h.judge_model, h.judge_base_url, log=self.event)
         self.audit_overwrites = 0
@@ -214,7 +222,8 @@ class Orchestrator:
             "instance_id": self.iid,
             "condition": self.cond,
             "intervention": h.intervention if self.workflow else None,
-            "uat_level": h.uat_level if self.cond == "c6" else None,
+            "uat_level": h.uat_level if self.cond == "c6" and h.uat == "on" else None,
+            "uat": h.uat if self.cond == "c6" else None,
             "atoms_dir": h.atoms_dir if self.workflow else None,
         }
 

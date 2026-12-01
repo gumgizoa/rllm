@@ -37,8 +37,8 @@ def judge_of(activity=(), presentation="none", stage=None, undeterminable=False)
 class Run:
     """Drives a Tracker the way the harness does; reviews and UAT results are given per turn."""
 
-    def __init__(self, on: bool, condition: str = "c2"):
-        self.t = Tracker(condition=condition, intervention=on)
+    def __init__(self, on: bool, condition: str = "c2", uat: bool = True):
+        self.t = Tracker(condition=condition, intervention=on, uat=uat)
         self.n = 0
         self.plans = []
 
@@ -304,6 +304,14 @@ def test_after_bt_and_uat(on):
     p, reply = r.turn(end="finish", msg="Fixed.", acc_file=True)
     assert p.action == "uat" and reply is None and r.t.end_reason == "uat_exhausted"
     assert [u["round"] for u in r.t.uat] == [0, 1, 2, 3] and all(r.st(s).approved for s in router.STAGES)
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_c6_without_uat_ends_at_the_final_finish(on):
+    r = Run(on, condition="c6", uat=False)
+    r.advance("done")
+    p, reply = r.turn(end="finish", msg="Done.")
+    assert p.action == "end" and reply is None and r.t.end_reason == "completed" and r.t.uat == []
 
 
 @pytest.mark.parametrize("on", [False, True])
