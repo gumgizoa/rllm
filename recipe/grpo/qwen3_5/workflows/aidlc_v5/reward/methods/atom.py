@@ -16,8 +16,9 @@ from recipe.grpo.qwen3_5.workflow_rubric import testread as T
 from .. import read as EV
 from .. import skeleton as A
 from .. import trace as F
-from ..measures import _regressed, hidden_attempts, plain_segments, test_names
+from ..measures import _regressed, hidden_attempts, test_names
 from ..read import DUPLICATE, R_LINE, SOURCE_EXT, _field, _section_none, bullets, claimed_paths, command_core, failures, is_none, norm_path, r_ids, same_file
+from ..reposearch import whole_repo_searches
 from . import STAGES, method
 
 _LITERALS = {1: ["Recorded before any source file was modified."], 4: ["- Executed: no"]}
@@ -406,9 +407,8 @@ def c2(m):
 
 # -- D: stage 1 -------------------------------------------------------------------------------------------
 
-# A recursive content search over the whole repository: grep -r / -R (path `.`, `/testbed` or none), rg, ag, git grep
-_REPO_SEARCH = re.compile(r"^(?:grep|egrep)\s+(?:-\w*[rR]\w*|--recursive)\b|^(?:rg|ag|ack)\b|^git\s+grep\b")
-_SEARCH_PATH = re.compile(r"(?:^|\s)(?:\.|\./|/testbed/?|\.\./testbed/?)(?=\s|$)")
+# A content search over the whole repository is read by what it searches, not by its spelling (reposearch.py):
+# grep -r with the root or no path, grep fed by find / git ls-files, rg / ag / git grep without a narrower path.
 _QUOTED_ARG = re.compile(r"'([^']+)'|\"([^\"]+)\"")
 _WORD = re.compile(r"[A-Za-z_][\w.]{3,}")
 
@@ -426,13 +426,9 @@ def _repo_searches(m, before: int | None) -> list[tuple[int, str, str, list[str]
     issue = m.issue or ""
     out = []
     for n, cmd, o in m.obs.shell_in(before=before):
-        for seg in plain_segments(cmd):
-            seg = seg.split("|", 1)[0].strip()
-            if not _REPO_SEARCH.match(seg):
-                continue
-            whole = bool(re.match(r"^(?:rg|ag|ack|git\s+grep)\b", seg)) and not re.search(r"\s(?:\./)?[\w-]+/[\w/.-]*(?:\s|$)", seg) or bool(_SEARCH_PATH.search(seg))
+        for seg in whole_repo_searches(cmd):
             terms = [t for t in _search_terms(seg) if t in issue]
-            if whole and terms:
+            if terms:
                 out.append((n, seg, o, terms))
     return out
 
