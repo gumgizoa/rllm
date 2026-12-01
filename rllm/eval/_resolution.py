@@ -428,6 +428,11 @@ def _build_docker_image(context_dir: Path, task_id: str) -> str:
     import subprocess
 
     tag = "rllm-task-" + re.sub(r"[^a-zA-Z0-9_.-]", "-", task_id).lower()
+    # Images restored from a registry (``docker pull`` + tag) carry no BuildKit cache, so ``docker build``
+    # would rerun every step and could fail (stale apt mirrors) or produce a different image. With
+    # RLLM_SKIP_BUILD_IF_EXISTS=1 an existing image under the tag is used as is.
+    if os.environ.get("RLLM_SKIP_BUILD_IF_EXISTS", "").lower() in ("1", "true", "yes") and _docker_image_id(tag) is not None:
+        return tag
     key = (tag, _docker_context_fingerprint(context_dir))
     with _build_locks_guard:
         lock = _build_locks.setdefault(tag, threading.Lock())

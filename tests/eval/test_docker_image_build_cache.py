@@ -108,3 +108,16 @@ def test_failed_build_raises_and_is_not_cached(docker, context, monkeypatch):
     monkeypatch.setattr("subprocess.run", real)
     _resolution._build_docker_image(context, "t")
     assert docker.builds == 1
+
+
+def test_skip_build_if_exists_uses_a_restored_image(docker, context, monkeypatch):
+    monkeypatch.setenv("RLLM_SKIP_BUILD_IF_EXISTS", "1")
+    docker.images["rllm-task-swe_bugfix-repo__x-1"] = "sha256:pulled"  # docker pull + docker tag, no build cache
+    assert _resolution._build_docker_image(context, "swe_bugfix/Repo__x-1") == "rllm-task-swe_bugfix-repo__x-1"
+    assert docker.builds == 0
+
+
+def test_skip_build_if_exists_still_builds_a_missing_image(docker, context, monkeypatch):
+    monkeypatch.setenv("RLLM_SKIP_BUILD_IF_EXISTS", "1")
+    _resolution._build_docker_image(context, "t")
+    assert docker.builds == 1
