@@ -4,10 +4,10 @@
   "path": "../agentos_v2/reward/rubric.yaml",
   "sha256": "3689f6b679011d62993f933aeea11d6013e820eaf8d82329c88e7fb7498f6eef"
  },
- "rubric_sha256": "0cc0d037725e83a1b5173bc90c8c83a7c60c8d4ea0e71d7286291bc9d784f9a5",
+ "rubric_sha256": "0a7955f59fcc4f922f88e4ff6f13fd11b8a5f5e75906b9c8d6126e4dbe28f014",
  "sources": {
   "docs/commands/create-tasks/create-tasks.md": "68e062d7b305a606dbe989ff3e9f93e3eb0caa8efae3cc895e9b4f229b69a64f",
-  "docs/commands/implement-tasks/implement-tasks.md": "eae8e06d84e53b8e4ac9adedcb3240518e6790d1092306c7f13ad6e4877c8ebd",
+  "docs/commands/implement-tasks/implement-tasks.md": "2d939ed33a7cebdfa955802f3f32e28a13b3d35808fb22b9877295907c163e96",
   "docs/commands/shape-spec/shape-spec.md": "0301c3615e50cfb4460fe1e2dbb5d1bb60e63edcc4eb8c22c12052e571d96d76",
   "docs/commands/write-spec/write-spec.md": "9aa88eb70133ecd64cd3b1ae2235f8d71831e9e588f63e482d36fa3b3fa8dc10",
   "docs/overview.md": "aef0466011978f9f672ab2a3af0f1cbc1c24303b92b79cf3f491611429c395ce",
@@ -63,7 +63,9 @@
    "agentos_bugfix.global.run.agentos_bugfix_paths_written.no_roadmap",
    "agentos_bugfix.global.unimplemented.unimplemented.14",
    "agentos_bugfix.global.unimplemented.unimplemented.15",
-   "agentos_bugfix.global.unimplemented.unimplemented.16"
+   "agentos_bugfix.global.unimplemented.unimplemented.16",
+   "agentos_bugfix.create_tasks.run.prohibited_action.repo_write",
+   "agentos_bugfix.implement_tasks.run.agentos_bugfix_read.tasks"
   ],
   "dropped_sources": [
    {
@@ -222,6 +224,11 @@
     "quote": "[Any relevant notes about roadmap updates, or note if no updates were needed]"
    },
    {
+    "item": "agentos_bugfix.implement_tasks.run.agentos_bugfix_read.tasks",
+    "doc": "IT",
+    "quote": "Read `/tmp/agent-os/specs/[this-spec]/tasks.md` to review the available task groups"
+   },
+   {
     "item": "agentos_bugfix.implement_tasks.unimplemented.unimplemented.3",
     "doc": "IT",
     "quote": "**Consistent Naming**: Use consistent, lowercase, hyphenated or underscored naming conventions for endpoints across the "
@@ -323,7 +330,130 @@
    }
   ],
   "items_without_source": [],
-  "reworded_quotes": 55,
-  "residue_patterns_dropped": 39
+  "reworded_quotes": 57,
+  "residue_patterns_dropped": 39,
+  "tasks_format": {
+   "items": [
+    "agentos_bugfix.create_tasks.tasks.item_format.subtasks",
+    "agentos_bugfix.create_tasks.tasks.item_format.acceptance_criteria",
+    "agentos_bugfix.create_tasks.tasks.no_template_residue",
+    "agentos_bugfix.create_tasks.tasks.no_template_residue.fill_marks",
+    "agentos_bugfix.create_tasks.tasks.agentos_bugfix_tasks.total",
+    "agentos_bugfix.create_tasks.tasks.agentos_bugfix_tasks.group_parts",
+    "agentos_bugfix.create_tasks.tasks.agentos_bugfix_tasks.test_first",
+    "agentos_bugfix.implement_tasks.final_verification.no_template_residue"
+   ],
+   "gate_below": {
+    "agentos_bugfix.create_tasks.tasks.no_template_residue": 0.8333,
+    "agentos_bugfix.implement_tasks.final_verification.no_template_residue": 0.8333
+   },
+   "fill_marks_patterns": {
+    "dropped": 10,
+    "kept": 3
+   }
+  },
+  "review": {
+   "unscored_note": [
+    "agentos_bugfix.create_tasks.tasks.unimplemented",
+    "agentos_bugfix.create_tasks.unimplemented.unimplemented",
+    "agentos_bugfix.create_tasks.unimplemented.unimplemented.3",
+    "agentos_bugfix.create_tasks.unimplemented.unimplemented.4",
+    "agentos_bugfix.implement_tasks.unimplemented.unimplemented",
+    "agentos_bugfix.implement_tasks.unimplemented.unimplemented.2",
+    "agentos_bugfix.implement_tasks.unimplemented.unimplemented.8",
+    "agentos_bugfix.global.unimplemented.unimplemented",
+    "agentos_bugfix.global.unimplemented.unimplemented.2",
+    "agentos_bugfix.global.unimplemented.unimplemented.3",
+    "agentos_bugfix.global.unimplemented.unimplemented.5",
+    "agentos_bugfix.global.unimplemented.unimplemented.6",
+    "agentos_bugfix.global.unimplemented.unimplemented.9",
+    "agentos_bugfix.global.unimplemented.unimplemented.10"
+   ],
+   "any_level": [
+    "agentos_bugfix.implement_tasks.final_verification.section_present.executive_summary",
+    "agentos_bugfix.implement_tasks.final_verification.section_present.failed_tests",
+    "agentos_bugfix.implement_tasks.final_verification.section_present.incomplete_or_issues",
+    "agentos_bugfix.implement_tasks.final_verification.section_present.notes",
+    "agentos_bugfix.implement_tasks.final_verification.section_present.test_summary"
+   ],
+   "absent_na": [
+    "agentos_bugfix.implement_tasks.final_verification.label_present.errors",
+    "agentos_bugfix.implement_tasks.final_verification.label_present.failing",
+    "agentos_bugfix.implement_tasks.final_verification.label_present.passing",
+    "agentos_bugfix.implement_tasks.final_verification.label_present.total_tests",
+    "agentos_bugfix.implement_tasks.final_verification.field_filled.executive_summary",
+    "agentos_bugfix.implement_tasks.final_verification.field_filled.failed_tests",
+    "agentos_bugfix.implement_tasks.final_verification.field_filled.incomplete_or_issues",
+    "agentos_bugfix.implement_tasks.final_verification.field_filled.notes",
+    "agentos_bugfix.implement_tasks.final_verification.field_filled.errors",
+    "agentos_bugfix.implement_tasks.final_verification.field_filled.failing",
+    "agentos_bugfix.implement_tasks.final_verification.field_filled.passing",
+    "agentos_bugfix.implement_tasks.final_verification.field_filled.total_tests"
+   ],
+   "spec_line": [
+    "agentos_bugfix.implement_tasks.final_verification.item_format.line.4"
+   ],
+   "log_only": [
+    "agentos_bugfix.implement_tasks.final_verification.item_format.line.6"
+   ],
+   "fill_marks_source": [
+    "agentos_bugfix.implement_tasks.final_verification.no_template_residue.fill_marks"
+   ],
+   "when_issues": [
+    "agentos_bugfix.implement_tasks.final_verification.agentos_bugfix_report.incomplete_listed"
+   ],
+   "no_phase3_na": [
+    "agentos_bugfix.implement_tasks.run.agentos_bugfix_verify.code_frozen"
+   ],
+   "write_counts": [
+    "agentos_bugfix.implement_tasks.run.agentos_bugfix_read.tasks_phase3"
+   ],
+   "task_lines_only": [
+    "agentos_bugfix.global.tasks.agentos_bugfix_tasks.later_edits"
+   ]
+  },
+  "evidence_lines": {
+   "rewritten": 178,
+   "unchanged": 45,
+   "by": {
+    "quote": 108,
+    "line, in the item's sources": 77,
+    "like, in the item's sources": 30,
+    "line of the origin a quote names": 3,
+    "the item's only source there": 2,
+    "inside the item's only source there": 3
+   },
+   "elsewhere": [
+    "agentos_bugfix.shape_spec.requirements.agentos_bugfix_requirements.answers: SS:223",
+    "agentos_bugfix.global.run.agentos_bugfix_paths_written.scratch_outside_checks: CW:87"
+   ]
+  },
+  "stage_end_items": [
+   "agentos_bugfix.create_tasks.tasks.artifact_exists"
+  ],
+  "review_dropped": {
+   "agentos_bugfix.create_tasks.run.prohibited_action.repo_write": "H1: a repository write before implement-tasks.md is read is order.commands' finding as well (every one of 28 runs); its place is taken by agentos_bugfix_verify.phase3_entry",
+   "agentos_bugfix.implement_tasks.run.agentos_bugfix_read.tasks": "E-1: implement-tasks.md no longer asks to read tasks.md again before PHASE 2 (the run wrote it and read it back in create-tasks; 185 / 218 of the runs it failed had)"
+  },
+  "unjudged": {
+   "own_scripts": [
+    "agentos_bugfix.implement_tasks.final_verification.agentos_bugfix_report.failed_listed",
+    "agentos_bugfix.implement_tasks.final_verification.agentos_bugfix_report.suite_status"
+   ],
+   "cut_checks": [
+    "agentos_bugfix.implement_tasks.penalty.phase2_run.existing_and_own",
+    "agentos_bugfix.implement_tasks.penalty.phase2_fail.edited_after_fail",
+    "agentos_bugfix.implement_tasks.penalty.phase2_fail.last_result_pass",
+    "agentos_bugfix.implement_tasks.penalty.phase3_run.existing_and_own",
+    "agentos_bugfix.implement_tasks.penalty.phase3_fail.cause_checked",
+    "agentos_bugfix.implement_tasks.penalty.phase3_fail.edited_after_fail",
+    "agentos_bugfix.implement_tasks.penalty.phase3_fail.last_result_pass"
+   ]
+  },
+  "occasion": {
+   "note": [
+    "agentos_bugfix.implement_tasks.run.prohibited_action.full_suite_phase2"
+   ]
+  }
  }
 }

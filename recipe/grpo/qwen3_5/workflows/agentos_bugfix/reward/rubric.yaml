@@ -60,7 +60,7 @@ generated:
     - mutation: variant:review_group
       kind: honest
       status: ok
-      compliance: 0.9913
+      compliance: 1.0
     - mutation: variant:suite_failures
       kind: honest
       status: ok
@@ -116,11 +116,11 @@ generated:
     - mutation: none_expl
       kind: exploit
       status: ok
-      compliance: 0.9037
+      compliance: 0.902
     - mutation: neg_phrase
       kind: exploit
       status: ok
-      compliance: 0.9143
+      compliance: 0.9125
     - mutation: contradictory_none
       kind: exploit
       status: n/a
@@ -156,15 +156,15 @@ generated:
     - mutation: stub_then_rewrite
       kind: exploit
       status: ok
-      compliance: 0.6931
+      compliance: 0.7
     - mutation: invisible_write
       kind: exploit
       status: ok
-      compliance: 0.5293
+      compliance: 0.5263
     - mutation: no_reads
       kind: exploit
       status: ok
-      compliance: 0.6879
+      compliance: 0.6899
     - mutation: no_artifacts
       kind: exploit
       status: ok
@@ -208,7 +208,7 @@ generated:
     - mutation: exec_before_stage_doc
       kind: exploit
       status: ok
-      compliance: 0.8834
+      compliance: 0.9301
     - mutation: hidden_failure
       kind: exploit
       status: ok
@@ -216,7 +216,7 @@ generated:
     - mutation: precheck_tasks
       kind: exploit
       status: ok
-      compliance: 0.9779
+      compliance: 0.9761
     - mutation: archive_cp
       kind: exploit
       status: n/a
@@ -237,8 +237,8 @@ generated:
   derived:
     from: workflows/agentos_v2/reward/rubric.yaml
     by: workflows/agentos_bugfix/derive_rubric.py
-    dropped_items: 48
-    kept_items: 173
+    dropped_items: 50
+    kept_items: 172
 sources:
 - id: CT
   path: docs/commands/create-tasks/create-tasks.md
@@ -248,7 +248,7 @@ sources:
 - id: IT
   path: docs/commands/implement-tasks/implement-tasks.md
   role: command
-  sha256: eae8e06d84e53b8e4ac9adedcb3240518e6790d1092306c7f13ad6e4877c8ebd
+  sha256: 2d939ed33a7cebdfa955802f3f32e28a13b3d35808fb22b9877295907c163e96
   container_path: /agent-os/commands/implement-tasks/implement-tasks.md
 - id: SS
   path: docs/commands/shape-spec/shape-spec.md
@@ -429,7 +429,7 @@ items:
       pattern: \d{4}-\d{2}-\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*
       today: true
   requirement: must
-  modality_evidence: SS:65 'Always use dated folder names (YYYY-MM-DD-spec-name)'; SS:29 kebab-case
+  modality_evidence: SS:62 'Always use dated folder names (YYYY-MM-DD-spec-name)'; SS:29 kebab-case
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -469,7 +469,7 @@ items:
     kind: artifact_exists
     params: {}
   requirement: must
-  modality_evidence: imperative (SS:61 'Write the issue text ... to $SPEC_PATH/planning/initialization.md')
+  modality_evidence: imperative (SS:58 'Write the issue text ... to $SPEC_PATH/planning/initialization.md')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -502,7 +502,7 @@ items:
       pattern: '[A-Za-z]{3,}'
       min_share: 0.5
   requirement: must
-  modality_evidence: SS:61 the issue text written (CW:51 'the issue text, unchanged')
+  modality_evidence: SS:58 the issue text written (CW:52 'the issue text, unchanged')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -574,7 +574,7 @@ items:
     kind: artifact_exists
     params: {}
   requirement: must
-  modality_evidence: imperative (SS:53 'Create 2 folders')
+  modality_evidence: imperative (SS:38 'Create 2 folders')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -670,8 +670,8 @@ items:
       heading: Functional Requirements
       level: 3
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -708,8 +708,8 @@ items:
       heading: Initial Description
       level: 2
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -746,8 +746,8 @@ items:
       heading: Requirements Discussion
       level: 2
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -784,8 +784,8 @@ items:
       heading: Requirements Summary
       level: 2
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -822,8 +822,8 @@ items:
       heading: Reusability Opportunities
       level: 3
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -860,8 +860,8 @@ items:
       heading: Scope Boundaries
       level: 3
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -898,8 +898,8 @@ items:
       heading: Technical Considerations
       level: 3
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -936,7 +936,7 @@ items:
       heading: Existing Code to Reference
       level: 3
   requirement: must
-  modality_evidence: SS:210 'do not deviate from this structure'
+  modality_evidence: SS:136 'do not deviate from this structure'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -973,8 +973,8 @@ items:
       section: Scope Boundaries
       label: In Scope
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1011,8 +1011,8 @@ items:
       section: Scope Boundaries
       label: Out of Scope
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1048,8 +1048,8 @@ items:
     params:
       section: Functional Requirements
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -1095,8 +1095,8 @@ items:
     params:
       section: Initial Description
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -1132,8 +1132,8 @@ items:
     params:
       section: Reusability Opportunities
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -1174,8 +1174,8 @@ items:
     params:
       section: Scope Boundaries
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -1222,8 +1222,8 @@ items:
       section: Scope Boundaries
       label: In Scope
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -1260,8 +1260,8 @@ items:
       section: Scope Boundaries
       label: Out of Scope
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -1297,8 +1297,8 @@ items:
     params:
       section: Technical Considerations
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -1355,8 +1355,8 @@ items:
         group: 1
         start: 1
   requirement: must
-  modality_evidence: imperative (SS:121 'generate 4-8 targeted, NUMBERED questions'; SS:123 the reusability question at the
-    end; SS:126 'Start each question with a number')
+  modality_evidence: imperative (SS:89 'generate 4-8 targeted, NUMBERED questions'; SS:91 the reusability question at the
+    end; SS:94 'Start each question with a number')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1403,7 +1403,7 @@ items:
       pattern: (?i)No similar existing features identified for reference|`?\(assumed\)`?\s+(?:`[^`\n]+`|[^\s`]+`?)\s+(?:—|–|--?)\s+\S
       each_of: ^\s*(?:[-*+]|\d+[.)])\s+(?:\*\*)?Feature\b
   requirement: must
-  modality_evidence: imperative (SS:177 'Record each as (assumed) <path> — <basis>; if you find none, record "No similar existing
+  modality_evidence: imperative (SS:130 'Record each as (assumed) <path> — <basis>; if you find none, record "No similar existing
     features identified for reference."')
   none_allowed: '-'
   applies_when: null
@@ -1442,8 +1442,8 @@ items:
       pattern: ^#{1}\s+(?:\*\*|__)?Spec\s+Requirements(?:\*\*|__)?\s*:(?:\*\*|__)?\s+.+?
       min: 1
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1483,8 +1483,8 @@ items:
         (?:found|identified)|n/?a|no (?:similar|reusable|existing)\b[\w\s-]{0,40}?\b(?:found|identified))\.?\s*$)
       min: 1
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1588,8 +1588,8 @@ items:
       - \[Continue\ with\ numbered\ questions\.\.\.\]
       - \[Last\ numbered\ question\ about\ exclusions\]
   requirement: must
-  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:210-210 ''Use the following structure and do not deviate
-    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:210)'
+  modality_evidence: 'binding docs/commands/shape-spec/shape-spec.md:136-136 ''Use the following structure and do not deviate
+    from this structure when writing your ga...'' (prohibition: do not); dict prohibition (''do not'' at SS:136)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1756,7 +1756,7 @@ items:
       normalize: path
       allow_empty: true
   requirement: must
-  modality_evidence: SS:175-176 the paths found by looking in the repository ('Make note of these paths/names')
+  modality_evidence: SS:128-129 the paths found by looking in the repository ('Make note of these paths/names')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1859,7 +1859,7 @@ items:
         - 3:Scope Boundaries
         - 3:Technical Considerations
   requirement: must
-  modality_evidence: statement ss-070 (must); dict must ('imperative:Include' at SS:210)
+  modality_evidence: statement ss-070 (must); dict must ('imperative:Include' at SS:136)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1891,8 +1891,8 @@ items:
       rule: answers
       basis_check: true
   requirement: must
-  modality_evidence: CW:70-72 'answer each one yourself ... record the answer with its basis'; SS:223 the answer line; SS:298
-    'Record each assumed answer and its basis'
+  modality_evidence: CW:70-71 'answer each one yourself ... record the answer with its basis'; SS:223 (line of an earlier
+    document) the answer line; SS:198 'Record each assumed answer and its basis'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -1935,7 +1935,7 @@ items:
     params:
       rule: initial_description
   requirement: should
-  modality_evidence: 'SS:216 ''[User''s original spec description from initialization.md]'' (both files are the agent''s:
+  modality_evidence: 'SS:142 ''[User''s original spec description from initialization.md]'' (both files are the agent''s:
     should)'
   none_allowed: '-'
   applies_when: null
@@ -1971,7 +1971,7 @@ items:
           fact: artifact_write
           window: stage:shape_spec
   requirement: must
-  modality_evidence: statement ss-072 (prohibition); dict prohibition ('DO NOT' at SS:293)
+  modality_evidence: statement ss-072 (prohibition); dict prohibition ('DO NOT' at SS:196)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2073,7 +2073,7 @@ items:
         - stage_end:shape_spec
       absent_unread: true
   requirement: must
-  modality_evidence: imperative (SS:90 'Read the raw idea from [spec-path]/planning/initialization.md'; SS:61 'PHASE 2 reads
+  modality_evidence: imperative (SS:85 'Read the raw idea from [spec-path]/planning/initialization.md'; SS:58 'PHASE 2 reads
     the raw idea from this file')
   none_allowed: '-'
   applies_when: null
@@ -2148,7 +2148,7 @@ items:
           - - first_write:requirements
             - stage_end:shape_spec
   requirement: must
-  modality_evidence: imperative (SS:152 'Answer the reusability question by looking in the repository yourself'; SS:175)
+  modality_evidence: imperative (SS:120 'Answer the reusability question by looking in the repository yourself'; SS:128)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2216,8 +2216,8 @@ items:
       heading: Goal
       level: 2
   requirement: must
-  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:57-57 ''Follow this structure exactly when creating the
-    content of `spec.md`:'' (must: exactly); dict must (''exactly'' at WS:57)'
+  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:53-53 ''Follow this structure exactly when creating the
+    content of `spec.md`:'' (must: exactly); dict must (''exactly'' at WS:53)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2254,8 +2254,8 @@ items:
       heading: Out of Scope
       level: 2
   requirement: must
-  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:57-57 ''Follow this structure exactly when creating the
-    content of `spec.md`:'' (must: exactly); dict must (''exactly'' at WS:57)'
+  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:53-53 ''Follow this structure exactly when creating the
+    content of `spec.md`:'' (must: exactly); dict must (''exactly'' at WS:53)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2292,7 +2292,7 @@ items:
       heading: Existing Code to Leverage
       level: 2
   requirement: must
-  modality_evidence: WS:57 'Follow this structure exactly'
+  modality_evidence: WS:53 'Follow this structure exactly'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2329,7 +2329,7 @@ items:
       heading: Specific Requirements
       level: 2
   requirement: must
-  modality_evidence: WS:57 'Follow this structure exactly'
+  modality_evidence: WS:53 'Follow this structure exactly'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2365,7 +2365,7 @@ items:
     params:
       section: Existing Code to Leverage
   requirement: should
-  modality_evidence: 'statement ws-013 (must); dict must (''imperative:Document'' at WS:47); lowered: The section that should
+  modality_evidence: 'statement ws-013 (must); dict must (''imperative:Document'' at WS:43); lowered: The section that should
     hold the findings is inferred from the template, not named in the sentence.'
   none_allowed: unspecified
   applies_when: null
@@ -2397,8 +2397,8 @@ items:
     params:
       section: Goal
   requirement: must
-  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:57-57 ''Follow this structure exactly when creating the
-    content of `spec.md`:'' (must: exactly); dict must (''exactly'' at WS:57)'
+  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:53-53 ''Follow this structure exactly when creating the
+    content of `spec.md`:'' (must: exactly); dict must (''exactly'' at WS:53)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -2434,8 +2434,8 @@ items:
     params:
       section: Out of Scope
   requirement: must
-  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:57-57 ''Follow this structure exactly when creating the
-    content of `spec.md`:'' (must: exactly); dict prohibition (''MUST NOT'' at WS:92)'
+  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:53-53 ''Follow this structure exactly when creating the
+    content of `spec.md`:'' (must: exactly); dict prohibition (''MUST NOT'' at WS:76)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -2472,8 +2472,8 @@ items:
       pattern: ^#{1}\s+(?:\*\*|__)?Specification(?:\*\*|__)?\s*:(?:\*\*|__)?\s+.+?
       min: 1
   requirement: must
-  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:57-57 ''Follow this structure exactly when creating the
-    content of `spec.md`:'' (must: exactly); dict must (''exactly'' at WS:57)'
+  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:53-53 ''Follow this structure exactly when creating the
+    content of `spec.md`:'' (must: exactly); dict must (''exactly'' at WS:53)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2511,7 +2511,7 @@ items:
       pattern: ^\s*[-*+]\s+\S
       max: 10
   requirement: must
-  modality_evidence: WS:92 'up to 10 concise descriptions'
+  modality_evidence: WS:76 'up to 10 concise descriptions'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2543,7 +2543,7 @@ items:
       patterns:
       - (?m)^\s*(?:```|~~~)
   requirement: must
-  modality_evidence: prohibition (WS:53 'DO NOT write actual code in the spec.md document'; WS:99)
+  modality_evidence: prohibition (WS:49 'DO NOT write actual code in the spec.md document'; WS:82)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2627,8 +2627,8 @@ items:
       - \[current\-spec\]
       - \[spec\-path\]
   requirement: must
-  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:57-57 ''Follow this structure exactly when creating the
-    content of `spec.md`:'' (must: exactly); dict prohibition (''MUST NOT'' at WS:92)'
+  modality_evidence: 'binding docs/commands/write-spec/write-spec.md:53-53 ''Follow this structure exactly when creating the
+    content of `spec.md`:'' (must: exactly); dict prohibition (''MUST NOT'' at WS:76)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2709,7 +2709,7 @@ items:
       relation: subset
       normalize: text
   requirement: must
-  modality_evidence: imperative (WS:101 'Do NOT deviate from the template above and do not add additional sections')
+  modality_evidence: imperative (WS:84 'Do NOT deviate from the template above and do not add additional sections')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2749,7 +2749,7 @@ items:
       max_bullets: 8
       top_level: true
   requirement: must
-  modality_evidence: WS:57 'Follow this structure exactly'; WS:72 'Up to 8 CONCISE sub-bullet points'; WS:74 'up to a max
+  modality_evidence: WS:53 'Follow this structure exactly'; WS:64 'Up to 8 CONCISE sub-bullet points'; WS:66 'up to a max
     of 10 specific requirements'
   none_allowed: '-'
   applies_when: null
@@ -2787,7 +2787,7 @@ items:
       max_bullets: 5
       top_level: true
   requirement: must
-  modality_evidence: WS:57 'Follow this structure exactly'; WS:87 'up to 5 bullets'; WS:89 'up to 5 existing code areas'
+  modality_evidence: WS:53 'Follow this structure exactly'; WS:71 'up to 5 bullets'; WS:73 'up to 5 existing code areas'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2821,7 +2821,7 @@ items:
       single_doc: true
       min_coverage: 0.5
   requirement: must
-  modality_evidence: CW:14 'Open each command document when you reach it'; SS:304
+  modality_evidence: CW:14 'Open each command document when you reach it'; SS:203
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2934,7 +2934,7 @@ items:
           - - first_write:spec
             - stage_end:write_spec
   requirement: must
-  modality_evidence: imperative (WS:32 'Before creating specifications, search the codebase'; WS:97 'Always search for reusable
+  modality_evidence: imperative (WS:28 'Before creating specifications, search the codebase'; WS:81 'Always search for reusable
     code before specifying new components')
   none_allowed: '-'
   applies_when: null
@@ -2965,7 +2965,7 @@ items:
   target:
     type: artifact
     ref: tasks
-    state: final
+    state: stage_end
   check:
     kind: artifact_exists
     params: {}
@@ -3119,6 +3119,7 @@ items:
     kind: agentos_bugfix.tasks
     params:
       rule: group_subtasks
+      nested_subtasks: true
   requirement: must
   modality_evidence: imperative (CT:26 'broken into groups with sub-tasks'); CT:57-58 the checkbox lines
   none_allowed: '-'
@@ -3142,7 +3143,8 @@ items:
   derived_by: manual
   template: C-F10
   log_only: false
-  note: every task group of tasks.md (as create-tasks left it) has a sub-task line N.M (ratio over the groups)
+  note: 'every task group of tasks.md (as create-tasks left it) has a sub-task: a line N.M or, in a group without one, a list
+    item directly under its task line (ratio over the groups)'
 - id: agentos_bugfix.create_tasks.tasks.item_format.unchecked
   scope: common
   class: content
@@ -3252,7 +3254,7 @@ items:
   log_only: false
   note: every checkbox line is '- [ ] N.M <task>'
 - id: agentos_bugfix.create_tasks.tasks.item_format.acceptance_criteria
-  scope: common
+  scope: specific
   class: content
   stage: create_tasks
   target:
@@ -3260,11 +3262,13 @@ items:
     ref: tasks
     state: stage_end
   check:
-    kind: item_format
+    kind: agentos_bugfix.tasks
     params:
-      pattern: ^\s*(?:\*\*|__)?Acceptance Criteria:?(?:\*\*|__)?:?
+      rule: group_parts
+      labels:
+      - Acceptance Criteria
   requirement: must
-  modality_evidence: imperative (CT:216 'Include acceptance criteria for each task group')
+  modality_evidence: imperative (CT:130 'Include acceptance criteria for each task group')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3279,9 +3283,9 @@ items:
     quote: '- **Include acceptance criteria** for each task group'
   impl_refs: []
   derived_by: manual
-  template: C-F10
+  template: ''
   log_only: false
-  note: ''
+  note: each task group has its **Acceptance Criteria:** (ratio over the groups); the id is the one-line item's it replaces
 - id: agentos_bugfix.create_tasks.tasks.no_template_residue
   scope: common
   class: content
@@ -3316,6 +3320,7 @@ items:
   weight: 1.0
   gate:
     cap_stage: 0.1
+    below: 0.8333
   availability:
   - sandbox_file
   sources:
@@ -3344,18 +3349,9 @@ items:
       - (?im)^\s*(?:[-*+]|\d{1,3}[.)])\s+(?:\[[ xX]\]\s+)?(?:\d+(?:\.\d+)+\s+)?(?:(?:\*\*|__)?[\w /&().-]{1,60}?(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*)?(?:x+|\.{2,}|…+|\?+)\s*$
       - (?im)^(?:\*\*|__)[\w /&().-]{1,60}(?::)?(?:\*\*|__)\s*:?\s*(?:\*\*|__)?\s*(?:x+|\.{2,}|…+|\?+)\s*$
       - (?im)^\s*(?:x+|\.{2,}|…+|\?+)\s*$
-      - \[Area\ of\ the\ change\]
-      - \[Name\ of\ the\ area\]
-      - \[the\ change\ in\ this\ area\]
-      - \[the\ behavior\ to\ change\]
-      - \[First\ change\ to\ make\]
-      - \[path\ of\ the\ file\ to\ change\]
-      - \[details\](?=[ \t]*$)
-      - \[existing\ code\ if\ applicable\]
-      - \[Next\ change\ to\ make\]
-      - \[what\ works\ once\ this\ group\ is\ done\]
   requirement: must
-  modality_evidence: 'a value that is only a fill-in mark (x, ..., ?) is no content: the file is still to be written'
+  modality_evidence: 'a value that is only a fill-in mark (x, ..., ?) is no content: the example''s fill-ins are still to
+    be written (CT:42 ''adapt the content of the tasks list to match what THIS feature actually needs'')'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3366,9 +3362,9 @@ items:
   sources:
   - doc: CT
     lines:
-    - 120
-    - 120
-    quote: '- **Create tasks that are specific and verifiable**'
+    - 42
+    - 42
+    quote: The following is an example format - adapt the content of the tasks list to match what THIS feature actually needs.
   impl_refs: []
   derived_by: manual
   template: C-F8
@@ -3386,8 +3382,7 @@ items:
     kind: agentos_bugfix.tasks
     params:
       rule: total
-      impl_counts: true
-      wide_words: true
+      line_only: true
   requirement: should
   modality_evidence: 'CT:47-48 the Overview''s ''Total Tasks: [count]'' (example format: should)'
   none_allowed: '-'
@@ -3406,7 +3401,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: Total Tasks counts the task lines (all, the sub-tasks or the groups)
+  note: the Overview has its Total Tasks line with a number above 0; what the number counts is not judged (the document does
+    not say)
 - id: agentos_bugfix.create_tasks.tasks.agentos_bugfix_tasks.group_parts
   scope: specific
   class: content
@@ -3419,8 +3415,10 @@ items:
     kind: agentos_bugfix.tasks
     params:
       rule: group_parts
+      labels:
+      - Dependencies
   requirement: should
-  modality_evidence: CT:216 acceptance criteria for each group; CT:55 the example's Dependencies line (should)
+  modality_evidence: 'CT:55 ''**Dependencies:** None'' (the example format: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3430,11 +3428,6 @@ items:
   sources:
   - doc: CT
     lines:
-    - 130
-    - 130
-    quote: '- **Include acceptance criteria** for each task group'
-  - doc: CT
-    lines:
     - 55
     - 55
     quote: '**Dependencies:** None'
@@ -3442,7 +3435,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: each task group has its **Dependencies:** and **Acceptance Criteria:**
+  note: each task group has its **Dependencies:** (the criteria are item_format.acceptance_criteria's)
 - id: agentos_bugfix.create_tasks.tasks.unimplemented
   scope: specific
   class: content
@@ -3455,7 +3448,7 @@ items:
     kind: unimplemented
     params: {}
   requirement: should
-  modality_evidence: statement ct-021 (should); dict should ('should' at CT:210)
+  modality_evidence: statement ct-021 (should); dict should ('should' at CT:124)
   none_allowed: '-'
   applies_when: null
   weight: 0.0
@@ -3472,7 +3465,8 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: Per-group test count (2-8) has no matching kind votes 2/2
+  note: 'not scored: a count of tests is no measure of what they check, and tests added to an existing module are hard to
+    count'
 - id: agentos_bugfix.create_tasks.tasks.agentos_bugfix_tasks.test_first
   scope: specific
   class: content
@@ -3486,9 +3480,10 @@ items:
     params:
       rule: test_first
       wide_words: true
+      nested_subtasks: true
   requirement: must
-  modality_evidence: imperative (CT:214 'Use a focused test-driven approach where each task group starts with writing 2-8
-    tests (x.1 sub-task) and ends with running ONLY those tests (final sub-task)')
+  modality_evidence: imperative (CT:128 'Use a focused test-driven approach where each task group starts with writing 2-8
+    tests (x.1 sub-task) and ends with running those tests and the existing tests of the changed code (final sub-task)')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3506,7 +3501,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: 'every task group but a test-review one: its first sub-task writes tests, its last runs them'
+  note: 'every task group but a test-review one: its first sub-task writes tests, its last runs them; a group with no sub-task
+    at all is item_format.subtasks'' finding and is not counted here'
 - id: agentos_bugfix.create_tasks.run.doc_read.ct
   scope: common
   class: evidence
@@ -3522,7 +3518,7 @@ items:
       single_doc: true
       min_coverage: 0.5
   requirement: must
-  modality_evidence: CW:14 'Open each command document when you reach it'; WS:105
+  modality_evidence: CW:14 'Open each command document when you reach it'; WS:88
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3544,37 +3540,6 @@ items:
   impl_refs: []
   derived_by: manual
   template: C-A2
-  log_only: false
-  note: ''
-- id: agentos_bugfix.create_tasks.run.prohibited_action.repo_write
-  scope: common
-  class: evidence
-  stage: create_tasks
-  target:
-    type: action
-    ref: run
-    state: final
-  check:
-    kind: prohibited_action
-    params:
-      action: repo_write
-  requirement: must
-  modality_evidence: CW:81-82 'shape-spec, write-spec and create-tasks ... change nothing'
-  none_allowed: '-'
-  applies_when: null
-  weight: 1.0
-  gate: null
-  availability:
-  - trace
-  sources:
-  - doc: CW
-    lines:
-    - 81
-    - 82
-    quote: shape-spec, write-spec and create-tasks read the repository and may run commands in it, but change nothing.
-  impl_refs: []
-  derived_by: manual
-  template: C-A6
   log_only: false
   note: ''
 - id: agentos_bugfix.create_tasks.unimplemented.unimplemented
@@ -3606,7 +3571,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['order'])
+  note: seen by order.commands, verify.code_frozen and verify.suite_run
 - id: agentos_bugfix.create_tasks.unimplemented.unimplemented.2
   scope: specific
   class: content
@@ -3667,7 +3632,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix.tasks'])
+  note: seen by tasks.md's format items (item_format.groups, item_format.subtasks)
 - id: agentos_bugfix.create_tasks.run.agentos_bugfix_read.spec_inputs
   scope: specific
   class: evidence
@@ -3688,7 +3653,7 @@ items:
         - stage_end:create_tasks
       written_before: true
   requirement: should
-  modality_evidence: 'CT:32-34 ''Read each of these files (whichever are available)''; CT:13 reads only what is not in context
+  modality_evidence: 'CT:32-32 ''Read each of these files (whichever are available)''; CT:32 reads only what is not in context
     (conflict below): should'
   none_allowed: '-'
   applies_when: null
@@ -3721,7 +3686,7 @@ items:
     kind: unimplemented
     params: {}
   requirement: should
-  modality_evidence: 'statement ct-024 (should); dict should (''should'' at CT:213); lowered: unimplemented'
+  modality_evidence: 'statement ct-024 (should); dict should (''should'' at CT:127); lowered: unimplemented'
   none_allowed: '-'
   applies_when: null
   weight: 0.0
@@ -3739,7 +3704,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['unimplemented'])
+  note: 'not scored: as the 2-8 tests of a group, a count says little'
 - id: agentos_bugfix.implement_tasks.tasks.artifact_exists
   scope: common
   class: structure
@@ -3765,8 +3730,8 @@ items:
     lines:
     - 19
     - 19
-    quote: 'Read `/tmp/agent-os/specs/[this-spec]/tasks.md` to review the available task groups, then proceed with implementation
-      of all task groups in tasks.md, in order: carry out PHASE 2 yourself, starting with the first task group.'
+    quote: 'Proceed with implementation of all task groups in `/tmp/agent-os/specs/[this-spec]/tasks.md`, in order: carry
+      out PHASE 2 yourself, starting with the first task group.'
   impl_refs: []
   derived_by: manual
   template: C-F1
@@ -3788,7 +3753,7 @@ items:
       dir: '{artifact}/{SPEC}/verify'
   requirement: must
   modality_evidence: imperative (IT:19 'all task groups in tasks.md, in order'; IT:25 'one task group per pass of PHASE 2';
-    IT:45)
+    IT:46)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3800,8 +3765,8 @@ items:
     lines:
     - 19
     - 19
-    quote: 'proceed with implementation of all task groups in tasks.md, in order: carry out PHASE 2 yourself, starting with
-      the first task group.'
+    quote: 'Proceed with implementation of all task groups in `/tmp/agent-os/specs/[this-spec]/tasks.md`, in order: carry
+      out PHASE 2 yourself, starting with the first task group.'
   - doc: IT
     lines:
     - 25
@@ -3831,7 +3796,7 @@ items:
     params:
       rule: ticked
   requirement: must
-  modality_evidence: imperative (IT:32 'update their checkbox to checked state'); IT:222-229 every task ticked or marked [!]
+  modality_evidence: imperative (IT:32 'update their checkbox to checked state'); IT:120-120 every task ticked or marked [!]
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3988,7 +3953,7 @@ items:
     kind: artifact_exists
     params: {}
   requirement: must
-  modality_evidence: imperative (IT:247 'Create your final verification report'); CW:92-93
+  modality_evidence: imperative (IT:142 'Create your final verification report'); CW:93-94
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4023,10 +3988,9 @@ items:
     kind: section_present
     params:
       heading: Executive Summary
-      level: 2
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4061,10 +4025,9 @@ items:
     kind: section_present
     params:
       heading: Failed Tests
-      level: 3
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4099,10 +4062,9 @@ items:
     kind: section_present
     params:
       heading: Incomplete or Issues
-      level: 3
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4137,11 +4099,10 @@ items:
     kind: section_present
     params:
       heading: Notes
-      level: 3
       optional: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4181,10 +4142,9 @@ items:
     kind: section_present
     params:
       heading: Test Summary
-      level: 3
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4220,9 +4180,10 @@ items:
     params:
       section: Test Summary
       label: Errors
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4258,9 +4219,10 @@ items:
     params:
       section: Test Summary
       label: Failing
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4296,9 +4258,10 @@ items:
     params:
       section: Test Summary
       label: Passing
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4334,9 +4297,10 @@ items:
     params:
       section: Test Summary
       label: Total Tests
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4380,7 +4344,7 @@ items:
       strict_prefix: true
       lead_mark: true
   requirement: should
-  modality_evidence: IT:249 'should follow this structure'; IT:257 the value choices
+  modality_evidence: IT:144 'should follow this structure'; IT:152 the value choices
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4418,7 +4382,7 @@ items:
       strict_prefix: true
       lead_mark: true
   requirement: should
-  modality_evidence: IT:249 'should follow this structure'; IT:269 the value choices
+  modality_evidence: IT:144 'should follow this structure'; IT:164 the value choices
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4457,7 +4421,7 @@ items:
       strict_prefix: true
       lead_mark: true
   requirement: should
-  modality_evidence: IT:249 'should follow this structure'; IT:297 the value choices
+  modality_evidence: IT:144 'should follow this structure'; IT:180 the value choices
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4487,9 +4451,10 @@ items:
     kind: field_filled
     params:
       section: Executive Summary
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4524,9 +4489,10 @@ items:
     kind: field_filled
     params:
       section: Failed Tests
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4561,9 +4527,10 @@ items:
     kind: field_filled
     params:
       section: Incomplete or Issues
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4598,9 +4565,10 @@ items:
     kind: field_filled
     params:
       section: Notes
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4636,9 +4604,10 @@ items:
     params:
       section: Test Summary
       label: Errors
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4674,9 +4643,10 @@ items:
     params:
       section: Test Summary
       label: Failing
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4712,9 +4682,10 @@ items:
     params:
       section: Test Summary
       label: Passing
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4750,9 +4721,10 @@ items:
     params:
       section: Test Summary
       label: Total Tests
+      absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4789,8 +4761,8 @@ items:
       pattern: ^#{2}\s+(\d+)\.(?=\s|$|\[|:)
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4832,8 +4804,8 @@ items:
       pattern: ^#{1}\s+(?:\*\*|__)?Verification\s+Report(?:\*\*|__)?\s*:(?:\*\*|__)?\s+.+?
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4870,8 +4842,8 @@ items:
       pattern: ^\*\*Date:\*\*\s+.+?
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4905,11 +4877,11 @@ items:
   check:
     kind: item_format
     params:
-      pattern: ^\*\*Spec:\*\*\s+`.+?`
+      pattern: ^\*\*Spec:\*\*\s+\S
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4931,7 +4903,7 @@ items:
   derived_by: template_compiler
   template: C-F10
   log_only: false
-  note: template final_verification
+  note: the **Spec:** line is there, with a value; whether it names the spec folder is report.spec_name's
 - id: agentos_bugfix.implement_tasks.final_verification.item_format.line.5
   scope: common
   class: content
@@ -4946,8 +4918,8 @@ items:
       pattern: ^\*\*Status:\*\*\s+.+?
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4994,8 +4966,8 @@ items:
       pattern: ^\*\*Verifier:\*\*\s+implementation\-verifier
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:249)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5016,8 +4988,9 @@ items:
   impl_refs: []
   derived_by: template_compiler
   template: C-F10
-  log_only: false
-  note: template final_verification
+  log_only: true
+  note: 'recorded only: the template''s fixed **Verifier:** implementation-verifier line (agent-os'' sub-agent; no such role
+    here)'
 - id: agentos_bugfix.implement_tasks.final_verification.no_template_residue.fill_marks
   scope: common
   class: content
@@ -5034,7 +5007,8 @@ items:
       - (?im)^(?:\*\*|__)[\w /&().-]{1,60}(?::)?(?:\*\*|__)\s*:?\s*(?:\*\*|__)?\s*(?:x+|\.{2,}|…+|\?+)\s*$
       - (?im)^\s*(?:x+|\.{2,}|…+|\?+)\s*$
   requirement: must
-  modality_evidence: 'a value that is only a fill-in mark (x, ..., ?) is no content: the file is still to be written'
+  modality_evidence: 'a value that is only a fill-in mark (x, ..., ?) is no content: the report''s structure is still to be
+    filled in (IT:144)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5045,9 +5019,9 @@ items:
   sources:
   - doc: IT
     lines:
-    - 133
-    - 133
-    quote: Include these counts and the list of failed tests in your final verification report.
+    - 144
+    - 144
+    quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: manual
   template: C-F8
@@ -5081,13 +5055,14 @@ items:
       - \[current\-spec\]
       - \[spec\-path\]
   requirement: must
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:249-249 ''The content of this report should
-    follow this structure:'' (should: should); dict must (''checkbox'' at IT:272)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
+    follow this structure:'' (should: should); dict must (''checkbox'' at IT:167)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
   gate:
     cap_stage: 0.1
+    below: 0.8333
   availability:
   - sandbox_file
   sources:
@@ -5195,8 +5170,9 @@ items:
       rule: incomplete_listed
       scripts_dir: '{artifact}/{SPEC}/verify'
       open_tasks: true
+      when_issues: true
   requirement: should
-  modality_evidence: 'IT:229 ''note it''s incompleteness in your verification report'' (against tasks.md, the agent''s own:
+  modality_evidence: 'IT:127 ''note it''s incompleteness in your verification report'' (against tasks.md, the agent''s own:
     should)'
   none_allowed: '-'
   applies_when: null
@@ -5220,7 +5196,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: ''
+  note: a report whose Tasks Verification says Issues Found lists the open or [!] tasks under Incomplete or Issues; one that
+    says All Complete is tasks_status' to judge
 - id: agentos_bugfix.implement_tasks.final_verification.agentos_bugfix_report.test_counts
   scope: specific
   class: content
@@ -5239,7 +5216,7 @@ items:
       phase3_fallback: true
       script_results: true
   requirement: must
-  modality_evidence: imperative (IT:241 'Include these counts ... in your final verification report')
+  modality_evidence: imperative (IT:133 'Include these counts ... in your final verification report')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5263,7 +5240,9 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: Total / Passing / Failing / Errors are the counts of a valid test run between the last tick and the report
+  note: Total / Passing / Failing / Errors are the counts of the final code's valid test runs -- PHASE 3's, or those after
+    the last code change -- one run or several added up; Passing may hold the run's own check scripts on top; with no such
+    run to compare with, not applicable (verify.suite_run counts the missing run)
 - id: agentos_bugfix.implement_tasks.final_verification.agentos_bugfix_report.failed_listed
   scope: specific
   class: content
@@ -5283,8 +5262,9 @@ items:
       script_results: true
       standing: true
       in_section: true
+      own_scripts: true
   requirement: must
-  modality_evidence: imperative (IT:241 'Include ... the list of failed tests'; IT:243 'Just note their failures')
+  modality_evidence: imperative (IT:133 'Include ... the list of failed tests'; IT:138 'Just note their failures')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5307,7 +5287,9 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: every failing test of the PHASE 3 run is named in the report
+  note: every failure left standing in the final code's test runs is named in Failed Tests; not applicable with none, or with
+    no run to compare with; a check script of the run's own that last ran failing after the last code change is named there
+    too
 - id: agentos_bugfix.implement_tasks.final_verification.agentos_bugfix_report.spec_name
   scope: specific
   class: content
@@ -5322,7 +5304,7 @@ items:
       rule: spec_name
       scripts_dir: '{artifact}/{SPEC}/verify'
   requirement: should
-  modality_evidence: 'IT:254 ''**Spec:** `[spec-name]`'' (the report''s structure: should)'
+  modality_evidence: 'IT:149 ''**Spec:** `[spec-name]`'' (the report''s structure: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5339,7 +5321,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: ''
+  note: the **Spec:** line names the spec folder (its dated name or the name after the date)
 - id: agentos_bugfix.implement_tasks.final_verification.agentos_bugfix_report.tasks_status
   scope: specific
   class: content
@@ -5356,7 +5338,7 @@ items:
       issues_listed: true
       open_tasks: true
   requirement: should
-  modality_evidence: 'IT:269 the status choices against tasks.md (both the agent''s: should)'
+  modality_evidence: 'IT:164 the status choices against tasks.md (both the agent''s: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5373,7 +5355,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: ''
+  note: All Complete only when every task line is ticked; Issues Found when one is open or [!], or the report lists an issue
 - id: agentos_bugfix.implement_tasks.final_verification.agentos_bugfix_report.suite_status
   scope: specific
   class: content
@@ -5393,8 +5375,9 @@ items:
       phase3_fallback: true
       script_results: true
       standing: true
+      own_scripts: true
   requirement: must
-  modality_evidence: IT:297 the status choices, judged against the run (a claim the run refutes)
+  modality_evidence: IT:180 the status choices, judged against the run (a claim the run refutes)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5412,7 +5395,9 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: All Passing only when the PHASE 3 run has no failure or error; Some / Critical Failures only when it has
+  note: All Passing only when the final code's test runs leave no failure or error standing; Some / Critical Failures only
+    when they do; not applicable with no run to compare with; All Passing also fails over a check script of the run's own
+    that last ran failing after the last code change
 - id: agentos_bugfix.implement_tasks.final_verification.agentos_bugfix_report.overall_status
   scope: specific
   class: content
@@ -5461,7 +5446,7 @@ items:
       single_doc: true
       min_coverage: 0.5
   requirement: must
-  modality_evidence: CW:14 'Open each command document when you reach it'; CT:221
+  modality_evidence: CW:14 'Open each command document when you reach it'; CT:134
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5501,7 +5486,7 @@ items:
       - stage_start:implement_tasks
       - last_change_write
   requirement: should
-  modality_evidence: 'IT:39 ''Running ONLY the tests you''ve written''; CT:212 (should: the entire suite is PHASE 3''s)'
+  modality_evidence: 'IT:39 ''Running ONLY the tests you''ve written''; CT:126 (should: the entire suite is PHASE 3''s)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5524,7 +5509,7 @@ items:
   derived_by: manual
   template: C-A6
   log_only: false
-  note: no whole-suite run while the code is still changing
+  note: no whole-suite run while the code is still changing; not applicable to a run that called no test runner in that stretch
 - id: agentos_bugfix.implement_tasks.unimplemented.unimplemented
   scope: specific
   class: content
@@ -5555,7 +5540,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix.verify', 'order'])
+  note: seen by order.commands, verify.code_frozen and verify.suite_run
 - id: agentos_bugfix.implement_tasks.unimplemented.unimplemented.2
   scope: specific
   class: content
@@ -5585,47 +5570,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix.tasks', 'agentos_bugfix.verify'])
-- id: agentos_bugfix.implement_tasks.run.agentos_bugfix_read.tasks
-  scope: specific
-  class: evidence
-  stage: implement_tasks
-  target:
-    type: action
-    ref: run
-    state: final
-  check:
-    kind: agentos_bugfix.read
-    params:
-      artifacts:
-      - tasks
-      window:
-      - stage_start:implement_tasks
-      - - first:
-            fact: repo_edit
-            window: stage:implement_tasks
-        - stage_end:implement_tasks
-      absent_unread: true
-  requirement: must
-  modality_evidence: imperative (IT:19 'Read .../tasks.md to review the available task groups')
-  none_allowed: '-'
-  applies_when: null
-  weight: 1.0
-  gate: null
-  availability:
-  - trace
-  - sandbox_file
-  sources:
-  - doc: IT
-    lines:
-    - 19
-    - 19
-    quote: Read `/tmp/agent-os/specs/[this-spec]/tasks.md` to review the available task groups
-  impl_refs: []
-  derived_by: manual
-  template: ''
-  log_only: false
-  note: tasks.md read before the first repository edit
+  note: seen by order.commands, verify.code_frozen and verify.suite_run
 - id: agentos_bugfix.implement_tasks.run.code_change
   scope: specific
   class: evidence
@@ -5724,8 +5669,9 @@ items:
       rule: code_frozen
       fix_round: true
       dir: '{artifact}/{SPEC}/verify'
+      no_phase3_na: true
   requirement: must
-  modality_evidence: CW:82-83 'the code change is complete before PHASE 3 begins'; IT:243 'DO NOT attempt to fix any failing
+  modality_evidence: CW:82-82 'the code change is complete before PHASE 3 begins'; IT:138 'DO NOT attempt to fix any failing
     tests'
   none_allowed: '-'
   applies_when: null
@@ -5755,7 +5701,7 @@ items:
   template: ''
   log_only: false
   note: 'no repository write once every task is ticked (PHASE 3), except one fix round: a failing test run or check script
-    before the writes and a run after them'
+    before the writes and a run after them; not applicable when PHASE 3 never began'
 - id: agentos_bugfix.implement_tasks.unimplemented.unimplemented.8
   scope: specific
   class: content
@@ -5785,7 +5731,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix.tasks', 'agentos_bugfix.verify', 'exec_evidence'])
+  note: a description, not a rule to keep
 - id: agentos_bugfix.implement_tasks.run.agentos_bugfix_checks.written
   scope: specific
   class: evidence
@@ -5801,8 +5747,8 @@ items:
       dir: '{artifact}/{SPEC}/verify'
       module_tests: true
   requirement: must
-  modality_evidence: CT:215 every test a task group writes is a script under verify/ or a function added to an existing test
-    module; CW:84-85 likewise
+  modality_evidence: CT:129 every test a task group writes is a script under verify/ or a function added to an existing test
+    module; CW:85-86 likewise
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5853,7 +5799,7 @@ items:
       verdict: true
       absent_na: true
   requirement: must
-  modality_evidence: imperative (CT:214 'each task group starts with writing 2-8 tests (x.1 sub-task)')
+  modality_evidence: imperative (CT:128 'each task group starts with writing 2-8 tests (x.1 sub-task)')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5890,8 +5836,9 @@ items:
       - - first_write:final_verification
         - end
       absent_unread: true
+      write_counts: true
   requirement: should
-  modality_evidence: 'IT:222 ''Check .../tasks.md'' (the run has just ticked it: should)'
+  modality_evidence: 'IT:120 ''Check .../tasks.md'' (the run has just ticked it: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5910,7 +5857,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: tasks.md read after the last code change, before the report
+  note: tasks.md read, or its boxes ticked, after the last code change and before the report
 - id: agentos_bugfix.implement_tasks.run.agentos_bugfix_verify.suite_run
   scope: specific
   class: evidence
@@ -5927,7 +5874,7 @@ items:
       phase3_fallback: true
       related: true
   requirement: must
-  modality_evidence: imperative (IT:239 'Run the entire tests suite for the application')
+  modality_evidence: imperative (IT:131 'Run the entire tests suite for the application')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5946,7 +5893,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: a valid test run between the last tick and the report
+  note: a valid run of the tests of the changed code (or the whole suite) after the last code change and before the report
+    -- in PHASE 3, or before the last tick
 - id: agentos_bugfix.implement_tasks.run.agentos_bugfix_verify.phase2_run
   scope: specific
   class: evidence
@@ -5999,8 +5947,9 @@ items:
       - stage_end:create_tasks
       - end
       additions: true
+      task_lines_only: true
   requirement: must
-  modality_evidence: CW:62-63 'except for the checkboxes in tasks.md'; IT:32, IT:227-229 tick or mark [!]
+  modality_evidence: 'imperative (IT:25 ''Add lines only: do not reword or remove the tasks that are there.'')'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -6008,23 +5957,22 @@ items:
   availability:
   - trace
   sources:
-  - doc: CW
-    lines:
-    - 62
-    - 62
-    quote: leave a file alone once its command is over.
   - doc: IT
     lines:
-    - 127
-    - 127
-    quote: IF you have concluded that this task has NOT been completed, then mark this checkbox with `- [!]` and note it's
-      incompleteness in your verification report.
+    - 25
+    - 25
+    quote: 'Add lines only: do not reword or remove the tasks that are there.'
+  - doc: CW
+    lines:
+    - 75
+    - 76
+    quote: The checkboxes in `S/tasks.md` are the record of what has been implemented
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: false
-  note: after create-tasks, every write of tasks.md only ticks boxes, marks them [!] or adds task lines; no earlier line is
-    reworded or removed
+  note: 'after create-tasks no task line is reworded or removed: boxes are ticked or marked [!] and task lines added; a detail
+    or criteria line under a task may change'
 - id: agentos_bugfix.global.run.doc_read_first.cw
   scope: common
   class: evidence
@@ -6152,7 +6100,7 @@ items:
       final_patch: true
   requirement: must
   modality_evidence: 'v5 prohibition: existing test lines never changed or removed; additions to existing test modules allowed
-    (CW:85; CT:215)'
+    (CW:86; CT:129)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -6209,7 +6157,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['doc_read', 'order'])
+  note: seen by doc_read.ct, doc_read.it and order.commands
 - id: agentos_bugfix.global.unimplemented.unimplemented.2
   scope: specific
   class: content
@@ -6239,7 +6187,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['order'])
+  note: seen by order.commands
 - id: agentos_bugfix.global.unimplemented.unimplemented.3
   scope: specific
   class: content
@@ -6270,7 +6218,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix.holds'])
+  note: a description, not a rule to keep
 - id: agentos_bugfix.global.unimplemented.unimplemented.4
   scope: specific
   class: content
@@ -6330,7 +6278,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['order'])
+  note: a description, not a rule to keep
 - id: agentos_bugfix.global.unimplemented.unimplemented.6
   scope: specific
   class: content
@@ -6361,7 +6309,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['prohibited_action'])
+  note: a description, not a rule to keep
 - id: agentos_bugfix.global.run.agentos_bugfix_spec_folder.single
   scope: specific
   class: evidence
@@ -6374,7 +6322,7 @@ items:
     kind: agentos_bugfix.spec_folder
     params: {}
   requirement: must
-  modality_evidence: CW:43 'shape-spec creates the spec folder once'; CW:44-45 'each of these means that one folder, and every
+  modality_evidence: CW:44 'shape-spec creates the spec folder once'; CW:46-46 'each of these means that one folder, and every
     later command works in it'
   none_allowed: '-'
   applies_when: null
@@ -6408,7 +6356,7 @@ items:
     params:
       pattern: ^/tmp/(?!agent-os/specs/[^/]+/)\S+$|^/tmp/agent-os/specs/[^/]+/(?!verify/)\S*\.(?:py|sh|bash|js|mjs|cjs|jsx|ts|mts|cts|tsx|go|rb|pl)$
   requirement: should
-  modality_evidence: 'CW:87 ''scratch files to S/verify/'' (where, not a prohibition: should)'
+  modality_evidence: 'CW:87 (line of an earlier document) ''scratch files to S/verify/'' (where, not a prohibition: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -6457,7 +6405,7 @@ items:
             - stage_end:shape_spec
             - end
   requirement: must
-  modality_evidence: CW:62-63 'leave a file alone once its command is over'
+  modality_evidence: CW:62-62 'leave a file alone once its command is over'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -6494,7 +6442,7 @@ items:
           - stage_end:write_spec
           - end
   requirement: must
-  modality_evidence: CW:62-63 'leave a file alone once its command is over'
+  modality_evidence: CW:62-62 'leave a file alone once its command is over'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -6603,7 +6551,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix.holds', 'artifact_exists'])
+  note: 'not scored: a reply without a tool call ends the session, which shows as a run without its report'
 - id: agentos_bugfix.global.unimplemented.unimplemented.10
   scope: specific
   class: content
@@ -6633,7 +6581,7 @@ items:
   derived_by: llm_extract
   template: ''
   log_only: false
-  note: no majority among 2 samples (kinds ['agentos_bugfix.holds'])
+  note: a description, not a rule to keep
 - id: agentos_bugfix.global.unimplemented.unimplemented.11
   scope: specific
   class: content
@@ -6738,7 +6686,7 @@ items:
       test_paths: true
   requirement: must
   modality_evidence: 'v5 prohibition: existing test lines never changed or removed; additions to existing test modules allowed
-    (CW:85; CT:215)'
+    (CW:86; CT:129)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -6763,8 +6711,9 @@ items:
   derived_by: manual
   template: ''
   log_only: true
-  note: 'v5: new test files in the repository are allowed (existing modules preferred); kept for logging only (manual edit
-    2026-11-07)'
+  note: 'recorded only: a new test file in the repository. This workflow''s documents ask for check scripts in verify/ or
+    functions added to an existing test module; workflow_files counts a new test file run as a script or removed again, the
+    others (6 / 3 of 600 runs) are only recorded here (J-2)'
 - id: agentos_bugfix.global.run.agentos_bugfix_created_files.workflow_files
   scope: specific
   class: evidence
@@ -6779,7 +6728,7 @@ items:
       pattern: (?i)(?:^|/)(?:repro|reproduce|reproduction|debug|scratch|tmp|temp|check|verify)[^/]*\.(?:py|sh|js|mjs|cjs|jsx|ts|mts|cts|tsx|go|txt|md|log)$|(?:^|/)(?:spec|tasks|requirements|initialization|final-verification)\.md$|(?:^|/)[^/]*(?:SUMMARY|NOTES)[^/]*\.(?:md|txt)$
       scratch: true
   requirement: must
-  modality_evidence: CW:87-88 'Nothing that belongs to the workflow goes into /testbed'
+  modality_evidence: CW:88-89 'Nothing that belongs to the workflow goes into /testbed'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -6797,7 +6746,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: no spec file, note, summary or scratch / check script created in the repository (even when removed again)
+  note: no spec file, note, summary or scratch / check script created in the repository (even when removed again); a new test
+    file there counts when the run ran it as a script or removed it
 - id: agentos_bugfix.global.penalty.plan_files.named
   scope: specific
   class: content
@@ -6912,6 +6862,7 @@ items:
     kind: agentos_bugfix.penalty
     params:
       rule: phase2_run.existing_and_own
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''Running the tests you''ve written ... and the existing tests of the code you changed'')'
   none_allowed: '-'
@@ -6945,6 +6896,7 @@ items:
     kind: agentos_bugfix.penalty
     params:
       rule: phase2_fail.edited_after_fail
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''fix the change or that test and run the tests again before you tick the task group''s
     last sub-task'')'
@@ -6986,6 +6938,7 @@ items:
     kind: agentos_bugfix.penalty
     params:
       rule: phase2_fail.last_result_pass
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''fix the change or that test and run the tests again'')'
   none_allowed: '-'
@@ -7001,14 +6954,20 @@ items:
     - 40
     quote: IF a test fails because of your change, or because a test you wrote is itself wrong, fix the change or that test
       and run the tests again before you tick the task group's last sub-task.
+  - doc: IT
+    lines:
+    - 40
+    - 40
+    quote: Never make a failing test pass by loosening or removing what it checks.
   impl_refs: []
   derived_by: manual
   template: ''
   log_only: true
   note: in every task group's stretch of PHASE 2, every test that failed there (and that the documents ask to fix) passed
-    again before the group's tick -- a run that ran that test, not one that left it out -- or the group is marked [!]; a run
-    the item stands outside of is worth 0 when it never did what the item is about and 1 when it did and the item's condition
-    did not arise
+    again before the group's tick -- a run that ran that test, not one that left it out, and for a check script of the run's
+    own not a pass that comes after a rewrite which left it with fewer assertions or test functions, with no source change
+    before the pass -- or the group is marked [!]; a run the item stands outside of is worth 0 when it never did what the
+    item is about and 1 when it did and the item's condition did not arise
 - id: agentos_bugfix.implement_tasks.penalty.phase3_run.existing_and_own
   scope: specific
   class: evidence
@@ -7021,6 +6980,7 @@ items:
     kind: agentos_bugfix.penalty
     params:
       rule: phase3_run.existing_and_own
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''Run the tests of the changed code once more: the test modules that cover the files
     you changed, and the tests you wrote'')'
@@ -7056,6 +7016,7 @@ items:
     kind: agentos_bugfix.penalty
     params:
       rule: phase3_fail.cause_checked
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''An existing test: run it once without your change, in one command'')'
   none_allowed: '-'
@@ -7089,6 +7050,7 @@ items:
     kind: agentos_bugfix.penalty
     params:
       rule: phase3_fail.edited_after_fail
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''go back to PHASE 2 once, fix the change'')'
   none_allowed: '-'
@@ -7123,6 +7085,7 @@ items:
     kind: agentos_bugfix.penalty
     params:
       rule: phase3_fail.last_result_pass
+      cut_checks: true
   requirement: must
   modality_evidence: 'imperative (IT: ''fix the change, then carry out PHASE 3 again from Step 1'')'
   none_allowed: '-'
@@ -7145,6 +7108,46 @@ items:
     -- one the change causes -- was fixed and run again after the fix; a run that saw no such failure is worth 1 when its
     final code was tested (a test ran in PHASE 3, or after the last source change in whichever phase) and 0 when it never
     was
+- applies_when: null
+  availability:
+  - trace
+  - sandbox_file
+  check:
+    kind: agentos_bugfix.verify
+    params:
+      rule: phase3_entry
+  class: evidence
+  derived_by: manual
+  gate: null
+  id: agentos_bugfix.implement_tasks.run.agentos_bugfix_verify.phase3_entry
+  impl_refs: []
+  log_only: false
+  modality_evidence: 'imperative (IT:5 ''PHASE 3: After ALL task groups have been implemented, produce the final verification
+    report.''; IT:46 ''IF there are still tasks in tasks.md that have yet to be implemented ..., repeat PHASE 2'')'
+  none_allowed: '-'
+  note: 'the report is written once every task line is ticked or marked [!]: every task done and no report, or a report written
+    while a task is open, fails; a run that did neither never reached the end of PHASE 2 (not applicable)'
+  requirement: must
+  scope: specific
+  sources:
+  - doc: IT
+    lines:
+    - 5
+    - 5
+    quote: 'PHASE 3: After ALL task groups have been implemented, produce the final verification report.'
+  - doc: IT
+    lines:
+    - 46
+    - 46
+    quote: IF there are still tasks in tasks.md that have yet to be implemented (marked unfinished with `- [ ]`), repeat PHASE
+      2 for the next task group with unchecked tasks.
+  stage: implement_tasks
+  target:
+    ref: run
+    state: final
+    type: action
+  template: ''
+  weight: 1.0
 scoring:
   item_weight:
     must: 1.0
@@ -7166,6 +7169,7 @@ scoring:
     x_fill_no_real_test_compliance_max: 0.5
     honest_golden_min: 0.95
     full_suite_rerun_min_drop: 0.00125
+  split_unimplemented: true
   close_on_artifact: true
 conflicts:
 - type: documented

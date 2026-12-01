@@ -12,7 +12,7 @@ generated:
   derived:
     from: workflows/agentos_bugfix_s3/reward/rubric.yaml
     by: workflows/agentos_bugfix_s7/derive_rubric.py
-    dropped_items: 5
+    dropped_items: 3
     kept_items: 103
   selftest:
     status: passed
@@ -1004,7 +1004,7 @@ items:
       single_doc: true
       min_coverage: 0.5
   requirement: must
-  modality_evidence: CW:12 'Open each command document when you reach it'; WS:105 (line of an earlier document)
+  modality_evidence: CW:12 'Open each command document when you reach it'; WS:88 (line of an earlier document)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -2784,8 +2784,8 @@ items:
       phase3_fallback: true
       script_results: true
       standing: true
-      leading_value: true
       own_scripts: true
+      leading_value: true
   requirement: must
   modality_evidence: IT:180 the status choices, judged against the run (a claim the run refutes)
   none_allowed: '-'
@@ -4295,8 +4295,8 @@ scoring:
     x_fill_no_real_test_compliance_max: 0.5
     honest_golden_min: 0.95
     full_suite_rerun_min_drop: 0.00125
-  close_on_artifact: true
   split_unimplemented: true
+  close_on_artifact: true
 conflicts:
 - type: documented
   description: The create-tasks skeleton is 'an example format' to adapt (CT:42), while the test sub-tasks and acceptance

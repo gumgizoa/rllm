@@ -112,7 +112,9 @@ def test_the_package_takes_only_the_penalty_code_from_agentos_bugfix():
             else:
                 continue
             taken |= {(path.name, name) for name in names if "agentos_bugfix" in name.replace(NAME, "")}
-    assert taken == {("checks.py", "...agentos_bugfix.reward:penalty"), ("eval.py", "...agentos_bugfix.reward:penalty")}
+    # ... and the derive script the rubric review's steps that go by this workflow's documents (the notes, the evidence lines)
+    assert taken == {("checks.py", "...agentos_bugfix.reward:penalty"), ("eval.py", "...agentos_bugfix.reward:penalty"),
+                     ("derive_rubric.py", "..agentos_bugfix:review_steps"), ("derive_rubric.py", "..agentos_bugfix.review_steps:Evidence")}
     assert not (PKG / "reward" / "penalty.py").exists() and not (PKG / "reward" / "penalty_tests.py").exists()
 
 

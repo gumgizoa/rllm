@@ -15,7 +15,10 @@ system prompt keeps openhands-sdk's own procedure section and adds a paragraph p
 The documents are the ``agentos_bugfix_s3tasks`` variant of the structure experiment (branch
 ``feat/agentos-bugfix-instruction-variants`` at 4f762dc6, ``agentos_bugfix_variants/build.py``), copied as built, and
 then, with agentos_bugfix's documents (its T12, 2026-11-26), without emoji: the report's Status values are their words
-alone and a task left failing or found not done is marked ``- [!]`` (nine lines of implement-tasks.md). Spec
+alone and a task left failing or found not done is marked ``- [!]`` (nine lines of implement-tasks.md). Since
+2026-12-01 three more lines of implement-tasks.md differ from the variant as built, as in agentos_bugfix and
+agentos_bugfix_s7 (the rubric review of 2026-11-27): PHASE 1 no longer asks to read tasks.md again before PHASE 2, and
+PHASE 2's and PHASE 3's test runs are told to keep the result summary visible (``| tail``, not ``| head``). Spec
 files go to ``/tmp/agent-os/specs/<YYYY-MM-DD>-<name>/`` as in agentos_bugfix. The rubric is agentos_bugfix's
 without the items of the two planning commands. ``reward/`` holds no rule of its own: the plugin kinds are
 agentos_v2's and the penalty items are agentos_bugfix's code (``agentos_bugfix/reward/penalty.py``), both registered

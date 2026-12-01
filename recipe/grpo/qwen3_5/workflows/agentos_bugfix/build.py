@@ -263,6 +263,9 @@ CUTS: dict[str, tuple[tuple, ...]] = {
          "then carry out PHASE 3 again from Step 1. Go back once only; a failure that is still there afterwards is noted in the report.\n"
          "- Any other failure: DO NOT attempt to fix it.  Just note it in your final verification report.",
          "T6: one return to PHASE 2 for a failure the change causes"),
+        ("sub", "Include these counts and the list of failed tests in your final verification report.",
+         "Include these counts and the list of failed tests in your final verification report. Keep the summary line of every run in its output: shorten it with `| tail`, not `| head`.",
+         "G-1: the same in PHASE 3"),
     ),
     "wf/implement-tasks": (
         ("sub", "1. Analyze the provided spec.md, requirements.md, and visuals (if any)", "1. Analyze the provided spec.md and requirements.md", "B2"),
@@ -289,6 +292,15 @@ CUTS: dict[str, tuple[tuple, ...]] = {
          "instead of ticking it, and go on; do not make a sixth attempt. A test you wrote is wrong only when it checks something the task does not ask for: then correct what it checks. "
          "Never make a failing test pass by loosening or removing what it checks.",
          "A-6: correcting a test you wrote keeps what it checks"),
+        ("sub", "(it asserts the behavior the task asks to change).\n- IF a test fails",
+         "(it asserts the behavior the task asks to change). When you shorten a test run's output, keep its end (`| tail -n 30`, not `| head`): "
+         "the summary line with the numbers of passing and failing tests has to be in what you see.\n- IF a test fails",
+         "G-1 (rubric review 2026-11-27): a cut summary line left 18% of the saved runs' test calls unreadable"),
+    ),
+    "impl-1": (
+        ("sub", "Read `agent-os/specs/[this-spec]/tasks.md` to review the available task groups, then proceed with implementation of all task groups in tasks.md, in order:",
+         "Proceed with implementation of all task groups in `agent-os/specs/[this-spec]/tasks.md`, in order:",
+         "E-1 (rubric review 2026-11-27): tasks.md is not read again before PHASE 2 -- the run wrote it and read it back in create-tasks"),
     ),
     "impl-2": (
         ("sub", "IF all tasks are now marked as done (with `- [x]`) in", "IF all tasks are now marked as done (with `- [x]`, or with `- [!]` where a test could not be made to pass) in",

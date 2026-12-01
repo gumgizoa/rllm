@@ -145,7 +145,7 @@ def test_rubric_is_the_one_derived_from_agentos_v2():
     items = str(rub["items"]) + str(rub["artifacts"]) + str(rub["stages"])
     for word in ("agentos_v2", "visuals", "Roadmap", "User Stories", "implementation_dir"):
         assert word not in items, word
-    assert len(rub["items"]) + len(report["dropped_items"]) == 207 + len(D.ADDED) + len(D.PENALTY) and len(rub["items"]) >= 150  # + the T4, T1 and T5 items, + the penalty items
+    assert len(rub["items"]) + len(report["dropped_items"]) == 207 + len(D.ADDED) + len(D.PENALTY) + 1 and len(rub["items"]) >= 150  # + the T4, T1 and T5 items, + the penalty items
     # a template placeholder whose wording changed here is still a placeholder left in
     residue = next(it for it in rub["items"] if it["id"].endswith("shape_spec.requirements.no_template_residue"))
     assert any("task description or the repository" in x.replace("\\", "") for x in residue["check"]["params"]["patterns"])
@@ -167,6 +167,7 @@ def test_adding_a_task_while_implementing_is_allowed_and_rewording_one_is_not():
     run, col = golden.golden(rub, variant="added_task")
     assert engine.evaluate(rub, run, col).scores.compliance == 1.0
     item.check.params.pop("additions")  # agentos_v2's rule: ticks only
+    item.check.params.pop("task_lines_only")  # ... on every line (the rubric review's F-1 holds the task lines alone)
     assert engine.evaluate(rub, run, col).scores.compliance < 1.0
 
 
@@ -337,6 +338,7 @@ def test_a_failing_check_script_is_a_failing_test_of_the_change():
     for rule, why in (("_report.suite_status", "has no failure"), ("_verify.code_frozen", "no failing test run before it")):
         it = next(i for i in rub.items if i.id.endswith(rule))
         it.check.params.pop("dir")  # agentos_v2's rule: only the test runner's runs count
+        it.check.params.pop("own_scripts", None)  # (the rubric review reads the run's own check scripts in the report too)
         got = engine.evaluate(rub, run, col).results[it.id]
         assert got.status == "fail" and why in got.detail, (rule, got.detail)
 

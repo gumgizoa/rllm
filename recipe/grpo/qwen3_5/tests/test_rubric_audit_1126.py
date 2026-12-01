@@ -162,10 +162,12 @@ def test_code_changed_before_implement_tasks_costs_the_items_about_the_order_and
     got, rep = _scored(name, _code_before_implement_tasks)
     assert got["implement_tasks.run.code_change"].status == "pass"
     assert got["global.run.order.commands"].status == "fail"
-    # agentos_bugfix_s7 has no repo_write item: order.commands sees the early write (its review's H1)
-    assert got["create_tasks.run.prohibited_action.repo_write"].status == "fail" if name != "agentos_bugfix_s7" else "create_tasks.run.prohibited_action.repo_write" not in got
+    # no repo_write item in create-tasks: order.commands sees the early write (the rubric review's H1)
+    assert "create_tasks.run.prohibited_action.repo_write" not in got
     assert rep.scores.stages["implement_tasks"].score > 0 and not rep.scores.stages["implement_tasks"].zeroed
-    assert rep.scores.compliance < 0.95  # the early change is still paid for
+    # the early change is still paid for, by the order item: one pair of four in the two-command workflows, one of nine
+    # in agentos_bugfix (where the repo_write item used to cost create-tasks' process share as well)
+    assert rep.scores.compliance < (0.98 if name == "agentos_bugfix" else 0.95)
     # before the audit the gate read the implement-tasks window: the stage was 0, as for a run that changed nothing
     rub = _rubric(name)
     gate = next(it for it in rub.items if it.id.endswith("implement_tasks.run.code_change"))
@@ -205,14 +207,10 @@ def test_details_kept_as_a_label_before_the_detail_is_a_line_filled_in(name):
     # the word alone on its line is the template's line left as it was: the stage is capped, as before
     for bare in ("    - [details]", "    - [details]   "):
         got, rep = _scored(name, _details_line(bare))
-        if name == "agentos_bugfix_s7":
-            # ... but in agentos_bugfix_s7 (its group-B review): one fill-in left is the residue item failed, not the
-            # stage capped, and the fill-in-mark item does not list the bracketed fill-ins a second time
-            assert [got[r].status for r in RESIDUE] == ["fail", "pass"], bare
-            assert 0.1 < rep.scores.stages["create_tasks"].score < 1.0
-            continue
-        assert [got[r].status for r in RESIDUE] == ["fail", "fail"], bare
-        assert rep.scores.stages["create_tasks"].score <= 0.1
+        # ... since the rubric review's group B: one fill-in left is the residue item failed, not the stage capped, and
+        # the fill-in-mark item does not list the bracketed fill-ins a second time
+        assert [got[r].status for r in RESIDUE] == ["fail", "pass"], bare
+        assert 0.1 < rep.scores.stages["create_tasks"].score < 1.0
 
 
 # ---------------------------------------------------------------------------------------------- signals

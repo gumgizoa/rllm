@@ -1160,6 +1160,46 @@ C~K 검토와 그 뒤 두 커밋에서 agentos_bugfix_s7에만 켰던 파라미�
 - speckit_bug, speckit_sdd, aidlc_v4_gen, agentos_v2는 저장된 실행이 없어 테스트(golden, 자가 검증)로만 확인함. openspec_ff 1건은
   기록에 하니스 정보가 없어 두 코드 모두 채점되지 않음
 
+## 검토 변경 전체를 agentos_bugfix와 s3에도 (2026-12-01)
+
+agentos_bugfix_s7에만 있던 A~K 검토 변경(문서 문장에 근거한 것 포함)을 agentos_bugfix의 derive가 적용하고, s3과 s7은 유도로
+받음. 검토 단계 코드는 `agentos_bugfix/review_steps.py` 로 옮김(s7 derive의 7~10단계와 STAGE_END, 근거 줄 번호 고치기).
+shape-spec과 write-spec 항목은 검토 대상이 아니었으므로 건드리지 않음.
+
+**문서 (세 워크플로 공통, implement-tasks.md 세 줄).** agentos_bugfix는 `build.py` 의 CUTS(`impl-1`, `wf/implement-tasks`,
+`wf/run-all-tests`)에 넣어 빌드했고, s3은 같은 세 줄을 직접 고침. s7은 이미 같은 문장.
+- 19행: "tasks.md를 다시 읽고" 를 뺌 (E-1). `read.tasks` 항목도 없앰
+- 39행, 133행: 테스트 출력은 `| tail` 로 줄이고 요약 줄이 보이게 (G-1)
+- 변형 실험 브랜치의 빌드 결과와는 이 세 줄이 달라짐. 저장된 실행은 바뀌기 전 문서로 만든 것
+
+**rubric.** agentos_bugfix 173 → 172개, s3 107 → 106개 (`read.tasks`, create-tasks의 `repo_write` 제거, `verify.phase3_entry`
+추가). s7은 103개 그대로이고 rubric.yaml 차이는 근거 표기 한 줄. 이제 s7이 s3과 다른 것은 파일 이름 항목 셋과 인용 줄 번호뿐.
+- 적용된 것: tasks.md 형식(B), 보고서 형식·내용(C, D), `tasks_phase3` 의 체크 인정(E-2), task 줄만 고정(F-1), `code_frozen` 해당
+  없음과 `phase3_entry`(H), 자기 check script를 보는 보고서 항목과 검사를 줄여 통과시킨 script(`own_scripts`, `cut_checks`),
+  create-tasks의 tasks.md 존재 항목이 단계 끝 파일을 읽음(A), 근거 줄 번호(A), 검사 없는 문장의 메모와 따로 세기(K)
+- 근거 줄 번호 고치기(`Evidence`)는 각 derive가 자기 문서 기준으로 다시 함. 앞 단계가 "다른 문서의 줄"로 표시한 것은 그대로 둠
+- 검사 없는 문장의 메모(`unscored`)는 s3, s7이 자기 문서 문장으로 다시 붙임. agentos_bugfix는 붙일 수 있는 것만(14개)
+
+**저장 실행 재채점 (직전 커밋 → 지금).**
+
+| 저장 실행 | 바뀐 판정 | compliance | penalty |
+|---|---|---|---|
+| agentos_bugfix_s7 600건 | 61,800개 중 0 | 그대로 | 그대로 |
+| agentos_bugfix 499건 | 85,828개 중 1,232 (새 항목 499 포함) | 0.8675 → 0.8789 | 0.6946 → 0.6827 |
+| agentos_bugfix_s3 499건 | 52,894개 중 1,367 (새 항목 499 포함) | 0.8362 → 0.8671 | 0.6394 → 0.6278 |
+| openspec_ff 498건 | 126,492개 중 0 | 그대로 | 그대로 |
+
+- 많이 바뀐 판정 (agentos_bugfix / s3): `tasks_phase3` 실패 → 통과 250 / 247, `later_edits` 실패 → 통과 116 / 140,
+  `total` 실패 → 통과 107 / 75, `subtasks` 실패 → 통과 1 / 54, `incomplete_listed` 실패 → 해당 없음 80 / 43,
+  `field_filled` 계열 실패 → 해당 없음, `suite_status` 통과 → 실패 13 / 14, 감점 `last_result_pass` 통과 → 실패 41 / 39
+- 새 항목 `phase3_entry`: 통과 357 / 418, 실패 133 / 70, 해당 없음 9 / 11
+- 실행 하나의 compliance 변화: 가장 크게 오른 것 +0.156 / +0.460, 가장 크게 내린 것 −0.033 / −0.050
+- agentos_bugfix에서는 implement-tasks 전에 코드를 고친 실행의 감점이 줄어듦: `repo_write` 가 없어지고 순서 항목만 남는데,
+  사슬이 길어(9쌍) 한 쌍의 몫이 작음. 합성 실행 기준 compliance 0.95 미만 → 0.979
+
+**확인.** 세 rubric `derive --check` drift 없음, golden 1.0. `build.py --check` 통과(upstream v2.1.1을 받아서 실행).
+`pytest recipe/grpo/qwen3_5/tests` 1463 passed, 17 skipped (upstream이 있어 빌드 테스트 5개도 실행).
+
 ## 확인
 
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.build --upstream <v2.1.1 worktree> --check`

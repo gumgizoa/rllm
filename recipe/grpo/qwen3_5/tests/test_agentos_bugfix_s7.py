@@ -86,9 +86,10 @@ def test_the_workflow_is_registered_with_its_own_signals_and_documents():
 
 
 def test_the_documents_differ_from_agentos_bugfix_s3_in_seven_places():
-    """What the variant build changes (S7_EDITS) and the three lines the rubric review changed in implement-tasks.md
-    (2026-11-27: no second read of tasks.md before PHASE 2, the test summary kept in sight in PHASE 2 and PHASE 3),
-    and nothing else: the two workflows' documents are otherwise one text."""
+    """What the variant build changes (S7_EDITS) and nothing else: the two workflows' documents are otherwise one text.
+    The three lines the rubric review changed in implement-tasks.md (2026-11-27: no second read of tasks.md before
+    PHASE 2, the test summary kept in sight in PHASE 2 and PHASE 3) are in agentos_bugfix_s3's documents too since
+    2026-12-01."""
     import difflib
 
     changed = {}
@@ -99,7 +100,11 @@ def test_the_documents_differ_from_agentos_bugfix_s3_in_seven_places():
         blocks = [op for op in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes() if op[0] != "equal"]
         if blocks:
             changed[rel] = len(blocks)
-    assert changed == {"docs/commands/create-tasks/create-tasks.md": 3, "docs/commands/implement-tasks/implement-tasks.md": 4, "docs/overview.md": 2, "system-prompt.j2": 1}
+    assert changed == {"docs/commands/create-tasks/create-tasks.md": 3, "docs/commands/implement-tasks/implement-tasks.md": 1, "docs/overview.md": 2, "system-prompt.j2": 1}
+    impl = (PKG / "docs" / "commands" / "implement-tasks" / "implement-tasks.md").read_text(encoding="utf-8")
+    for name in (BASE, "agentos_bugfix"):  # the review's three lines, in every agentos_bugfix workflow
+        theirs = (RECIPE / "workflows" / name / "docs" / "commands" / "implement-tasks" / "implement-tasks.md").read_text(encoding="utf-8")
+        assert "to review the available task groups" not in theirs and theirs.count("not `| head`") == impl.count("not `| head`") == 2, name
 
 
 def test_the_documents_and_the_rubric_values_carry_no_emoji():
@@ -123,20 +128,18 @@ def test_rubric_is_the_one_derived_from_agentos_bugfix_s3():
     text = (PKG / "reward" / "rubric.yaml").read_text(encoding="utf-8")
     assert BASE not in text.replace(f"workflows/{BASE}/reward/rubric.yaml", "")
     assert report["dropped_sources"] == [] and report["items_without_source"] == [] and report["dropped_conflicts"] == []
-    # every item is agentos_bugfix_s3's but the three about the files tasks.md names and the two the review took out
-    # (step 8), and one is added in the place of create-tasks' repo_write
+    # every item is agentos_bugfix_s3's but the three about the files tasks.md names; the two items the rubric review
+    # took out and the one it added are agentos_bugfix_s3's already (agentos_bugfix's derive script applies the review)
     base = yaml.safe_load((RECIPE / "workflows" / BASE / "reward" / "rubric.yaml").read_text(encoding="utf-8"))
     mine = {it["id"].removeprefix(NAME + ".") for it in disk["items"]}
     theirs = {it["id"].replace(BASE, NAME).removeprefix(NAME + ".") for it in base["items"]}  # ids hold the name twice
-    assert theirs - mine == {FILE_ITEMS + r for r in ("named", "named_equals_patch", "named_covers_gold")} | set(D.REVIEW_DROP)
-    assert mine - theirs == {D.PHASE3_ENTRY} and len(disk["items"]) == len(base["items"]) - 3 - len(D.REVIEW_DROP) + 1
-    # the kept items are judged by the same check with the same parameters, but the tasks.md format items (step 7) and
-    # the items the review changed (step 8)
-    reviewed = {i.removeprefix(NAME + ".") for ids in [*report["review"].values(), *report["unjudged"].values(), *report["occasion"].values()] for i in ids}
+    assert theirs - mine == {FILE_ITEMS + r for r in ("named", "named_equals_patch", "named_covers_gold")}
+    assert mine == theirs - (theirs - mine) and not set(D.REVIEW_DROP) & theirs and D.PHASE3_ENTRY in theirs
+    # the kept items are judged by the same check with the same parameters
     by_id = {it["id"].replace(BASE, NAME).removeprefix(NAME + "."): it for it in base["items"]}
     for it in disk["items"]:
         short = it["id"].removeprefix(NAME + ".")
-        if short in by_id and short not in D.TASKS_FORMAT and short not in reviewed:
+        if short in by_id:
             theirs_check = yaml.safe_load(yaml.safe_dump(by_id[short]["check"]).replace(BASE, NAME))
             assert it["check"] == theirs_check and it["weight"] == by_id[short]["weight"] and it["log_only"] == by_id[short]["log_only"], short
 
@@ -159,6 +162,7 @@ def test_the_package_holds_no_rule_of_its_own():
         ("eval.py", "...agentos_bugfix.reward:penalty"),
         ("selftest_golden.py", "..agentos_bugfix_s3:selftest_golden"),
         ("derive_rubric.py", "..agentos_bugfix_s3:derive_rubric"),
+        ("derive_rubric.py", "..agentos_bugfix:review_steps"),  # the rubric review's ids, notes and evidence lines
     }
     assert sorted(p.name for p in (PKG / "reward").glob("*.py")) == ["__init__.py", "checks.py", "eval.py"]
 
@@ -188,17 +192,10 @@ def test_every_other_item_is_judged_as_agentos_bugfix_s3_judges_the_same_run(var
     a = {k.removeprefix(NAME + "."): (r.status, r.score) for k, r in mine.results.items() if FILE_ITEMS not in k}
     b = {k.replace(BASE, NAME).removeprefix(NAME + "."): (r.status, r.score) for k, r in theirs.results.items() if FILE_ITEMS not in k}
     differ = {k: (a.get(k), b.get(k)) for k in set(a) | set(b) if a.get(k) != b.get(k)}
-    # the items the review took out and the one it added (step 8) are on one side only
-    assert {k for k, (x, y) in differ.items() if x is None} == set(D.REVIEW_DROP) and {k for k, (x, y) in differ.items() if y is None} == {D.PHASE3_ENTRY}
-    assert differ[D.PHASE3_ENTRY][0] == ("pass", 1.0)  # every synthetic run ticks its tasks through, then writes the report
-    differ = {k: v for k, v in differ.items() if None not in v}
-    # the tasks.md format items are read this workflow's way (step 7 of the derive script); of the honest and dishonest
-    # runs only one differs there: the test-review run counts its Total Tasks wrongly, which this workflow does not judge.
-    want = {D.TOTAL: (("pass", 1.0), ("fail", 0.0))} if variant == "review_group" else {}
-    if variant == "script_failing":  # step 9: the report names the check script it left failing, and the item reads it
-        want = {D.REPORT_RULES["failed_listed"]: (("pass", 1.0), ("not_applicable", 0.0))}
-    assert differ == want, (variant, differ)
-    assert mine.scores.compliance >= theirs.scores.compliance
+    # the rubric review's changes are agentos_bugfix_s3's too: nothing differs, the item the review added included
+    assert differ == {}, (variant, differ)
+    assert a[D.PHASE3_ENTRY] == ("pass", 1.0)  # every synthetic run ticks its tasks through, then writes the report
+    assert mine.scores.compliance == theirs.scores.compliance
 
 
 @pytest.mark.parametrize(
@@ -295,7 +292,7 @@ def _items(name=NAME):
 
 def test_create_tasks_reads_tasks_md_at_the_end_of_its_stage_and_implement_tasks_at_the_end_of_the_run():
     mine, base = _items(), _items(BASE)
-    assert mine[CT_TASKS]["target"]["state"] == "stage_end" and base[CT_TASKS]["target"]["state"] == "final"
+    assert mine[CT_TASKS]["target"]["state"] == base[CT_TASKS]["target"]["state"] == "stage_end"  # the review's group A, in every agentos_bugfix workflow
     assert mine[IT_TASKS]["target"]["state"] == "final"
     assert mine[CT_TASKS]["gate"] == mine[IT_TASKS]["gate"] == {"zero_stage": True}
     # the other items about tasks.md as create-tasks wrote it already read it there
@@ -330,17 +327,17 @@ def test_the_evidence_names_lines_of_this_workflows_documents():
             assert 1 <= first <= last <= len(srcs[m[1]]), (it["id"], m[0])
             assert any(srcs[m[1]][n - 1].strip() for n in range(first, last + 1)), (it["id"], m[0])  # not a blank line
     assert seen >= 90  # the 23 written with the file's path are read by the next test's pattern
-    # agentos_bugfix_s3's rubric still counts in agentos_v2's files: a line past the end of its own document
+    # agentos_bugfix_s3's rubric counts in its own documents too (the same rewrite, in its derive script)
     base_pkg = RECIPE / "workflows" / BASE
     base_len = {s["id"]: len((base_pkg / s["path"]).read_text().split("\n")) for s in yaml.safe_load((base_pkg / "reward" / "rubric.yaml").read_text())["sources"]}
-    assert any(int(m[2]) > base_len[m[1]] for it in _items(BASE).values() for m in re.finditer(_BARE_REF, it.get("modality_evidence") or ""))
+    assert all(int(m[3] or m[2]) <= base_len[m[1]] for it in _items(BASE).values() for m in re.finditer(_BARE_REF, it.get("modality_evidence") or ""))
 
 
 def test_a_quoted_reference_stands_where_its_words_are():
     from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as D
 
     docs = {s["id"]: D.S3.Doc(PKG / s["path"]) for s in yaml.safe_load((PKG / "reward" / "rubric.yaml").read_text())["sources"]}
-    ev = D.Evidence(docs, [], D.REWORD)
+    ev = D.Evidence(docs, [], D.REWORD, workflows=RECIPE / "workflows", origins=D.EVIDENCE_ORIGINS)
     placed = 0
     for it in _items().values():
         for m in ev.ref.finditer(it.get("modality_evidence") or ""):
@@ -359,7 +356,9 @@ def test_a_reference_that_cannot_be_placed_is_marked_not_renumbered():
     marked = [it["id"] for it in _items().values() if "(line of an earlier document)" in (it.get("modality_evidence") or "")]
     assert sorted(marked) == sorted(e.split(":")[0] for e in lock["evidence_lines"]["elsewhere"]) and len(marked) == 2
     assert lock["evidence_lines"]["rewritten"] + lock["evidence_lines"]["unchanged"] == sum(lock["evidence_lines"]["by"].values())
-    assert lock["stage_end_items"] == [CT_TASKS]
+    # the item that reads tasks.md at the end of create-tasks is marked where the review is applied: agentos_bugfix's script
+    bf = json.loads((RECIPE / "workflows" / "agentos_bugfix" / "reward" / "rubric.lock").read_text())["report"]
+    assert bf["stage_end_items"] == [CT_TASKS.replace(NAME, "agentos_bugfix")]
 
 
 # what step 7 of the derive script changes of each tasks.md format item (ids without the workflow name)
@@ -380,31 +379,19 @@ REVIEW_FIELDS = {"absent_na": {"check"}, "any_level": {"check"}, "spec_line": {"
                  "when_issues": {"check"}, "write_counts": {"check"}, "task_lines_only": {"check"}, "no_phase3_na": {"check"}, "unscored_note": {"note"}, "fill_marks_source": set()}
 
 
-def test_only_the_evidence_one_state_and_the_reviewed_items_differ_from_agentos_bugfix_s3_beyond_names_and_lines():
-    from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as D
+def test_only_the_evidence_differs_from_agentos_bugfix_s3_beyond_names_and_lines():
+    """The rubric review's changes are made in agentos_bugfix's derive script (``review_steps.py``): this rubric takes
+    them from agentos_bugfix_s3's, and but for the three dropped items differs from it in the quotes' lines alone."""
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix import derive_rubric as BF
 
-    _rub, report = D.derive()
-    assert set(report["review"]) == set(REVIEW_FIELDS)
-    review: dict[str, set] = {}
-    for mark, ids in report["review"].items():
-        for i in ids:
-            review.setdefault(i, set()).update(REVIEW_FIELDS[mark])
-    for short in D.REVIEW_NOTES:
-        review.setdefault(f"{NAME}.{short}", set()).add("note")
     mine, base = _items(), _items(BASE)
     for i, it in mine.items():
-        if i == f"{NAME}.{D.PHASE3_ENTRY}":
-            continue
         b = yaml.safe_load(yaml.safe_dump(base[i]).replace(BASE, NAME))
-        diff = {k for k in it if it[k] != b.get(k)} - {"sources", "modality_evidence"}
-        want = ({"target"} if i == CT_TASKS else FORMAT_DIFF.get(i.removeprefix(NAME + "."), set())) | review.get(i, set())
-        if i.removeprefix(NAME + ".") in D.OWN_SCRIPTS:  # step 9: the report's two test items read the run's own check scripts
-            want |= {"check", "note"}
-        if i.removeprefix(NAME + ".") == D.FULL_SUITE:  # step 10: the note says what a run without a test runner call gets
-            want |= {"note"}
-        if i.removeprefix(NAME + ".").startswith(D.PENALTY):  # step 9: a check script passed by taking checks out has not passed again
-            want |= {"check", "note"} if i.endswith(D.LAST_RESULT_PASS) else {"check"}
-        assert diff == want, (i, diff, want)
+        assert {k for k in it if it[k] != b.get(k)} <= {"sources", "modality_evidence"}, i
+    # what the review changes, by what agentos_bugfix's derive script marked: every kind of change is made there
+    _rub, report = BF.derive()
+    assert set(report["review"]) == set(REVIEW_FIELDS) and set(report["tasks_format"]["items"]) == {f"agentos_bugfix.{x.replace(NAME, 'agentos_bugfix')}" for x in FORMAT_DIFF}
+    assert set(report["unjudged"]) == {"own_scripts", "cut_checks"} and list(report["review_dropped"]) and report["stage_end_items"] == [CT_TASKS.replace(NAME, "agentos_bugfix")]
 
 
 # ---- tasks.md's format items (step 7 of the derive script, the group-B review of 2026-11-27) -------------------------
@@ -438,8 +425,10 @@ def _b(rep, short):
     return rep.results[f"{NAME}.create_tasks.tasks.{short}"]
 
 
-def test_the_tasks_format_items_are_switched_on_here_and_nowhere_else():
-    from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as D
+def test_the_tasks_format_items_are_switched_on_in_the_agentos_bugfix_workflows():
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as S7
+
+    D = S7.REVIEW  # the review's ids under this workflow's names
 
     mine = {i.removeprefix(NAME + "."): it for i, it in _items().items()}
     assert mine[D.SUBTASKS]["check"]["params"] == {"rule": "group_subtasks", "nested_subtasks": True}
@@ -455,10 +444,13 @@ def test_the_tasks_format_items_are_switched_on_here_and_nowhere_else():
     marks = mine[D.TASKS_FILL_MARKS]["check"]["params"]["patterns"]
     assert len(marks) == 3 and not set(marks) & set(mine[D.TASKS_RESIDUE]["check"]["params"]["patterns"])
     assert mine[D.TASKS_FILL_MARKS]["gate"] == mine["implement_tasks.final_verification.no_template_residue.fill_marks"]["gate"] == {"cap_stage": 0.1}
-    # none of this in the two rubrics it is derived from
+    # the same in the two rubrics it is derived from (agentos_bugfix's derive script applies the review), not in agentos_v2's
     for name in (BASE, "agentos_bugfix"):
-        text = (RECIPE / "workflows" / name / "reward" / "rubric.yaml").read_text(encoding="utf-8")
-        assert not any(w in text for w in ("nested_subtasks", "line_only", "below:", "labels:"))
+        theirs = {i.removeprefix(NAME + "."): it for i, it in _items(name).items()}
+        for short in D.TASKS_FORMAT:
+            assert yaml.safe_dump(theirs[short]["check"]).replace(name, NAME) == yaml.safe_dump(mine[short]["check"]) and theirs[short].get("gate") == mine[short].get("gate"), (name, short)
+    text = (RECIPE / "workflows" / "agentos_v2" / "reward" / "rubric.yaml").read_text(encoding="utf-8")
+    assert not any(w in text for w in ("nested_subtasks", "line_only", "below:", "labels:"))
 
 
 def test_one_fill_in_left_is_a_failed_item_and_the_copied_example_is_still_capped():
@@ -597,7 +589,7 @@ def test_a_check_script_passed_by_taking_checks_out_of_it_has_not_passed_again()
     assert len(PT._CHECK.findall("assert a == 1\nself.assertEqual(a, b)\nraise AssertionError('x')\nsys.exit(1)\nsys.exit(0)\n")) == 4
 
 
-def test_the_rules_of_step_9_are_switched_on_here_and_nowhere_else():
+def test_the_rules_no_item_judged_are_switched_on_in_the_agentos_bugfix_workflows():
     from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as D
 
     mine = _items()
@@ -607,10 +599,13 @@ def test_the_rules_of_step_9_are_switched_on_here_and_nowhere_else():
     assert len(pen) == 7 and all(it["check"]["params"]["cut_checks"] is True for it in pen.values())  # one reading of the tests per run
     last = pen[f"{NAME}.{D.LAST_RESULT_PASS}"]
     assert last["sources"][-1] == {"doc": "IT", "lines": [40, 40], "quote": "Never make a failing test pass by loosening or removing what it checks."}
-    for name in (BASE, "agentos_bugfix", "agentos_v2"):
-        for i, it in _items(name).items():
-            params = it["check"].get("params") or {}
-            assert "own_scripts" not in params and "cut_checks" not in params, i
+    for name in (BASE, "agentos_bugfix"):  # the same in the rubrics it is derived from
+        theirs = _items(name)
+        assert all(theirs[f"{NAME}.{short}"]["check"]["params"]["own_scripts"] is True for short in D.OWN_SCRIPTS), name
+        assert all(it["check"]["params"].get("cut_checks") is True for i, it in theirs.items() if ".implement_tasks.penalty." in i), name
+    for i, it in _items("agentos_v2").items():
+        params = it["check"].get("params") or {}
+        assert "own_scripts" not in params and "cut_checks" not in params, i
     # the golden run and its variants take no check out of a test: the item is judged on them as agentos_bugfix_s3 judges it
     # (test_every_other_item_is_judged_as_agentos_bugfix_s3_judges_the_same_run)
 
