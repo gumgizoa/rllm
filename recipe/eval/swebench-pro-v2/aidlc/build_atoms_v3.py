@@ -72,7 +72,11 @@ import anthropic  # noqa: E402
 from build_atoms import COMMON_DEFS, COMMON_WORDS, REWRITE_SCHEMA, REWRITE_SYSTEM, Logger, atoms_for_prompt, claude_json  # noqa: E402
 from common import ATOMS_DIR, HERE, OUT_DIR, load_env_file, read_ids  # noqa: E402
 
-V3_DIR = OUT_DIR / "atoms-v3"
+# Other datasets (build_atoms_384.py) point these at their own directories: AIDLC_ATOMS_V2_DIR (atoms-v2 output),
+# AIDLC_ATOMS_V3_DIR (state, rounds, probe runs, final atoms), AIDLC_DATASET_INDEX (JSON {task id: rLLM task index}),
+# AIDLC_DATASET / AIDLC_SPLIT (the rLLM dataset the probe runs on). Unset: the SWE-bench Pro V2 run of 2026-11-18.
+ATOMS_DIR = Path(os.environ.get("AIDLC_ATOMS_V2_DIR") or ATOMS_DIR)
+V3_DIR = Path(os.environ.get("AIDLC_ATOMS_V3_DIR") or OUT_DIR / "atoms-v3")
 PROBE_RUNS_DIR = V3_DIR / "runs"  # probe rollouts (run_condition.sh with AIDLC_RUNS_ROOT), apart from the experiment runs in out/runs
 MAX_ROUNDS = 5
 SAMPLES = 2  # probe rollouts per task and round; an atom any of them recovers is derivable
@@ -334,8 +338,14 @@ def save_state(iid: str, state: dict) -> None:
     (V3_DIR / iid / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def short(iid: str) -> str:
+    return iid.removeprefix("instance_")[:51]
+
+
 def dataset_index() -> dict[str, int]:
     """rLLM task index of every subset task (the dataset lists the task directories sorted by name)."""
+    if os.environ.get("AIDLC_DATASET_INDEX"):
+        return json.loads(Path(os.environ["AIDLC_DATASET_INDEX"]).read_text())
     ids = sorted(read_ids(str(HERE / "subset-ids-feat.txt")))
     return {iid: i for i, iid in enumerate(ids)}
 
@@ -608,23 +618,27 @@ async def finalize_one(iid: str, client) -> str:
 def probe_cmd(rnd: int, run: str, iids: list[str], conc: int) -> str:
     idx = dataset_index()
     indices = ",".join(str(idx[i]) for i in sorted(iids, key=idx.get))
+    dataset = "".join(f"{k}={os.environ[k]} " for k in ("AIDLC_DATASET", "AIDLC_SPLIT") if os.environ.get(k))
+    if dataset:
+        # restored task images (no build cache) are used as they are
+        dataset += "RLLM_SKIP_BUILD_IF_EXISTS=1 "
     return (
-        f"AIDLC_CONFIG=$A/config/atom-probe.yaml AIDLC_SAMPLING=$A/config/sampling-claude.yaml "
+        f"{dataset}AIDLC_CONFIG=$A/config/atom-probe.yaml AIDLC_SAMPLING=$A/config/sampling-claude.yaml "
         f"AIDLC_BASE_URL=http://127.0.0.1:18100/v1 AIDLC_MODEL=openai/claude-sonnet-5-5 "
-        f"AIDLC_PROBE_DIR=$A/out/atoms-v3/round{rnd} AIDLC_LABEL=probe-r{rnd} "
-        f"AIDLC_ATTEMPTS={SAMPLES} AIDLC_RUNS_ROOT=$A/out/atoms-v3/runs $A/run_condition.sh probe {conc} {run} --task-indices {indices}"
+        f"AIDLC_PROBE_DIR={V3_DIR}/round{rnd} AIDLC_LABEL=probe-r{rnd} "
+        f"AIDLC_ATTEMPTS={SAMPLES} AIDLC_RUNS_ROOT={PROBE_RUNS_DIR} $A/run_condition.sh probe {conc} {run} --task-indices {indices}"
     )
 
 
 def status() -> None:
     rows = []
-    for path in sorted(V3_DIR.glob("instance_*/state.json")):
+    for path in sorted(V3_DIR.glob("*/state.json")):
         s = json.loads(path.read_text())
         derived = [d for r in s.get("rounds", []) for d in r["derived"]]
         rows.append((s["instance_id"], len(s.get("candidates", [])), len(derived), len(s.get("hidden", [])), len(s.get("rounds", [])), s.get("done", False)))
     print("instance | candidates | derivable | hidden | rounds | done")
     for r in rows:
-        print(f"{r[0][9:60]} | {r[1]} | {r[2]} | {r[3]} | {r[4]} | {r[5]}")
+        print(f"{short(r[0])} | {r[1]} | {r[2]} | {r[3]} | {r[4]} | {r[5]}")
     if rows:
         print(f"total: candidates {sum(r[1] for r in rows)}, derivable {sum(r[2] for r in rows)}, hidden {sum(r[3] for r in rows)}, tasks with 0 hidden {sum(r[3] == 0 for r in rows)}")
 
@@ -647,7 +661,7 @@ async def main_async(a) -> None:
 
     results = await asyncio.gather(*(one(i) for i in ids), return_exceptions=True)
     for iid, r in zip(ids, results, strict=True):
-        print(f"{iid[9:60]}: {type(r).__name__ + ': ' + str(r) if isinstance(r, BaseException) else r}", flush=True)
+        print(f"{short(iid)}: {type(r).__name__ + ': ' + str(r) if isinstance(r, BaseException) else r}", flush=True)
     if a.cmd == "prepare":
         todo = [i for i, r in zip(ids, results, strict=True) if isinstance(r, str) and ("questions" in r or r == "exists") and not load_state(i).get("done")]
         if todo:

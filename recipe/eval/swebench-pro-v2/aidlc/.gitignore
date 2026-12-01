@@ -18,3 +18,7 @@ out/atoms-v3/runs/*/*/
 !out/atoms-v3/runs/*/*.log
 # raw model calls of the 384-task atom steps
 out/atoms-384/*/log*.jsonl
+out/atoms-384-v2/*/log*.jsonl
+# probe rollouts of the 384-task atoms (build_atoms_v3.py reads answers.json from them)
+out/atoms-384/runs/*/*/
+!out/atoms-384/runs/*/*.log

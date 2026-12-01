@@ -10,6 +10,7 @@
 # The agent model is reached through aidlc_exp/lb_proxy.py (AIDLC_BASE_URL, default
 # http://127.0.0.1:18000/v1), which spreads requests over both vLLM ports so that conditions run side
 # by side see the same load. AIDLC_CONFIG overrides the agent-kwargs file (default config/aidlc-<cond>.yaml).
+# AIDLC_DATASET / AIDLC_SPLIT override the rLLM dataset (default swebenchpro_v2_feat / test).
 # AIDLC_SAMPLING overrides the sampling-params file (default recipe/eval/config/qwen3_8-flash-next.yaml),
 # AIDLC_ATTEMPTS the attempts per task (default 1), AIDLC_MODEL the model name (default Qwen3.8-Flash-Next). The hidden-atom probe (build_atoms_v3.py) runs
 # Claude through config/litellm-claude.yaml with these overrides, AIDLC_PROBE_DIR and AIDLC_RUNS_ROOT
@@ -30,8 +31,8 @@ mkdir -p "$AIDLC_RUN_DIR"
 # has to leave room for it, the simulator, UAT rounds and the verifier
 export RLLM_ROLLOUT_TIMEOUT_S=60000
 
-exec .venv/bin/rllm eval swebenchpro_v2_feat \
-    --split test \
+exec .venv/bin/rllm eval "${AIDLC_DATASET:-swebenchpro_v2_feat}" \
+    --split "${AIDLC_SPLIT:-test}" \
     --agent aidlc_exp.harness:AidlcOpenHandsHarness \
     --agent-image auto \
     --agent-kwargs "@${AIDLC_CONFIG:-$here/config/aidlc-$cond.yaml}" \

@@ -759,8 +759,10 @@ class Orchestrator:
 
 
 def instruction_with_spec(instruction: str, spec: str) -> str:
-    """The task instruction with the PR description replaced by ``spec``."""
-    new, n = re.subn(r"<pr_description>.*?</pr_description>", lambda _: f"<pr_description>\n\n{spec.strip()}\n\n</pr_description>", instruction, count=1, flags=re.S)
-    if n != 1:
-        raise ValueError("instruction has no <pr_description> block")
-    return new
+    """The task instruction with its spec block (``<pr_description>`` in SWE-bench Pro, ``<task_description>`` in
+    SWE-feat) replaced by ``spec``."""
+    for tag in ("pr_description", "task_description"):
+        new, n = re.subn(rf"<{tag}>.*?</{tag}>", lambda _, t=tag: f"<{t}>\n\n{spec.strip()}\n\n</{t}>", instruction, count=1, flags=re.S)
+        if n == 1:
+            return new
+    raise ValueError("instruction has no <pr_description> or <task_description> block")
