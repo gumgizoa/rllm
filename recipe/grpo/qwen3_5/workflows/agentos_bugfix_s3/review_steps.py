@@ -3,8 +3,10 @@
 The review read every failing item of agentos_bugfix_s7's rubric against 600 saved runs
 (``/home/ubuntu/agentos_bugfix_s7-rubric-검토/``; ``CHANGES.md`` has what changed and why). Its changes were made in
 agentos_bugfix_s7's derive script first. The sentences they rest on are in agentos_bugfix's documents as well, so since
-2026-12-01 agentos_bugfix's derive script applies them, and agentos_bugfix_s3 and agentos_bugfix_s7 take them by
-derivation. The items of shape-spec and write-spec were not part of the review and are not touched.
+2026-12-01 agentos_bugfix's derive script applied them, and agentos_bugfix_s3 and agentos_bugfix_s7 take them by
+derivation. agentos_bugfix's rubric is edited by hand since that day (its derive script is gone, the changes are in its
+``rubric.yaml``), so of this module the two derived workflows use :func:`steps` for the ids and ``unscored``, and
+:class:`Evidence`; the other steps are kept as the record of what the review changed. The items of shape-spec and write-spec were not part of the review and are not touched.
 
 :func:`steps` gives the steps for one workflow name: the ids below carry it (``<name>_tasks``, ``<name>_report`` ...).
 
@@ -144,7 +146,7 @@ def steps(NEW: str, *, strict_unscored: bool = True) -> SimpleNamespace:  # noqa
 
     def _need(ok: bool, short: str, what: str) -> None:
         if not ok:
-            raise SystemExit(f"{NEW}.{short}: {what}; check workflows/agentos_bugfix/review_steps.py")
+            raise SystemExit(f"{NEW}.{short}: {what}; check workflows/agentos_bugfix_s3/review_steps.py")
 
 
     def tasks_format(it: dict, short: str, by_short: dict[str, dict], report: dict) -> None:

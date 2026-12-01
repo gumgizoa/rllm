@@ -16,7 +16,6 @@ sys.path.insert(0, str(REPO))
 import yaml  # noqa: E402
 
 from recipe.grpo.qwen3_5.workflow_rubric.checks import artifacts as A  # noqa: E402
-from recipe.grpo.qwen3_5.workflows.agentos_bugfix import derive_rubric as D  # noqa: E402
 
 RUBRIC = yaml.safe_load((RECIPE / "workflows" / "agentos_bugfix" / "reward" / "rubric.yaml").read_text(encoding="utf-8"))
 
@@ -37,7 +36,7 @@ def _ctx(text: str | None, **kw):
 
 
 def test_order_item_counts_a_write_capped_by_one_must_item():
-    assert _item_params("global.run.order.commands")["substantive"] == D.ORDER_SUBSTANTIVE == 0.1
+    assert _item_params("global.run.order.commands")["substantive"] == 0.1
 
 
 # ---- E-2 / E-4 row 4: the (assumed) notations and every Feature line ---------------------------------------------

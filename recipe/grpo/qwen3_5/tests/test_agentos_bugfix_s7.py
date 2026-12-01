@@ -162,7 +162,7 @@ def test_the_package_holds_no_rule_of_its_own():
         ("eval.py", "...agentos_bugfix.reward:penalty"),
         ("selftest_golden.py", "..agentos_bugfix_s3:selftest_golden"),
         ("derive_rubric.py", "..agentos_bugfix_s3:derive_rubric"),
-        ("derive_rubric.py", "..agentos_bugfix:review_steps"),  # the rubric review's ids, notes and evidence lines
+        ("derive_rubric.py", "..agentos_bugfix_s3:review_steps"),  # the rubric review's ids, notes and evidence lines
     }
     assert sorted(p.name for p in (PKG / "reward").glob("*.py")) == ["__init__.py", "checks.py", "eval.py"]
 
@@ -356,9 +356,9 @@ def test_a_reference_that_cannot_be_placed_is_marked_not_renumbered():
     marked = [it["id"] for it in _items().values() if "(line of an earlier document)" in (it.get("modality_evidence") or "")]
     assert sorted(marked) == sorted(e.split(":")[0] for e in lock["evidence_lines"]["elsewhere"]) and len(marked) == 2
     assert lock["evidence_lines"]["rewritten"] + lock["evidence_lines"]["unchanged"] == sum(lock["evidence_lines"]["by"].values())
-    # the item that reads tasks.md at the end of create-tasks is marked where the review is applied: agentos_bugfix's script
-    bf = json.loads((RECIPE / "workflows" / "agentos_bugfix" / "reward" / "rubric.lock").read_text())["report"]
-    assert bf["stage_end_items"] == [CT_TASKS.replace(NAME, "agentos_bugfix")]
+    # the item that reads tasks.md at the end of create-tasks does so in agentos_bugfix's rubric, where the review is applied
+    bf = yaml.safe_load((RECIPE / "workflows" / "agentos_bugfix" / "reward" / "rubric.yaml").read_text(encoding="utf-8"))["items"]
+    assert [it["id"] for it in bf if it["id"].endswith(".tasks.artifact_exists") and it["target"].get("state") == "stage_end"] == [CT_TASKS.replace(NAME, "agentos_bugfix")]
 
 
 # what step 7 of the derive script changes of each tasks.md format item (ids without the workflow name)
@@ -380,18 +380,12 @@ REVIEW_FIELDS = {"absent_na": {"check"}, "any_level": {"check"}, "spec_line": {"
 
 
 def test_only_the_evidence_differs_from_agentos_bugfix_s3_beyond_names_and_lines():
-    """The rubric review's changes are made in agentos_bugfix's derive script (``review_steps.py``): this rubric takes
+    """The rubric review's changes are in agentos_bugfix's rubric (edited by hand since 2026-12-01): this rubric takes
     them from agentos_bugfix_s3's, and but for the three dropped items differs from it in the quotes' lines alone."""
-    from recipe.grpo.qwen3_5.workflows.agentos_bugfix import derive_rubric as BF
-
     mine, base = _items(), _items(BASE)
     for i, it in mine.items():
         b = yaml.safe_load(yaml.safe_dump(base[i]).replace(BASE, NAME))
         assert {k for k in it if it[k] != b.get(k)} <= {"sources", "modality_evidence"}, i
-    # what the review changes, by what agentos_bugfix's derive script marked: every kind of change is made there
-    _rub, report = BF.derive()
-    assert set(report["review"]) == set(REVIEW_FIELDS) and set(report["tasks_format"]["items"]) == {f"agentos_bugfix.{x.replace(NAME, 'agentos_bugfix')}" for x in FORMAT_DIFF}
-    assert set(report["unjudged"]) == {"own_scripts", "cut_checks"} and list(report["review_dropped"]) and report["stage_end_items"] == [CT_TASKS.replace(NAME, "agentos_bugfix")]
 
 
 # ---- tasks.md's format items (step 7 of the derive script, the group-B review of 2026-11-27) -------------------------

@@ -25,7 +25,7 @@ from this one's the same way and uses this module's functions for it (:class:`Do
    dropped, the rest is kept as it is;
 7. :func:`_fixes`: item rules that judged the same report differently by its wording (the expression review of
    2026-11-26). Each is a parameter of the shared check, off in agentos_bugfix's rubric and on here; no item is added;
-8. the rubric review of 2026-11-27 comes with agentos_bugfix's rubric (``agentos_bugfix/review_steps.py``). Two of its
+8. the rubric review of 2026-11-27 comes with agentos_bugfix's rubric (``agentos_bugfix_s3/review_steps.py``). Two of its
    steps go by a workflow's own documents and are run here again: the line numbers inside ``modality_evidence``
    (:class:`Evidence`) and the notes of the statements without a check (``unscored``);
 9. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
@@ -43,8 +43,8 @@ from pathlib import Path
 
 import yaml
 
-from ..agentos_bugfix import review_steps
-from ..agentos_bugfix.review_steps import Evidence
+from . import review_steps
+from .review_steps import Evidence
 
 HERE = Path(__file__).resolve().parent
 BASE = HERE.parent / "agentos_bugfix"

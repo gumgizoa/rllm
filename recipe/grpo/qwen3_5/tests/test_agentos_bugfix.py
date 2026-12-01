@@ -130,22 +130,25 @@ def test_harness_uploads_every_document_and_the_text_is_its_own():
     assert (h.evaluation_policy is None) == (not (RECIPE / "workflows" / NAME / "reward" / "rubric.yaml").is_file())
 
 
-# ---- the verifier: agentos_v2's rubric without the items of the cut steps (derive_rubric.py)
+# ---- the verifier: rubric.yaml, edited by hand since 2026-12-01 (check_rubric.py keeps its lines and hashes)
 
 
-def test_rubric_is_the_one_derived_from_agentos_v2():
+def test_rubric_cites_the_documents_as_they_are_and_names_nothing_that_was_cut():
     from recipe.grpo.qwen3_5.workflow_rubric.generator import compile as C
-    from recipe.grpo.qwen3_5.workflows.agentos_bugfix import derive_rubric as D
+    import yaml
 
-    assert D.main(["--check"]) == 0, "rerun derive_rubric.py"
+    from recipe.grpo.qwen3_5.workflows.agentos_bugfix import check_rubric as D
+
+    assert D.main(["--check"]) == 0, "rerun check_rubric.py"
     path = RECIPE / "workflows" / NAME / "reward" / "rubric.yaml"
-    assert [p for p in C.check(path, None) if "lock" not in p] == []  # schema, kinds and params; the lock is this workflow's own format
-    rub, report = D.derive()
-    assert report["items_without_source"] == []
+    assert [p for p in C.check(path, None) if "lock" not in p] == []  # schema, kinds and params; this workflow keeps no lock
+    rub = yaml.safe_load(path.read_text(encoding="utf-8"))
+    # every item that had a source keeps one: the statements without a check and the items of rules the documents state
+    assert [it["id"] for it in rub["items"] if not it.get("sources") and it["check"]["kind"] != "unimplemented"] == []
     items = str(rub["items"]) + str(rub["artifacts"]) + str(rub["stages"])
     for word in ("agentos_v2", "visuals", "Roadmap", "User Stories", "implementation_dir"):
         assert word not in items, word
-    assert len(rub["items"]) + len(report["dropped_items"]) == 207 + len(D.ADDED) + len(D.PENALTY) + 1 and len(rub["items"]) >= 150  # + the T4, T1 and T5 items, + the penalty items
+    assert len(rub["items"]) == 172
     # a template placeholder whose wording changed here is still a placeholder left in
     residue = next(it for it in rub["items"] if it["id"].endswith("shape_spec.requirements.no_template_residue"))
     assert any("task description or the repository" in x.replace("\\", "") for x in residue["check"]["params"]["patterns"])
@@ -388,13 +391,12 @@ def test_the_self_check_passes_on_the_reformatted_run_and_the_whole_suite_run():
     from recipe.grpo.qwen3_5.workflow_rubric import schema as S
     from recipe.grpo.qwen3_5.workflow_rubric.generator import mutations as MU
     from recipe.grpo.qwen3_5.workflow_rubric.generator import selftest as G
-    from recipe.grpo.qwen3_5.workflows.agentos_bugfix import derive_rubric as D
     from recipe.grpo.qwen3_5.workflows.agentos_bugfix import selftest_golden as golden
 
     path = RECIPE / "workflows" / NAME / "reward" / "rubric.yaml"
     recorded = yaml.safe_load(path.read_text(encoding="utf-8"))["generated"]["selftest"]
     assert recorded["status"] == "passed" and recorded["failures"] == []
-    assert D.SELFTEST == {"full_suite_rerun_min_drop": MU.SHOULD_DROP}
+    assert recorded["thresholds"]["full_suite_rerun_min_drop"] == MU.SHOULD_DROP
     rub = G.with_docs(S.load(path), RECIPE / "workflows" / NAME)
     assert G.load_plugins(rub) == []
     th, _ = G.thresholds_of(rub)

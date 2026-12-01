@@ -15,7 +15,10 @@ sys.path.insert(0, str(REPO))
 
 import yaml  # noqa: E402
 
-from recipe.grpo.qwen3_5.workflows.agentos_bugfix import derive_rubric as D  # noqa: E402
+
+# B-6: the sentence of create-tasks.md the section items quote; the task-line pattern before B-4 made it finer
+KEEP_SECTIONS_QUOTE = "Whatever you adapt, every tasks.md keeps the example's three sections: `## Overview` with its `Total Tasks:` line, `## Task List`, and `## Execution Order`"
+BOX_NEW = r"^\s*[-*+]\s+\[(?:[ xX!]|⚠️?)\]\s+(?:⚠️?\s*)?\d+\.\d+\s+\S"
 from recipe.grpo.qwen3_5.workflows.agentos_v2.reward import checks as C  # noqa: E402
 
 WF = RECIPE / "workflows" / "agentos_bugfix"
@@ -57,7 +60,7 @@ def test_create_tasks_says_the_sections_stay_and_the_section_item_cites_it():
     ct = (WF / "docs" / "commands" / "create-tasks" / "create-tasks.md").read_text(encoding="utf-8")
     assert "every tasks.md keeps the example's three sections" in ct
     quotes = [s["quote"] for s in ITEMS["create_tasks.tasks.section_present.execution_order"]["sources"]]
-    assert D.KEEP_SECTIONS_QUOTE in quotes
+    assert KEEP_SECTIONS_QUOTE in quotes
 
 
 # ---- B-2: create-tasks' format items read tasks.md as create-tasks left it -----------------------------------------
@@ -102,7 +105,7 @@ def test_nested_under_off_keeps_item_format_as_it_was():
     p = {k: v for k, v in _item_params("create_tasks.tasks.item_format.checkbox_lines").items() if k != "nested_under"}
     r = A.item_format(_item(p), _ctx_text(FINER))
     assert r.status == "fail" and round(r.score, 4) == round(5 / 7, 4)  # the two unnumbered steps
-    p["pattern"] = D.BOX_NEW
+    p["pattern"] = BOX_NEW
     assert round(A.item_format(_item(p), _ctx_text(FINER)).score, 4) == round(4 / 7, 4)  # and 1.2.1
 
 

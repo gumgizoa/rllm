@@ -22,14 +22,14 @@ functions (``Doc``, ``sources``, ``conflicts``, ``appendix``, ``finish``).
    this workflow changed is retried with :data:`REWORD`; a quote that is gone is dropped (listed in the lock);
 4. the conflicts and the appendix: an entry whose text agentos_bugfix_s3's documents hold and this workflow's do not is
    dropped, the rest is kept as it is;
-5. :class:`Evidence` (``agentos_bugfix/review_steps.py``): the line numbers inside ``modality_evidence`` are rewritten to this workflow's documents. That
+5. :class:`Evidence` (``agentos_bugfix_s3/review_steps.py``): the line numbers inside ``modality_evidence`` are rewritten to this workflow's documents. That
    text was written against agentos_v2's documents (a few lines against agentos_bugfix's) and no derive step touched
    it, so ``IT:247`` named line 247 of a 311-line file while this workflow's has 199. ``sources`` was always right;
    this is the second place an item names a line. Nothing is scored from it;
 6. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
 
 The rubric review of 2026-11-27 (groups A to K) was made on this workflow's rubric and first applied here, as steps 5 to
-10 of this script. Since 2026-12-01 agentos_bugfix's derive script applies it (``agentos_bugfix/review_steps.py``, which
+10 of this script. Since 2026-12-01 agentos_bugfix's derive script applies it (``agentos_bugfix_s3/review_steps.py``, which
 holds the steps and what each changed), and this rubric takes it from agentos_bugfix_s3's: but for the three dropped
 items, the two rubrics differ in the quotes' lines alone.
 """
@@ -42,7 +42,7 @@ from pathlib import Path
 
 import yaml
 
-from ..agentos_bugfix import review_steps
+from ..agentos_bugfix_s3 import review_steps
 from ..agentos_bugfix_s3 import derive_rubric as S3
 
 HERE = Path(__file__).resolve().parent
@@ -64,7 +64,7 @@ REWORD = (
 
 
 # The rubric review of 2026-11-27 was made on this workflow's rubric; since 2026-12-01 agentos_bugfix's derive script
-# applies it (``agentos_bugfix/review_steps.py``) and this rubric takes it from agentos_bugfix_s3's. The ids the review
+# applies it (``agentos_bugfix_s3/review_steps.py``) and this rubric takes it from agentos_bugfix_s3's. The ids the review
 # names, under this workflow's names (the tests and the review's documents use them):
 REVIEW = review_steps.steps(NEW)
 TOTAL, REVIEW_DROP, PHASE3_ENTRY, REPORT_RULES = REVIEW.TOTAL, REVIEW.REVIEW_DROP, REVIEW.PHASE3_ENTRY, REVIEW.REPORT_RULES

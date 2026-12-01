@@ -236,9 +236,11 @@ generated:
     failures: []
   derived:
     from: workflows/agentos_v2/reward/rubric.yaml
-    by: workflows/agentos_bugfix/derive_rubric.py
+    by: workflows/agentos_bugfix/derive_rubric.py (removed)
     dropped_items: 50
     kept_items: 172
+    until: '2026-12-01'
+    since: edited by hand, kept in step with the documents by workflows/agentos_bugfix/check_rubric.py
 sources:
 - id: CT
   path: docs/commands/create-tasks/create-tasks.md

@@ -16,7 +16,12 @@ sys.path.insert(0, str(REPO))
 import pytest  # noqa: E402
 import yaml  # noqa: E402
 
-from recipe.grpo.qwen3_5.workflows.agentos_bugfix import derive_rubric as D  # noqa: E402
+
+# the sentences of implement-tasks.md the T1 and T5 items quote
+T5_FIX = "IF a test fails because of your change, or because a test you wrote is itself wrong, fix the change or that test and run the tests again before you tick the task group's last sub-task."
+T5_WARN = "Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with `- [!]` instead of ticking it, and go on; do not make a sixth attempt."
+T1_EXPECTED = ("An existing test that asserts the behavior the task asks to change is expected to fail: leave your change as it is and list that test under Failed Tests "
+               "in the final verification report, noting that it is an expected failure (it asserts the behavior the task asks to change).")
 
 WF = RECIPE / "workflows" / "agentos_bugfix"
 RUBRIC = yaml.safe_load((WF / "reward" / "rubric.yaml").read_text(encoding="utf-8"))
@@ -40,7 +45,7 @@ def test_implement_tasks_says_a_test_you_wrote_is_corrected_not_loosened():
     assert line.endswith("A test you wrote is wrong only when it checks something the task does not ask for: then correct what it checks. "
                          "Never make a failing test pass by loosening or removing what it checks.")
     # the T5 quotes of the derived items are still found in that line
-    assert D._T5_FIX in line and D._T5_WARN in line
+    assert T5_FIX in line and T5_WARN in line
 
 
 # ---- C-2: an item that reads the task's reference fix never costs a solved rollout ---------------------------------------
@@ -276,7 +281,7 @@ def test_implement_tasks_says_the_expected_failure_is_listed_under_failed_tests_
     assert ("leave your change as it is and list that test under Failed Tests in the final verification report, noting that it is an "
             "expected failure (it asserts the behavior the task asks to change).") in IT_DOC.replace("\n", " ")
     quotes = [s["quote"] for s in ITEMS["implement_tasks.tasks.agentos_bugfix_tasks.ticked_passing"]["sources"]]
-    assert D._T1_EXPECTED in quotes
+    assert T1_EXPECTED in quotes
     # the report written as the document says always carries the third wording
     from recipe.grpo.qwen3_5.workflows.agentos_v2.reward import checks as C
 

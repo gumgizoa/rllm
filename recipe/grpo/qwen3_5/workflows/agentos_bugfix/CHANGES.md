@@ -1200,8 +1200,28 @@ shape-spec과 write-spec 항목은 검토 대상이 아니었으므로 건드리
 **확인.** 세 rubric `derive --check` drift 없음, golden 1.0. `build.py --check` 통과(upstream v2.1.1을 받아서 실행).
 `pytest recipe/grpo/qwen3_5/tests` 1463 passed, 17 skipped (upstream이 있어 빌드 테스트 5개도 실행).
 
+## rubric.yaml을 원본으로 고정 (2026-12-01)
+
+rubric을 agentos_v2 rubric에서 매번 유도하지 않고 `reward/rubric.yaml` 을 직접 고치는 파일로 삼음. 사용자 결정 2026-12-01.
+
+- 이유: agentos_v2 rubric이 11-25 이후 바뀌지 않아 유도의 이점이 쓰이지 않았고, 항목 하나의 이유를 찾으려면 agentos_v2 rubric →
+  derive 7단계 → 검토 단계를 따라가야 했음
+- 지운 것: `derive_rubric.py` (814줄), `reward/rubric.lock`. 이 문서의 앞 절들이 가리키는 `derive_rubric.py` 의 이름(`_review_fixes`,
+  `_audit_fixes`, `_no_emoji`, `REWORD` 등)은 git 이력(71c30fdc)에서 볼 수 있음
+- 옮긴 것: `review_steps.py` → `agentos_bugfix_s3/review_steps.py`. 파생 워크플로 둘의 derive가 항목 id, 검사 없는 문장의 메모,
+  근거 줄 번호 고치기(`Evidence`)에 계속 씀. 이 워크플로는 쓰지 않음
+- 새로 둔 것: `check_rubric.py`. 인용문을 문서에서 다시 찾아 줄 번호와 문서 해시를 맞추고, 모범 실행을 채점해 `generated.selftest`
+  에 기록함. `--check` 는 쓰지 않고 검사만 함. 인용문을 찾지 못하면 오류
+- rubric.yaml: 항목, 단계, 집계는 그대로. `generated.derived` 에 유도가 끝난 날짜와 지금의 관리 방법을 적음 (3줄)
+- 파생 워크플로: rubric.yaml은 그대로. s3의 `rubric.lock` 은 이 rubric의 해시가 바뀌어 한 줄 달라짐
+- 테스트: derive 모듈의 상수를 읽던 곳은 값을 테스트에 직접 적음 (`test_review_fixes_ac.py`, `_bf.py`, `_de.py`). "derive 결과와
+  같은지"는 "인용문이 문서에 있고 줄 번호가 맞는지"로 바꿈 (`test_agentos_bugfix.py`). 파생 쪽 테스트가 이 워크플로의 derive
+  보고서를 읽던 두 곳은 rubric.yaml을 읽게 하거나 뺌 (`test_agentos_bugfix_s7.py`)
+- 더는 맞춰 주지 않는 것: `modality_evidence` 안의 줄 번호 (채점에 쓰이지 않음)
+
 ## 확인
 
+- `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.check_rubric --check`
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.build --upstream <v2.1.1 worktree> --check`
 - `pytest recipe/grpo/qwen3_5/tests/test_agentos_bugfix.py` (뺀 단계의 단어가 문서에 남지 않았는지, Step·절
-  번호, 남긴 standards 목록, 문서 5개 업로드, 채점기가 derive 결과와 같은지, 기준 런 점수)
+  번호, 남긴 standards 목록, 문서 5개 업로드, rubric의 인용문과 줄 번호가 문서와 맞는지, 기준 런 점수)

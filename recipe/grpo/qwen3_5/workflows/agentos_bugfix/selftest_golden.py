@@ -4,7 +4,7 @@ Same made-up task and the same steps as ``..agentos_v2.selftest_golden`` (writte
 rubric), minus what agentos_bugfix cut (``CHANGES.md``): no ``planning/visuals`` or ``implementation/`` folder, no
 README / docs index / packaging read before the questions, no visuals ``ls``, no Visual Assets section in
 requirements.md, no User Stories in spec.md, no Roadmap section in the report (Test Suite Results is section 2).
-``derive_rubric.py`` scores the derived rubric on it. The variants are agentos_v2's.
+``check_rubric.py`` scores the rubric on it. The variants are agentos_v2's.
 """
 
 from __future__ import annotations
