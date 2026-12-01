@@ -101,15 +101,10 @@ def _no_phase3_run(counts):
 @pytest.mark.parametrize("name", WORKFLOWS)
 def test_a_run_that_tested_before_its_last_tick_loses_the_phase_3_run_and_not_the_report(name):
     got, _ = _scored(name, _no_phase3_run(5))
-    # implement-tasks.md: "once more"; agentos_bugfix_s7 takes a run of the final code before the last tick (its review's G-2)
-    assert got["implement_tasks.run.verify.suite_run"].status == ("pass" if name == "agentos_bugfix_s7" else "fail")
+    # the final code was tested: a run of it before the last tick counts (the s7 review's G-2, the check's rule since)
+    assert got["implement_tasks.run.verify.suite_run"].status == "pass"
     assert got[REPORT + "test_counts"].status == "pass" and got[REPORT + "suite_status"].status == "pass", got[REPORT + "test_counts"].detail
     assert got[REPORT + "failed_listed"].status in ("pass", "not_applicable")
-    # before the audit the three report items failed with it, whatever the report said
-    old, _ = _scored(name, _no_phase3_run(5), _without(name, "last_change_runs"))
-    # agentos_bugfix_s7 has nothing to hold the report against there: not applicable (no_run_na, its review's D-2)
-    assert [old[REPORT + r].status for r in ("test_counts", "suite_status", "failed_listed")] == ["not_applicable" if name == "agentos_bugfix_s7" else "fail"] * 3
-    assert all("no valid PHASE 3 test run" in old[REPORT + r].detail for r in ("test_counts", "suite_status", "failed_listed"))
 
 
 @pytest.mark.parametrize("name", WORKFLOWS)
@@ -121,9 +116,7 @@ def test_counts_that_no_run_gave_still_fail_without_a_phase_3_run(name):
 @pytest.mark.parametrize("name", WORKFLOWS)
 def test_a_run_with_a_phase_3_run_is_judged_on_it_as_before(name):
     got, rep = _scored(name, lambda steps, golden: steps)
-    old, rep_old = _scored(name, lambda steps, golden: steps, _without(name, "last_change_runs"))
-    assert {k: (v.status, v.score) for k, v in got.items()} == {k: (v.status, v.score) for k, v in old.items()}
-    assert rep.scores.compliance == rep_old.scores.compliance == 1.0
+    assert rep.scores.compliance == 1.0 and all(got[REPORT + r].status in ("pass", "not_applicable") for r in ("test_counts", "suite_status", "failed_listed"))
 
 
 # ---------------------------------------------------------------------------------------------- K4

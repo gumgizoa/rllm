@@ -659,8 +659,6 @@ def _audit_fixes(it: dict) -> None:
     kind = it["check"]["kind"]
     if p is None:
         return
-    if kind == f"{NEW}.report" and p.get("rule") in ("test_counts", "failed_listed", "suite_status"):  # K1
-        p["last_change_runs"] = True
     if kind == f"{NEW}.checks" and (p.get("rule") == "pass_last" or it["id"].endswith(f"{NEW}_checks.before_code")):  # K4
         p["absent_na"] = True
     if it["id"].endswith("implement_tasks.run.code_change"):  # K8

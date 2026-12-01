@@ -2,9 +2,9 @@
  "generator": "agentos_bugfix_s7.derive_rubric (no model)",
  "derived_from": {
   "path": "../agentos_bugfix_s3/reward/rubric.yaml",
-  "sha256": "94c9a66189f529bbf96487076bc34c24a5c97db5709a8bb66f84843f092514fc"
+  "sha256": "71c19dc2f6833943dc6ce1505223af04ece445eabfd726cbaa57bb24d2107082"
  },
- "rubric_sha256": "4cceb9ab78ad3c47e876652c1ec939d5f98271d0c0ec7048722d4a44a7e7e146",
+ "rubric_sha256": "c499e945822de9679ad237bd86741874b5a112253b464e87c27dd6b33c8f4b00",
  "sources": {
   "docs/commands/create-tasks/create-tasks.md": "1ba16d2daefe78e6dc8d84a9fe04edff566a70ae6c66b8874b1890c5d6f35492",
   "docs/commands/implement-tasks/implement-tasks.md": "6c9f91000f6fd82f1bdac3f47c391c36dc33d4dae67e7fa2e1abe653d961dbf2",
@@ -47,12 +47,6 @@
    }
   },
   "review": {
-   "skip_code": [
-    "agentos_bugfix_s7.create_tasks.tasks.no_template_residue",
-    "agentos_bugfix_s7.create_tasks.tasks.no_template_residue.fill_marks",
-    "agentos_bugfix_s7.implement_tasks.final_verification.no_template_residue.fill_marks",
-    "agentos_bugfix_s7.implement_tasks.final_verification.no_template_residue"
-   ],
    "unscored_note": [
     "agentos_bugfix_s7.create_tasks.tasks.unimplemented",
     "agentos_bugfix_s7.create_tasks.unimplemented.unimplemented",
@@ -71,9 +65,6 @@
     "agentos_bugfix_s7.global.unimplemented.unimplemented.10",
     "agentos_bugfix_s7.global.unimplemented.unimplemented.12",
     "agentos_bugfix_s7.global.unimplemented.unimplemented.13"
-   ],
-   "unread_na": [
-    "agentos_bugfix_s7.implement_tasks.tasks.agentos_bugfix_s7_tasks.ticked_passing"
    ],
    "any_level": [
     "agentos_bugfix_s7.implement_tasks.final_verification.section_present.executive_summary",
@@ -108,36 +99,14 @@
    "when_issues": [
     "agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.incomplete_listed"
    ],
-   "sum_runs": [
-    "agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.test_counts"
-   ],
-   "no_run_na": [
-    "agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.failed_listed",
-    "agentos_bugfix_s7.implement_tasks.final_verification.agentos_bugfix_s7_report.suite_status"
-   ],
    "no_phase3_na": [
     "agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_verify.code_frozen"
    ],
    "write_counts": [
     "agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_read.tasks_phase3"
    ],
-   "last_change_runs": [
-    "agentos_bugfix_s7.implement_tasks.run.agentos_bugfix_s7_verify.suite_run"
-   ],
    "task_lines_only": [
     "agentos_bugfix_s7.global.tasks.agentos_bugfix_s7_tasks.later_edits"
-   ],
-   "read_ahead_pairs": [
-    "agentos_bugfix_s7.global.run.order.commands"
-   ],
-   "penalty_last_change": [
-    "agentos_bugfix_s7.implement_tasks.penalty.phase2_run.existing_and_own",
-    "agentos_bugfix_s7.implement_tasks.penalty.phase2_fail.edited_after_fail",
-    "agentos_bugfix_s7.implement_tasks.penalty.phase2_fail.last_result_pass",
-    "agentos_bugfix_s7.implement_tasks.penalty.phase3_run.existing_and_own",
-    "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.cause_checked",
-    "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.edited_after_fail",
-    "agentos_bugfix_s7.implement_tasks.penalty.phase3_fail.last_result_pass"
    ]
   },
   "evidence_lines": {
@@ -178,7 +147,7 @@
    ]
   },
   "occasion": {
-   "no_call_na": [
+   "note": [
     "agentos_bugfix_s7.implement_tasks.run.prohibited_action.full_suite_phase2"
    ]
   }

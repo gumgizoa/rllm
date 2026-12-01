@@ -51,30 +51,33 @@ functions (``Doc``, ``sources``, ``conflicts``, ``appendix``, ``finish``).
      with six readings already taken, failed 9% / 27% of the runs, half of them by one;
    * what the test-first and fill-in-mark items cite is this workflow's text (:data:`TEST_FIRST_EVIDENCE`).
 8. :func:`review`: the review of groups C to K on the same 600 runs (2026-11-27; the documents are under
-   ``/home/ubuntu/agentos_bugfix_s7-rubric-검토/``). Each change is a parameter of shared code, off elsewhere:
+   ``/home/ubuntu/agentos_bugfix_s7-rubric-검토/``). The changes marked "the checks' rule since" were parameters
+   switched on here at first; they corrected a verdict whatever the workflow, so the shared checks now always judge that
+   way (``workflows/agentos_bugfix/CHANGES.md``, "판정 오류 수정을 공용 동작으로"). The others are parameters of shared code, off
+   elsewhere:
 
-   * C, the report's format: the residue items do not look inside fenced code blocks (``skip_code``: a ``...`` line
+   * C, the report's format: the residue items do not look inside fenced code blocks (the checks' rule since: a ``...`` line
      there shortens quoted code; 4 runs were capped at 0.1 for it); a value item whose section or label is missing is
      not applicable (``absent_na``: the section's and the label's own items count it, a missing Test Summary failed 9
      items); the section headings and the Spec line are read at any level and with or without backticks; the fixed
      ``Verifier: implementation-verifier`` line is recorded only; the report's fill-in-mark item cites the structure
      sentence;
    * D, the report's contents: the counts may add up several runs of the final code, the run's own check scripts on
-     top of Passing (``sum_runs``: 95 / 83 honest reports summed two commands); with no valid run to compare with, the
-     three items are not applicable (``no_run_na``: the missing run is ``verify.suite_run``'s); the list of open tasks
+     top of Passing (the checks' rule since: 95 / 83 honest reports summed two commands); with no valid run to compare with, the
+     three items are not applicable (the checks' rule since: the missing run is ``verify.suite_run``'s); the list of open tasks
      is asked of a report that says Issues Found (``when_issues``);
    * E: :data:`REVIEW_DROP` takes out the re-read of tasks.md, whose sentence implement-tasks.md no longer has; a box
      ticked after the last change is tasks.md checked (``write_counts``); a document read ahead fails the one pair it
-     closes (``read_ahead_pairs: one``). The order chain is kept (H2);
+     closes (the checks' rule since). The order chain is kept (H2);
    * F: after create-tasks only the task lines are held (``task_lines_only``: implement-tasks.md 25 "do not reword or
-     remove the tasks"); a tick after a test call whose output shows no result is not judged (``unread_na``);
-   * G: ``suite_run`` takes a valid run after the last code change, wherever the last tick falls (``last_change_runs``);
+     remove the tasks"); a tick after a test call whose output shows no result is not judged (the checks' rule since);
+   * G: ``suite_run`` takes a valid run after the last code change, wherever the last tick falls (the checks' rule since);
      implement-tasks.md asks for the test summary line to stay visible (``| tail``, not ``| head``);
    * H: ``code_frozen`` is not applicable to a run that never reached PHASE 3 (``no_phase3_na``); create-tasks'
      ``repo_write`` (a write order.commands sees on every run it fails) gives its place to :func:`phase3_entry`, the
      run going on to PHASE 3 when its tasks are done and not before;
-   * I: the penalty items read PHASE 3 from the last code change too (``last_change``), and ``eval.py`` takes the
-     penalty mean over the items' four groups;
+   * I: the penalty items read PHASE 3 from the last code change too, and the penalty mean is taken over the items' four
+     groups (both agentos_bugfix's rule since);
    * J, K: notes say what the recorded-only item and the 17 statements without a check are (:data:`UNSCORED`), and the
      statements are counted apart from the items that did not apply (``scoring.split_unimplemented``).
 9. :func:`unjudged`: rules of the documents that no item of groups D, F, G judged (2026-11-27, the same 600 runs;
@@ -99,7 +102,7 @@ functions (``Doc``, ``sources``, ``conflicts``, ``appendix``, ``finish``).
 10. :func:`occasion`: a prohibition a run had no occasion to break is not applicable (2026-11-27, the same 600 runs;
     ``H-검토.md``, "아무것도 안 해서 점수를 받는 항목이 있는가"). ``full_suite_phase2`` -- no whole-suite run while the
     code is changing -- passed 297 / 300 runs, 180 / 211 of them runs that called no test runner in that stretch at
-    all (``no_call_na``). The score barely moves (a should item: under 0.002 a run); the item's pass rate now says how
+    all (the check's rule since; this step keeps the item's note). The score barely moves (a should item: under 0.002 a run); the item's pass rate now says how
     many of the runs that ran tests there kept to the tests of the changed code. The three prohibitions of the process
     signal are left: a run without the occasion is rare there (3-31 runs) and gains nothing by it.
 11. the golden run (``selftest_golden.py``) is scored and the result recorded under ``generated.selftest``.
@@ -426,10 +429,6 @@ def review(it: dict, short: str, by_short: dict[str, dict], report: dict) -> Non
     def mark(what: str) -> None:
         done.setdefault(what, []).append(it["id"])
 
-    if short in RESIDUE:  # C-1: a "..." line inside a fenced code block shortens code; the template's fill-ins are no code
-        _need(it["check"]["kind"] == "no_template_residue", short, "no longer a residue item")
-        p["skip_code"] = True
-        mark("skip_code")
     if short == f"{REPORT}no_template_residue.fill_marks":  # C-5: cite the sentence that says the report follows the template
         tmpl = [x for x in by_short[f"{REPORT}no_template_residue"]["sources"] if "should follow this structure" in x["quote"]]
         _need(len(tmpl) == 1, short, "the report's residue item no longer cites the structure sentence")
@@ -453,14 +452,6 @@ def review(it: dict, short: str, by_short: dict[str, dict], report: dict) -> Non
         it["log_only"] = True
         it["note"] = "recorded only: the template's fixed **Verifier:** implementation-verifier line (agent-os' sub-agent; no such role here)"
         mark("log_only")
-    if short == REPORT_RULES["test_counts"]:  # D-1, D-2
-        _need(p.get("rule") == "test_counts" and p.get("last_change_runs"), short, f"params are {p}")
-        p["sum_runs"], p["no_run_na"] = True, True
-        mark("sum_runs")
-    if short in (REPORT_RULES["failed_listed"], REPORT_RULES["suite_status"]):  # D-2
-        _need(p.get("last_change_runs"), short, f"params are {p}")
-        p["no_run_na"] = True
-        mark("no_run_na")
     if short == REPORT_RULES["incomplete_listed"]:  # D-3
         _need(p.get("rule") == "incomplete_listed", short, f"params are {p}")
         p["when_issues"] = True
@@ -469,10 +460,6 @@ def review(it: dict, short: str, by_short: dict[str, dict], report: dict) -> Non
         _need(p.get("artifacts") == ["tasks"], short, f"params are {p}")
         p["write_counts"] = True
         mark("write_counts")
-    if short == "global.run.order.commands":  # E-4: a document read ahead fails the pair it closes, not the one it opens
-        _need(p.get("invalidate") == ["read_ahead"], short, f"params are {p}")
-        p["read_ahead_pairs"] = "one"
-        mark("read_ahead_pairs")
     if short == f"global.tasks.{NEW}_tasks.later_edits":  # F-1: the task lines are held, not every line
         _need(p.get("rule") == "later_edits", short, f"params are {p}")
         p["task_lines_only"] = True
@@ -480,22 +467,10 @@ def review(it: dict, short: str, by_short: dict[str, dict], report: dict) -> Non
                          {"doc": "CW", "lines": [65, 66], "quote": "The checkboxes in `S/tasks.md` are the record of what has been implemented"}]
         it["modality_evidence"] = "imperative (IT:25 'Add lines only: do not reword or remove the tasks that are there.')"
         mark("task_lines_only")
-    if short == f"implement_tasks.tasks.{NEW}_tasks.ticked_passing":  # F-2
-        _need(p.get("rule") == "ticked_passing", short, f"params are {p}")
-        p["unread_na"] = True
-        mark("unread_na")
-    if short == f"implement_tasks.run.{NEW}_verify.suite_run":  # G-2: the final code was tested, wherever the last tick falls
-        _need(p.get("rule") == "suite_run", short, f"params are {p}")
-        p["last_change_runs"] = True
-        mark("last_change_runs")
     if short == f"implement_tasks.run.{NEW}_verify.code_frozen":  # H3: a run that never reached PHASE 3 changed nothing in it
         _need(p.get("rule") == "code_frozen", short, f"params are {p}")
         p["no_phase3_na"] = True
         mark("no_phase3_na")
-    if short.startswith(PENALTY):  # I-2: PHASE 3 read from the last code change too, as verify.suite_run is
-        _need(it["check"]["kind"] == f"{NEW}.penalty", short, "no longer a penalty item")
-        p["last_change"] = True
-        mark("penalty_last_change")
     if short in REVIEW_NOTES:
         it["note"] = REVIEW_NOTES[short]
     if it["check"]["kind"] == "unimplemented":  # K-1
@@ -527,7 +502,7 @@ def unjudged(it: dict, short: str, report: dict) -> None:
     test items read a check script made to pass by taking checks out of it as not passed again."""
     if short in OWN_SCRIPTS:
         p = it["check"]["params"]
-        _need(p.get("rule") in ("suite_status", "failed_listed") and p.get("last_change_runs"), short, f"params are {p}")
+        _need(p.get("rule") in ("suite_status", "failed_listed"), short, f"params are {p}")
         p["own_scripts"] = True
         it["note"] = UNJUDGED_NOTES[short]
         report.setdefault("unjudged", {}).setdefault("own_scripts", []).append(it["id"])
@@ -549,9 +524,8 @@ def occasion(it: dict, short: str, report: dict) -> None:
     if short == FULL_SUITE:
         p = it["check"]["params"]
         _need(it["check"]["kind"] == "prohibited_action" and p.get("action") == "full_suite", short, f"check is {it['check']}")
-        p["no_call_na"] = True
         it["note"] = "no whole-suite run while the code is still changing; not applicable to a run that called no test runner in that stretch"
-        report.setdefault("occasion", {}).setdefault("no_call_na", []).append(it["id"])
+        report.setdefault("occasion", {}).setdefault("note", []).append(it["id"])
 
 
 def phase3_entry(by_short: dict[str, dict]) -> dict:

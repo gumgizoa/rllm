@@ -194,21 +194,11 @@ def test_every_other_item_is_judged_as_agentos_bugfix_s3_judges_the_same_run(var
     differ = {k: v for k, v in differ.items() if None not in v}
     # the tasks.md format items are read this workflow's way (step 7 of the derive script); of the honest and dishonest
     # runs only one differs there: the test-review run counts its Total Tasks wrongly, which this workflow does not judge.
-    # The penalty's PHASE 3 failure items read PHASE 3 from the last code change (step 8, I-2): the run that ticks over a
-    # failing test has that failure judged, where agentos_bugfix_s3 does not see it (its PHASE 3 begins at the last tick)
     want = {D.TOTAL: (("pass", 1.0), ("fail", 0.0))} if variant == "review_group" else {}
-    if variant == "tick_failing":
-        want = {"implement_tasks.penalty.phase3_fail.cause_checked": (("fail", 0.0), ("not_applicable", 1.0)),
-                "implement_tasks.penalty.phase3_fail.last_result_pass": (("pass", 1.0), ("not_applicable", 1.0))}
     if variant == "script_failing":  # step 9: the report names the check script it left failing, and the item reads it
         want = {D.REPORT_RULES["failed_listed"]: (("pass", 1.0), ("not_applicable", 0.0))}
-    if variant == "no_existing_run":  # step 10: the run that calls no test runner while implementing cannot have run the whole suite
-        want = {D.FULL_SUITE: (("not_applicable", 0.0), ("pass", 1.0))}
     assert differ == want, (variant, differ)
-    if variant == "no_existing_run":  # the pass it had for running no test at all is gone: a little under agentos_bugfix_s3's score
-        assert 0 < theirs.scores.compliance - mine.scores.compliance < 0.002
-    else:
-        assert mine.scores.compliance >= theirs.scores.compliance
+    assert mine.scores.compliance >= theirs.scores.compliance
 
 
 @pytest.mark.parametrize(
@@ -386,10 +376,8 @@ FORMAT_DIFF = {
 
 
 # what step 8 (the review of groups C to K) changes, by what it marked in the derive report
-REVIEW_FIELDS = {"skip_code": {"check"}, "absent_na": {"check"}, "any_level": {"check"}, "spec_line": {"check", "note"}, "log_only": {"log_only", "note"},
-                 "sum_runs": {"check"}, "no_run_na": {"check"}, "when_issues": {"check"}, "write_counts": {"check"}, "read_ahead_pairs": {"check"},
-                 "task_lines_only": {"check"}, "unread_na": {"check"}, "last_change_runs": {"check"}, "no_phase3_na": {"check"},
-                 "penalty_last_change": {"check"}, "unscored_note": {"note"}, "fill_marks_source": set()}
+REVIEW_FIELDS = {"absent_na": {"check"}, "any_level": {"check"}, "spec_line": {"check", "note"}, "log_only": {"log_only", "note"},
+                 "when_issues": {"check"}, "write_counts": {"check"}, "task_lines_only": {"check"}, "no_phase3_na": {"check"}, "unscored_note": {"note"}, "fill_marks_source": set()}
 
 
 def test_only_the_evidence_one_state_and_the_reviewed_items_differ_from_agentos_bugfix_s3_beyond_names_and_lines():
@@ -412,8 +400,8 @@ def test_only_the_evidence_one_state_and_the_reviewed_items_differ_from_agentos_
         want = ({"target"} if i == CT_TASKS else FORMAT_DIFF.get(i.removeprefix(NAME + "."), set())) | review.get(i, set())
         if i.removeprefix(NAME + ".") in D.OWN_SCRIPTS:  # step 9: the report's two test items read the run's own check scripts
             want |= {"check", "note"}
-        if i.removeprefix(NAME + ".") == D.FULL_SUITE:  # step 10: not applicable without a test runner call
-            want |= {"check", "note"}
+        if i.removeprefix(NAME + ".") == D.FULL_SUITE:  # step 10: the note says what a run without a test runner call gets
+            want |= {"note"}
         if i.removeprefix(NAME + ".").startswith(D.PENALTY):  # step 9: a check script passed by taking checks out has not passed again
             want |= {"check", "note"} if i.endswith(D.LAST_RESULT_PASS) else {"check"}
         assert diff == want, (i, diff, want)
@@ -634,14 +622,11 @@ def test_no_whole_suite_run_is_asked_of_a_run_that_called_a_test_runner_while_th
     from recipe.grpo.qwen3_5.workflows.agentos_bugfix_s7 import derive_rubric as D
 
     item = f"{NAME}.{D.FULL_SUITE}"
-    assert _items()[item]["check"]["params"]["no_call_na"] is True
-    for name in (BASE, "agentos_bugfix", "agentos_v2"):
-        assert all("no_call_na" not in (it["check"].get("params") or {}) for it in _items(name).values()), name
     # the golden run runs the tests of the changed code while implementing: it had the occasion, and it kept to them
     assert _scored(None)[3].results[item].status == "pass"
-    # a run that calls no test runner there is not judged, where agentos_bugfix_s3 passes it
+    # a run that calls no test runner there is not judged, in agentos_bugfix_s3 either (the check's rule, not a parameter)
     mine, theirs = _scored("no_existing_run")[3].results[item], _scored("no_existing_run", BASE)[3].results[item.replace(NAME, BASE)]
-    assert mine.status == "not_applicable" and "no test runner call" in mine.detail and theirs.status == "pass"
+    assert mine.status == theirs.status == "not_applicable" and "no test runner call" in mine.detail
 
     # one whole-suite run in that stretch is still the item's failure
     def whole_suite(a):

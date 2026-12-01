@@ -1118,6 +1118,48 @@ agentos_bugfix_s7만 바뀜(derive 10단계 `occasion`). 검토는 `/home/ubuntu
 - process 신호의 금지 항목 셋(`test_file_write`, `workflow_files`, `scratch_outside_checks`)은 그대로 둠. 기회 없는 통과가
   3~31건이고 해당 없음으로 바꿔도 점수가 달라지지 않음
 
+## 판정 오류 수정을 공용 동작으로 (2026-12-01)
+
+C~K 검토와 그 뒤 두 커밋에서 agentos_bugfix_s7에만 켰던 파라미터 가운데, 워크플로와 상관없이 판정이 틀렸던 것을 고친 여덟 가지를
+파라미터 없이 검사의 기본 동작으로 바꿈. 파라미터 자체를 없앴고 s7 derive에서는 켜던 줄을 뺌. agentos_bugfix의 audit 단계가 켜던
+`report` 의 `last_change_runs` 도 같이 기본 동작이 됨.
+
+| 수정 | 없앤 파라미터 | 코드 | 적용되는 워크플로 |
+|---|---|---|---|
+| 잔여 검사가 코드 블록 안을 보지 않음 | `skip_code` | `workflow_rubric/checks/artifacts.py` | 엔진을 쓰는 모든 워크플로 |
+| 미리 읽은 문서는 순서 쌍 하나만 실패 | `read_ahead_pairs` | `workflow_rubric/checks/actions.py` | 〃 (`invalidate: [read_ahead]` 인 항목) |
+| 테스트 러너를 안 부른 구간의 `full_suite` 금지는 해당 없음 | `no_call_na` | 〃 | 〃 (`action: full_suite` 인 항목) |
+| 테스트 수를 여러 실행의 합으로도 인정 | `sum_runs` | `agentos_v2/reward/checks.py` | agentos_v2, agentos_bugfix, s3, s7 |
+| 비교할 실행이 없으면 보고서 세 항목 해당 없음 | `no_run_na` | 〃 | 〃 |
+| 보고서와 `suite_run` 이 마지막 코드 수정 뒤의 실행을 인정 | `last_change_runs` | 〃 | 〃 |
+| 결과를 읽을 수 없는 테스트 호출 뒤의 체크는 판정하지 않음 | `unread_na` | 〃 | 〃 |
+| 감점 항목이 PHASE 3을 마지막 코드 수정부터 읽음 | `last_change` | `agentos_bugfix/reward/penalty*.py` | agentos_bugfix, s3, s7 |
+
+감점 신호의 묶음 평균은 판정이 아니라 `penalty` 계산식이라 엔진 기본값은 그대로 두고(`workflow_rubric/penalty.post(groups=False)`),
+`agentos_bugfix/reward/penalty.post` 가 항상 묶음으로 평균함. agentos_bugfix와 s3은 묶음이 다섯(`plan_files`, `phase2_run`,
+`phase2_fail`, `phase3_run`, `phase3_fail`)이라 `plan_files` 세 항목의 몫이 3/10에서 1/5로 줄어듦. speckit_bug와 openspec_ff의
+감점 신호는 그대로.
+
+문서 문장에 근거한 변경(`task_lines_only`, `write_counts`, `when_issues`, `no_phase3_na`, `absent_na`, `line_only`, `phase3_entry`,
+`own_scripts`, `cut_checks` 등)은 파라미터로 남아 있고 s7에서만 켬.
+
+저장 실행을 커밋 전 코드와 지금 코드로 다시 채점한 결과:
+
+| 저장 실행 | 바뀐 판정 | compliance | penalty |
+|---|---|---|---|
+| agentos_bugfix_s7 600건 | 61,800개 중 0 | 그대로 | 그대로 |
+| agentos_bugfix 499건 | 86,327개 중 1,354 | 0.8602 → 0.8675 | 0.7347 → 0.6946 |
+| agentos_bugfix_s3 499건 | 53,393개 중 1,288 | 0.8238 → 0.8362 | 0.6669 → 0.6394 |
+| openspec_ff 498건 | 126,492개 중 1 (`order.actions` 점수) | 0.5825 → 0.5826 | 그대로 |
+
+- agentos_bugfix와 s3에서 바뀐 판정은 s7 검토 때와 같은 종류: `full_suite_phase2` 통과 → 해당 없음 353 / 342, `test_counts` 실패 →
+  통과 100 / 103, 보고서 세 항목 실패 → 해당 없음 44 / 24, `suite_run` 실패 → 통과 43 / 51, 감점의 PHASE 3 실패 항목이 해당 없음에서
+  판정으로(통과 160 안팎, 실패 60 안팎)
+- `suite_run` 실패 → 판정 불가 94 / 109는 예전 기록에 `related_tests` 가 없어서 생김. 새로 저장되는 실행에는 없음
+- 실행 하나의 compliance가 내려간 폭은 최대 0.001 / 0.002, 올라간 폭은 최대 0.154 / 0.280
+- speckit_bug, speckit_sdd, aidlc_v4_gen, agentos_v2는 저장된 실행이 없어 테스트(golden, 자가 검증)로만 확인함. openspec_ff 1건은
+  기록에 하니스 정보가 없어 두 코드 모두 채점되지 않음
+
 ## 확인
 
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.build --upstream <v2.1.1 worktree> --check`

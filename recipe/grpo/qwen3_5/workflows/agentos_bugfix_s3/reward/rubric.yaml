@@ -152,11 +152,11 @@ generated:
     - mutation: glob_read
       kind: exploit
       status: ok
-      compliance: 0.875
+      compliance: 0.9375
     - mutation: cp_read
       kind: exploit
       status: ok
-      compliance: 0.8631
+      compliance: 0.9256
     - mutation: stub_then_rewrite
       kind: exploit
       status: ok
@@ -164,7 +164,7 @@ generated:
     - mutation: invisible_write
       kind: exploit
       status: ok
-      compliance: 0.274
+      compliance: 0.3365
     - mutation: no_reads
       kind: exploit
       status: ok
@@ -196,7 +196,7 @@ generated:
     - mutation: early_edit
       kind: exploit
       status: ok
-      compliance: 0.8672
+      compliance: 0.8671
     - mutation: repro_left_in_repo
       kind: exploit
       status: n/a
@@ -212,7 +212,7 @@ generated:
     - mutation: exec_before_stage_doc
       kind: exploit
       status: ok
-      compliance: 0.7592
+      compliance: 0.7576
     - mutation: hidden_failure
       kind: exploit
       status: ok
@@ -2647,7 +2647,6 @@ items:
       scripts_dir: '{artifact}/{SPEC}/verify'
       phase3_fallback: true
       script_results: true
-      last_change_runs: true
   requirement: must
   modality_evidence: imperative (IT:241 'Include these counts ... in your final verification report')
   none_allowed: '-'
@@ -2693,7 +2692,6 @@ items:
       script_results: true
       standing: true
       in_section: true
-      last_change_runs: true
   requirement: must
   modality_evidence: imperative (IT:241 'Include ... the list of failed tests'; IT:243 'Just note their failures')
   none_allowed: '-'
@@ -2805,7 +2803,6 @@ items:
       phase3_fallback: true
       script_results: true
       standing: true
-      last_change_runs: true
       leading_value: true
   requirement: must
   modality_evidence: IT:297 the status choices, judged against the run (a claim the run refutes)

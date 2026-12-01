@@ -6,8 +6,8 @@ is the reward signal). Its plugin kinds are agentos_v2's, registered under ``age
 
 The rubric also holds seven ``log_only`` penalty items (kind ``agentos_bugfix_s7.penalty``), about the test behaviour of
 implement-tasks. Their code is agentos_bugfix's (``..agentos_bugfix.reward.penalty``, ``penalty_tests``), used as it is.
-They are not part of ``compliance``; :func:`post` reports them by the rule every workflow shares, with one difference
-(the rubric review's I-1, 2026-11-27): ``agentos_bugfix_s7/penalty`` is the mean of the items' four groups
+They are not part of ``compliance``; :func:`post` reports them as agentos_bugfix does (the rubric review's I-1,
+2026-11-27): ``agentos_bugfix_s7/penalty`` is the mean of the items' four groups
 (``phase2_run``, ``phase2_fail``, ``phase3_run``, ``phase3_fail``), not of the seven items -- the three PHASE 3 failure
 items take one value on 94-95% of the runs (what "the final code was tested" gives a run that saw no failure), so one
 fact was three sevenths of the signal. No item is judged against the task's reference fix here, so
@@ -15,7 +15,7 @@ fact was three sevenths of the signal. No item is judged against the task's refe
 
 :func:`post` also reports two counts that score nothing (G-4): ``valid_test_runs`` and ``unreadable_test_calls``, the
 test runner calls whose output holds no result summary (a ``| head`` cut it off). A few report and penalty items do not
-count such a call against the run (``ticked_passing``'s ``unread_na``, the report's ``no_run_na``); this count shows
+count such a call against the run (``ticked_passing``, the report's items); this count shows
 whether runs learn to hide results that way.
 """
 
@@ -36,8 +36,8 @@ def test_calls(report) -> dict[str, float]:
 
 
 def post(report) -> dict[str, float]:
-    """agentos_bugfix's penalty signals with ``penalty`` taken over the item groups, and the test-call counts."""
-    out = penalty.post(report, groups=True)
+    """agentos_bugfix's penalty signals and the test-call counts."""
+    out = penalty.post(report)
     for k, v in test_calls(report).items():
         out.setdefault(k, v)
     return out

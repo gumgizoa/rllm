@@ -1148,11 +1148,11 @@ def cross_ref(item: Item, ctx: EvalContext) -> Result:
 _CODE_BLOCK = re.compile(r"(?ms)^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?^[ \t]*\1[ \t]*$")
 
 
-@register("no_template_residue", params={"patterns": True, "section": False, "skip_code": False})
+@register("no_template_residue", params={"patterns": True, "section": False})
 def no_template_residue(item: Item, ctx: EvalContext) -> Result:
     """None of the residue regexes occur in the section (or document), HTML comments excepted;
-    score = fraction of patterns absent. A missing section fails (deleting it hides nothing). ``skip_code``: fenced code
-    blocks are not looked in either -- a ``...`` line there shortens quoted code; the template's fill-ins are not code."""
+    score = fraction of patterns absent. A missing section fails (deleting it hides nothing). Fenced code blocks are not
+    looked in either -- a ``...`` line there shortens quoted code; the template's fill-ins are not code."""
     p = _params(item)
     text = _text(item, ctx)
     if text is None:
@@ -1161,8 +1161,7 @@ def no_template_residue(item: Item, ctx: EvalContext) -> Result:
     if scope is None:
         return Result.no(item, f"section {p.get('section')!r} absent")
     scope = M.strip_comments(scope)
-    if p.get("skip_code"):
-        scope = _CODE_BLOCK.sub("", scope)
+    scope = _CODE_BLOCK.sub("", scope)
     pats = [p["patterns"]] if isinstance(p["patterns"], str) else list(p["patterns"])
     found = [pat for pat in pats if re.search(str(pat), scope, re.M)]
     if not pats:

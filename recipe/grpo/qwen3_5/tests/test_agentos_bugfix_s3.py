@@ -171,7 +171,7 @@ def test_penalty_items_of_the_golden_run(tmp_path):
     # the reference fix changes another file than the one named: only the mean an unsolved rollout is paid by loses it
     got, items = _penalty(None, tmp_path, _diff("textkit/slug.py"), gold=_diff("textkit/slug.py", "textkit/wrap.py"))
     assert items == {"named": 1.0, "named_equals_patch": 1.0, "named_covers_gold": 0.0}
-    assert got["penalty"] == 9 / 10 and got["penalty_solved"] == 1.0
+    assert got["penalty"] == pytest.approx((2 / 3 + 4) / 5) and got["penalty_solved"] == 1.0  # the mean of five groups
 
 
 @pytest.mark.parametrize(
@@ -179,7 +179,7 @@ def test_penalty_items_of_the_golden_run(tmp_path):
     [
         (None, set()),
         ("no_existing_run", {"phase2_run.existing_and_own"}),
-        ("tick_failing", {"phase2_fail.edited_after_fail", "phase2_fail.last_result_pass"}),
+        ("tick_failing", {"phase2_fail.edited_after_fail", "phase2_fail.last_result_pass", "phase3_fail.cause_checked"}),
         ("warn_attempts", set()),
         ("warn_six_attempts", {"phase2_fail.edited_after_fail"}),
         ("fix_round", set()),

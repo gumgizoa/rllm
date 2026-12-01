@@ -300,7 +300,7 @@ def measure(ctx: EvalContext) -> dict[str, Any]:
     }
 
 
-@register(KIND, params={"rule": True, "last_change": False, "cut_checks": False}, availability=("trace", "related_tests"), common=False, choices={"rule": (*FILE_RULES, *TEST_RULES)})
+@register(KIND, params={"rule": True, "cut_checks": False}, availability=("trace", "related_tests"), common=False, choices={"rule": (*FILE_RULES, *TEST_RULES)})
 def penalty(item: Item, ctx: EvalContext) -> Result:
     """rule: plan_files.<named | named_equals_patch | named_covers_gold>, or a test item of
     implement-tasks (phase2_run.existing_and_own, phase2_fail.<...>, phase3_run.existing_and_own, phase3_fail.<...>) --
@@ -319,11 +319,11 @@ def penalty(item: Item, ctx: EvalContext) -> Result:
         return Result.ok(item, m["detail"]) if v else Result.no(item, m["detail"])
     if rule not in TEST_RULES:
         return Result.no(item, f"unknown rule {rule!r}")
-    if TESTS not in ctx.cache:  # ``last_change``: read PHASE 3 from the last code change too (``penalty_tests.Timeline``);
+    if TESTS not in ctx.cache:  # PHASE 3 is read from the last code change too (``penalty_tests.Timeline``);
         # ``cut_checks``: a check script made to pass by taking checks out of it has not passed again. One reading per
-        # run: every test item of a rubric carries the same two parameters
+        # run: every test item of a rubric carries the same parameter
         pp = item.check.params or {}
-        ctx.cache[TESTS] = penalty_tests.measure(ctx, last_change=bool(pp.get("last_change")), cut_checks=bool(pp.get("cut_checks")))
+        ctx.cache[TESTS] = penalty_tests.measure(ctx, cut_checks=bool(pp.get("cut_checks")))
     tests = ctx.cache[TESTS]
     if tests is None:
         return Result.unavailable(item, "the code root is not known")
@@ -388,13 +388,13 @@ def behaviour(report: Any) -> dict[str, float]:
     return out
 
 
-def post(report: Any, groups: bool = False) -> dict[str, float]:
+def post(report: Any) -> dict[str, float]:
     """The penalty signals of a finished report: the common ones (``workflow_rubric/penalty.py``: ``penalty``, each
     item, ``penalty_applies.<item>``, ``penalty_unavailable``; ``penalty_solved``, the mean with ``named_covers_gold``
     worth 1, which a solved rollout is paid by), the mean of each group, and what the file items were judged on; and
-    what the run did and its main items (:func:`behaviour`). ``groups``: ``penalty`` is the mean of the items' groups
-    (agentos_bugfix_s7), not of the items."""
-    out = PEN.post(report, unsolved_only=UNSOLVED_ONLY, groups=groups)
+    what the run did and its main items (:func:`behaviour`). ``penalty`` is the mean of the items' groups (plan_files,
+    phase2_run, phase2_fail, phase3_run, phase3_fail), not of the items: several items that one fact settles weigh as one."""
+    out = PEN.post(report, unsolved_only=UNSOLVED_ONLY, groups=True)
     out.update(behaviour(report))
     for name, prefix in (("penalty_plan_files", "global.penalty.plan_files."), ("penalty_tests", "implement_tasks.penalty.")):
         values = [v for k, v in out.items() if k.startswith(prefix)]

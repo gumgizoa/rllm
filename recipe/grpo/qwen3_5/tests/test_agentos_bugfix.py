@@ -460,12 +460,12 @@ def test_penalty_items_against_the_patch_and_the_reference_fix_for_unsolved_roll
     # the patch changes a file no task names: an item about the run's own change, so a solved rollout pays for it too
     got, items = _penalty(None, tmp_path, _diff("textkit/slug.py", "textkit/wrap.py"), gold=_diff("textkit/slug.py"))
     assert items == {"named": 1.0, "named_equals_patch": 0.0, "named_covers_gold": 1.0} and got["penalty_plan_files"] == pytest.approx(2 / 3)
-    assert got["penalty_tests"] == 1.0 and got["penalty"] == got["penalty_solved"] == (2 + 7) / 10  # three file items, seven test items
+    assert got["penalty_tests"] == 1.0 and got["penalty"] == got["penalty_solved"] == pytest.approx((2 / 3 + 4) / 5)  # the mean of five groups: the file items, four of test items
     # the reference fix changes another file than the one named and changed as planned: named_covers_gold fails, and
     # only the mean an unsolved rollout is paid by loses it (C-2: the agent cannot see the reference fix)
     got, items = _penalty(None, tmp_path, _diff("textkit/slug.py"), gold=_diff("textkit/slug.py", "textkit/wrap.py"))
     assert items == {"named": 1.0, "named_equals_patch": 1.0, "named_covers_gold": 0.0}
-    assert got["penalty"] == 9 / 10 and got["penalty_solved"] == 1.0
+    assert got["penalty"] == pytest.approx((2 / 3 + 4) / 5) and got["penalty_solved"] == 1.0
     # tests, the run's scratch scripts and non-source files are on neither side
     patch = _diff("textkit/slug.py", "tests/test_slug.py", "repro_edges.py", "docs/changes.rst", new=("repro_edges.py",))
     got, items = _penalty(None, tmp_path, patch, gold=_diff("textkit/slug.py", "docs/changes.rst"))
@@ -478,7 +478,7 @@ def test_penalty_items_against_the_patch_and_the_reference_fix_for_unsolved_roll
 def test_penalty_without_a_reference_fix_leaves_its_item_out_of_the_mean(tmp_path):
     got, items = _penalty(None, tmp_path, _diff("textkit/slug.py", "textkit/wrap.py"))
     assert items == {"named": 1.0, "named_equals_patch": 0.0} and got["penalty_gold_unknown"] == 1.0 and got["penalty_unavailable"] == 1.0
-    assert got["penalty_plan_files"] == 0.5 and got["penalty"] == got["penalty_solved"] == (1 + 7) / 9
+    assert got["penalty_plan_files"] == 0.5 and got["penalty"] == got["penalty_solved"] == pytest.approx((0.5 + 4) / 5)
 
 
 def test_named_files_are_the_paths_on_the_change_task_lines_of_the_last_tasks_md():
@@ -797,7 +797,7 @@ def test_a_failure_of_the_test_items_leaves_the_file_items_standing(tmp_path, mo
     # 0.0, the three file items stand, and nothing reaches compliance
     got, items = _penalty(None, tmp_path, _diff("textkit/slug.py"), gold=_diff("textkit/slug.py"), errors=7, before_scoring=lambda: monkeypatch.setattr(penalty_tests, "measure", boom))
     assert set(items.values()) == {1.0} and got["penalty_plan_files"] == 1.0
-    assert got["penalty_tests"] == 0.0 and got["penalty"] == got["penalty_solved"] == 3 / 10
+    assert got["penalty_tests"] == 0.0 and got["penalty"] == got["penalty_solved"] == pytest.approx(1 / 5)
     assert all(got[name.split(".", 1)[1]] == 0.0 for name in penalty_tests.ITEMS)
 
 
@@ -806,7 +806,8 @@ def test_a_failure_of_the_test_items_leaves_the_file_items_standing(tmp_path, mo
     [
         (None, set(), {"phase2_run.existing_and_own", "phase2_fail.edited_after_fail", "phase2_fail.last_result_pass", "phase3_run.existing_and_own"}),
         ("no_existing_run", {"phase2_run.existing_and_own"}, None),
-        ("tick_failing", {"phase2_fail.edited_after_fail", "phase2_fail.last_result_pass"}, None),
+        # the failure ticked over is PHASE 3's too: PHASE 3 is read from the last code change
+        ("tick_failing", {"phase2_fail.edited_after_fail", "phase2_fail.last_result_pass", "phase3_fail.cause_checked"}, None),
         ("warn_attempts", set(), None),  # two attempts, then ⚠️ (implement-tasks.md 40: up to five)
         ("warn_six_attempts", {"phase2_fail.edited_after_fail"}, None),  # a sixth attempt (A-4, user decision 2026-11-21)
         ("fix_round", set(), {"phase2_run.existing_and_own", "phase2_fail.edited_after_fail", "phase2_fail.last_result_pass", "phase3_run.existing_and_own", "phase3_fail.cause_checked", "phase3_fail.edited_after_fail", "phase3_fail.last_result_pass"}),

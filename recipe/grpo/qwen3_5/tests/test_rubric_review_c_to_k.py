@@ -60,12 +60,11 @@ def f():
 # ---- C: the report's format ----------------------------------------------------------------------------------------
 
 
-def test_a_fill_in_mark_inside_a_code_block_is_code_with_skip_code():
+def test_a_fill_in_mark_inside_a_code_block_is_code():
     pats = [r"(?im)^\s*(?:x+|\.{2,}|…+|\?+)\s*$"]
-    assert AR.no_template_residue(_item({"patterns": pats}), _ctx(REPORT)).status == "fail"  # the default as before
-    assert AR.no_template_residue(_item({"patterns": pats, "skip_code": True}), _ctx(REPORT)).status == "pass"
+    assert AR.no_template_residue(_item({"patterns": pats}), _ctx(REPORT)).status == "pass"
     outside = REPORT + "\n### Failed Tests\n\n...\n"
-    assert AR.no_template_residue(_item({"patterns": pats, "skip_code": True}), _ctx(outside)).status == "fail"  # not in code: still a fill-in
+    assert AR.no_template_residue(_item({"patterns": pats}), _ctx(outside)).status == "fail"  # not in code: still a fill-in
 
 
 def test_a_missing_section_or_label_is_its_own_items_with_absent_na():
@@ -84,9 +83,6 @@ def test_a_missing_section_or_label_is_its_own_items_with_absent_na():
 
 def test_the_report_items_the_review_changed():
     rp = "implement_tasks.final_verification."
-    for x in ("no_template_residue", "no_template_residue.fill_marks"):
-        assert ITEMS[rp + x]["check"]["params"]["skip_code"] is True
-        assert ITEMS["create_tasks.tasks." + x]["check"]["params"]["skip_code"] is True
     for x in ("executive_summary", "failed_tests", "incomplete_or_issues", "notes", "errors", "failing", "passing", "total_tests"):
         assert ITEMS[rp + "field_filled." + x]["check"]["params"]["absent_na"] is True
     for x in ("executive_summary", "failed_tests", "incomplete_or_issues", "notes", "test_summary"):
@@ -130,9 +126,6 @@ def test_counts_added_up_over_the_final_codes_runs(monkeypatch):
 
 def test_the_report_items_without_a_run_to_compare_with():
     rp = f"implement_tasks.final_verification.{NAME}_report."
-    for x in ("test_counts", "failed_listed", "suite_status"):
-        assert ITEMS[rp + x]["check"]["params"]["no_run_na"] is True
-    assert ITEMS[rp + "test_counts"]["check"]["params"]["sum_runs"] is True
     assert ITEMS[rp + "incomplete_listed"]["check"]["params"]["when_issues"] is True
     assert all(ITEMS[rp + x]["note"] for x in ("spec_name", "tasks_status", "overall_status", "incomplete_listed"))
 
@@ -149,12 +142,11 @@ def _order(monkeypatch, events: dict, params: dict):
     return A.order(item, SimpleNamespace(rubric=SimpleNamespace(scoring={})))
 
 
-def test_a_document_read_ahead_fails_one_pair_with_read_ahead_pairs_one(monkeypatch):
+def test_a_document_read_ahead_fails_the_pair_it_closes(monkeypatch):
     events = {"read:CT": (2, 2, ""), "write:tasks": (10, 10, ""), "read:IT": (None, 5, "IT first seen at step 5, before the previous write"), "first_repo_write": (20, 20, "")}
-    assert _order(monkeypatch, events, {}).score == pytest.approx(1 / 3)  # the default: both pairs of the read fail
-    assert _order(monkeypatch, events, {"read_ahead_pairs": "one"}).score == pytest.approx(2 / 3)
+    assert _order(monkeypatch, events, {}).score == pytest.approx(2 / 3)
     never = {**events, "read:IT": (None, None, "")}
-    assert _order(monkeypatch, never, {"read_ahead_pairs": "one"}).score == pytest.approx(1 / 3)  # never read: both pairs
+    assert _order(monkeypatch, never, {}).score == pytest.approx(1 / 3)  # never read: both pairs
 
 
 def test_ticking_tasks_md_is_checking_it_with_write_counts(monkeypatch):
@@ -175,7 +167,6 @@ def test_implement_tasks_no_longer_asks_to_read_tasks_md_again():
     assert "Proceed with implementation of all task groups in `/tmp/agent-os/specs/[this-spec]/tasks.md`, in order" in text
     assert f"implement_tasks.run.{NAME}_read.tasks" not in ITEMS
     assert ITEMS[f"implement_tasks.run.{NAME}_read.tasks_phase3"]["check"]["params"]["write_counts"] is True
-    assert ITEMS["global.run.order.commands"]["check"]["params"]["read_ahead_pairs"] == "one"
     assert ITEMS["global.run.order.commands"]["check"]["params"]["chain"][3] == "first_repo_write"  # H2: kept
 
 
@@ -214,7 +205,6 @@ def test_a_tick_after_an_unreadable_test_call_is_not_judged():
     assert not C._unread_test_call(ctx, 16, 30, (1, 50))  # the valid run is no unreadable call
     p = ITEMS[f"global.tasks.{NAME}_tasks.later_edits"]
     assert p["check"]["params"]["task_lines_only"] is True and "do not reword or remove the tasks" in p["sources"][0]["quote"]
-    assert ITEMS[f"implement_tasks.tasks.{NAME}_tasks.ticked_passing"]["check"]["params"]["unread_na"] is True
 
 
 # ---- G and H: the tests, PHASE 3 -------------------------------------------------------------------------------------
@@ -241,7 +231,7 @@ def test_phase3_entry(monkeypatch):
 def test_code_frozen_without_phase3_is_not_applicable_with_no_phase3_na(monkeypatch):
     assert _verify(monkeypatch, "code_frozen", None, None).status == "fail"  # the default as before
     assert _verify(monkeypatch, "code_frozen", None, None, {"no_phase3_na": True}).status == "not_applicable"
-    assert _verify(monkeypatch, "suite_run", None, None, {"last_change_runs": True}).status == "fail"  # suite_run keeps the fail
+    assert _verify(monkeypatch, "suite_run", None, None).status == "fail"  # suite_run keeps the fail
 
 
 def test_the_items_that_took_repo_writes_place():
@@ -250,7 +240,6 @@ def test_the_items_that_took_repo_writes_place():
     assert entry["check"]["params"] == {"rule": "phase3_entry"} and entry["requirement"] == "must" and not entry["log_only"]
     assert [s["lines"] for s in entry["sources"]] == [[5, 5], [46, 46]]
     assert ITEMS[f"implement_tasks.run.{NAME}_verify.code_frozen"]["check"]["params"]["no_phase3_na"] is True
-    assert ITEMS[f"implement_tasks.run.{NAME}_verify.suite_run"]["check"]["params"]["last_change_runs"] is True
     text = (PKG / "docs" / "commands" / "implement-tasks" / "implement-tasks.md").read_text(encoding="utf-8")
     assert text.count("not `| head`") == 2  # G-1, PHASE 2 and PHASE 3
 
@@ -266,7 +255,6 @@ def test_the_penalty_mean_over_groups():
     rep = _report({"phase2_run.a": ("fail", 0.0), "phase3_fail.x": ("not_applicable", 1.0), "phase3_fail.y": ("not_applicable", 1.0), "phase3_fail.z": ("not_applicable", 1.0)})
     assert PEN.post(rep)["penalty"] == pytest.approx(3 / 4)  # the default: the mean of the items
     assert PEN.post(rep, groups=True)["penalty"] == pytest.approx(1 / 2)  # one fact, one share
-    assert all(it["check"]["params"].get("last_change") is True for k, it in ITEMS.items() if ".penalty." in k)
 
 
 def test_the_workflows_post_reports_groups_and_test_calls():
