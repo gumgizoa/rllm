@@ -277,15 +277,16 @@ def test_prompt_options(tmp_path):
         harness.AidlcOpenHandsHarness().configure({"agent_kwargs": {"condition": "c2", "rules_dir": str(tmp_path)}})
 
 
-def test_config_file_and_run_dir(tmp_path):
-    """config: the file's kwargs, overridden by the others; logs under out/runs/<run>/<label>."""
+def test_config_file_and_run_dir(tmp_path, monkeypatch):
+    """config: the file's kwargs, overridden by the others; rollouts under <run_dir>/rollouts/."""
+    monkeypatch.setenv("RLLM_HOME", str(tmp_path / "home"))
     h = harness.AidlcOpenHandsHarness()
-    h.configure({"agent_kwargs": {"config": "config/aidlc-c6.yaml", "uat": "off", "run": "r1"}})
+    h.configure({"agent_kwargs": {"config": "config/aidlc-c6.yaml", "uat": "off"}})
     assert h.condition == "c6" and h.uat == "off" and h.uat_level == "L2" and h.finish_tool == "neutral"
-    assert h.run_dir == str(harness.RUNS_DIR / "r1") and h.label == "c6"
+    assert h.run_dir == str(tmp_path / "home" / "eval_results" / "aidlc" / "default" / "c6")
     h = harness.AidlcOpenHandsHarness()
-    h.configure({"agent_kwargs": {"config": "config/aidlc-c1.yaml", "run_dir": str(tmp_path), "label": "c1-x"}})
-    assert h.condition == "c1" and h.run_dir == str(tmp_path) and h.label == "c1-x"
+    h.configure({"agent_kwargs": {"config": "config/aidlc-c1.yaml", "run_dir": str(tmp_path / "r" / "c1")}})
+    assert h.condition == "c1" and h.run_dir == str(tmp_path / "r" / "c1")
 
 
 def test_uat_option():

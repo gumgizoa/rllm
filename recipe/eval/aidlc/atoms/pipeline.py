@@ -12,8 +12,8 @@ command   all        labels, rounds, finalize, check (every step resumes: finish
           check      consistency of the final files
           status     per task: candidates, derivable, hidden, rounds
 
-Final atoms go to <root>/data/<set>/, working state to <root>/out/atoms/<set>/, probe rollouts to
-<root>/out/probe-runs/<set>/<run>/ (root: recipe/eval/aidlc for the evaluation set). Needs RLLM_HOME, ANTHROPIC_API_KEY
+Final atoms go to <root>/data/<set>/ (root: recipe/eval/aidlc for the evaluation set), working state to
+$RLLM_HOME/aidlc/atoms/<set>/, probe rollouts to $RLLM_HOME/aidlc/probe-runs/<set>/<run>/. Needs RLLM_HOME, ANTHROPIC_API_KEY
 (.env), the task images, and for the probe LiteLLM on :18100 (from recipe/eval/aidlc):
 
     set -a && . ./.env && set +a && litellm --config atoms/config/probe-litellm.yaml --host 127.0.0.1 --port 18100

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 from aidlc_exp.analysis.analyze import clean_stages  # noqa: E402
 
 
@@ -36,3 +38,15 @@ def test_clean_stages_reasons():
 def test_clean_stages_unreached_stage_is_not_clean():
     wf = {"stages": {"RE": stage(), "BT": stage(approvals=())}}
     assert clean_stages(wf) == {"RE": [], "BT": ["not_approved"]}
+
+
+def test_condition_verdicts_from_episodes(tmp_path):
+    """Official verdicts come from rLLM's episodes in the condition directory, per (task id, attempt)."""
+    from aidlc_exp.common import condition_verdicts
+
+    ep = tmp_path / "c6" / "episodes"
+    ep.mkdir(parents=True)
+    (ep / "episode_000000_a_0.json").write_text(json.dumps({"id": "swe_feat/task-1:0", "is_correct": True}))
+    (ep / "episode_000001_a_1.json").write_text(json.dumps({"id": "swe_feat/task-1:1", "is_correct": False}))
+    (ep / "episode_000002_b_0.json").write_text(json.dumps({"id": "instance_x:0", "is_correct": False}))
+    assert condition_verdicts(tmp_path / "c6") == {("task-1", 0): True, ("task-1", 1): False, ("instance_x", 0): False}

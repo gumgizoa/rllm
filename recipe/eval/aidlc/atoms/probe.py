@@ -12,7 +12,7 @@ Per round r, per task (state in <work dir>/<task id>/state.json):
             hidden (minimal-edit rewrite, own-identifier leak check). Writes <work dir>/round<r>/<task id>/
             probe_spec.md and instruction.md (the probe condition's instruction).
   probe     rllm eval with condition probe (atoms/config/probe-agent.yaml, probe_dir <work dir>/round<r>), SAMPLES
-            rollouts per task; every rollout saves answers.json under <probe runs dir>/<run>/probe-r<r>/<task id>/.
+            rollouts per task; every rollout saves answers.json under <probe runs dir>/<run>/probe-r<r>/rollouts/<task id>/.
   grade     every sample's answers against the atoms (Claude Opus): exact / partial / none, supported or not.
 """
 
@@ -152,7 +152,8 @@ def probe_command(ts: TaskSet, rnd: int, run: str, task_ids: list[str], concurre
     """The ``rllm eval`` call (and its extra environment) that probes ``task_ids`` in round ``rnd``."""
     idx = ts.index()
     indices = ",".join(str(idx[i]) for i in sorted(task_ids, key=idx.__getitem__))
-    kwargs = f"config={CONFIG_DIR / 'probe-agent.yaml'},probe_dir={round_dir(ts, rnd)},run_dir={ts.probe_runs_dir / run},label=probe-r{rnd}"
+    out = probe_run_dir(ts, run, rnd)
+    kwargs = f"config={CONFIG_DIR / 'probe-agent.yaml'},probe_dir={round_dir(ts, rnd)},run_dir={out}"
     cmd = [
         str(Path(sys.executable).with_name("rllm")), "eval", ts.rllm_dataset, "--split", ts.rllm_split,
         "--agent", "aidlc_exp.harness:AidlcOpenHandsHarness", "--agent-image", "auto", "--agent-kwargs", kwargs,
@@ -160,7 +161,7 @@ def probe_command(ts: TaskSet, rnd: int, run: str, task_ids: list[str], concurre
         "--concurrency", str(concurrency), "--sandbox-concurrency", str(concurrency),
         "--hide-git-history", "--no-agent-network", "--verify-network", "--sandbox-backend", "docker", "--no-ui",
         "--base-url", PROBE_BASE_URL, "--model", PROBE_MODEL,
-        "--output", str(ts.probe_runs_dir / run / f"rllm-probe-r{rnd}.json"), "--task-indices", indices,
+        "--episodes-dir", str(out), "--task-indices", indices,
     ]  # fmt: skip
     # no RLLM_ROLLOUT_TIMEOUT_S: the harness enforces the agent budget (probe-agent.yaml) itself
     env = {}
@@ -172,16 +173,21 @@ def probe_command(ts: TaskSet, rnd: int, run: str, task_ids: list[str], concurre
 async def run_probe(ts: TaskSet, rnd: int, run: str, task_ids: list[str], concurrency: int, log: Path) -> int:
     cmd, env = probe_command(ts, rnd, run, task_ids, min(concurrency, len(task_ids)))
     log.parent.mkdir(parents=True, exist_ok=True)
-    (ts.probe_runs_dir / run).mkdir(parents=True, exist_ok=True)
+    probe_run_dir(ts, run, rnd).mkdir(parents=True, exist_ok=True)
     print(f"round {rnd}: probing {len(task_ids)} tasks, log {log}\n  {' '.join(f'{k}={v}' for k, v in env.items())} {shlex.join(cmd)}", flush=True)
     with log.open("w") as f:
         proc = await asyncio.create_subprocess_exec(*cmd, stdout=f, stderr=asyncio.subprocess.STDOUT, cwd=REPO_DIR, env={**os.environ, **env})
         return await proc.wait()
 
 
+def probe_run_dir(ts: TaskSet, run: str, rnd: int) -> Path:
+    """The probe rollouts of one round: rLLM's episodes and the harness's rollouts/ (like a benchmark condition)."""
+    return ts.probe_runs_dir / run / f"probe-r{rnd}"
+
+
 def find_answers(ts: TaskSet, run: str, rnd: int, task_id: str) -> list[Path]:
     """Every probe sample of this task and round: one answers.json per rollout directory."""
-    return sorted((ts.probe_runs_dir / run / f"probe-r{rnd}" / task_id).glob("attempt*/answers.json"))
+    return sorted((probe_run_dir(ts, run, rnd) / "rollouts" / task_id).glob("attempt*/answers.json"))
 
 
 async def grade_sample(ts: TaskSet, task_id: str, rnd: int, k: int, path: Path, hidden: list[str], questions: dict, by_id: dict, client) -> dict:

@@ -31,8 +31,8 @@ Conditions (``condition``):
       about them). The agent explores the repository read-only and writes ``/tmp/atom_probe/answers.json``,
       which is saved as ``answers.json``; the repository is then reset to the base commit.
 
-Every rollout writes its logs to ``out/runs/<run>/<label>/<task id>/<session>/`` (``run``, ``label`` kwargs; label
-defaults to the condition; ``run_dir`` replaces ``out/runs/<run>``).
+Every rollout writes its logs to ``<run_dir>/rollouts/<task id>/<session>/``. ``run_dir`` is the condition directory,
+the same directory as ``rllm eval --episodes-dir`` (default ``$RLLM_HOME/eval_results/aidlc/default/<condition>``).
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ from rllm.types import AgentConfig, Episode, Task, Trajectory
 from rllm.workflows.workflow import TerminationReason
 
 from . import compliance, qfile, router, uat, workflow
-from .common import ATOMS_DIR, BENCH_DIR, RULES_DIR, RUNS_DIR, load_env_file
+from .common import ATOMS_DIR, BENCH_DIR, RULES_DIR, load_env_file, results_dir
 from .judge import make_judge
 from .simulator import UserSimulator, render_task_brief, require_litellm_patch
 
@@ -133,9 +133,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     finish_tool: str = "sdk"
     # agent wall-clock budget in seconds (simulator and UAT time excluded); 0 = the rLLM agent timeout
     agent_budget_s: float = 0.0
-    # rollout logs: out/runs/<run>/<label>/ (label defaults to the condition); run_dir replaces out/runs/<run>
-    run_name: str = "default"  # agent kwarg "run"
-    label: str = ""
+    # condition directory (also rllm eval --episodes-dir): rollouts go to <run_dir>/rollouts/
     run_dir: str = ""
     # probe condition: directory with <task id>/instruction.md
     probe_dir: str = ""
@@ -158,7 +156,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         mine = {}
         own_keys = (
             "condition", "sim_model", "sim_sampling", "judge_model", "judge_sampling", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
-            "max_review_rounds", "wall_factor", "run", "label", "run_dir", "agent_budget_s", "finish_tool", "probe_dir", "atoms_dir",
+            "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "probe_dir", "atoms_dir",
             "intervention", "max_stall_turns", "rules_dir", "instruction_prefix", "max_turns",
         )  # fmt: skip
         for key in own_keys:
@@ -170,7 +168,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.condition = str(mine["condition"]).lower()
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
-        str_keys = ("sim_model", "sim_sampling", "judge_model", "judge_sampling", "uat_level", "label", "run_dir", "finish_tool", "probe_dir", "atoms_dir")
+        str_keys = ("sim_model", "sim_sampling", "judge_model", "judge_sampling", "uat_level", "run_dir", "finish_tool", "probe_dir", "atoms_dir")
         for key in (*str_keys, "intervention", "uat", "rules_dir", "instruction_prefix"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
@@ -193,10 +191,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             raise ValueError(f"uat_level must be one of {uat.LEVELS}")
         if self.instruction_prefix not in INSTRUCTION_PREFIXES:
             raise ValueError(f"instruction_prefix must be one of {sorted(INSTRUCTION_PREFIXES)}")
-        if "run" in mine:
-            self.run_name = str(mine["run"])
-        self.run_dir = str(_aidlc_path(self.run_dir) if self.run_dir else RUNS_DIR / self.run_name)
-        self.label = self.label or self.condition
+        self.run_dir = str(Path(self.run_dir).expanduser().resolve() if self.run_dir else results_dir() / "default" / self.condition)
         self.atoms_dir = str(_aidlc_path(self.atoms_dir) if self.atoms_dir else ATOMS_DIR)
         self.rules_dir = str(_aidlc_path(self.rules_dir) if self.rules_dir else RULES_DIR)
         if not (Path(self.rules_dir) / "aws-aidlc-rules" / "core-workflow.md").is_file():
@@ -236,7 +231,7 @@ class Orchestrator:
         # session uid ends with ":<attempt>"; keep the attempt index, plus a timestamp against reruns
         attempt = (config.session_uid or "").rsplit(":", 1)[-1] if config.session_uid and ":" in config.session_uid else "0"
         session = f"attempt{attempt}-{time.strftime('%m%d%H%M%S')}"
-        self.log_dir = Path(h.run_dir) / h.label / self.iid / session
+        self.log_dir = Path(h.run_dir) / "rollouts" / self.iid / session
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.tracker = workflow.Tracker(
             condition=self.cond, intervention=h.intervention == "on", max_review_rounds=h.max_review_rounds, max_stall_turns=h.max_stall_turns, uat_rounds=h.uat_rounds, uat=h.uat == "on"

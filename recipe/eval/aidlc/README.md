@@ -41,7 +41,6 @@ C6 대상(`c6-indices.txt`)이고, 나머지 29개는 C2 파일만 있다(`c2-in
 | `config/` | 실행 입력: 조건별 agent kwargs(`aidlc-c1/c2/c6.yaml`), user-simulator와 stage judge의 request 설정(`sim-*.yaml`, `judge-*.yaml`) |
 | `data/swebench_pro_feat/` | 태스크별 atom과 spec, C6/C2 task index |
 | `tests/` | harness, Gate Router, simulator, judge, UAT, 분석 테스트 |
-| `out/` | git 제외, 실행 결과: rollout(`runs/<run>/`), atom 파이프라인 작업 상태(`atoms/<세트>/`), probe rollout(`probe-runs/<세트>/`) |
 | `.env`, `.cache/` | git 제외: `ANTHROPIC_API_KEY`, HF 메타데이터와 저장소 clone |
 
 ## 설치
@@ -79,8 +78,7 @@ vllm serve Qwen/Qwen3.5-9B --port 8000 --served-model-name Qwen/Qwen3.5-9B --max
 
 | key | 값 | 기본 |
 | --- | --- | --- |
-| `run` | run 이름. rollout 기록을 `out/runs/<run>/`에 저장하며, 집계는 이 run 안의 조건들을 짝지어 비교한다 | `default` |
-| `label` | run 안의 조건 디렉터리 이름(`out/runs/<run>/<label>/`). 같은 조건을 다른 설정으로 실행할 때(예: `c6-L1`, `c6-L2`) 구분한다 | 조건 이름 |
+| `run_dir` | 조건 디렉터리. `--episodes-dir`과 같은 경로를 주며, harness 기록은 그 아래 `rollouts/`에 저장된다 | `$RLLM_HOME/eval_results/aidlc/default/<조건>` |
 | `uat` | `on`, `off` (C6) | `on` |
 | `uat_level` | `L0`-`L3` (C6) | `L2` |
 | `intervention` | `on`, `off` (C2, C6) | `off` |
@@ -104,44 +102,50 @@ UAT를 포함해 길어진 rollout 뒤에 verifier 시간이 줄어든다. 따�
 
 ### 결과와 동시성
 
-- rollout 기록은 `out/runs/<run>/<label>/<task id>/`에 저장된다. 공식 판정은 rllm 로그의 `Rollout completed` 줄에서 읽으므로
-  각 조건의 로그를 `out/runs/<run>/<label>.log`에 저장한다.
+실행 결과는 모두 `$RLLM_HOME` 아래에 저장된다. run 하나는 `$RLLM_HOME/eval_results/aidlc/<run>/`이고, 조건마다
+디렉터리 하나를 둔다. 조건 디렉터리 이름(예: `c1`, `c6-L2`)이 집계의 조건 이름이 되므로, 같은 조건을 다른 설정으로 실행할
+때는 디렉터리 이름으로 구분한다.
+
+```text
+$RLLM_HOME/eval_results/aidlc/<run>/<condition>/
+  meta.json, results.json, episodes/   rLLM (--episodes-dir): 태스크별 episode와 공식 판정(is_correct)
+  rollouts/<task id>/<session>/        harness (run_dir): turn 기록, simulator와 ledger, aidlc-docs, patch, UAT, summary.json
+```
+
 - AI-DLC 대화는 100-250K 토큰이어서, 동시 rollout의 context 합이 서버 KV cache를 넘으면 prefix cache가 서로를 밀어내 step마다
   전체를 다시 prefill한다. 조건들의 동시성 합을 cache 크기에 맞춘다(예: 770K 토큰 cache 서버 두 대면 합 8 정도).
-- 조건을 함께 실행할 때는 rllm 결과 디렉터리(초 단위 이름)가 겹치지 않도록 몇 초 간격을 둔다.
 
 ### 명령
 
 ```bash
 export RLLM_HOME=<rllm home>
 A=recipe/eval/aidlc
-RUN=my-eval
-mkdir -p $A/out/runs/$RUN
+RUN=$RLLM_HOME/eval_results/aidlc/my-eval
 IDX=$(cat $A/data/swebench_pro_feat/c6-indices.txt)   # 106개: 세 조건 짝 비교
 
-aidlc_eval() {   # <label> <agent kwargs>: 조건 하나를 background로 실행, 로그는 out/runs/$RUN/<label>.log
+aidlc_eval() {   # <condition dir> <agent kwargs>: 조건 하나를 background로 실행
+  mkdir -p $RUN/$1
   rllm eval swebenchpro_v2_feat --split test \
       --agent aidlc_exp.harness:AidlcOpenHandsHarness --agent-image auto \
-      --agent-kwargs "$2,run=$RUN,label=$1" \
+      --agent-kwargs "$2,run_dir=$RUN/$1" --episodes-dir $RUN/$1 \
       --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen3.5-9B \
       --sampling-params @recipe/eval/config/qwen3_5.yaml \
       --concurrency 3 --sandbox-concurrency 3 \
       --hide-git-history --no-agent-network --verify-network --sandbox-backend docker --no-ui \
-      --task-indices "$IDX" --output $A/out/runs/$RUN/rllm-$1.json \
-      > $A/out/runs/$RUN/$1.log 2>&1 &
+      --task-indices "$IDX" > $RUN/$1/rllm.log 2>&1 &
 }
-aidlc_eval c1 config=config/aidlc-c1.yaml; sleep 5
-aidlc_eval c2 config=config/aidlc-c2.yaml; sleep 5
+aidlc_eval c1 config=config/aidlc-c1.yaml
+aidlc_eval c2 config=config/aidlc-c2.yaml
 aidlc_eval c6-L2 config=config/aidlc-c6.yaml
 
 # 변형 예: UAT 없이, 개입을 켜고
 aidlc_eval c6-nouat-on config=config/aidlc-c6.yaml,uat=off,intervention=on
 
-# 집계 (resolve rate, McNemar, 정보 회수율, 준수, 비용)
-python -m aidlc_exp.analysis.analyze $RUN --md $A/out/runs/$RUN/report.md
+# 집계 (resolve rate, McNemar, 정보 회수율, 준수, 비용): run 이름 또는 run 디렉터리
+python -m aidlc_exp.analysis.analyze my-eval --md $RUN/report.md
 
 # rollout 이벤트 보기
-python -m aidlc_exp.show $A/out/runs/$RUN/c6-L2/<task id>
+python -m aidlc_exp.show $RUN/c6-L2/rollouts/<task id>
 
 # 테스트
 python -m pytest -q $A/tests
@@ -150,13 +154,15 @@ python -m pytest -q $A/tests
 ## Hidden atom 생성
 
 `python -m aidlc_exp.atoms.pipeline all`은 평가 세트에 대해 labels, probe 회차, finalize, 검사를 차례로 실행하고 결과를
-`data/swebench_pro_feat/`에 저장한다(방법은 `docs/design.md` 4절). 각 단계는 완료된 태스크를 건너뛰므로 중단된 경우 같은
+`data/swebench_pro_feat/`에 저장한다(방법은 `docs/design.md` 4절). 작업 상태와 probe rollout은
+`$RLLM_HOME/aidlc/atoms/`, `$RLLM_HOME/aidlc/probe-runs/`에 저장된다. 각 단계는 완료된 태스크를 건너뛰므로 중단된 경우 같은
 명령으로 이어서 실행할 수 있다. probe는 태스크 컨테이너에서 Claude Sonnet을 LiteLLM proxy(:18100, `atoms/config/`)를 통해
 호출한다.
 
 ```bash
+mkdir -p $RLLM_HOME/aidlc
 (cd $A && set -a && . ./.env && set +a && \
-  litellm --config atoms/config/probe-litellm.yaml --host 127.0.0.1 --port 18100 > out/litellm.log 2>&1 &)
+  litellm --config atoms/config/probe-litellm.yaml --host 127.0.0.1 --port 18100 > $RLLM_HOME/aidlc/litellm.log 2>&1 &)
 python -m aidlc_exp.atoms.pipeline all
 ```
 

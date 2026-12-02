@@ -18,7 +18,8 @@ Router, user-simulator, UAT, hidden atom 파이프라인은 평가 벤치마크 
 - `data/swe_feature_384/<task id>/`: `atoms.json`, `original_spec.md`, `agent_spec.md`. `c6-indices.txt`(206개),
   `c2-indices.txt`(178개)는 rLLM task index이고, `dataset-index.json`은 task id와 index의 대응이다.
 - `swe_feature_384.py`: dataset 등록과 hidden atom 파이프라인(`aidlc_exp.atoms.pipeline`)의 이 세트용 진입점.
-- `out/`(git 제외, 실행 결과): rollout(`runs/`), atom 파이프라인 작업 상태(`atoms/`), probe rollout(`probe-runs/`).
+- 실행 결과는 `$RLLM_HOME`에 저장된다: rollout은 `eval_results/aidlc/<run>/`, atom 파이프라인 작업 상태와 probe rollout은
+  `aidlc/`.
 
 ## 준비
 
@@ -40,33 +41,31 @@ python recipe/grpo/aidlc/swe_feature_384.py --help   # 단계별 명령
 C2와 C6를 각각 `rllm eval`로 실행한다. 학습 기본값은 UAT 없음(`uat=off`), 개입 켬(`intervention=on`)이다. 첫 turn에 바로
 코드를 작성하는 모델(예: Qwen3.5-9B)에는 `instruction_prefix=stage_by_stage`를 지정한다. UAT는 ablation으로
 `uat=on`(피드백 `uat_level`)을 지정해 켠다. agent kwargs, `--model`, timeout은 `recipe/eval/aidlc/README.md`의 "실행"과
-같고, 결과는 `run_dir`로 지정한 `out/runs/<run>/`에 저장한다.
+같고, 결과도 같은 위치(`$RLLM_HOME/eval_results/aidlc/<run>/<condition>/`)에 저장된다.
 
 ```bash
 export RLLM_HOME=<rllm home> RLLM_SKIP_BUILD_IF_EXISTS=1
 G=recipe/grpo/aidlc
-RUN=my-384
-OUT=$PWD/$G/out/runs/$RUN
-mkdir -p $OUT
-COMMON="atoms_dir=$PWD/$G/data/swe_feature_384,intervention=on,instruction_prefix=stage_by_stage,run_dir=$OUT"
+RUN=$RLLM_HOME/eval_results/aidlc/my-384
+COMMON="atoms_dir=$PWD/$G/data/swe_feature_384,intervention=on,instruction_prefix=stage_by_stage"
 
-aidlc_train() {   # <label> <condition> [agent kwargs]
+aidlc_train() {   # <condition dir> <condition> [agent kwargs]
+  mkdir -p $RUN/$1
   rllm eval swe_feature_384 --split train \
       --agent aidlc_exp.harness:AidlcOpenHandsHarness --agent-image auto \
-      --agent-kwargs "config=config/aidlc-$2.yaml,$COMMON,label=$1${3:+,$3}" \
+      --agent-kwargs "config=config/aidlc-$2.yaml,$COMMON,run_dir=$RUN/$1${3:+,$3}" --episodes-dir $RUN/$1 \
       --base-url http://127.0.0.1:8000/v1 --model Qwen/Qwen3.5-9B \
       --sampling-params @recipe/eval/config/qwen3_5.yaml \
       --concurrency 8 --sandbox-concurrency 8 \
       --hide-git-history --no-agent-network --verify-network --sandbox-backend docker --no-ui \
-      --task-indices "$(cat $G/data/swe_feature_384/$2-indices.txt)" \
-      --output $OUT/rllm-$1.json > $OUT/$1.log 2>&1 &
+      --task-indices "$(cat $G/data/swe_feature_384/$2-indices.txt)" > $RUN/$1/rllm.log 2>&1 &
 }
-aidlc_train c2 c2; sleep 5
+aidlc_train c2 c2
 aidlc_train c6-nouat c6 uat=off
 
 # ablation: UAT 켜기
 #   aidlc_train c6-L2 c6 uat=on,uat_level=L2
 
 # 집계
-python -m aidlc_exp.analysis.analyze $OUT
+python -m aidlc_exp.analysis.analyze my-384
 ```

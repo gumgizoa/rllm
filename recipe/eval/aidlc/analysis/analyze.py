@@ -3,8 +3,8 @@
 
     python -m aidlc_exp.analysis.analyze <run-name> [--md out.md]
 
-Reads ``out/runs/<run-name>/<condition>/<instance_id>/<attempt-dir>/`` (written by the harness) and the
-official verdicts from each condition's rLLM log ``out/runs/<run-name>/<condition>.log`` (the verifier
+Reads ``$RLLM_HOME/eval_results/aidlc/<run-name>/<condition>/``: the harness's ``rollouts/<task id>/<session>/`` and
+the official verdicts from rLLM's ``episodes/`` (the verifier
 reward of every ``Rollout completed`` line); ``$RLLM_HOME/eval_results`` is not needed.
 
 Metrics:
@@ -33,7 +33,7 @@ import statistics as st
 from collections import Counter
 from pathlib import Path
 
-from aidlc_exp.common import ATOMS_DIR, RUNS_DIR, condition_verdicts, read_jsonl, rollout_atoms_dir
+from aidlc_exp.common import ATOMS_DIR, condition_verdicts, read_jsonl, results_dir, rollout_atoms_dir
 
 STAGES = ("requirements", "application_design", "functional_design")
 
@@ -165,8 +165,8 @@ def recovery(iid: str, ledger: list[dict], atoms_dir: Path = ATOMS_DIR) -> dict:
 
 def load_condition(cond_dir: Path) -> list[dict]:
     rows = []
-    verdicts = condition_verdicts(cond_dir.parent, cond_dir.name)
-    for summ in sorted(cond_dir.glob("*/*/summary.json")):
+    verdicts = condition_verdicts(cond_dir)
+    for summ in sorted(cond_dir.glob("rollouts/*/*/summary.json")):
         roll = summ.parent
         s = json.loads(summ.read_text())
         events = read_jsonl(roll / "events.jsonl")
@@ -175,7 +175,8 @@ def load_condition(cond_dir: Path) -> list[dict]:
         row = {
             "iid": s["instance_id"],
             "dir": str(roll),
-            "resolved": verdicts.get(s["instance_id"]),
+            # session directory attempt<k>-<time>: the rLLM attempt of this rollout
+            "resolved": verdicts.get((s["instance_id"], int(m.group(1)) if (m := re.match(r"attempt(\d+)", roll.name)) else 0)),
             "summary": s,
             "steps": max((t.get("steps") or 0 for t in turns), default=0),
             "turns": len(turns),
@@ -199,9 +200,9 @@ def pct(x: float) -> str:
 
 
 def report(name: str) -> str:
-    # a run name under out/runs/, or the path of a run directory (e.g. a training run in recipe/grpo/aidlc/out/runs/)
-    base = Path(name) if Path(name).is_dir() else RUNS_DIR / name
-    conds = {d.name: load_condition(d) for d in sorted(base.iterdir()) if d.is_dir() and re.fullmatch(r"c\d(-[\w-]+)?", d.name)}
+    # a run name under $RLLM_HOME/eval_results/aidlc/, or the path of a run directory
+    base = Path(name) if Path(name).is_dir() else results_dir() / name
+    conds = {d.name: load_condition(d) for d in sorted(base.iterdir()) if (d / "rollouts").is_dir()}
     out = [f"# AI-DLC SWE experiment: run `{name}`", ""]
     out += ["## Resolve rate", "", "| condition | n | graded | resolved | rate | resolve@0 (UAT round 0) |", "| --- | --- | --- | --- | --- | --- |"]
     verdict_maps = {}
@@ -341,7 +342,7 @@ def report(name: str) -> str:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("run", help="run name under out/runs/, or a run directory")
+    p.add_argument("run", help="run name under $RLLM_HOME/eval_results/aidlc/, or a run directory")
     p.add_argument("--md")
     a = p.parse_args()
     text = report(a.run)

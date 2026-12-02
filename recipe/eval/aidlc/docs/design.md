@@ -223,7 +223,8 @@ role=user로 간다(전용 도구를 쓰면 회신이 role=tool로 가서 실제
 
 ## 11. Rollout 기록
 
-rollout마다 `out/runs/<run>/<label>/<task id>/attempt<k>-<시각>/`에 남는다.
+rollout마다 `$RLLM_HOME/eval_results/aidlc/<run>/<condition>/rollouts/<task id>/attempt<k>-<시각>/`에 남는다. 같은
+조건 디렉터리에 rLLM의 `episodes/`(공식 판정)도 저장된다.
 
 | 파일 | 내용 |
 | --- | --- |

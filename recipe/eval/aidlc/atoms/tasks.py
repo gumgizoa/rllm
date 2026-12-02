@@ -15,7 +15,7 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from aidlc_exp.common import BENCH_DIR, SUBSET_IDS, dataset_dir, load_tasks, read_ids
+from aidlc_exp.common import BENCH_DIR, SUBSET_IDS, dataset_dir, load_tasks, read_ids, work_dir
 
 
 def parse_list(value) -> list[str]:
@@ -45,8 +45,8 @@ class AtomTask:
 
 
 class TaskSet:
-    """A task set and where its pipeline writes: <root>/data/<name>/ (final atoms, committed), <root>/out/atoms/<name>/
-    (labels, probe rounds, state) and <root>/out/probe-runs/<name>/ (probe rollouts), both git-ignored."""
+    """A task set and where its pipeline writes: <root>/data/<name>/ (final atoms, committed), and under $RLLM_HOME/aidlc/
+    atoms/<name>/ (labels, probe rounds, state) and probe-runs/<name>/ (probe rollouts)."""
 
     name: str
     rllm_dataset: str
@@ -60,11 +60,11 @@ class TaskSet:
 
     @property
     def work_dir(self) -> Path:
-        return self.root / "out" / "atoms" / self.name
+        return work_dir() / "atoms" / self.name
 
     @property
     def probe_runs_dir(self) -> Path:
-        return self.root / "out" / "probe-runs" / self.name
+        return work_dir() / "probe-runs" / self.name
 
     def tasks(self) -> list[AtomTask]:
         raise NotImplementedError

@@ -1,7 +1,9 @@
 """Shared paths and loading of the AI-DLC benchmark (``recipe/eval/aidlc``).
 
-Paths: ``BENCH_DIR`` is the benchmark root; ``data/`` holds the committed atom sets, ``out/`` the git-ignored
-rollouts and logs, ``.cache/`` downloads, ``.env`` the Claude API key.
+Paths: ``BENCH_DIR`` is the benchmark root; ``data/`` holds the committed atom sets, ``.cache/`` downloads, ``.env``
+the Claude API key. Everything a run produces goes under ``$RLLM_HOME``: rollouts to ``results_dir()``
+(``eval_results/aidlc/<run>/<condition>/``, next to rLLM's episodes), the hidden-atom pipeline's working state and
+probe rollouts to ``work_dir()`` (``aidlc/``).
 
 SWE-bench Pro V2 feature subset (``selection/``):
 Task text and patches come from the prepared copies in
@@ -24,8 +26,6 @@ from pathlib import Path
 BENCH_DIR = Path(__file__).resolve().parents[1]
 REPO_DIR = BENCH_DIR.parents[2]  # the rllm repository (rllm eval runs from here)
 CACHE_DIR = BENCH_DIR / ".cache"
-OUT_DIR = BENCH_DIR / "out"  # git-ignored: rollouts (runs/), probe rollouts (probe-runs/), logs
-RUNS_DIR = OUT_DIR / "runs"
 DATA_DIR = BENCH_DIR / "data"  # committed atom sets
 ATOMS_DIR = DATA_DIR / "swebench_pro_feat"  # the default atom set; a rollout's summary.json names the one it used
 RULES_DIR = BENCH_DIR / "rules"  # the AI-DLC SWE rules shipped into the sandbox
@@ -193,18 +193,28 @@ def task_dir(instance_id: str) -> Path:
     return dataset_dir() / instance_id
 
 
-# rLLM task name (instance_<id> or <set>/<id>), attempt and reward of a finished rollout
-ROLLOUT_RE = re.compile(r"\[([^\]\s:]+):\d+\] Rollout completed\. Rewards: \[[^:\]]+: ([0-9.]+)\]")
+def results_dir() -> Path:
+    """Runs of the benchmark: ``$RLLM_HOME/eval_results/aidlc/<run>/<condition>/`` holds rLLM's ``meta.json``,
+    ``results.json`` and ``episodes/`` (``rllm eval --episodes-dir``) and the harness's ``rollouts/`` (``run_dir``)."""
+    from rllm import paths
+
+    return Path(paths.eval_results_dir()) / "aidlc"
 
 
-def condition_verdicts(run_dir: Path, label: str) -> dict[str, bool]:
-    """Official verdicts of one condition: the rLLM verifier reward of each rollout, from its log.
+def work_dir() -> Path:
+    """Working state of the hidden-atom pipeline (``atoms/<set>/``) and its probe rollouts (``probe-runs/<set>/``)."""
+    from rllm import paths
 
-    Each condition runs in its own ``rllm eval`` process that logs ``[<id>:<attempt>] Rollout completed.
-    Rewards: [<agent>: <reward>]`` to ``<run_dir>/<label>.log``, so verdicts cannot mix between conditions.
-    """
-    log = run_dir / f"{label}.log"
-    if not log.is_file():
-        return {}
-    text = re.sub(r"\x1b\[[0-9;]*m", "", log.read_text(encoding="utf-8", errors="replace"))
-    return {name.rsplit("/", 1)[-1]: float(reward) >= 1.0 for name, reward in ROLLOUT_RE.findall(text)}
+    return Path(paths.rllm_home()) / "aidlc"
+
+
+def condition_verdicts(cond_dir: Path) -> dict[tuple[str, int], bool]:
+    """Official verdicts of one condition: (task id, attempt) -> the rLLM verifier's ``is_correct``, from the episodes
+    rLLM saved in the condition directory (episode id ``<rLLM task name>:<attempt>``)."""
+    out = {}
+    for path in sorted((cond_dir / "episodes").glob("*.json")):
+        ep = json.loads(path.read_text(encoding="utf-8"))
+        name, _, attempt = str(ep.get("id", "")).rpartition(":")
+        if name:
+            out[(name.rsplit("/", 1)[-1], int(attempt) if attempt.isdigit() else 0)] = bool(ep.get("is_correct"))
+    return out

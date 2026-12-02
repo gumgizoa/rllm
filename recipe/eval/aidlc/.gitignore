@@ -1,7 +1,2 @@
 .env
 .cache/
-__pycache__/
-*.egg-info/
-# working area: rollouts (out/runs/<run>/), hidden-atom pipeline state and logs (out/atoms/<set>/), probe rollouts
-# (out/probe-runs/<set>/)
-out/
