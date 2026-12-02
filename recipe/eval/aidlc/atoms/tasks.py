@@ -1,6 +1,6 @@
 """Task sets of the hidden-atom pipeline: where each task's spec, test patch and graded tests come from.
 
-- swebench_pro_feat: the SWE-bench Pro V2 feature subset (datasets/swebench_pro_feat/subset-ids-feat.txt), rLLM
+- swebench_pro_feat: the SWE-bench Pro V2 feature subset (selection/subset-ids-feat.txt), rLLM
   dataset swebenchpro_v2_feat/test (../swebench-pro-v2/prepare_swebenchpro_v2.py). Spec = the task description,
   test patch and fail/pass-to-pass lists from the prepared task directory.
 - swe_feature_384: the swe-feature training set (s3 <dataset source>,

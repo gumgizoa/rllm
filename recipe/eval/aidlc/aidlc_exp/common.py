@@ -3,7 +3,7 @@
 Paths: ``BENCH_DIR`` is the benchmark root; ``data/`` holds the committed atom sets, ``out/`` the git-ignored
 rollouts and logs, ``.cache/`` downloads, ``.env`` the Claude API key.
 
-SWE-bench Pro V2 feature subset (``datasets/swebench_pro_feat``):
+SWE-bench Pro V2 feature subset (``selection/``):
 Task text and patches come from the prepared copies in
 ``$RLLM_HOME/datasets/swebenchpro_v2_full/<instance_id>/`` (V2 versions: the
 rewritten statement, the corrected gold and test patches). Fields the task
@@ -28,7 +28,7 @@ RUNS_DIR = OUT_DIR / "runs"
 DATA_DIR = BENCH_DIR / "data"  # committed atom sets
 ATOMS_DIR = DATA_DIR / "swebench_pro_feat"  # the default atom set; a rollout's summary.json names the one it used
 RULES_DIR = BENCH_DIR / "rules"  # the AI-DLC SWE rules shipped into the sandbox
-SELECTION_DIR = BENCH_DIR / "datasets" / "swebench_pro_feat"  # feature-subset selection scripts and outputs
+SELECTION_DIR = BENCH_DIR / "selection"  # feature-subset selection scripts and outputs
 SUBSET_IDS = SELECTION_DIR / "subset-ids-feat.txt"
 DATASET_NAME = "swebenchpro_v2_full"
 

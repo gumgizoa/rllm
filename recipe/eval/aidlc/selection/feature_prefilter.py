@@ -33,9 +33,9 @@ Two differences from swe-feat, both because V2 covers Go and JS/TS:
 Usage (from the rllm repo root)::
 
     export RLLM_HOME=<rllm home>
-    python -m aidlc_exp.datasets.swebench_pro_feat.feature_prefilter
+    python -m aidlc_exp.selection.feature_prefilter
 
-Writes ``out/prefilter_report.jsonl`` (one decision per task, with the new
+Writes ``selection/prefilter_report.jsonl`` (one decision per task, with the new
 components) and prints the keep counts by repo and by Scale's label group.
 Repositories are cloned blobless into ``.cache/repos/`` and reused.
 """

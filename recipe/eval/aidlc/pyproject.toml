@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# datasets/swebench_pro_feat/feature_prefilter.py (task selection by new-component share of the gold patch);
+# selection/feature_prefilter.py (task selection by new-component share of the gold patch);
 # these versions reproduce prefilter_report.jsonl
 selection = ["tree-sitter==0.27.0", "tree-sitter-language-pack==1.28.0", "unidiff==1.0.1"]
 
@@ -25,9 +25,9 @@ selection = ["tree-sitter==0.27.0", "tree-sitter-language-pack==1.28.0", "unidif
 # data/ next to it (aidlc_exp.common.BENCH_DIR), which a non-editable install would not carry.
 # The script directories stay where they are and are importable as subpackages (python -m aidlc_exp.atoms.pipeline).
 [tool.setuptools]
-packages = ["aidlc_exp", "aidlc_exp.atoms", "aidlc_exp.analysis", "aidlc_exp.datasets", "aidlc_exp.datasets.swebench_pro_feat"]
+packages = ["aidlc_exp", "aidlc_exp.atoms", "aidlc_exp.analysis", "aidlc_exp.selection"]
 
 [tool.setuptools.package-dir]
 "aidlc_exp.atoms" = "atoms"
 "aidlc_exp.analysis" = "analysis"
-"aidlc_exp.datasets" = "datasets"
+"aidlc_exp.selection" = "selection"

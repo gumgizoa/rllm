@@ -17,7 +17,7 @@ export RLLM_HOME=<rllm home>   # swebenchpro_v2_full이 준비된 곳 (`recipe/e
 ## 2. 1단계 사전필터: 새 컴포넌트 비율 (`feature_prefilter.py`)
 
 ```bash
-python -m aidlc_exp.datasets.swebench_pro_feat.feature_prefilter
+python -m aidlc_exp.selection.feature_prefilter
 ```
 
 - swe-feat와 같은 FEA-Bench 규칙이다. gold patch를 `base_commit`에 적용하기 전과 후의 소스를 파싱해, 패치 후에만 있는 함수/클래스/타입을 새 컴포넌트로 본다.
@@ -26,7 +26,7 @@ python -m aidlc_exp.datasets.swebench_pro_feat.feature_prefilter
 - swe-feat는 Python `ast` 전용이다. V2는 Go, Python, JS, TS가 섞여 있어 tree-sitter로 옮겼다. 언어별 컴포넌트 정의는 스크립트 docstring에 있다.
 - swe-feat와 다른 점: 생성 코드(`Code generated ... DO NOT EDIT`, `@generated`)와 lock 파일(go.sum, package-lock.json 등)은 분자와 분모에서 모두 뺀다. protobuf stub이 새 컴포넌트로 잡히거나 의존성 갱신이 비율을 낮추는 것을 막기 위해서다. swe-feat 정의 그대로의 비율은 `new_component_ratio_raw`에 남긴다.
 - 저장소는 `.cache/repos/`에 blobless로 clone하고 재사용한다.
-- 출력: `out/prefilter_report.jsonl`(태스크마다 결정, 통계, 새 컴포넌트 이름).
+- 출력: `selection/prefilter_report.jsonl`(태스크마다 결정, 통계, 새 컴포넌트 이름).
 - Python에서 swe-feat와 결과가 같은지 확인했다(580/580 파일 일치). 생성 코드와 lock 파일 제외로 판정이 바뀐 태스크는 3개다.
 - 결과: **288 통과**, 354 탈락(비율 미달 `low_ratio` 192, 새 컴포넌트 없음 `no_new_components` 162).
 - Scale 라벨 그룹별 통과율은 feat 48%, bug 40%, enh 43%, enh+feat 62%였다. 구조 규칙만으로는 버그 수정과 기능 개발이 잘 갈리지 않아 2단계가 필요하다.
@@ -34,7 +34,7 @@ python -m aidlc_exp.datasets.swebench_pro_feat.feature_prefilter
 ## 3. 2단계 LLM judge: 의도 분류 (`feature_judge.py`)
 
 ```bash
-J="python -m aidlc_exp.datasets.swebench_pro_feat.feature_judge"
+J="python -m aidlc_exp.selection.feature_judge"
 $J judge --scope all   # Claude Sonnet 5.5로 분류
 $J rejudge             # 불확실한 건만 Claude Opus 5.5로 다시 분류
 $J finalize            # subset-ids-feat.txt, final_report.jsonl
@@ -52,10 +52,10 @@ $J finalize            # subset-ids-feat.txt, final_report.jsonl
     - confidence가 `--min-confidence`(0.8) 미만이다.
     - 다른 모델이 응답했다(refusal fallback).
 - API 설정:
-  - 시스템 프롬프트에 cache breakpoint를 둔다(prompt caching). 첫 요청 하나를 먼저 보내 캐시를 쓰고 나머지는 캐시를 읽는다. `out/judge_cache.jsonl`의 `cache_read_input_tokens`로 확인한다.
+  - 시스템 프롬프트에 cache breakpoint를 둔다(prompt caching). 첫 요청 하나를 먼저 보내 캐시를 쓰고 나머지는 캐시를 읽는다. `selection/judge_cache.jsonl`의 `cache_read_input_tokens`로 확인한다.
   - 응답은 structured outputs(JSON schema)로 받는다.
   - refusal fallback(`fallbacks: "default"`)을 켰다. 응답한 모델은 `served_model`에 남고, 요청한 모델과 다르면 rejudge 대상이 된다.
-  - 답은 도착하는 대로 `out/judge_cache.jsonl`에 (instance id, model, prompt version) 단위로 쌓인다. 중단되면 같은 명령으로 이어서 돈다. 프롬프트를 고치면 `PROMPT_VERSION`을 올린다.
+  - 답은 도착하는 대로 `selection/judge_cache.jsonl`에 (instance id, model, prompt version) 단위로 쌓인다. 중단되면 같은 명령으로 이어서 돈다. 프롬프트를 고치면 `PROMPT_VERSION`을 올린다.
 - 최종 규칙: 최종 라벨이 new_feature이고, 다음 중 하나다.
   - 사전필터를 통과했다.
   - 구제 후보다: 사전필터에서 비율 미달(`low_ratio`)로만 빠졌고(새 컴포넌트는 있음), Sonnet이 new_feature로 봤고, 문제 설명의 New Interfaces에 항목이 있다. 기존 코드도 많이 고치지만 인터페이스가 미리 명세된 기능이다. 이 경우 Sonnet만으로는 넣지 않고 Opus도 new_feature여야 한다.
@@ -68,7 +68,7 @@ $J finalize            # subset-ids-feat.txt, final_report.jsonl
   - 불확실 120개: 사전필터 통과분 중 new_feature 여부에서 Scale 라벨과 어긋나거나, confidence가 0.8 미만이거나, 다른 모델이 응답한 것.
   - 구제 후보 35개(4장).
 - Sonnet이 new_feature라고 한 87개 중 Opus가 동의한 것은 56개(64%)뿐이었다. Opus가 더 보수적이라 재판정에서 걸러지는 효과가 컸다.
-- prompt caching, structured outputs, 결과 캐시(`out/judge_cache.jsonl`)를 썼다. 총비용은 약 $20~30이다.
+- prompt caching, structured outputs, 결과 캐시(`selection/judge_cache.jsonl`)를 썼다. 총비용은 약 $20~30이다.
 
 ## 4. 최종 규칙의 결과와 단계별 흐름
 
@@ -98,7 +98,7 @@ low_ratio 탈락분 중 new_feature 26개는 New Interfaces가 없어 구제 후
 
 ```bash
 python recipe/eval/swebench-pro-v2/prepare_swebenchpro_v2.py --agent-timeout 3600 --verifier-timeout 1000 \
-    --ids recipe/eval/aidlc/subset-ids-feat.txt --name swebenchpro_v2_feat
+    --ids recipe/eval/aidlc/selection/subset-ids-feat.txt --name swebenchpro_v2_feat
 ```
 
 ## 6. subset 135개와 나머지 507개 비교
