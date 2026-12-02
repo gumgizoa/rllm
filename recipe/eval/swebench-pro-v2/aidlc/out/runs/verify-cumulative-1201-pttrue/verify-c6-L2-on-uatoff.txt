@@ -1,0 +1,22 @@
+sessions: 2 total, 2 multi-turn
+
+=== session instance_flipt-io__flipt-c154dd1a3590954dfd3 — 126 turns ===
+  A enable_thinking : prompt opens <think> 126/126, completion closes </think> 126/126
+  B prefix extension: 125/125 transitions hold
+  C preserve_thinking: final prompt holds 126 <think> / 125 </think>  (turns=126)
+  D loss mask       : 1 segment(s) for 126 turns (1 = fully merged)
+      seg0: mask1=28938 (sampled=28938) mask0=103807 (obs=103807) counts=OK ids=OK
+      mask=1 head: 'I need to start the AI-DLC workflow with Workspace Detection and Reverse Engineering by re'
+      mask=0 head: "\n<|im_start|>user\n<tool_response>\nHere's the result of running `cat -n` on /opt/aidlc-swe/"
+
+=== session instance_flipt-io__flipt-c1728053367c753688f — 111 turns ===
+  A enable_thinking : prompt opens <think> 111/111, completion closes </think> 111/111
+  B prefix extension: 110/110 transitions hold
+  C preserve_thinking: final prompt holds 111 <think> / 110 </think>  (turns=111)
+  D loss mask       : 1 segment(s) for 111 turns (1 = fully merged)
+      seg0: mask1=33656 (sampled=33656) mask0=92129 (obs=92129) counts=OK ids=OK
+      mask=1 head: 'I need to start with Workspace Detection by loading the rule file and scanning the reposit'
+      mask=0 head: '\n<|im_start|>user\n<tool_response>\n\x1b[?2004l# Workspace Detection\n\n**Purpose**: Start the wo'
+
+========================================================================
+ALL CHECKS PASSED over 2 multi-turn session(s)
