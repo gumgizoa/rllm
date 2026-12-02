@@ -417,6 +417,13 @@ _built_images: dict[tuple[str, str], str] = {}
 _build_locks: dict[str, threading.Lock] = {}
 _build_locks_guard = threading.Lock()
 
+# With RLLM_SKIP_BUILD_IF_EXISTS=1 an image already present under the task's tag
+# is used as is, never rebuilt. For images restored with `docker pull` (e.g. from
+# a registry backup): they carry no build cache, so `docker build` would redo
+# every step, which can fail (stale apt sources) or produce a different image.
+# The tag is then trusted even when the Dockerfile changed since it was built.
+SKIP_BUILD_ENV = "RLLM_SKIP_BUILD_IF_EXISTS"
+
 
 def _build_docker_image(context_dir: Path, task_id: str) -> str:
     """Build via subprocess (avoids docker-py credential helper issues on macOS).
@@ -435,6 +442,11 @@ def _build_docker_image(context_dir: Path, task_id: str) -> str:
         built = _built_images.get(key)
         if built is not None and _docker_image_id(tag) == built:
             return tag
+        if os.environ.get(SKIP_BUILD_ENV) == "1":
+            existing = _docker_image_id(tag)
+            if existing is not None:
+                _built_images[key] = existing
+                return tag
         logger.info("Building Docker image '%s' from %s", tag, context_dir)
         result = subprocess.run(
             ["docker", "build", "-t", tag, "--rm", "."],

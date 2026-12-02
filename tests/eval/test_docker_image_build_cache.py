@@ -94,6 +94,31 @@ def test_concurrent_callers_share_one_build(docker, context):
     assert docker.builds == 1
 
 
+def test_skip_build_uses_an_existing_image(docker, context, monkeypatch):
+    monkeypatch.setenv(_resolution.SKIP_BUILD_ENV, "1")
+    docker.images["rllm-task-t"] = "sha256:pulled"  # docker pull + tag
+    for _ in range(3):
+        assert _resolution._build_docker_image(context, "t") == "rllm-task-t"
+    assert docker.builds == 0
+    assert docker.images["rllm-task-t"] == "sha256:pulled"
+
+
+def test_skip_build_still_builds_a_missing_image(docker, context, monkeypatch):
+    monkeypatch.setenv(_resolution.SKIP_BUILD_ENV, "1")
+    _resolution._build_docker_image(context, "t")
+    assert docker.builds == 1
+    docker.images.pop("rllm-task-t")
+    _resolution._build_docker_image(context, "t")
+    assert docker.builds == 2
+
+
+def test_existing_image_is_rebuilt_without_skip_build(docker, context, monkeypatch):
+    monkeypatch.delenv(_resolution.SKIP_BUILD_ENV, raising=False)
+    docker.images["rllm-task-t"] = "sha256:pulled"
+    _resolution._build_docker_image(context, "t")
+    assert docker.builds == 1
+
+
 def test_failed_build_raises_and_is_not_cached(docker, context, monkeypatch):
     real = docker.run
 
