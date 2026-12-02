@@ -274,3 +274,16 @@ def test_prompt_experiment_options(tmp_path):
 
     with pytest.raises(ValueError, match="core-workflow.md"):
         harness.AidlcOpenHandsHarness().configure({"agent_kwargs": {"condition": "c2", "rules_dir": str(tmp_path)}})
+
+
+def test_uat_option():
+    """uat (2026-12-01): on by default, off for training; anything else is rejected."""
+    h = harness.AidlcOpenHandsHarness()
+    h.configure({"agent_kwargs": {"condition": "c6"}})
+    assert h.uat == "on"
+    for value in ("off", "false", "OFF"):
+        h = harness.AidlcOpenHandsHarness()
+        h.configure({"agent_kwargs": {"condition": "c6", "uat": value}})
+        assert h.uat == "off"
+    with pytest.raises(ValueError, match="uat must be on or off"):
+        harness.AidlcOpenHandsHarness().configure({"agent_kwargs": {"condition": "c6", "uat": "maybe"}})

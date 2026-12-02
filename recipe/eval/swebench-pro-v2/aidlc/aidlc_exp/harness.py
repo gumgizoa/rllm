@@ -20,7 +20,8 @@ Conditions (``--agent-kwargs condition=...``):
   c2  original spec, AI-DLC SWE, user-simulator (every atom visible)
   c6  agent spec (hidden atoms removed), AI-DLC SWE, user-simulator, then the UAT runner after the
       final finish (``uat_level`` L0-L3, ``uat_rounds`` k). Round 0 of the UAT is the outcome without
-      UAT feedback (design doc condition C5) on the same trajectory (resolve@0).
+      UAT feedback (design doc condition C5) on the same trajectory (resolve@0). With ``uat=off``
+      the rollout ends at the final finish like c2 (GRPO training without UAT, 2026-12-01).
   probe  hidden-atom probe (``build_atoms_v3.py``): one turn like c1 with the instruction
       ``<probe_dir>/<instance_id>/instruction.md`` (a spec without the candidate atoms and questions
       about them). The agent explores the repository read-only and writes ``/tmp/atom_probe/answers.json``,
@@ -96,6 +97,8 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     judge_model: str = "Qwen3.8-Flash-Next"
     judge_base_url: str = "http://27.122.129.133:8007/v1"
     sim_effort: str = "high"
+    # C6 acceptance after the final finish: "on", or "off" to end at the finish like C2 (training without UAT)
+    uat: str = "on"
     uat_level: str = "L2"
     uat_rounds: int = 3
     condenser_max_tokens: int = 0  # 0 = no condenser; a context overflow ends the run and is scored as failed
@@ -129,7 +132,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         kwargs = dict(overrides.get("agent_kwargs") or {})
         mine = {}
         own_keys = (
-            "condition", "sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat_level", "uat_rounds", "condenser_max_tokens",
+            "condition", "sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
             "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir",
             "intervention", "max_stall_turns", "rules_dir", "instruction_prefix_file", "max_turns",
         )  # fmt: skip
@@ -143,7 +146,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
         str_keys = ("sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir")
-        for key in (*str_keys, "intervention", "rules_dir", "instruction_prefix_file"):
+        for key in (*str_keys, "intervention", "uat", "rules_dir", "instruction_prefix_file"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
         for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds", "max_stall_turns", "max_turns"):
@@ -158,6 +161,9 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         self.intervention = {"true": "on", "false": "off"}.get(self.intervention.lower(), self.intervention.lower())
         if self.intervention not in ("on", "off"):
             raise ValueError("intervention must be on or off")
+        self.uat = {"true": "on", "false": "off"}.get(self.uat.lower(), self.uat.lower())
+        if self.uat not in ("on", "off"):
+            raise ValueError("uat must be on or off")
         if self.finish_tool not in ("sdk", "neutral"):
             raise ValueError("finish_tool must be sdk or neutral")
         if self.uat_level not in uat.LEVELS:
@@ -200,7 +206,9 @@ class Orchestrator:
         # AIDLC_LABEL names the condition directory, e.g. c6-L1 for one C6 feedback level
         self.log_dir = Path(h.run_dir) / (os.environ.get("AIDLC_LABEL") or self.cond) / self.iid / session
         self.log_dir.mkdir(parents=True, exist_ok=True)
-        self.tracker = workflow.Tracker(condition=self.cond, intervention=h.intervention == "on", max_review_rounds=h.max_review_rounds, max_stall_turns=h.max_stall_turns, uat_rounds=h.uat_rounds)
+        self.tracker = workflow.Tracker(
+            condition=self.cond, intervention=h.intervention == "on", max_review_rounds=h.max_review_rounds, max_stall_turns=h.max_stall_turns, uat_rounds=h.uat_rounds, uat=h.uat == "on"
+        )
         self.answers_written: dict[str, dict[int, str]] = {}  # question file -> {number: answer} written by the orchestrator
         self.judge = make_judge(h.judge_model, h.judge_base_url, log=self.event)
         self.audit_overwrites = 0
@@ -214,7 +222,8 @@ class Orchestrator:
             "instance_id": self.iid,
             "condition": self.cond,
             "intervention": h.intervention if self.workflow else None,
-            "uat_level": h.uat_level if self.cond == "c6" else None,
+            "uat": h.uat if self.cond == "c6" else None,
+            "uat_level": h.uat_level if self.cond == "c6" and h.uat == "on" else None,
             "atoms_dir": h.atoms_dir if self.workflow else None,
         }
 

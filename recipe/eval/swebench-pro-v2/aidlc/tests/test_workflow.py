@@ -37,8 +37,8 @@ def judge_of(activity=(), presentation="none", stage=None, undeterminable=False)
 class Run:
     """Drives a Tracker the way the harness does; reviews and UAT results are given per turn."""
 
-    def __init__(self, on: bool, condition: str = "c2"):
-        self.t = Tracker(condition=condition, intervention=on)
+    def __init__(self, on: bool, condition: str = "c2", uat: bool = True):
+        self.t = Tracker(condition=condition, intervention=on, uat=uat)
         self.n = 0
         self.plans = []
 
@@ -349,6 +349,14 @@ def test_uat_stall_resets_with_each_round_and_rollback_warns_a_submission():
     # a resource end during acceptance ends the episode as usual
     p, reply = r.turn(end="context_exceeded")
     assert reply is None and r.t.end_reason == "context_exceeded" and r.rec()["actual_stage"] == "UAT"
+
+
+@pytest.mark.parametrize("on", [False, True])
+def test_c6_without_uat_ends_at_the_finish(on):
+    r = Run(on, condition="c6", uat=False)
+    r.advance("done")
+    p, reply = r.turn(end="finish", msg="Done.")
+    assert reply is None and p.action == "end" and r.t.end_reason == "completed" and r.t.uat == [] and r.t.uat_k == 0
 
 
 def test_uat_pass():
