@@ -1,5 +1,5 @@
-# LiteLLM proxy for Claude agents run through rLLM's openhands-sdk harness (OpenAI-compatible endpoint).
-#   set -a; . .env; set +a; /workspace/rllm/.venv/bin/litellm --config config/litellm-claude.yaml --host 127.0.0.1 --port 18100
+# LiteLLM proxy of the hidden-atom probe: Claude as an OpenAI-compatible endpoint for rLLM's openhands-sdk harness.
+#   (from recipe/eval/aidlc) set -a; . ./.env; set +a; litellm --config atoms/config/probe-litellm.yaml --host 127.0.0.1 --port 18100
 # The openai/ aliases are the names rLLM sends (--model openai/claude-sonnet-5-5). reasoning_effort is
 # dropped (the SDK sends a value Claude does not take). Prompt caching: a breakpoint on the system prompt and
 # Anthropic's automatic caching (top-level cache_control) for the growing conversation, so every agent step

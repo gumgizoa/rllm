@@ -30,9 +30,10 @@ from aidlc_exp.atoms.prompts import GRADE_SCHEMA, GRADE_SYSTEM, PROBE_INSTRUCTIO
 from aidlc_exp.atoms.tasks import TaskSet
 from aidlc_exp.common import BENCH_DIR
 
+CONFIG_DIR = BENCH_DIR / "atoms" / "config"  # probe-agent.yaml (agent kwargs), probe-sampling.yaml, probe-litellm.yaml (proxy)
 MAX_ROUNDS = 5
 SAMPLES = 2  # probe rollouts per task and round; an atom any of them recovers is derivable
-PROBE_BASE_URL = os.environ.get("AIDLC_PROBE_BASE_URL", "http://127.0.0.1:18100/v1")  # LiteLLM, config/litellm-claude.yaml
+PROBE_BASE_URL = os.environ.get("AIDLC_PROBE_BASE_URL", "http://127.0.0.1:18100/v1")  # LiteLLM, atoms/config/probe-litellm.yaml
 PROBE_MODEL = "openai/claude-sonnet-5-5"
 COMMON_WORDS = {"true", "false", "none", "null", "error", "string", "config", "default", "value", "name"}
 
@@ -154,8 +155,8 @@ def probe_command(ts: TaskSet, rnd: int, run: str, task_ids: list[str], concurre
         "AIDLC_DATASET": ts.rllm_dataset,
         "AIDLC_SPLIT": ts.rllm_split,
         "RLLM_SKIP_BUILD_IF_EXISTS": "1",  # task images restored from a registry have no build cache: use them as they are
-        "AIDLC_CONFIG": str(BENCH_DIR / "config" / "atom-probe.yaml"),
-        "AIDLC_SAMPLING": str(BENCH_DIR / "config" / "sampling-claude.yaml"),
+        "AIDLC_CONFIG": str(CONFIG_DIR / "probe-agent.yaml"),
+        "AIDLC_SAMPLING": str(CONFIG_DIR / "probe-sampling.yaml"),
         "AIDLC_BASE_URL": PROBE_BASE_URL,
         "AIDLC_MODEL": PROBE_MODEL,
         "AIDLC_PROBE_DIR": str(round_dir(ts, rnd)),

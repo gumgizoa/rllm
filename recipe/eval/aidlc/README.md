@@ -34,11 +34,11 @@ C2와 C6에는 `intervention: on/off`(Gate Router가 workflow 상태를 agent에
 | 경로 | 내용 |
 | --- | --- |
 | `aidlc_exp/` | rLLM harness(`harness.py`)와 sandbox runner(`runner.py`), Gate Router(`router.py`, `workflow.py`, `judge.py`, `qfile.py`, `compliance.py`), user-simulator(`simulator.py`), UAT runner(`uat.py`), 공용 경로(`common.py`), 이벤트 보기(`show.py`) |
-| `atoms/` | hidden atom 파이프라인(`aidlc_exp.atoms`): `labels.py` → `probe.py` → `finalize.py`, CLI `pipeline.py`, 태스크 세트 `tasks.py` |
+| `atoms/` | hidden atom 파이프라인(`aidlc_exp.atoms`): `labels.py` → `probe.py` → `finalize.py`, CLI `pipeline.py`, 태스크 세트 `tasks.py`, probe 설정 `config/`(agent kwargs, sampling, Claude용 LiteLLM proxy) |
 | `analysis/` | 집계(`analyze.py`) |
 | `selection/` | 평가 세트(SWE-bench Pro V2 Feature subset) 선정 스크립트와 판정 결과, 목록 `subset-ids-feat.txt` (`docs/subset-selection.md`) |
 | `rules/` | agent가 따르는 AI-DLC SWE 규칙 |
-| `config/` | 조건별 agent kwargs(`aidlc-c1/c2/c6.yaml`), simulator 요청 설정(`sim-*.yaml`), instruction prefix, atom probe와 Claude용 LiteLLM proxy, sampling |
+| `config/` | 실행 입력: 조건별 agent kwargs(`aidlc-c1/c2/c6.yaml`), user-simulator 요청 설정(`sim-*.yaml`), instruction prefix |
 | `scripts/` | `run_condition.sh`(조건 하나), `run_pro_feat.sh`(평가: C1, C2, C6), `run_swe_feature_384.sh`(학습 세트: C2, C6) |
 | `data/` | 태스크별 atom과 spec |
 | `tests/` | harness, Gate Router, simulator, UAT, 분석 테스트 |
@@ -96,7 +96,7 @@ python -m pytest -q $A/tests
 
 ```bash
 (cd $A && set -a && . ./.env && set +a && \
-  litellm --config config/litellm-claude.yaml --host 127.0.0.1 --port 18100 > out/litellm.log 2>&1 &)
+  litellm --config atoms/config/probe-litellm.yaml --host 127.0.0.1 --port 18100 > out/litellm.log 2>&1 &)
 python -m aidlc_exp.atoms.pipeline swebench_pro_feat all
 
 # swe-feature 384: 데이터셋 사본 위치를 알려 주고 rLLM dataset을 등록한 뒤

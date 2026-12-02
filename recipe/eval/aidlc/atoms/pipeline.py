@@ -16,7 +16,7 @@ Working state goes to out/atoms/<set>/, probe rollouts to out/probe-runs/<set>/<
 Needs ANTHROPIC_API_KEY (.env), the task images, and for the probe LiteLLM on :18100:
 
     (cd recipe/eval/aidlc && set -a && . ./.env && set +a && \\
-     litellm --config config/litellm-claude.yaml --host 127.0.0.1 --port 18100 > out/litellm.log 2>&1 &)
+     litellm --config atoms/config/probe-litellm.yaml --host 127.0.0.1 --port 18100 > out/litellm.log 2>&1 &)
 """
 
 from __future__ import annotations
