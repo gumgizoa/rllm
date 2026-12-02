@@ -8,7 +8,7 @@ directory per model family underneath, and `eval/` alongside them.
 | Recipe | Backend | Task | Model |
 |--------|---------|------|-------|
 | [grpo/qwen3_5](./grpo/qwen3_5/) | verl (GRPO) | Native SWE (`mini-swe-agent`) | `Qwen/Qwen3.5-4B` |
-| [grpo/aidlc](./grpo/aidlc/) | - (task set and rollouts) | AI-DLC workflow SWE (swe-feature 384) | - |
+| [grpo/aidlc](./grpo/aidlc/) | - (task set and rollouts) | AI-DLC workflow SWE (training set) | - |
 
 Each recipe folder contains a `README.md`, `train.py`, launch script(s), and config helpers. Recipes are prepared for launch but are not executed automatically.
 

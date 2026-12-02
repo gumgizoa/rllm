@@ -162,7 +162,8 @@ def probe_command(ts: TaskSet, rnd: int, run: str, task_ids: list[str], concurre
         "--base-url", PROBE_BASE_URL, "--model", PROBE_MODEL,
         "--output", str(ts.probe_runs_dir / run / f"rllm-probe-r{rnd}.json"), "--task-indices", indices,
     ]  # fmt: skip
-    env = {"RLLM_ROLLOUT_TIMEOUT_S": "60000"}  # the harness enforces the agent budget (probe-agent.yaml) itself
+    # no RLLM_ROLLOUT_TIMEOUT_S: the harness enforces the agent budget (probe-agent.yaml) itself
+    env = {}
     if ts.restored_images:
         env["RLLM_SKIP_BUILD_IF_EXISTS"] = "1"  # images restored from a registry have no build cache: use them as they are
     return cmd, env

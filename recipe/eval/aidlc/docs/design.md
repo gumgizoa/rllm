@@ -159,7 +159,7 @@ role=user로 간다(전용 도구를 쓰면 회신이 role=tool로 가서 실제
 ## 8. user-simulator
 
 `aidlc_exp/simulator.py`. 태스크마다 하나의 모델 세션(기본 Claude Sonnet 5.5)이 모든 gate를 처리한다.
-`litellm.completion`으로 부르고(모델은 `sim_model`, 요청 설정은 `sim_sampling` 파일), 도구는 client 쪽에서
+`litellm.completion`으로 부르고(모델은 `sim_model`, request 설정은 `sim_sampling` 파일), 도구는 client 쪽에서
 실행한다.
 
 - **역할**: persona 없이 workflow가 기대하는 사람 역할만 한다(질문에 답하고, 승인하거나 변경을 요청). 설계 수준
