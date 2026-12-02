@@ -38,12 +38,13 @@ spec의 정보 단위를 atom이라 하고, 저장소와 남은 spec으로 알�
 | `results/` | 실행별 분석 보고서와 그때 쓴 일회성 스크립트, 조건별 판정 로그(`runs/`), 2026-11-17 workflow의 기록(`archive-workflow-2026-11-17/`) |
 | `docs/` | 설계(`design/`), 실험 방법(`experiment.md`), 반복 기록(`iterations.md`), 결과(`results.md`), 다음 작업 |
 | `tests/` | harness, Gate Router, simulator, 분석 테스트 |
+| `archive/` | 지금 실행 경로에 필요하지 않은 도구: `lb_proxy.py`(여러 vLLM 서버 앞의 대화 고정 로드밸런서, 테스트 포함) |
 | `out/` | git 제외: rollout(`runs/<run>/`), atom probe rollout(`probe-runs/<atom 세트>/`), 서비스 로그(`logs/`) |
 | `.env`, `.cache/` | git 제외: Claude API key, HF 메타데이터와 저장소 clone |
 
 ## 실행
 
-rllm 저장소 루트에서 실행한다. agent 모델은 OpenAI 호환 endpoint(`AIDLC_BASE_URL`, 여러 vLLM이면 `aidlc_exp/lb_proxy.py`), judge는 `config/aidlc-*.yaml`의 `judge_base_url`, user-simulator는 `.env`의 `ANTHROPIC_API_KEY`를 쓴다.
+rllm 저장소 루트에서 실행한다. agent 모델은 OpenAI 호환 endpoint(`AIDLC_BASE_URL`, 여러 vLLM 서버를 하나로 묶으려면 `archive/lb_proxy.py`), judge는 `config/aidlc-*.yaml`의 `judge_base_url`, user-simulator는 `.env`의 `ANTHROPIC_API_KEY`를 쓴다.
 
 ```bash
 # Feature subset, 조건 하나 (C6, atoms-v3)

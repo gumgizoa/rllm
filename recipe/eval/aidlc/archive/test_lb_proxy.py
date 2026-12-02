@@ -1,4 +1,8 @@
-from aidlc_exp.lb_proxy import Proxy, parse_upstreams
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from lb_proxy import Proxy, parse_upstreams  # noqa: E402
 
 
 def test_parse_upstreams():

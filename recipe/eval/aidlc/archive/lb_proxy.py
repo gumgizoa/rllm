@@ -4,7 +4,7 @@ The agent model is served on two ports of the same host. Every condition of the 
 requests through this proxy, so the conditions run side by side share the same two servers under the
 same load (the agent's budget is wall-clock time, so load must not differ between conditions).
 
-    .venv/bin/python -m aidlc_exp.lb_proxy --listen 127.0.0.1:18000 \
+    .venv/bin/python recipe/eval/aidlc/archive/lb_proxy.py --listen 127.0.0.1:18000 \
         --upstream http://127.0.0.1:8100=5.0 --upstream http://27.122.129.133:8007=0.77
 
 Requests of one conversation stick to one upstream (session affinity): an agent step re-sends the whole

@@ -7,7 +7,7 @@
 # rllm results to $RLLM_HOME/eval_results/. The Claude API key for the user-simulator is read from
 # recipe/eval/aidlc/.env. Extra args pass through, e.g. --task-indices 37.
 #
-# The agent model is reached through aidlc_exp/lb_proxy.py (AIDLC_BASE_URL, default
+# The agent model is reached through archive/lb_proxy.py when several servers serve it (AIDLC_BASE_URL, default
 # http://127.0.0.1:18000/v1), which spreads requests over both vLLM ports so that conditions run side
 # by side see the same load. AIDLC_CONFIG overrides the agent-kwargs file (default config/aidlc-<cond>.yaml).
 # AIDLC_DATASET / AIDLC_SPLIT override the rLLM dataset (default swebenchpro_v2_feat / test).

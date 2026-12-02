@@ -16,7 +16,7 @@
 | `aidlc_exp/qfile.py` | question file 파싱, 형식 검사, 답 쓰기 |
 | `aidlc_exp/simulator.py`, `aidlc_exp/prompts/usersim_system_prompt.md` | user-simulator(설계 8장) |
 | `aidlc_exp/uat.py` | UAT runner(설계 9장), 피드백 L0~L3 |
-| `aidlc_exp/lb_proxy.py` | agent 모델의 두 포트에 요청을 나누는 proxy (대화 단위 session affinity, in-flight 차이 3 이상이면 대화를 옮김) |
+| `archive/lb_proxy.py` | agent 모델의 두 포트에 요청을 나누는 proxy (대화 단위 session affinity, in-flight 차이 3 이상이면 대화를 옮김) |
 | `aidlc_exp/show.py` | rollout 이벤트 로그 보기 |
 | `config/aidlc-<cond>.yaml` | 조건별 agent kwargs(c1, c2, c6). sampling은 `recipe/eval/config/qwen3_8-flash-next.yaml` |
 | `scripts/run_condition.sh`, `scripts/run_full.sh` | 조건 하나를 `rllm eval`로 실행 / 세 조건을 함께 실행 |
@@ -45,7 +45,7 @@ uv run --script $A/atoms/build_atoms.py --concurrency 24
 uv run --script $A/atoms/build_atoms.py --reconcile
 
 # 2) agent 모델 proxy (두 vLLM 포트)
-(cd $A && mkdir -p out/logs && nohup ../../../.venv/bin/python -m aidlc_exp.lb_proxy --listen 0.0.0.0:18000 \
+(cd $A && mkdir -p out/logs && nohup ../../../.venv/bin/python archive/lb_proxy.py --listen 0.0.0.0:18000 \
     --upstream http://27.122.129.133:8007 --upstream http://27.122.129.133:8008 > out/logs/lb_proxy.log 2>&1 &)
 
 # 3) 세 조건을 같은 시간대에 함께 실행 (같은 부하를 받게 한다; 기본 동시성 C1 2 + C2 3 + C6-L2 3; 서버 KV cache에 긴 대화가 약 8개만 들어간다)
