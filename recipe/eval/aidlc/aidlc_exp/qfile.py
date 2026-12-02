@@ -1,4 +1,4 @@
-"""Question files: parse, format check (Gate Router, design doc section 7) and answer writing.
+"""Question files: parse, format check (``docs/gate-router.md`` 4.6) and answer writing.
 
 A question file is any markdown file under ``aidlc-docs/`` that holds ``[Answer]:`` lines. Its kind follows
 from its file name (``file_kind``), and each kind has one fixed layout (``common/question-format-guide.md``): a

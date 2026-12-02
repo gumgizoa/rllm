@@ -1,6 +1,6 @@
 """Workflow state machine of the Gate Router: state tracking, deviations, replies, termination.
 
-``docs/design/router-redesign.md`` sections 2-4 and 7. Pure logic without I/O: the orchestrator
+``docs/gate-router.md`` sections 2-4 and 7. Pure logic without I/O: the orchestrator
 (``harness.py``) builds an ``Observation`` of each agent turn (``router.py``), calls ``Tracker.begin`` for a
 ``Plan``, performs it (answers a question file, runs a review, runs the UAT) and reports the outcome with
 ``Tracker.complete_*``, which returns the reply to send (``None`` ends the episode).
@@ -104,7 +104,7 @@ class Plan:
 class Tracker:
     def __init__(self, *, condition: str, intervention: bool, max_review_rounds: int = 3, max_stall_turns: int = 3, uat_rounds: int = 3, uat: bool = True):
         self.condition = condition
-        # uat=False (training, 2026-12-01): a C6 rollout ends at the final finish like C2 (end "completed")
+        # uat=False: a C6 rollout ends at the final finish like C2 (end "completed")
         self.uat_on = uat
         self.on = intervention
         self.max_review_rounds = max_review_rounds
@@ -174,7 +174,7 @@ class Tracker:
     # ------------------------------------------------------------------ turn
 
     def begin(self, obs: Observation, judge=None) -> Plan:
-        """Observe a turn end and decide what to do (design doc 7.1 steps 3-6).
+        """Observe a turn end and decide what to do (gate-router.md 7.1 steps 3-6).
 
         ``judge(payload) -> JudgeOutput | None`` is called for every turn that ends with a message (design
         doc 6) and decides the presentation; ``None`` (no judge, or a failed call) falls back to the static
@@ -257,7 +257,7 @@ class Tracker:
         R = heading if heading not in (None, "WD") else None
         headingless = False
 
-        # --- judge (design doc 6): decides the presentation of every turn that ends with a message; the static
+        # --- judge (gate-router.md 6): decides the presentation of every turn that ends with a message; the static
         # signals (completion heading, chat question heuristic) are recorded and used only when it fails
         static_unclear = []
         if q is None and R is None and E != "done" and (act or router.REVIEW_MARK.search(obs.message) or router.NEXT_MARK.search(obs.message)):
@@ -288,7 +288,7 @@ class Tracker:
             wd.turns["first_activity"] = n
             self._set_progress("WD", "approved")
 
-        # --- presentation and actual stage (design doc 2.4)
+        # --- presentation and actual stage (gate-router.md 2.4)
         # a question file presents its stage (QUESTION_FILES). Misplaced files present nothing: their path says
         # nothing reliable about the stage
         Q = None
@@ -302,7 +302,7 @@ class Tracker:
         if finish:
             self.finishes.append({"turn": n, "after_bt": False, "gate": P is not None})
 
-        # --- transitions from activity, then deviations (design doc 3.1, 4.1)
+        # --- transitions from activity, then deviations (gate-router.md 3.1, 4.1)
         for s in sorted(act, key=IDX.get):
             r = self.stages[s]
             if r.turns["first_activity"] is None:
@@ -329,7 +329,7 @@ class Tracker:
                 self.stages[L].reopened = True
                 self.rec["transitions"].append({"stage": L, "reopened": True})
         elif self.on and P is not None:
-            # design doc 4.3 step 5: a later stage presented while a fallback is pending -> ignored
+            # gate-router.md 4.3 step 5: a later stage presented while a fallback is pending -> ignored
             for s in self.pending():
                 if IDX[s] < IDX[P]:
                     r = self.stages[s]
@@ -350,7 +350,7 @@ class Tracker:
             q_stage = "pass" if E == "done" or Q == E else ("earlier_stage" if IDX[Q] < IDX[E] else "later_stage")
         self.rec["compliance"] = self._turn_compliance(obs, E, q, R, heading, headingless, act, P, finish, awaiting, q_stage)
 
-        # --- reply (design doc 7.2)
+        # --- reply (gate-router.md 7.2)
         warn = self.on and finish and P is not None
         if self.on and new_devs:
             first = self.expected()
@@ -548,7 +548,7 @@ class Tracker:
         return Plan("end", reply_type="end", end_reason=reason)
 
     def _close(self, plan: Plan, reply: str | None) -> str | None:
-        """Stall check (design doc 7.3), the reply text and the turn record."""
+        """Stall check (gate-router.md 7.3), the reply text and the turn record."""
         if plan.action == "end":
             self.end_reason = plan.end_reason
             reply = None

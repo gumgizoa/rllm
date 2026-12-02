@@ -1,0 +1,242 @@
+{
+ "summary": {
+  "task": "instance_qutebrowser__qutebrowser-96b997802e942937e81d2b8a32d08f00d3f4bc4e-v5fc38aaf22415ab0b70567368332beee7955b367",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "F1"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "F1"
+   ],
+   "partial": [],
+   "derivable": []
+  },
+  "dependencies": {
+   "F2": {
+    "F1": [
+     "1h1s"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Fix the existing duration-string parsing helper so that it properly validates input and returns consistent millisecond values: it currently mishandles negatives, duplicate units and fractional seconds, does not consistently treat plain integers as seconds, and may give unexpected results for hour/minute/second combinations.",
+   "original_text": "Fix the duration-string parsing helper `parse_duration` so that it properly validates input and returns consistent millisecond values: it currently mishandles negatives, duplicate units and fractional seconds, does not consistently treat plain integers as seconds, and may give unexpected results for hour/minute/second combinations.",
+   "identifiers": [
+    "parse_duration"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_duration calls utils.parse_duration and asserts millisecond values and -1 for negatives, duplicate units, fractional seconds.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The duration-string parsing helper must accept a plain integer string, interpret it as a number of seconds, and return the corresponding duration in milliseconds.",
+   "original_text": "`parse_duration` must accept a plain integer string, interpret it as a number of seconds, and return the corresponding duration in milliseconds.",
+   "identifiers": [
+    "parse_duration"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_duration cases (\"0\", 0) and (\"60\", 60000) require plain integers to be read as seconds and returned in milliseconds.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The duration-string parsing helper must accept duration strings in the format `XhYmZs` with unit suffixes `h` (hours), `m` (minutes) and `s` (seconds), where each unit's value is a non-negative integer, and return the total duration in milliseconds.",
+   "original_text": "`parse_duration` must accept duration strings in the format `XhYmZs` with unit suffixes `h` (hours), `m` (minutes) and `s` (seconds), where each unit's value is a non-negative integer, and return the total duration in milliseconds.",
+   "identifiers": [
+    "parse_duration",
+    "XhYmZs",
+    "h",
+    "m",
+    "s"
+   ],
+   "own_identifiers": [
+    "XhYmZs"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_duration cases like \"1h1m10s\" -> 3_670_000 and \"10h1m10s\" -> 36_070_000 exercise the h/m/s format with millisecond totals.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The function is `utils.parse_duration`, located in `qutebrowser/utils/utils.py`, with input parameter `duration: str` and output type `int`.",
+   "identifiers": [
+    "qutebrowser/utils/utils.py",
+    "utils.parse_duration",
+    "parse_duration",
+    "duration: str",
+    "int"
+   ],
+   "own_identifiers": [
+    "qutebrowser/utils/utils.py",
+    "utils.parse_duration",
+    "parse_duration",
+    "duration: str"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_duration calls utils.parse_duration(durations) with a string and compares the result to int values.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The order of units must not matter; for example, `1h1s` and `1s1h` must produce the same result.",
+   "identifiers": [
+    "1h1s",
+    "1s1h"
+   ],
+   "own_identifiers": [
+    "1h1s",
+    "1s1h"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_duration case (\"1s1h\", 3_601_000) is marked 'Invariant to flipping'.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Expected return values for valid inputs: `\"0\"` -> `0`; `\"0s\"` -> `0`; `\"59s\"` -> `59000`; `\"60\"` -> `60000`; `\"1m\"` -> `60000`; `\"1m1s\"` -> `61000`; `\"1h\"` -> `3600000`; `\"1h1s\"` -> `3601000`; `\"1h1m\"` -> `3660000`; `\"1h1m1s\"` -> `3661000`; `\"1h1m10s\"` -> `3670000`; `\"10h1m10s\"` -> `36070000`.",
+   "identifiers": [
+    "\"0\"",
+    "\"0s\"",
+    "\"59s\"",
+    "59000",
+    "\"60\"",
+    "60000",
+    "\"1m\"",
+    "\"1m1s\"",
+    "61000",
+    "\"1h\"",
+    "3600000",
+    "3601000",
+    "\"1h1m\"",
+    "3660000",
+    "\"1h1m1s\"",
+    "3661000",
+    "\"1h1m10s\"",
+    "3670000",
+    "\"10h1m10s\"",
+    "36070000"
+   ],
+   "own_identifiers": [
+    "\"0\"",
+    "\"0s\"",
+    "\"59s\"",
+    "59000",
+    "\"60\"",
+    "60000",
+    "\"1m\"",
+    "\"1m1s\"",
+    "61000",
+    "\"1h\"",
+    "3600000",
+    "3601000",
+    "\"1h1m\"",
+    "3660000",
+    "\"1h1m1s\"",
+    "3661000",
+    "\"1h1m10s\"",
+    "3670000",
+    "\"10h1m10s\"",
+    "36070000"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Every listed value matches a parametrized case in test_parse_duration, e.g. (\"59s\", 59000) and (\"1h1m1s\", 3_661_000).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The duration-string parsing helper signals invalid input (including malformed unit strings) by returning `-1` rather than raising.",
+   "original_text": "`parse_duration` signals invalid input (including malformed unit strings) by returning `-1` rather than raising.",
+   "identifiers": [
+    "parse_duration",
+    "-1"
+   ],
+   "own_identifiers": [
+    "-1"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_duration asserts == -1 for invalid inputs; raising an exception would make those cases fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Negative values must be rejected: the duration-string parsing helper returns `-1` for inputs such as `\"-1s\"` or `\"-1\"`.",
+   "original_text": "Negative values must be rejected: `parse_duration` returns `-1` for inputs such as `\"-1s\"` or `\"-1\"`.",
+   "identifiers": [
+    "parse_duration",
+    "-1",
+    "\"-1s\"",
+    "\"-1\""
+   ],
+   "own_identifiers": [
+    "\"-1s\"",
+    "\"-1\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_duration cases (\"-1s\", -1) and (\"-1\", -1).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Duplicate units must be rejected: the duration-string parsing helper returns `-1` for inputs such as `\"34ss\"`.",
+   "original_text": "Duplicate units must be rejected: `parse_duration` returns `-1` for inputs such as `\"34ss\"`.",
+   "identifiers": [
+    "parse_duration",
+    "-1",
+    "\"34ss\""
+   ],
+   "own_identifiers": [
+    "\"34ss\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_duration case (\"34ss\", -1).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Fractional values must be rejected: the duration-string parsing helper returns `-1` for inputs such as `\"60.4s\"`.",
+   "original_text": "Fractional values must be rejected: `parse_duration` returns `-1` for inputs such as `\"60.4s\"`.",
+   "identifiers": [
+    "parse_duration",
+    "-1",
+    "\"60.4s\""
+   ],
+   "own_identifiers": [
+    "\"60.4s\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_parse_duration case (\"60.4s\", -1), commented 'Only accept integer values'.",
+   "visibility": "visible"
+  }
+ ]
+}

@@ -1,0 +1,456 @@
+{
+ "summary": {
+  "task": "instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D7",
+   "F1",
+   "F3",
+   "F8"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D7",
+    "F3"
+   ],
+   "partial": [
+    "D1",
+    "F8"
+   ],
+   "derivable": [
+    "F1"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add seekbar support for voice broadcast playback: currently playback lacks a seekbar and can only be started or stopped from the beginning. A seekbar lets users scrub through the recording timeline, resume playback from a desired position and gain more control over playback. Playback controls (seekbar, playback indicators) must stay synchronized with the actual audio state, without UI inconsistencies or outdated feedback.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "General motivation only. Concrete observable parts are covered by other atoms (D1, D3, D4, etc.); no test depends on this sentence's exact content.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Render the existing `SeekBar` component (imported from `components/views/audio_messages/SeekBar`) as a direct child of the playback body's time row (the `mx_VoiceBroadcastBody_timerow` container), placed immediately before the `Clock` element so both siblings share the timer row layout.",
+   "identifiers": [
+    "SeekBar",
+    "components/views/audio_messages/SeekBar",
+    "mx_VoiceBroadcastBody_timerow",
+    "Clock"
+   ],
+   "own_identifiers": [
+    "SeekBar",
+    "components/views/audio_messages/SeekBar",
+    "mx_VoiceBroadcastBody_timerow",
+    "Clock"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "VoiceBroadcastPlaybackBody-test 'should render as expected' queries .mx_VoiceBroadcastBody_timerow and finds .mx_SeekBar and .mx_Clock in it. It asserts seekBar.nextElementSibling toBe clock.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The playback data returned by the `useVoiceBroadcastPlayback` hook exposes a numeric `duration` value, replacing the previous `length` field.",
+   "identifiers": [
+    "useVoiceBroadcastPlayback",
+    "duration",
+    "length"
+   ],
+   "own_identifiers": [
+    "useVoiceBroadcastPlayback",
+    "duration",
+    "length"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests never call useVoiceBroadcastPlayback directly; they only observe the Clock text. The internal field name `duration` vs `length` is not observed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The hook's `duration` is in whole seconds, derived from `VoiceBroadcastPlayback.durationSeconds` and from `LengthChanged` events by converting milliseconds to seconds, so the timer row's clock component receives the current `durationSeconds` and re-renders whenever a `LengthChanged` event fires.",
+   "original_text": "The hook's `duration` is in whole seconds, derived from `VoiceBroadcastPlayback.durationSeconds` and from `LengthChanged` events by converting milliseconds to seconds, so the timer row `Clock` receives the current `durationSeconds` and re-renders whenever a `LengthChanged` event fires.",
+   "identifiers": [
+    "duration",
+    "VoiceBroadcastPlayback.durationSeconds",
+    "LengthChanged",
+    "Clock",
+    "durationSeconds"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Body tests spy the durationSeconds getter (23*60+42) and expect clock text '23:42'. The 'and the length updated' test expects '00:42', which requires the LengthChanged ms-to-seconds conversion and a re-render.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The seek bar component updates in real-time by listening to playback position and duration changes emitted from the `VoiceBroadcastPlayback` class.",
+   "original_text": "The `SeekBar` updates in real-time by listening to playback position and duration changes emitted from the `VoiceBroadcastPlayback` class.",
+   "identifiers": [
+    "SeekBar",
+    "VoiceBroadcastPlayback"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "High-level statement. No test exercises SeekBar listening behaviour directly; the concrete liveData mirroring is covered by F5.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "Integrate the seek bar component with the `VoiceBroadcastPlayback` class to allow user interaction for seeking to any point in the broadcast.",
+   "original_text": "Integrate the `SeekBar` with the `VoiceBroadcastPlayback` class to allow user interaction for seeking to any point in the broadcast.",
+   "identifiers": [
+    "SeekBar",
+    "VoiceBroadcastPlayback"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "High-level integration statement. No test simulates user interaction with the SeekBar; skipTo itself is covered by D3/F2.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Extend the `PlaybackInterface` and `VoiceBroadcastPlayback` classes (in `src/voice-broadcast/models/VoiceBroadcastPlayback.ts`) with a method `skipTo(timeSeconds: number): Promise<void>` that seeks the playback to the specified time in seconds.",
+   "identifiers": [
+    "PlaybackInterface",
+    "VoiceBroadcastPlayback",
+    "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+    "skipTo",
+    "timeSeconds: number",
+    "Promise<void>"
+   ],
+   "own_identifiers": [
+    "PlaybackInterface",
+    "VoiceBroadcastPlayback",
+    "src/voice-broadcast/models/VoiceBroadcastPlayback.ts",
+    "skipTo",
+    "timeSeconds: number",
+    "Promise<void>"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "VoiceBroadcastPlayback-test calls `await playback.skipTo(middleOfSecondChunk)` and `await playback.skipTo(0)`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "`skipTo` in `VoiceBroadcastPlayback` correctly switches playback between chunks and updates playback position and state, including edge cases such as skipping to the start, the middle of a chunk, or the end of playback.",
+   "identifiers": [
+    "skipTo",
+    "VoiceBroadcastPlayback"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests 'and skipping to the middle of the second chunk' and 'and skipping to the start' assert chunk play/stop calls and the resulting timeSeconds.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "`VoiceBroadcastPlayback` exposes playback state, current position and total duration through accessor getters `currentState` (returns `PlaybackState`), `timeSeconds` (number, current position in seconds) and `durationSeconds` (number, total duration in seconds). They are read as plain properties (`playback.currentState`, `playback.timeSeconds`, `playback.durationSeconds`), not methods; `durationSeconds` must be replaceable via `jest.spyOn(playback, \"durationSeconds\", \"get\")`.",
+   "identifiers": [
+    "VoiceBroadcastPlayback",
+    "currentState",
+    "timeSeconds",
+    "durationSeconds",
+    "PlaybackState",
+    "playback.currentState",
+    "playback.timeSeconds",
+    "playback.durationSeconds",
+    "jest.spyOn(playback, \"durationSeconds\", \"get\")"
+   ],
+   "own_identifiers": [
+    "currentState",
+    "timeSeconds",
+    "durationSeconds",
+    "PlaybackState",
+    "playback.currentState",
+    "playback.timeSeconds",
+    "playback.durationSeconds",
+    "jest.spyOn(playback, \"durationSeconds\", \"get\")"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests read playback.currentState, playback.timeSeconds and playback.durationSeconds. The Body test uses jest.spyOn(playback, \"durationSeconds\", \"get\").",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`VoiceBroadcastPlayback.currentState` always returns `PlaybackState.Playing` in this implementation.",
+   "identifiers": [
+    "VoiceBroadcastPlayback.currentState",
+    "PlaybackState.Playing"
+   ],
+   "own_identifiers": [
+    "PlaybackState.Playing"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should expose a playing state' expects playback.currentState toBe PlaybackState.Playing.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Track playback position and total duration internally in `VoiceBroadcastPlayback` in milliseconds. Advance the position by subscribing to each chunk playback's per-chunk position observable — attach an `onUpdate` listener to the underlying chunk `Playback.clockInfo.liveData` (not to `Playback.liveData`) — and translate the per-chunk offset into a broadcast-wide position by adding the cumulative length of all prior chunks, as returned by the chunk-events collection's method for the length up to a given chunk event.",
+   "original_text": "Track playback position and total duration internally in `VoiceBroadcastPlayback` in milliseconds. Advance the position by subscribing to each chunk playback's per-chunk position observable — attach an `onUpdate` listener to the underlying chunk `Playback.clockInfo.liveData` (not to `Playback.liveData`) — and translate the per-chunk offset into a broadcast-wide position by adding `VoiceBroadcastChunkEvents.getLengthTo(chunkEvent)`.",
+   "identifiers": [
+    "VoiceBroadcastPlayback",
+    "onUpdate",
+    "Playback.clockInfo.liveData",
+    "Playback.liveData",
+    "VoiceBroadcastChunkEvents.getLengthTo(chunkEvent)"
+   ],
+   "own_identifiers": [
+    "onUpdate",
+    "Playback.clockInfo.liveData",
+    "Playback.liveData"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests drive position via chunk1Playback.clockInfo.liveData.update([11]) and expect timeSeconds 11. After a skip, chunk2Playback.clockInfo.liveData.update([3]) is expected to give (chunk1Length+3000)/1000, which requires the getLengthTo offset.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Emit `PositionChanged` (position in ms) and `LengthChanged` (duration in ms) and update `VoiceBroadcastPlayback.liveData` (mirroring `[timeSeconds, durationSeconds]` for observers such as the seek bar component) only when the stored position or duration actually changes: two identical chunk clock updates (`chunk1Playback.clockInfo.liveData.update([5])` issued twice) must produce exactly one `PositionChanged` event (`5000`) and exactly one `liveData` update carrying `[timeSeconds, durationSeconds]`.",
+   "original_text": "Emit `PositionChanged` (position in ms) and `LengthChanged` (duration in ms) and update `VoiceBroadcastPlayback.liveData` (mirroring `[timeSeconds, durationSeconds]` for observers such as `SeekBar`) only when the stored position or duration actually changes: two identical chunk clock updates (`chunk1Playback.clockInfo.liveData.update([5])` issued twice) must produce exactly one `PositionChanged` event (`5000`) and exactly one `liveData` update carrying `[timeSeconds, durationSeconds]`.",
+   "identifiers": [
+    "PositionChanged",
+    "LengthChanged",
+    "VoiceBroadcastPlayback.liveData",
+    "[timeSeconds, durationSeconds]",
+    "SeekBar",
+    "chunk1Playback.clockInfo.liveData.update([5])",
+    "5000",
+    "liveData"
+   ],
+   "own_identifiers": [
+    "PositionChanged",
+    "LengthChanged",
+    "VoiceBroadcastPlayback.liveData",
+    "[timeSeconds, durationSeconds]",
+    "chunk1Playback.clockInfo.liveData.update([5])",
+    "5000"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should emit a position changed event only when the position changes' expects [5000] after two identical updates. 'should mirror the time and the duration on the live data' expects [[5, total/1000]] via playback.liveData.onUpdate.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Position is tracked in milliseconds and `timeSeconds` is reported in seconds with no rounding or clamping (position is not clamped to duration): after `skipTo(x)`, `timeSeconds` equals exactly the `x` passed (skipping to `(chunk1Length + (chunk2Length / 2)) / 1000` yields exactly that value), and `PositionChanged` carries the millisecond value (a chunk clock update of `5` seconds yields `5000`).",
+   "identifiers": [
+    "timeSeconds",
+    "skipTo",
+    "(chunk1Length + (chunk2Length / 2)) / 1000",
+    "PositionChanged",
+    "5000"
+   ],
+   "own_identifiers": [
+    "(chunk1Length + (chunk2Length / 2)) / 1000"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should update the time' expects timeSeconds toBe middleOfSecondChunk exactly. The PositionChanged test expects 5000 ms.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When `skipTo` moves to a different chunk, unconditionally call `stop()` on the previously current chunk's Playback before playing the target chunk.",
+   "identifiers": [
+    "skipTo",
+    "stop()"
+   ],
+   "own_identifiers": [
+    "stop()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should play the second chunk' expects chunk1Playback.stop toHaveBeenCalled. 'and skipping to the start' expects chunk2Playback.stop toHaveBeenCalled.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Chunk-level playback management in `VoiceBroadcastPlayback` is handled by methods like `playEvent` and `getPlaybackForEvent`, used to switch playback between chunks seamlessly during seek operations.",
+   "identifiers": [
+    "VoiceBroadcastPlayback",
+    "playEvent",
+    "getPlaybackForEvent"
+   ],
+   "own_identifiers": [
+    "playEvent",
+    "getPlaybackForEvent"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "playEvent and getPlaybackForEvent are internal method names and never referenced in tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "Attach the `clockInfo.liveData` `onUpdate` listener when each chunk's `Playback` is created (in `getPlaybackForEvent`), and inside the listener ignore updates from any chunk other than the one currently playing, so a chunk reached through `skipTo` reports its progress.",
+   "identifiers": [
+    "clockInfo.liveData",
+    "onUpdate",
+    "Playback",
+    "getPlaybackForEvent",
+    "skipTo"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'and the playback of the second chunk progresses' requires chunk2 (reached via skipTo) clock updates to change timeSeconds, so the listener must be attached to every chunk playback.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "Use observable and event emitter patterns such as `SimpleObservable` and `TypedEventEmitter` to propagate playback position, duration and state changes.",
+   "identifiers": [
+    "SimpleObservable",
+    "TypedEventEmitter"
+   ],
+   "own_identifiers": [
+    "SimpleObservable",
+    "TypedEventEmitter"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use playback.on(VoiceBroadcastPlaybackEvent.PositionChanged, ...) and playback.liveData.onUpdate(...), which is the SimpleObservable API on liveData.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "Provide utility methods in `VoiceBroadcastChunkEvents` (in `src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts`) to map between playback time and chunks: `getLengthTo(event: MatrixEvent): number` and `findByTime(time: number): MatrixEvent | null` (finds the chunk event corresponding to a given playback time).",
+   "identifiers": [
+    "VoiceBroadcastChunkEvents",
+    "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+    "getLengthTo",
+    "event: MatrixEvent",
+    "findByTime",
+    "time: number",
+    "MatrixEvent | null"
+   ],
+   "own_identifiers": [
+    "VoiceBroadcastChunkEvents",
+    "src/voice-broadcast/utils/VoiceBroadcastChunkEvents.ts",
+    "getLengthTo",
+    "event: MatrixEvent",
+    "findByTime",
+    "time: number",
+    "MatrixEvent | null"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "VoiceBroadcastChunkEvents-test calls chunkEvents.getLengthTo(event) and chunkEvents.findByTime(time).",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "The chunk-events collection's method for the length up to a given event returns the cumulative duration in milliseconds up to (exclusive of) the given event: `0` for the first chunk and the sum of all prior chunk durations for later chunks.",
+   "original_text": "`getLengthTo` returns the cumulative duration in milliseconds up to (exclusive of) the given event: `0` for the first chunk and the sum of all prior chunk durations for later chunks.",
+   "identifiers": [
+    "getLengthTo",
+    "0"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "getLengthTo tests expect 0 for the first event, 7+3141 for some event, and 7+3141+42 for the last event.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "The chunk-events collection's lookup-by-time method returns the chunk whose cumulative-length-so-far is greater than OR EQUAL TO the queried time (inclusive at the boundary), so that querying it with the total duration resolves to the last chunk rather than `null`.",
+   "original_text": "`findByTime` returns the chunk whose cumulative-length-so-far is greater than OR EQUAL TO the queried time (inclusive at the boundary), so that `findByTime(totalDuration)` resolves to the last chunk rather than `null`.",
+   "identifiers": [
+    "findByTime",
+    "findByTime(totalDuration)",
+    "null"
+   ],
+   "own_identifiers": [
+    "findByTime(totalDuration)"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'findByTime(entire duration) should return the last chunk' expects findByTime(7+3141+42+69) toBe eventSeq4Time1.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "The seek bar component renders with initial values representing zero-length or stopped broadcasts, including proper attributes (`min`, `max`, `step`, `value`) and styling to reflect playback progress visually.",
+   "original_text": "The `SeekBar` renders with initial values representing zero-length or stopped broadcasts, including proper attributes (`min`, `max`, `step`, `value`) and styling to reflect playback progress visually.",
+   "identifiers": [
+    "SeekBar",
+    "min",
+    "max",
+    "step",
+    "value"
+   ],
+   "own_identifiers": [
+    "min",
+    "max",
+    "step",
+    "value"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests only check that .mx_SeekBar exists; the min/max/step/value attributes are not asserted.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "When a chunk event is added, immediately recompute and set the duration from the chunk events' total length (a single 2300 ms chunk yields `durationSeconds` `2.3`).",
+   "identifiers": [
+    "durationSeconds",
+    "2300",
+    "2.3"
+   ],
+   "own_identifiers": [
+    "2300",
+    "2.3"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'and receiving the first chunk' / 'should update the duration' expects playback.durationSeconds toBe 2.3 with chunk1Length 2300.",
+   "visibility": "visible"
+  }
+ ]
+}

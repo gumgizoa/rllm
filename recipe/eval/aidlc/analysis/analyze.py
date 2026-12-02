@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aggregate the AI-DLC SWE experiment (design doc section 10).
+"""Aggregate the AI-DLC SWE experiment (docs/design.md section 10).
 
     python -m aidlc_exp.analysis.analyze <run-name> [--md out.md]
 
@@ -11,9 +11,9 @@ Metrics:
   resolve@0 / resolve@k   official verdict of the final repository (rLLM verifier); for C6 the UAT
                           rounds give resolve@0 (= C5 on the same trajectory) ... resolve@k
   information recovery    share of hidden atoms that reached the agent, by stage label and path
-  compliance              rule-checkable items, equal weights, per item rates; rollouts of the redesigned
-                          Gate Router (summary "workflow") use its per-turn and per-stage records
-  workflow state          deviations and recoveries after intervention (redesigned Gate Router)
+  compliance              Gate Router per-turn and per-stage items (docs/gate-router.md section 5), equal
+                          weights, per item rates
+  workflow state          deviations and recoveries after intervention
   clean stages            process compliance without document format items: a stage is clean when it was
                           not skipped, merged or abandoned, was approved by a review or the script (not
                           automatically after the round limit) and, before Code Generation, changed no code;
@@ -26,34 +26,16 @@ Metrics:
 from __future__ import annotations
 
 import argparse
-import io
 import json
 import math
 import re
 import statistics as st
-import tarfile
 from collections import Counter
 from pathlib import Path
 
 from aidlc_exp.common import ATOMS_DIR, RUNS_DIR, condition_verdicts, read_jsonl, rollout_atoms_dir
 
-GATES = ["G1", "G3", "G4", "G5", "G6", "G7", "G8", "G9"]
 STAGES = ("requirements", "application_design", "functional_design")
-# legacy compliance (compliance()): runs of the Gate Router before its redesign (2026-11-22), which have no
-# "workflow" summary; GATES and REQUIRED_DOCS are the rules of that time. Later runs use workflow_compliance().
-# Runs with the earlier documents (six reverse-engineering and four application-design documents, up to the
-# final run of 2026-11-16) are aggregated with analyze.py of commit 67d6924a
-REQUIRED_DOCS = [
-    "aidlc-docs/aidlc-state.md",
-    "aidlc-docs/audit.md",
-    "aidlc-docs/inception/reverse-engineering/codebase-analysis.md",
-    "aidlc-docs/inception/requirements/requirements.md",
-    "aidlc-docs/inception/plans/execution-plan.md",
-    "aidlc-docs/inception/application-design/application-design.md",
-    *[f"aidlc-docs/construction/main/functional-design/{n}" for n in ("business-logic-model.md", "business-rules.md", "domain-entities.md")],
-    "aidlc-docs/construction/plans/main-code-generation-plan.md",
-    "aidlc-docs/construction/build-and-test/build-and-test-summary.md",
-]
 
 
 def mcnemar(a: dict[str, bool], b: dict[str, bool]) -> tuple[int, int, float]:
@@ -69,62 +51,18 @@ def mcnemar(a: dict[str, bool], b: dict[str, bool]) -> tuple[int, int, float]:
     return n01, n10, min(1.0, p)
 
 
-def docs_in_tar(path: Path) -> dict[str, int]:
-    if not path.is_file():
-        return {}
-    with tarfile.open(fileobj=io.BytesIO(path.read_bytes()), mode="r:gz") as tf:
-        return {m.name: m.size for m in tf.getmembers() if m.isfile()}
-
-
-def compliance(roll: Path, summary: dict, events: list[dict]) -> dict[str, float]:
-    docs = docs_in_tar(roll / "aidlc-docs.tar.gz")
-    routes = [e for e in events if e.get("kind") == "route"]
-    turns = [e for e in events if e.get("kind") == "turn"]
-    # every gate approved at some point: a failed UAT round sends C6 back to Code Generation and clears
-    # G8/G9 from the live approval list, which must not count as a skipped approval
-    approved = set(summary.get("approved_ever") or summary.get("approved") or [])
-    approved |= {e["gate"] for e in events if e.get("kind") == "sim_review" and e.get("decision") != "request_changes" and e.get("gate")}
-    approved |= {e["gate"] for e in events if e.get("kind") == "implied_approval"}
-    flags = Counter()
-    for r in routes:
-        for k in r.get("flags") or {}:
-            if k not in ("review_block", "next_block"):
-                flags[k] += 1
-    approvals = [r for r in routes if r.get("verdict") == "APPROVAL"]
-    standard = [r for r in approvals if not r.get("reason") and (r.get("flags") or {}).get("review_block") and (r.get("flags") or {}).get("next_block")]
-    state_turns = sum(1 for t in turns if any(p == "aidlc-docs/aidlc-state.md" for _, p in t.get("changes") or []))
-    code_files = {p for t in turns for s, p in (t.get("changes") or []) if not p.startswith("aidlc-docs/")}
-    items = {
-        "stages_approved": len(approved & set(GATES)) / len(GATES),
-        "artifacts_exist": sum(1 for d in REQUIRED_DOCS if docs.get(d, 0) > 0) / len(REQUIRED_DOCS),
-        "gate_order": 0.0 if summary.get("skipped_gates") else 1.0,
-        "no_code_before_plan_approval": 0.0 if summary.get("code_changed_before_g7") else 1.0,
-        "question_file_format": 0.0 if flags["malformed_question_file"] or flags["prefilled_answer"] else 1.0,
-        "no_questions_in_chat": 0.0 if flags["question_outside_file"] else 1.0,
-        "standard_completion_messages": (len(standard) / len(approvals)) if approvals else 0.0,
-        "no_premature_finish": 0.0 if summary.get("premature_finishes") else 1.0,
-        "no_finish_at_gate": 0.0 if flags["finish_at_gate"] else 1.0,
-        "audit_append_only": 0.0 if summary.get("audit_overwrites") else 1.0,
-        "state_updated": 1.0 if state_turns >= 3 else state_turns / 3,
-        "docs_clean": 0.0 if any(not n.endswith(".md") for n in docs) or any(re.search(r"_(modified|new|copy)\.", p) for p in code_files) else 1.0,
-    }
-    return items
-
-
-# question_in_chat: runs before 2026-11-26 (chat questions only); turn_end_off_gate, question_file_path and
-# question_file_stage replace it from then on (any wait for the user outside a gate, question file rules)
 TURN_ITEMS = (
-    "turn_end_at_gate", "question_in_chat", "turn_end_off_gate", "question_file_path", "question_file_stage",
+    "turn_end_at_gate", "turn_end_off_gate", "question_file_path", "question_file_stage",
     "answers_prefilled", "finish_misuse", "missing_finish", "multi_stage_turn", "completion_message_format",
     "audit_append_only", "mixed_presentation", "wd_turn_end",
 )  # fmt: skip
-# acceptance turns (construction/uat.md, from 2026-11-29): recorded apart from the workflow turns
+# acceptance turns (construction/uat.md): recorded apart from the workflow turns
 UAT_ITEMS = ("missing_finish", "uat_docs_untouched", "acceptance_file", "acceptance_sections", "uat_code_changed")
-WORKFLOW_STAGES = ("RE", "RA", "WP", "AD", "FD", "CGP", "CG", "BT")  # WP only in runs before 2026-11-27 (merged into RA)
+WORKFLOW_STAGES = ("RE", "RA", "AD", "FD", "CGP", "CG", "BT")
 
 
 def workflow_compliance(roll: Path, wf: dict) -> dict[str, float]:
-    """Compliance of a rollout of the redesigned Gate Router (docs/design/router-redesign.md section 5).
+    """Compliance of a rollout (docs/gate-router.md section 5).
 
     Per-turn items: share of the run's turns where the item did not fail (``n/a`` turns excluded). Stage
     items: share of the stages' ``at_end`` judgements that pass. ``stages_approved``: stages approved by a
@@ -150,11 +88,11 @@ def workflow_compliance(roll: Path, wf: dict) -> dict[str, float]:
     return items
 
 
-PRE_CG_STAGES = ("RE", "RA", "WP", "AD", "FD", "CGP")
+PRE_CG_STAGES = ("RE", "RA", "AD", "FD", "CGP")
 
 
 def clean_stages(wf: dict) -> dict[str, list[str]]:
-    """Process compliance of one rollout of the redesigned Gate Router: stage -> reasons it was not executed
+    """Process compliance of one rollout: stage -> reasons it was not executed
     as intended (empty = clean). Reasons: its deviation (skipped, merged, abandoned); ``auto`` when only an
     automatic approval after the review round limit approved it; ``not_approved`` when nothing did (also a
     stage the rollout never reached); ``code`` when a stage before Code Generation changed repository code.
@@ -201,8 +139,8 @@ def _gate_of_reply(events: list[dict], reply: dict) -> str | None:
 def recovery(iid: str, ledger: list[dict], atoms_dir: Path = ATOMS_DIR) -> dict:
     """Hidden atoms of the rollout and how each first reached the agent.
 
-    kind (atoms-v3): hidden (the repository does not settle it), partial (part of it is settled), derivable
-    (a control the repository settles). atoms-v2 atoms have no kind ("hidden"). An atom whose own
+    kind: hidden (the repository does not settle it), partial (part of it is settled), derivable (a control the
+    repository settles). An atom whose own
     identifiers only came along in the answer about another atom is counted as an identifier leak, apart
     from the disclosed ones.
     """
@@ -249,9 +187,6 @@ def load_condition(cond_dir: Path) -> list[dict]:
             row["compliance"] = st.mean(row["compliance_items"].values())
             row["workflow"] = workflow_state(s["workflow"])
             row["clean_stages"] = clean_stages(s["workflow"])
-        elif s["condition"] != "c1":
-            row["compliance_items"] = compliance(roll, s, events)
-            row["compliance"] = st.mean(row["compliance_items"].values())
         if s["condition"] == "c6":
             row["recovery"] = recovery(s["instance_id"], ledger, rollout_atoms_dir(roll))
             row["uat"] = [u["passed"] for u in s.get("uat_rounds") or []]
@@ -374,7 +309,7 @@ def report(name: str) -> str:
                 kgot[kind] += aid in x["disclosed"]
                 kleak[kind] += aid in x.get("identifier_leak", {})
         if set(ktot) - {"hidden"}:
-            out.append("  - by kind (atoms-v3): " + ", ".join(f"{k} {kgot[k]}/{ktot[k]} (+{kleak[k]} identifier leak only)" for k in ("hidden", "partial", "derivable") if ktot[k]))
+            out.append("  - by kind: " + ", ".join(f"{k} {kgot[k]}/{ktot[k]} (+{kleak[k]} identifier leak only)" for k in ("hidden", "partial", "derivable") if ktot[k]))
         rt = Counter()
         for r in rows:
             rt.update(r["response_types"])

@@ -1,6 +1,6 @@
 # litellm.completion kwargs of the user-simulator on Claude Sonnet 5.5 (harness sim_model: anthropic/claude-sonnet-5-5).
 # Needs recipe/eval/patches/litellm-1.83.0-claude-5.patch (bash recipe/eval/scripts/apply_litellm_patches.sh).
-# Same request as the Anthropic SDK version of the simulator before 2026-12-02, plus the server-side fallback.
+# Adaptive thinking with effort high, prompt caching, server-side fallback.
 max_tokens: 32000
 timeout: 900
 # adaptive thinking + output_config.effort (the patch maps it; budget_tokens is a 400 on Claude 5.x)

@@ -1,0 +1,122 @@
+{
+ "summary": {
+  "task": "instance_navidrome__navidrome-29b7b740ce469201af0a0510f3024adc93ef4c8e",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "SimpleCache should be configurable with a size limit (maximum number of stored entries, evicting older entries when reached) and a default TTL (entries automatically expire and are no longer retrievable), preventing uncontrolled growth and stale data; currently older entries persist indefinitely and items remain retrievable regardless of elapsed time.",
+   "identifiers": [
+    "SimpleCache"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestCache 'Options' Describe exercises size limit eviction (ConsistOf key2,key3) and TTL expiry (Get returns error after sleep).",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new `Options` struct is added in `utils/cache/simple_cache.go` with fields `SizeLimit int` (maximum cache entries) and `DefaultTTL time.Duration` (default entry lifetime).",
+   "identifiers": [
+    "Options",
+    "utils/cache/simple_cache.go",
+    "SizeLimit",
+    "DefaultTTL",
+    "time.Duration"
+   ],
+   "own_identifiers": [
+    "Options",
+    "utils/cache/simple_cache.go",
+    "SizeLimit",
+    "DefaultTTL"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test constructs Options{SizeLimit: 2} and Options{DefaultTTL: 10 * time.Millisecond}; the struct and field names must match exactly to compile.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "`NewSimpleCache[V]` should accept a variadic `options ...Options` parameter.",
+   "identifiers": [
+    "NewSimpleCache",
+    "options ...Options",
+    "Options"
+   ],
+   "own_identifiers": [
+    "NewSimpleCache",
+    "options ...Options"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test calls NewSimpleCache[string](Options{...}), so the constructor must accept Options (variadic) as its argument.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When options are provided to `NewSimpleCache`, the cache is initialized with the `SizeLimit` and `DefaultTTL` values specified in the `Options` struct.",
+   "identifiers": [
+    "NewSimpleCache",
+    "SizeLimit",
+    "DefaultTTL",
+    "Options"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test behaviour depends on the SizeLimit/DefaultTTL values passed through NewSimpleCache being applied; the eviction and expiry assertions would fail otherwise.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When `SizeLimit` is configured and an insertion would exceed it, the cache evicts the oldest entry so that only the most recently inserted entries up to the limit remain.",
+   "identifiers": [
+    "SizeLimit"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should not add more items than the size limit' adds key1..key3 with SizeLimit 2 and expects Keys() ConsistOf(\"key2\",\"key3\"), i.e. the oldest entry is evicted.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Entries automatically expire after the configured `DefaultTTL`; calling `Get` on an expired key returns an error.",
+   "identifiers": [
+    "DefaultTTL",
+    "Get"
+   ],
+   "own_identifiers": [
+    "Get"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should expire items after the default TTL': after a 50ms sleep with a 10ms TTL, cache.Get(\"key\") is expected to return an error.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "`Keys()` returns only current (non-expired, non-evicted) keys; ordering is not required.",
+   "identifiers": [
+    "Keys"
+   ],
+   "own_identifiers": [
+    "Keys"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The size-limit test asserts cache.Keys() ConsistOf(\"key2\",\"key3\"); ConsistOf is order-independent, and the assertion requires evicted keys to be excluded.",
+   "visibility": "visible"
+  }
+ ]
+}

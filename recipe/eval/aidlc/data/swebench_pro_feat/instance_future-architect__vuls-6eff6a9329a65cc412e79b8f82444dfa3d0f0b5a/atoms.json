@@ -1,0 +1,523 @@
+{
+ "summary": {
+  "task": "instance_future-architect__vuls-6eff6a9329a65cc412e79b8f82444dfa3d0f0b5a",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D3",
+   "D4",
+   "D6",
+   "F10",
+   "F11",
+   "F12",
+   "F3",
+   "F5",
+   "F6",
+   "F7",
+   "F8",
+   "F9"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "D3",
+    "D4",
+    "F5",
+    "F6"
+   ],
+   "partial": [
+    "F10",
+    "F11",
+    "F12",
+    "F7",
+    "F8",
+    "F9"
+   ],
+   "derivable": [
+    "D6",
+    "F3"
+   ]
+  },
+  "dependencies": {
+   "D2": {
+    "D1": [
+     "config/os.go"
+    ]
+   },
+   "F7": {
+    "F6": [
+     "2024-06-30"
+    ]
+   },
+   "F10": {
+    "F6": [
+     "2024-06-30"
+    ]
+   },
+   "F12": {
+    "F6": [
+     "2024-06-30"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide a canonical OS End-of-Life lookup. Given an operating system family and release, callers can find out whether that release is still supported. The lookup records when the release's standard support ends, when its extended support ends, and whether its support has ended entirely. This lets callers tell whether a scanned target has reached its End-of-Life, and distinguish a release that only has extended support left from one that has no extended support at all.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestEOL_IsStandardSupportEnded exercises the EOL lookup by family/release. It asserts whether each release is found and whether standard and extended support have ended.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The helper that extracts the major version from a version string must become an exported, shared function so other packages can reuse it instead of carrying their own copies. Existing callers that previously used package-local major-version helpers must be updated to use this shared function.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_major moved from oval/util_test.go (calling local major) to util/util_test.go, where it calls the exported Major(tt.in). The shared exported function is therefore required.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A function `GetEOL(family, release string)` with output `(EOL, bool)` lives in `config/os.go` in package `config`. It returns the EOL information for the given OS family and release, plus a boolean indicating whether a mapping was found.",
+   "identifiers": [
+    "GetEOL",
+    "config/os.go",
+    "config",
+    "EOL"
+   ],
+   "own_identifiers": [
+    "GetEOL",
+    "config/os.go"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEOL_IsStandardSupportEnded calls `eol, found := GetEOL(tt.fields.family, tt.fields.release)` in package config and checks the bool.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "`EOL` is a struct in `config/os.go` holding the End-of-Life information of an OS release. Its fields are `StandardSupportUntil` of type `time.Time`, `ExtendedSupportUntil` of type `time.Time`, and `Ended` of type `bool`.",
+   "identifiers": [
+    "EOL",
+    "config/os.go",
+    "StandardSupportUntil",
+    "ExtendedSupportUntil",
+    "Ended",
+    "time.Time",
+    "bool"
+   ],
+   "own_identifiers": [
+    "EOL",
+    "StandardSupportUntil",
+    "ExtendedSupportUntil",
+    "Ended"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test never references the EOL type name or the fields StandardSupportUntil/ExtendedSupportUntil/Ended directly. It only calls methods on the returned value.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "`EOL` has a method `IsStandardSupportEnded(now time.Time) bool`. It reports whether standard support has ended at the given time.",
+   "identifiers": [
+    "EOL",
+    "IsStandardSupportEnded",
+    "EOL.IsStandardSupportEnded",
+    "now",
+    "time.Time",
+    "bool"
+   ],
+   "own_identifiers": [
+    "IsStandardSupportEnded",
+    "EOL.IsStandardSupportEnded"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEOL_IsStandardSupportEnded calls eol.IsStandardSupportEnded(tt.now) and compares the result to tt.stdEnded.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "`EOL` has a method `IsExtendedSuppportEnded(now time.Time) bool`. The name is intentionally spelled with three p's in `Suppport`. It reports whether extended support has ended at the given time.",
+   "identifiers": [
+    "EOL",
+    "IsExtendedSuppportEnded",
+    "EOL.IsExtendedSuppportEnded",
+    "Suppport",
+    "now",
+    "time.Time",
+    "bool"
+   ],
+   "own_identifiers": [
+    "IsExtendedSuppportEnded",
+    "EOL.IsExtendedSuppportEnded",
+    "Suppport"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEOL_IsStandardSupportEnded calls eol.IsExtendedSuppportEnded(tt.now), using the three-p spelling.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "An exported function `Major(version string) string` must be added in `util/util.go`, in package `util`.",
+   "identifiers": [
+    "Major",
+    "util/util.go",
+    "util"
+   ],
+   "own_identifiers": [
+    "Major",
+    "util/util.go",
+    "util"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_major in util/util_test.go (package util) calls Major(tt.in).",
+   "visibility": "visible"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "The OS family name constants of package `config` must be exported identifiers and keep their existing string values. They are `Amazon`, `RedHat`, `CentOS`, `Oracle`, `Ubuntu`, `Debian`, `Alpine` and `FreeBSD`; for example `RedHat` is `\"redhat\"`, `Ubuntu` is `\"ubuntu\"` and `Alpine` is `\"alpine\"`. The family argument passed to the new EOL lookup function is one of these existing family names.",
+   "original_text": "The OS family name constants of package `config` must be exported identifiers and keep their existing string values. They are `Amazon`, `RedHat`, `CentOS`, `Oracle`, `Ubuntu`, `Debian`, `Alpine` and `FreeBSD`; for example `RedHat` is `\"redhat\"`, `Ubuntu` is `\"ubuntu\"` and `Alpine` is `\"alpine\"`. The family argument passed to `GetEOL` is one of these existing family names.",
+   "identifiers": [
+    "config",
+    "Amazon",
+    "RedHat",
+    "CentOS",
+    "Oracle",
+    "Ubuntu",
+    "Debian",
+    "Alpine",
+    "FreeBSD",
+    "\"redhat\"",
+    "\"ubuntu\"",
+    "\"alpine\"",
+    "GetEOL"
+   ],
+   "own_identifiers": [
+    "Amazon",
+    "RedHat",
+    "CentOS",
+    "Oracle",
+    "Ubuntu",
+    "Debian",
+    "Alpine",
+    "FreeBSD",
+    "\"redhat\"",
+    "\"ubuntu\"",
+    "\"alpine\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test fixtures use family constants Amazon, RedHat, CentOS, Oracle, Ubuntu, Debian, Alpine and FreeBSD from package config.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When the new EOL lookup function is called with a family and release that have a known mapping, it returns that release's EOL information together with `true`. When no mapping exists for the family/release, it returns a zero-value `EOL` together with `false`.",
+   "original_text": "When `GetEOL` is called with a family and release that have a known mapping, it returns that release's EOL information together with `true`. When no mapping exists for the family/release, it returns a zero-value `EOL` together with `false`.",
+   "identifiers": [
+    "GetEOL",
+    "EOL",
+    "true",
+    "false"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test asserts the found flag: true for known releases, false for RHEL9, CentOS 9, Oracle 9, Ubuntu 12.10, Debian 11 and Alpine 3.13.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The EOL method that checks whether standard support has ended (taking the current time `now`) returns `true` in any of these cases: `Ended` is true; `ExtendedSupportUntil` is set but `StandardSupportUntil` is zero (the release has moved past standard into extended-only support); or `StandardSupportUntil` is set and `now` is after it. Otherwise it returns `false`.",
+   "original_text": "`IsStandardSupportEnded(now)` returns `true` in any of these cases: `Ended` is true; `ExtendedSupportUntil` is set but `StandardSupportUntil` is zero (the release has moved past standard into extended-only support); or `StandardSupportUntil` is set and `now` is after it. Otherwise it returns `false`.",
+   "identifiers": [
+    "IsStandardSupportEnded",
+    "Ended",
+    "ExtendedSupportUntil",
+    "StandardSupportUntil",
+    "now"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Ubuntu 14.04 eol expects stdEnded true (only extended support set). RHEL6 eol expects stdEnded true after the standard date. Ended cases (CentOS 6, Debian 8) expect true.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The EOL method that checks whether extended support has ended (taking the current time `now`) follows these rules in order. It returns `true` when `Ended` is true. When both `StandardSupportUntil` and `ExtendedSupportUntil` are zero (and support has not ended), it returns `false`. Otherwise it returns `true` when `ExtendedSupportUntil` is set and `now` is after it, or when only `StandardSupportUntil` is set (no extended support exists) and `now` is after it.",
+   "original_text": "`IsExtendedSuppportEnded(now)` follows these rules in order. It returns `true` when `Ended` is true. When both `StandardSupportUntil` and `ExtendedSupportUntil` are zero (and support has not ended), it returns `false`. Otherwise it returns `true` when `ExtendedSupportUntil` is set and `now` is after it, or when only `StandardSupportUntil` is set (no extended support exists) and `now` is after it.",
+   "identifiers": [
+    "IsExtendedSuppportEnded",
+    "Ended",
+    "StandardSupportUntil",
+    "ExtendedSupportUntil",
+    "now"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Amazon Linux 1 eol on 2023-7-1 expects extEnded true (only a standard date set). Amazon Linux 2 expects extEnded false (no dates). RHEL6 expects extEnded false (extended date in the future).",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "All EOL dates set on `StandardSupportUntil`/`ExtendedSupportUntil` must use the time `23:59:59` UTC on the given day.",
+   "identifiers": [
+    "StandardSupportUntil",
+    "ExtendedSupportUntil",
+    "23:59:59",
+    "UTC"
+   ],
+   "own_identifiers": [
+    "23:59:59"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test time falls on an EOL boundary day: tests use 2021-01-06, 2023-07-01, 2021-10-01 and 2025-01-06. The exact 23:59:59 time is not observed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "For `Amazon`, the release is classified as Amazon Linux 1 when the release string is a single whitespace-delimited token (e.g. `\"2018.03\"`). Otherwise it is classified as Amazon Linux 2 (e.g. `\"2 (Karoo)\"`). Amazon Linux 1 is found with `StandardSupportUntil` of `2023-06-30` and no extended support. Amazon Linux 2 is found with no end dates set and its support not ended.",
+   "identifiers": [
+    "Amazon",
+    "\"2018.03\"",
+    "\"2 (Karoo)\"",
+    "StandardSupportUntil",
+    "2023-06-30"
+   ],
+   "own_identifiers": [
+    "\"2018.03\"",
+    "\"2 (Karoo)\"",
+    "2023-06-30"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Amazon \"2018.03\" is supported in 2021 and ended at 2023-07-01. \"2 (Karoo)\" is found and not ended in 2023.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`RedHat` is keyed on the major version:\n- Releases 3, 4 and 5 are `Ended: true`.\n- Release 6 has `StandardSupportUntil` of `2020-11-30` and `ExtendedSupportUntil` of `2024-06-30`.\n- Releases 7 and 8 are found with a `StandardSupportUntil`, still within standard support, and no extended date.\n- Release 9 is not found.",
+   "identifiers": [
+    "RedHat",
+    "Ended",
+    "StandardSupportUntil",
+    "ExtendedSupportUntil",
+    "2020-11-30",
+    "2024-06-30"
+   ],
+   "own_identifiers": [
+    "2020-11-30",
+    "2024-06-30"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Subtests RHEL7/RHEL8 supported, RHEL6 eol (std true, ext false at 2021-01-06) and RHEL9 not found.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "`CentOS` is keyed on the major version:\n- Versions 3 through 6 are `Ended: true`.\n- Version 7 has `StandardSupportUntil` of `2024-06-30`.\n- Version 8 has `StandardSupportUntil` of `2021-12-31`.\n- Version 9 is not found.",
+   "identifiers": [
+    "CentOS",
+    "Ended",
+    "StandardSupportUntil",
+    "2024-06-30",
+    "2021-12-31"
+   ],
+   "own_identifiers": [
+    "2021-12-31"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Subtests CentOS 7/8 supported at 2021-01-06, CentOS 6 eol (both ended) and CentOS 9 not found.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "`Oracle` is keyed on the major version:\n- Releases 3, 4 and 5 are `Ended: true`.\n- Release 6 has `StandardSupportUntil` of `2021-03-01` and `ExtendedSupportUntil` of `2024-03-01`.\n- Releases 7 and 8 are found with a `StandardSupportUntil`, still within standard support, and no extended date.\n- Release 9 is not found.",
+   "identifiers": [
+    "Oracle",
+    "Ended",
+    "StandardSupportUntil",
+    "ExtendedSupportUntil",
+    "2021-03-01",
+    "2024-03-01"
+   ],
+   "own_identifiers": [
+    "2021-03-01",
+    "2024-03-01"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Oracle Linux 6 at 2021-01-06 expects std false, consistent with 2021-03-01. Oracle 7/8 are supported and 9 is not found.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "`Ubuntu` is keyed on the full release string:\n- `14.04` has only `ExtendedSupportUntil` set (`2022-04-01`) and no `StandardSupportUntil`, so its standard support is already over for any date.\n- `14.10` is `Ended: true`.\n- `16.04` has `StandardSupportUntil` of `2021-04-01` and `ExtendedSupportUntil` of `2024-04-01`.\n- `18.04` has `StandardSupportUntil` of `2023-04-01` and `ExtendedSupportUntil` of `2028-04-01`.\n- `21.04` has `StandardSupportUntil` of `2022-01-01`.\n- `12.10` is not found.",
+   "identifiers": [
+    "Ubuntu",
+    "14.04",
+    "14.10",
+    "16.04",
+    "18.04",
+    "21.04",
+    "12.10",
+    "ExtendedSupportUntil",
+    "StandardSupportUntil",
+    "Ended",
+    "2022-04-01",
+    "2021-04-01",
+    "2024-04-01",
+    "2023-04-01",
+    "2028-04-01",
+    "2022-01-01"
+   ],
+   "own_identifiers": [
+    "14.04",
+    "14.10",
+    "16.04",
+    "18.04",
+    "21.04",
+    "12.10",
+    "2022-04-01",
+    "2021-04-01",
+    "2024-04-01",
+    "2023-04-01",
+    "2028-04-01",
+    "2022-01-01"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Ubuntu subtests cover 18.04 (supported in 2021, ext-only in 2025), 16.04, 14.04, 14.10 ended, 12.10 not found and 21.04 supported.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "`Debian` is keyed on the major version:\n- Version 8 and earlier are `Ended: true`.\n- Version 9 has `StandardSupportUntil` of `2022-06-30`.\n- Version 10 has `StandardSupportUntil` of `2024-06-30`.\n- Version 11 is not found (absent from the map).",
+   "identifiers": [
+    "Debian",
+    "Ended",
+    "StandardSupportUntil",
+    "2022-06-30",
+    "2024-06-30"
+   ],
+   "own_identifiers": [
+    "2022-06-30"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Debian subtests: 8 ended, 9 and 10 supported at 2021-01-06, 11 not found.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "`Alpine` is keyed on the full release string:\n- Versions 3.9 and earlier are `Ended: true`.\n- Versions 3.10, 3.11 and 3.12 are found and supported (a `StandardSupportUntil` set, not ended).\n- Version 3.13 is not found (absent from the map).",
+   "identifiers": [
+    "Alpine",
+    "Ended",
+    "StandardSupportUntil",
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "own_identifiers": [
+    "3.9",
+    "3.10",
+    "3.11",
+    "3.12",
+    "3.13"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Alpine subtests: 3.10, 3.11 and 3.12 supported, 3.9 ended, 3.13 not found.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "`FreeBSD` is keyed on the major version:\n- Version 10 and earlier are `Ended: true`.\n- Version 11 has `StandardSupportUntil` of `2021-09-30`.\n- Version 12 has `StandardSupportUntil` of `2024-06-30` (supported).",
+   "identifiers": [
+    "FreeBSD",
+    "Ended",
+    "StandardSupportUntil",
+    "2021-09-30",
+    "2024-06-30"
+   ],
+   "own_identifiers": [
+    "2021-09-30"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "freebsd subtests: 11 supported in 2021-01 and ended on 2021-10-01, 12 supported, 10 ended.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "`Major` returns the major version of a version string. An empty input returns the empty string. An optional epoch prefix ending with a `:` is stripped, and the result is the portion preceding the first `.`. For example, `\"4.1\"` and `\"0:4.1\"` both yield `\"4\"`.",
+   "identifiers": [
+    "Major",
+    "\"4.1\"",
+    "\"0:4.1\"",
+    "\"4\""
+   ],
+   "own_identifiers": [
+    "\"4.1\"",
+    "\"0:4.1\"",
+    "\"4\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_major cases: \"\"→\"\", \"4.1\"→\"4\", \"0:4.1\"→\"4\".",
+   "visibility": "visible"
+  }
+ ]
+}

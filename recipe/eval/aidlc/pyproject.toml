@@ -23,7 +23,7 @@ selection = ["tree-sitter==0.27.0", "tree-sitter-language-pack==1.28.0", "unidif
 
 # Install editable (uv pip install -e recipe/eval/aidlc): the package finds the benchmark's rules/, config/ and
 # data/ next to it (aidlc_exp.common.BENCH_DIR), which a non-editable install would not carry.
-# The script directories stay where they are and are importable as subpackages (python -m aidlc_exp.atoms.build_atoms_v3).
+# The script directories stay where they are and are importable as subpackages (python -m aidlc_exp.atoms.pipeline).
 [tool.setuptools]
 packages = ["aidlc_exp", "aidlc_exp.atoms", "aidlc_exp.analysis", "aidlc_exp.datasets", "aidlc_exp.datasets.swebench_pro_feat"]
 

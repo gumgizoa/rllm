@@ -160,8 +160,8 @@ flash-attn = [
 
 [tool.ruff]
 line-length = 200  # slightly conservative value, turn this on later.
-# recipe/eval/aidlc: one-off analysis scripts kept as records next to their reports (results/), task specs and atoms (data/)
-extend-exclude = ["recipe/eval/aidlc/results", "recipe/eval/aidlc/data"]
+# recipe/eval/aidlc/data: task specs and atoms (markdown code blocks must stay verbatim)
+extend-exclude = ["recipe/eval/aidlc/data"]
 
 [tool.ruff.lint]
 isort = {known-first-party = ["rllm"], known-third-party = ["verl"]}

@@ -1,0 +1,170 @@
+{
+ "summary": {
+  "task": "instance_gravitational__teleport-10123c046e21e1826098e485a4c2212865a49d9f",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D4",
+   "F1"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "D4"
+   ],
+   "partial": [],
+   "derivable": [
+    "F1"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The `tsh` CLI must correctly and consistently resolve which cluster to use from command line arguments and environment variables, according to a well-defined precedence order (currently the precedence rules are unclear, CLI flag precedence is not enforced and fallback between environment variables is not guaranteed).",
+   "identifiers": [
+    "tsh"
+   ],
+   "own_identifiers": [
+    "tsh"
+   ],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "General motivational statement; the concrete precedence asserted by TestReadClusterFlag is captured in F1, not in this atom's wording.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The cluster can be specified via a CLI flag, via the `TELEPORT_CLUSTER` environment variable, or via the legacy `TELEPORT_SITE` environment variable (kept for backwards compatibility).",
+   "identifiers": [
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE"
+   ],
+   "own_identifiers": [
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestReadClusterFlag cases 'TELEPORT_SITE set' and 'TELEPORT_CLUSTER set' require both the new and the legacy env sources, plus the CLI flag (CLIConf.SiteName), to be honored.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Precedence for resolving the active cluster: 1) if the cluster is specified via the CLI flag (a value is already present from the command line argument), it is kept/used; 2) otherwise, if `TELEPORT_CLUSTER` is set in the environment, use it; 3) otherwise, if the legacy `TELEPORT_SITE` is set, use it. This ordering must hold across all combinations of CLI flag, `TELEPORT_CLUSTER` and `TELEPORT_SITE` settings.",
+   "identifiers": [
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestReadClusterFlag subtests 'prefer TELEPORT_CLUSTER' (expects d.example.com over c.example.com) and 'prefer CLI' (expects e.example.com) assert the exact precedence order.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "If none of the CLI flag, `TELEPORT_CLUSTER` or `TELEPORT_SITE` is set, the cluster name (`CLIConf.SiteName`) remains empty.",
+   "identifiers": [
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE",
+    "CLIConf.SiteName"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestReadClusterFlag/nothing_set asserts require.Equal(t, \"\", tt.inCLIConf.SiteName) when nothing is set.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new function `readClusterFlag` is added that performs the cluster resolution, reading environment values through the environment getter function.",
+   "identifiers": [
+    "readClusterFlag"
+   ],
+   "own_identifiers": [
+    "readClusterFlag"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestReadClusterFlag calls readClusterFlag(&tt.inCLIConf, func(envName string) string {...}) directly.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The resolved cluster is assigned to the `CLIConf.SiteName` field, which the new cluster-flag reading helper function updates.",
+   "original_text": "The resolved cluster is assigned to the `CLIConf.SiteName` field, which `readClusterFlag` updates.",
+   "identifiers": [
+    "CLIConf.SiteName",
+    "readClusterFlag"
+   ],
+   "own_identifiers": [
+    "CLIConf.SiteName"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test asserts the result via tt.inCLIConf.SiteName and sets CLIConf{SiteName: \"e.example.com\"} as the CLI flag input.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Environment variable constants `clusterEnvVar` and `siteEnvVar` are defined with the values \"TELEPORT_CLUSTER\" and \"TELEPORT_SITE\" respectively.",
+   "identifiers": [
+    "clusterEnvVar",
+    "siteEnvVar",
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE"
+   ],
+   "own_identifiers": [
+    "clusterEnvVar",
+    "siteEnvVar"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test's env getter switches on the constants siteEnvVar and clusterEnvVar, so these names must exist. The literal values are not checked because the mock compares against the constants.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "An `envGetter` type is defined as `func(string) string` so that environment variable reading can be injected into the new cluster-flag reading helper function; in production `os.Getenv` is used.",
+   "original_text": "An `envGetter` type is defined as `func(string) string` so that environment variable reading can be injected into `readClusterFlag`; in production `os.Getenv` is used.",
+   "identifiers": [
+    "envGetter",
+    "func(string) string",
+    "os.Getenv",
+    "readClusterFlag"
+   ],
+   "own_identifiers": [
+    "envGetter",
+    "func(string) string"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "readClusterFlag's second parameter must accept the func(envName string) string literal passed in TestReadClusterFlag. The name envGetter itself is not referenced.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "No new (public) interfaces are introduced.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test observes the absence of public interfaces.",
+   "visibility": "visible"
+  }
+ ]
+}

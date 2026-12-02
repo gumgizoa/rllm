@@ -1,0 +1,203 @@
+{
+ "summary": {
+  "task": "instance_internetarchive__openlibrary-ba3abfb6af6e722185d3715929ab0f3e5a134eed-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "F1"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1"
+   ],
+   "partial": [],
+   "derivable": [
+    "F1"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Allow record validation checks during import to be bypassed by explicitly passing an override flag, so that legitimate non-standard records (e.g., archival records, known special cases, bulk imports) that would otherwise fail validation for publication year, publisher, or ISBN requirements can be imported; the bypass only activates when the override is explicitly requested.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_record cases 'Can override ...' pass web_input=True and expect no error; without override errors are raised.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The `validate_record` function must accept a second positional boolean argument named `override_validation` with a default value of `False`.",
+   "identifiers": [
+    "validate_record",
+    "override_validation",
+    "False"
+   ],
+   "own_identifiers": [
+    "override_validation"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_record calls validate_record(rec, web_input) positionally with True/False/None; the case 'Can handle default case of None' depends on a second positional parameter.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When a record passes all checks, `validate_record` must complete without raising and implicitly return `None`.",
+   "identifiers": [
+    "validate_record",
+    "None"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_record asserts `validate_record(rec, web_input) is expected` where expected is None.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When the new validation-override flag is `False` (or omitted), the original validation logic must be preserved: a publication year too far in the past must raise `PublicationYearTooOld`, a publication year in the future must raise `PublishedInFutureYear`, a publisher indicating “Independently Published” must raise `IndependentlyPublished`, and a source that requires an ISBN while the record lacks one must raise `SourceNeedsISBN`.",
+   "original_text": "When `override_validation` is `False` (or omitted), the original validation logic must be preserved: a publication year too far in the past must raise `PublicationYearTooOld`, a publication year in the future must raise `PublishedInFutureYear`, a publisher indicating “Independently Published” must raise `IndependentlyPublished`, and a source that requires an ISBN while the record lacks one must raise `SourceNeedsISBN`.",
+   "identifiers": [
+    "override_validation",
+    "validate_record",
+    "PublicationYearTooOld",
+    "PublishedInFutureYear",
+    "IndependentlyPublished",
+    "SourceNeedsISBN"
+   ],
+   "own_identifiers": [
+    "PublicationYearTooOld",
+    "PublishedInFutureYear",
+    "IndependentlyPublished",
+    "SourceNeedsISBN"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_record imports PublicationYearTooOld, PublishedInFutureYear, IndependentlyPublished, SourceNeedsISBN and uses pytest.raises with override False.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When the new validation-override flag is `True`, `validate_record` must skip the validation errors related to the publication year being too far in the past or in the future.",
+   "original_text": "When `override_validation` is `True`, `validate_record` must skip the validation errors related to the publication year being too far in the past or in the future.",
+   "identifiers": [
+    "override_validation",
+    "validate_record"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_record cases 'Can override PublicationYearTooOld error' and 'Override skips PublishedInFutureYear when future publish_date' expect no raise with True.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When the new validation-override flag is `True`, `validate_record` must skip the validation error raised when the publisher is “Independently Published”.",
+   "original_text": "When `override_validation` is `True`, `validate_record` must skip the validation error raised when the publisher is “Independently Published”.",
+   "identifiers": [
+    "override_validation",
+    "validate_record"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_record case 'Can override IndependentlyPublished error' expects None with True.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When the new validation-override flag is `True`, `validate_record` must skip the validation error related to a missing ISBN, even when the source normally requires one.",
+   "original_text": "When `override_validation` is `True`, `validate_record` must skip the validation error related to a missing ISBN, even when the source normally requires one.",
+   "identifiers": [
+    "override_validation",
+    "validate_record"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_record case 'Can override SourceNeedsISBN error' (bwb source, empty isbn_10) expects None with True.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "A helper must be added to identify whether a record is a \"promise item\" based on its source records.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_is_promise_item in test_utils.py tests the helper.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The promise-item helper is a function `utils.is_promise_item` in `openlibrary/catalog/utils/__init__.py`, taking `rec: dict` and returning `bool`.",
+   "identifiers": [
+    "utils.is_promise_item",
+    "openlibrary/catalog/utils/__init__.py",
+    "rec"
+   ],
+   "own_identifiers": [
+    "utils.is_promise_item",
+    "openlibrary/catalog/utils/__init__.py"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_utils.py imports is_promise_item from openlibrary.catalog.utils and calls is_promise_item(rec); the import failure would break all test_utils tests (all fail_to_pass).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`is_promise_item` returns `True` if any entry in the record's `source_records` list starts with the prefix `\"promise:\"`, and `False` otherwise; it must return `False` without raising when `source_records` is empty or absent from the record.",
+   "identifiers": [
+    "utils.is_promise_item",
+    "source_records",
+    "promise:"
+   ],
+   "own_identifiers": [
+    "promise:"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_is_promise_item cases: ['promise:123','ia:456'] -> True, ['ia:456'] -> False, [] -> False, {} -> False.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "All existing helpers in openlibrary/catalog/utils (expand_record, mk_norm, get_publication_year, needs_isbn_and_lacks_one, etc.) must remain available unchanged.",
+   "identifiers": [
+    "openlibrary/catalog/utils",
+    "expand_record",
+    "mk_norm",
+    "get_publication_year",
+    "needs_isbn_and_lacks_one"
+   ],
+   "own_identifiers": [
+    "expand_record",
+    "mk_norm",
+    "get_publication_year",
+    "needs_isbn_and_lacks_one"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_utils.py imports expand_record, mk_norm, get_publication_year, needs_isbn_and_lacks_one etc. and tests like test_expand_record, test_mk_norm, test_needs_isbn_and_lacks_one exercise them.",
+   "visibility": "visible"
+  }
+ ]
+}

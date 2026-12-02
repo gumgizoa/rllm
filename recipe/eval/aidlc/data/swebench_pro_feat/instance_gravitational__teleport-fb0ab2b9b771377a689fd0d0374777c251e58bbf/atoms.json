@@ -1,0 +1,184 @@
+{
+ "summary": {
+  "task": "instance_gravitational__teleport-fb0ab2b9b771377a689fd0d0374777c251e58bbf",
+  "condition": "c6",
+  "hidden": [
+   "D3",
+   "D4",
+   "F5"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D3",
+    "D4"
+   ],
+   "partial": [],
+   "derivable": [
+    "F5"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add a fixed-size circular buffer for float64 values to the utilities package so that sliding-window numeric calculations are available.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "This is a high-level purpose statement. The tests exercise concrete names and behaviour, not this sentence's exact content.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The circular buffer is implemented in the file `lib/utils/circular_buffer.go` as a public struct type `CircularBuffer`, an in-memory fixed-size circular buffer of float64 values.",
+   "identifiers": [
+    "lib/utils/circular_buffer.go",
+    "CircularBuffer"
+   ],
+   "own_identifiers": [
+    "lib/utils/circular_buffer.go",
+    "CircularBuffer"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test file lib/utils/circular_buffer_test.go is in package utils. TestNewCircularBuffer and TestCircularBuffer_Data use the CircularBuffer type through its constructor and methods.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Constructor function `NewCircularBuffer(size int) (*CircularBuffer, error)` returns a new circular buffer that holds size elements before rotating.",
+   "identifiers": [
+    "NewCircularBuffer",
+    "size int",
+    "*CircularBuffer, error",
+    "CircularBuffer"
+   ],
+   "own_identifiers": [
+    "NewCircularBuffer",
+    "size int",
+    "*CircularBuffer, error"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both TestNewCircularBuffer and TestCircularBuffer_Data call `buff, err := NewCircularBuffer(5)` and check err and buff.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`NewCircularBuffer` with a size less than or equal to zero returns nil and an error.",
+   "identifiers": [
+    "NewCircularBuffer"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestNewCircularBuffer calls NewCircularBuffer(-1), then asserts require.Error(err) and require.Nil(buff).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "`NewCircularBuffer` with a valid size returns a non-nil buffer and no error, and the buffer holds a private slice field named `buf` whose length equals the requested size.",
+   "original_text": "`NewCircularBuffer` with a valid size returns a non-nil buffer and no error, and the buffer has an internal slice field named `buf` of the given length.",
+   "identifiers": [
+    "NewCircularBuffer",
+    "buf"
+   ],
+   "own_identifiers": [
+    "buf"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestNewCircularBuffer asserts require.NoError, require.NotNil, and require.Len(t, buff.buf, 5), which accesses the internal field `buf`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Method `Add(d float64)` on `CircularBuffer` with no return value inserts a float64 value into the buffer.",
+   "identifiers": [
+    "Add",
+    "d float64",
+    "CircularBuffer"
+   ],
+   "own_identifiers": [
+    "Add",
+    "d float64"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCircularBuffer_Data calls buff.Add(1) and other Add calls with untyped constants, and uses no return value.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`Add` stores the value when the buffer has capacity for additional elements; when the buffer is full it replaces the oldest stored value.",
+   "identifiers": [
+    "Add"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCircularBuffer_Data adds 7 values to a size-5 buffer, then expects {3,4,5,6,7}, so the oldest values must be overwritten.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "Method `Data(n int) []float64` on `CircularBuffer` returns the most recent n elements.",
+   "identifiers": [
+    "Data",
+    "n int",
+    "[]float64",
+    "CircularBuffer"
+   ],
+   "own_identifiers": [
+    "Data",
+    "n int",
+    "[]float64"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCircularBuffer_Data calls buff.Data(i) and compares the result with a []float64 via cmp.Diff.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The buffer's method for retrieving recent values returns the most recent n values in insertion order (oldest to newest); if fewer than n values have been stored, it returns all stored values.",
+   "original_text": "`Data` returns the most recent n values in insertion order (oldest to newest); if fewer than n values have been stored, it returns all stored values.",
+   "identifiers": [
+    "Data"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The expectData helper in TestCircularBuffer_Data expects expected[len-i:] in oldest-to-newest order, and the full stored set when i exceeds the count (i up to 14).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The buffer's method for retrieving recent values returns nil or an empty slice if n is less than or equal to zero or the buffer is empty.",
+   "original_text": "`Data` returns nil or an empty slice if n is less than or equal to zero or the buffer is empty.",
+   "identifiers": [
+    "Data"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "In TestCircularBuffer_Data, expectData(nil) on an empty buffer and the i=0 case expect an empty result, compared with cmpopts.EquateEmpty.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  }
+ ]
+}

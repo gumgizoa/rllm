@@ -1,6 +1,6 @@
 """User-simulator: one model session per task that answers question files and reviews gates.
 
-Design doc section 8 and ``docs/design/user-simulator-prompt-v0.md``. Implemented with ``litellm.completion``
+``docs/design.md`` section 8. Implemented with ``litellm.completion``
 (OpenAI chat format, as rLLM calls models) and a client-side tool loop instead of a headless Claude Code
 process: the message history is the session (one per task, kept for every gate), and the tools are executed
 by this module:
@@ -33,7 +33,7 @@ import litellm
 
 from . import qfile
 
-# System prompt of the simulator session (design doc section 8; the v0 draft is docs/design/user-simulator-prompt-v0.md)
+# System prompt of the simulator session (docs/design.md section 8)
 SYSTEM_PROMPT = """\
 # Role
 
@@ -309,7 +309,7 @@ def _review_items(items) -> list[dict]:
     """The contradictions of a submit_review call, checked against the schema.
 
     The model sometimes sends an item as a JSON-encoded string, or a malformed one; that is the model's
-    tool-call error, returned to it as a ToolError, never an exception that ends the rollout (2026-11-26).
+    tool-call error, returned to it as a ToolError, never an exception that ends the rollout.
     """
     if not isinstance(items, list):
         raise ToolError("contradictions must be a list of objects")
@@ -326,8 +326,7 @@ def _review_items(items) -> list[dict]:
     return out
 
 
-# Second opinion on not_specified answers: the most frequent simulator error (audit judge, iterations 2-9)
-# is answering not_specified although an atom settles the question or rules out some of its options; the
+# Second opinion on not_specified answers: the most frequent simulator error is answering not_specified although an atom settles the question or rules out some of its options; the
 # harmful variant withholds a hidden atom. A separate, stateless call checks every not_specified answer
 # against the atoms; when it flags atoms, the simulator re-examines and decides (it keeps the final say).
 NOT_SPECIFIED_CHECK_PROMPT = """\

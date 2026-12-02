@@ -1,0 +1,407 @@
+{
+ "summary": {
+  "task": "instance_ansible__ansible-3889ddeb4b780ab4bac9ca2e75f8c1991bcabe83-v0f01c69f1e2528b935359cfe578530722bca2c59",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "F8"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "F8"
+   ],
+   "derivable": [
+    "D1"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Allow custom (user defined) iptables chains to be created and removed directly through the iptables module, so rule workflows depending on those chains no longer require separate setup and cleanup commands before rules can be applied or stale chains removed.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "test_chain_creation and test_chain_deletion exercise creating and removing a user chain through iptables.main().",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The module must accept a `chain_management` boolean parameter; the ability to create or remove a user defined chain takes effect only while that parameter is enabled.",
+   "identifiers": [
+    "chain_management"
+   ],
+   "own_identifiers": [
+    "chain_management"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The new tests pass 'chain_management': True in set_module_args. An unknown or misnamed parameter would fail argument validation.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`chain_management` is disabled (off) by default.",
+   "identifiers": [
+    "chain_management"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No graded test reaches a path where the chain is absent and chain_management is unset. In existing tests check_chain_present returns 0, so the default value is never observed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "When `chain_management` is enabled and `state` is `present`, the module must ensure the requested user defined chain exists, creating it only when it is missing (an already existing chain is never created a second time) and leaving any rules already in that chain untouched.",
+   "identifiers": [
+    "chain_management",
+    "state",
+    "present"
+   ],
+   "own_identifiers": [
+    "state",
+    "present"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_chain_creation expects -N only after the -L probe returns 1. Its second run returns -C=0 and expects no further calls.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "When `chain_management` is enabled and `state` is `absent` and no rule arguments are given, the module must remove the requested chain whenever that chain is currently present.",
+   "identifiers": [
+    "chain_management",
+    "state",
+    "absent"
+   ],
+   "own_identifiers": [
+    "absent"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_chain_deletion: state absent with chain_management issues -L then -X FOOBAR when the chain is present.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The module must treat the existence of a chain and the presence of a rule inside that chain as two separate facts when deciding whether a chain creation or removal applies.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_chain_creation separates the rule check (-C, returns 1) from the chain check (-L, returns 1) as distinct calls.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "In check mode the module must still perform the chain existence checks for creation and removal but hold back the actual creation or removal, so behaviour is consistent between normal and check mode.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_chain_creation_check_mode expects only -C and -L (call_count 2). test_chain_deletion_check_mode expects only -L (call_count 1).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When `state` is `present`, the module must determine rule presence through a `-C` rule check on the target `-t` table (for any present invocation, regardless of `chain_management` or explicit rule arguments).",
+   "identifiers": [
+    "state",
+    "present",
+    "-C",
+    "-t",
+    "chain_management"
+   ],
+   "own_identifiers": [
+    "-C"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_chain_creation asserts call 0 is ['/sbin/iptables','-t','filter','-C','FOOBAR']. Existing insert/append tests also assert -C first.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When the `-C` rule check reports the rule absent, the module must run a `-L` chain listing on the same `-t` table with no rule arguments before performing any rule change. This probe is a mandatory part of the `present` code path itself: it must not be gated on, guarded by, or short-circuited under `chain_management` being false (not placed inside an `if chain_management` block), and must not be skipped when explicit rule arguments are supplied.",
+   "identifiers": [
+    "-C",
+    "-L",
+    "-t",
+    "present",
+    "chain_management"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_insert_rule, test_append_rule, test_append_rule_check_mode and test_insert_rule_change_false run without chain_management and with rule args, yet expect the extra check_chain_present call (call_count increased by 1).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "When the `-C` rule check reports the rule already present, the module must issue no further commands (no additional `-L` probes); exactly the probes described and nothing more.",
+   "identifiers": [
+    "-C",
+    "-L"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The second run in test_chain_creation and test_chain_creation_check_mode supplies only one side_effect result (-C=0). Any extra -L call would exhaust the mock.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When `chain_management` is enabled, `state` is `present` and the chain is missing, a single invocation must both create the chain and still carry out the `-C` rule check and the append or insert, even when no explicit rule arguments are given, so chain creation never stands in place of the rule handling.",
+   "identifiers": [
+    "chain_management",
+    "state",
+    "present",
+    "-C"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_chain_creation expects 4 calls: -C, -L, -N, then -A FOOBAR, with no rule args given.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "When `state` is `absent` and no rule arguments are given, the module must not run the `-C` rule check nor any `-D` deletion, whether or not `chain_management` is enabled; it must run exactly one `-L` chain listing and then remove the chain with an `-X` action on the target `-t` table with no rule arguments only when that listing reports the chain present, `chain_management` is enabled and check mode is off.",
+   "identifiers": [
+    "state",
+    "absent",
+    "-C",
+    "-D",
+    "-L",
+    "-X",
+    "-t",
+    "chain_management"
+   ],
+   "own_identifiers": [
+    "-D",
+    "-X"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_chain_deletion expects exactly -L then -X (no -C or -D). test_chain_deletion_check_mode expects only -L.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "Chain creation must rely on a `-N` action on the target `-t` table with no rule arguments, and must happen only for a currently absent chain while check mode is off.",
+   "identifiers": [
+    "-N",
+    "-t"
+   ],
+   "own_identifiers": [
+    "-N"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_chain_creation asserts call 2 is ['/sbin/iptables','-t','filter','-N','FOOBAR']. The check-mode test asserts no -N.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "Chain existence is determined by running a `-L` listing on the target `-t` table with no rule arguments; a zero exit status means the chain is present (check_chain_present returns True in that case).",
+   "identifiers": [
+    "-L",
+    "-t",
+    "check_chain_present"
+   ],
+   "own_identifiers": [
+    "-L"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests assert ['/sbin/iptables','-t','filter','-L','FOOBAR']. A return code of 0 is treated as present (deletion proceeds; insert does not create).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "With `state=present` the command order is `-C` (rule check), then `-L` (chain probe) when the rule is absent, then `-N` when the chain is absent and `chain_management` is enabled, then the `-A`/`-I` rule change (chain creation precedes the append or insert of the same invocation).",
+   "identifiers": [
+    "state",
+    "present",
+    "-C",
+    "-L",
+    "-N",
+    "chain_management",
+    "-A",
+    "-I"
+   ],
+   "own_identifiers": [
+    "-A",
+    "-I"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_chain_creation asserts the order -C, -L, -N, -A via call_args_list indices 0-3.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "The `-L` probe belongs to the rule-handling branch only; the `flush` and `policy` branches must issue no commands beyond their existing ones.",
+   "identifiers": [
+    "-L",
+    "flush",
+    "policy"
+   ],
+   "own_identifiers": [
+    "flush",
+    "policy"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass test_flush_table_check_true and test_policy_table* assert unchanged run_command call counts.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Chain probe, creation and deletion commands must have the form `[iptables_path, '-t', <table>, <action>, <chain>]`, e.g. `['/sbin/iptables', '-t', 'filter', '-L', 'FOOBAR']`: the table before the action and no rule arguments.",
+   "identifiers": [
+    "iptables_path",
+    "-t",
+    "'/sbin/iptables'",
+    "'filter'",
+    "'FOOBAR'",
+    "-L"
+   ],
+   "own_identifiers": [
+    "-t",
+    "'/sbin/iptables'",
+    "'filter'",
+    "'FOOBAR'"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests assert exact lists such as ['/sbin/iptables','-t','filter','-L','FOOBAR'], '-N', and '-X' forms.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The new chain and rule helper functions are defined in `lib/ansible/modules/iptables.py`.",
+   "identifiers": [
+    "lib/ansible/modules/iptables.py"
+   ],
+   "own_identifiers": [
+    "lib/ansible/modules/iptables.py"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests only call iptables.main(). The location of the helper functions is not observed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Function `create_chain(iptables_path: str, module: AnsibleModule, params: dict)` returning None, creates a user-defined iptables chain by running the iptables -N command.",
+   "identifiers": [
+    "create_chain",
+    "iptables_path",
+    "module",
+    "AnsibleModule",
+    "params",
+    "-N"
+   ],
+   "own_identifiers": [
+    "create_chain",
+    "iptables_path",
+    "module",
+    "AnsibleModule",
+    "params"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "create_chain appears only in comments. No test calls it directly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "Function `check_chain_present(iptables_path: str, module: AnsibleModule, params: dict) -> bool`, checks whether a user-defined chain exists by running the iptables -L command and returning True if the chain is found.",
+   "identifiers": [
+    "check_chain_present",
+    "iptables_path",
+    "module",
+    "AnsibleModule",
+    "params",
+    "-L"
+   ],
+   "own_identifiers": [
+    "check_chain_present"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "check_chain_present appears only in comments. No test calls it directly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Function `delete_chain(iptables_path: str, module: AnsibleModule, params: dict)` returning None, deletes a user-defined iptables chain by running the iptables -X command.",
+   "identifiers": [
+    "delete_chain",
+    "iptables_path",
+    "module",
+    "AnsibleModule",
+    "params",
+    "-X"
+   ],
+   "own_identifiers": [
+    "delete_chain"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "delete_chain appears only in comments. No test calls it directly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "Function `check_rule_present(iptables_path: str, module: AnsibleModule, params: dict) -> bool`, checks whether a rule already exists in the target chain by running the iptables -C command and returning True when that command exits zero. It replaces the former `check_present` function, which no longer exists under that name.",
+   "identifiers": [
+    "check_rule_present",
+    "check_present",
+    "iptables_path",
+    "module",
+    "AnsibleModule",
+    "params",
+    "-C"
+   ],
+   "own_identifiers": [
+    "check_rule_present",
+    "check_present"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "check_rule_present appears only in comments. Removal or renaming of check_present is not observed by any test.",
+   "visibility": "visible"
+  }
+ ]
+}

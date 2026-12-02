@@ -1,0 +1,630 @@
+{
+ "summary": {
+  "task": "instance_protonmail__webclients-6e1873b06df6529a469599aa1d69d3b18f7d9d37",
+  "condition": "c6",
+  "hidden": [
+   "D2",
+   "D3",
+   "D4",
+   "D6",
+   "F1",
+   "F10",
+   "F2",
+   "F4",
+   "F5",
+   "R7",
+   "R8"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D2"
+   ],
+   "partial": [
+    "D4",
+    "D6",
+    "F1",
+    "F10",
+    "F2",
+    "F4",
+    "R7",
+    "R8"
+   ],
+   "derivable": [
+    "D3",
+    "F5"
+   ]
+  },
+  "dependencies": {
+   "D4": {
+    "R7": [
+     "Expiration time"
+    ]
+   },
+   "D5": {
+    "D4": [
+     "MessageChange"
+    ]
+   },
+   "D6": {
+    "F1": [
+     "Edit encryption"
+    ],
+    "D4": [
+     "lock"
+    ]
+   },
+   "D7": {
+    "D4": [
+     "MessageState"
+    ]
+   },
+   "D8": {
+    "D4": [
+     "MessageState"
+    ]
+   },
+   "D9": {
+    "D4": [
+     "MessageChangeFlag",
+     "MessageChange"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Redesign how composing password-protected messages for external recipients handles encryption and expiration settings. Today it is unclear when protection is active, how to apply an expiration time, how to edit the configured password, and how to remove the protection from the composer. The redesigned composer flow must let users open the encryption dialog for external password protection, enter a password, and submit the encryption setting.",
+   "original_text": "Redesign how composing password-protected messages for external recipients handles encryption and expiration settings. Today it is unclear when protection is active, how to apply an expiration time, how to edit the configured password, and how to remove the protection from the composer. The redesigned composer flow must let users open an `Encrypt message` dialog for external password protection, enter a password, and submit the encryption setting.",
+   "identifiers": [
+    "Encrypt message"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "Composer.outsideEncryption tests click composer:password-button, assert getByText('Encrypt message'), fill the password and click the set button.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The encryption dialog title depends on the draft's expiration. It is `Encrypt message` while the draft carries no expiration. It is `Edit encryption` as soon as the draft already has one, so opening the encryption settings on a draft that already expires is an edit. Whichever of `Encrypt message` and `Edit encryption` applies must occur exactly once in the rendered dialog, as its title.",
+   "identifiers": [
+    "Encrypt message",
+    "Edit encryption"
+   ],
+   "own_identifiers": [
+    "Encrypt message",
+    "Edit encryption"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use getByText('Encrypt message') when the draft has no expiration and getByText('Edit encryption') when it has expiresIn (default expiration test). getByText requires the title to appear exactly once.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The encryption dialog's submit button (test id `modal-footer:set-button`) must carry its own label, `Set encryption`, rather than repeating the dialog title.",
+   "identifiers": [
+    "modal-footer:set-button",
+    "Set encryption"
+   ],
+   "own_identifiers": [
+    "modal-footer:set-button",
+    "Set encryption"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests click getByTestId('modal-footer:set-button'). getByText('Encrypt message') would throw if the button repeated the title.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Setting external encryption on a draft that has no existing expiration must also apply a default expiration, and the composer must show an expiration banner.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should set outside encryption and display the expiration banner' asserts getByText(/This message will expire on/) after setting encryption.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The default external expiration is 28 days. It is recorded as a duration in seconds on the draft's `draftFlags.expiresIn` (`draftFlags` `expiresIn`) while the submit click is being handled. As a result, the composer's expiration banner (text matching `This message will expire on`) is rendered immediately after clicking the encryption dialog's submit button, before any save round-trip completes; it does not wait for the draft to be saved.",
+   "original_text": "The default external expiration is 28 days. It is recorded as a duration in seconds on the draft's `draftFlags.expiresIn` (`draftFlags` `expiresIn`) while the submit click is being handled. As a result, the composer's expiration banner (text matching `This message will expire on`) is rendered immediately after clicking the `modal-footer:set-button` element, before any save round-trip completes; it does not wait for the draft to be saved.",
+   "identifiers": [
+    "28 days",
+    "draftFlags.expiresIn",
+    "draftFlags",
+    "expiresIn",
+    "This message will expire on",
+    "modal-footer:set-button"
+   ],
+   "own_identifiers": [
+    "28 days",
+    "draftFlags.expiresIn",
+    "draftFlags",
+    "expiresIn",
+    "This message will expire on"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The banner is asserted synchronously right after fireEvent.click(set-button), with no await, so expiresIn must be set during the click handling.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "If the draft already has an expiration configured, the dialog for editing existing encryption must display the current remaining expiration in readable text.",
+   "original_text": "If the draft already has an expiration configured, the `Edit encryption` dialog must display the current remaining expiration in readable text.",
+   "identifiers": [
+    "Edit encryption"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should set outside encryption with a default expiration time' asserts 'Edit encryption' and the remaining-expiration text.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When the draft already carries an `expiresIn` value in `draftFlags` (in seconds), the dialog for editing existing encryption states the remaining time as a whole number of days. That number is computed from the `expiresIn` duration alone, never from calendar dates or the current time of day. When the number of days is one, the sentence is rendered as `Your message will expire tomorrow.`. For example, a draft with `expiresIn: 25 * 3600` must show exactly `Your message will expire tomorrow.`.",
+   "original_text": "When the draft already carries an `expiresIn` value in `draftFlags` (in seconds), the `Edit encryption` dialog states the remaining time as a whole number of days. That number is computed from the `expiresIn` duration alone, never from calendar dates or the current time of day. When the number of days is one, the sentence is rendered as `Your message will expire tomorrow.`. For example, a draft with `expiresIn: 25 * 3600` must show exactly `Your message will expire tomorrow.`.",
+   "identifiers": [
+    "expiresIn",
+    "draftFlags",
+    "Edit encryption",
+    "Your message will expire tomorrow.",
+    "25 * 3600"
+   ],
+   "own_identifiers": [
+    "Your message will expire tomorrow.",
+    "25 * 3600"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test prepares draftFlags.expiresIn: 25 * 3600 and asserts getByText('Your message will expire tomorrow.').",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "When external encryption is active, the composer must replace the existing encryption button with a control that offers clear edit and remove actions for that protection.",
+   "original_text": "When external encryption is active, the composer must replace the lock button with a control that offers clear edit and remove actions for that protection.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Edit and remove tests use composer:encryption-options-button with edit and remove entries after encryption is set.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The encryption options menu (shown when external encryption is active) must be built with the shared `Dropdown` component, the same dropdown menu the composer already uses for its more options button.",
+   "identifiers": [
+    "Dropdown"
+   ],
+   "own_identifiers": [
+    "Dropdown"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use the getDropdown() helper to locate the encryption options menu, which relies on the shared Dropdown component.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "text": "Editing active external encryption must prefill the password input with the previously configured password.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should be able to edit encryption' expects passwordInputAfterUpdate.value toEqual(password).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The composer must keep the configured external encryption password in its message state across a draft save, even when the save response omits the password.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The PUT mock returns { Message: {} } and the test saves (ctrl+S) before editing, then expects the password to be prefilled.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "R6",
+   "stage": "requirements",
+   "text": "Removing active external encryption must clear the password protection and its expiration, so the expiration banner disappears from the composer.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should be able to remove encryption' expects queryByText(/This message will expire on/) toBe(null).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Removing encryption via `ComposerPasswordActions` clears the password, the passwordHint, the expiration, and the internal flag.",
+   "identifiers": [
+    "ComposerPasswordActions",
+    "passwordHint"
+   ],
+   "own_identifiers": [
+    "passwordHint"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The remove test relies on the expiration being cleared, because the banner must disappear.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R7",
+   "stage": "requirements",
+   "text": "The expiration option must remain available from more options. It must read `Expiration time` while no expiration is set. It must open an `Expiring message` dialog showing the existing or default expiration values.",
+   "identifiers": [
+    "Expiration time",
+    "Expiring message"
+   ],
+   "own_identifiers": [
+    "Expiration time",
+    "Expiring message"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Composer.expiration tests assert getByTextDefault(dropdown, 'Expiration time') and getByText('Expiring message').",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "The existing expiration dialog keeps its own existing default duration of 7 days and 0 hours. The 28-day external encryption default must not change it.",
+   "original_text": "The `Expiring message` dialog keeps its own existing default duration of 7 days and 0 hours. The 28-day external encryption default must not change it.",
+   "identifiers": [
+    "Expiring message",
+    "7 days",
+    "0 hours",
+    "28-day"
+   ],
+   "own_identifiers": [
+    "7 days",
+    "0 hours"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should open expiration modal with default values' reads the composer:expiration-days and composer:expiration-hours input values, which are the defaults.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R8",
+   "stage": "requirements",
+   "text": "Keyboard shortcuts for encryption and expiration must continue to open the corresponding encryption and expiration dialogs.",
+   "original_text": "Keyboard shortcuts for encryption and expiration must continue to open the corresponding `Encrypt message` and `Expiring message` dialogs.",
+   "identifiers": [
+    "Encrypt message",
+    "Expiring message"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Hotkeys tests use ctrlShftE -> findByText('Encrypt message') and ctrlShftX -> findByText('Expiring message').",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "R9",
+   "stage": "requirements",
+   "text": "The redesigned flow must be gated by a feature flag, so the redesign can be turned on without a rebuild.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests only enable the flag; an ungated implementation would still pass.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The feature flag code is `EORedesign`. It is added to the shared feature code list and read through the shared feature hook / feature-flag mechanism, which `setFeatureFlags('EORedesign', true)` configures.",
+   "identifiers": [
+    "EORedesign",
+    "setFeatureFlags('EORedesign', true)"
+   ],
+   "own_identifiers": [
+    "EORedesign",
+    "setFeatureFlags('EORedesign', true)"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "setup calls setFeatureFlags('EORedesign', true); a different flag name would leave the old flow active and the tests would fail.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "With the redesign feature flag on, the encryption dialog must accept (succeed on) a submission that carries only a password, with no confirmation field and an empty hint.",
+   "original_text": "With the `EORedesign` flag on, the encryption dialog must accept (succeed on) a submission that carries only a password, with no confirmation field and an empty hint.",
+   "identifiers": [
+    "EORedesign"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests fill only encryption-modal:password-input, then click set and expect the banner and dropdown, so a password-only submission must succeed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The `encryption-modal:password-input` test id must be put on the `<input>` element itself.",
+   "identifiers": [
+    "encryption-modal:password-input",
+    "<input>"
+   ],
+   "own_identifiers": [
+    "encryption-modal:password-input"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "fireEvent.change on getByTestId('encryption-modal:password-input') and reading its .value require the test id on the <input> itself.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "New file `applications/mail/src/app/components/composer/actions/ComposerMoreActions.tsx` defines `ComposerMoreActions`, a React function component and default export. Props: { isExpiration: boolean, message: MessageState, onExpiration: () => void, lock: boolean, onChangeFlag: MessageChangeFlag, onChange: MessageChange }. Output: JSX.Element. It renders the \"more options\" dropdown in the composer toolbar. It contains `MoreActionsExtension` for additional toggles and an \"Expiration time\" button (data-testid=\"composer:expiration-button\").",
+   "identifiers": [
+    "applications/mail/src/app/components/composer/actions/ComposerMoreActions.tsx",
+    "ComposerMoreActions",
+    "isExpiration",
+    "message",
+    "onExpiration",
+    "lock",
+    "onChangeFlag",
+    "onChange",
+    "MessageState",
+    "MessageChangeFlag",
+    "MessageChange",
+    "MoreActionsExtension",
+    "composer:expiration-button"
+   ],
+   "own_identifiers": [
+    "applications/mail/src/app/components/composer/actions/ComposerMoreActions.tsx",
+    "ComposerMoreActions",
+    "isExpiration",
+    "onExpiration",
+    "lock",
+    "MessageState",
+    "MessageChangeFlag",
+    "MessageChange",
+    "composer:expiration-button"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Composer.expiration test uses getByTestIdDefault(dropdown, 'composer:expiration-button') inside the more options dropdown.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "The composer's more-options dropdown component conditionally shows a \"Remove expiration time\" button when expiration is active. Removing expiration is handled by calling `onChange({ draftFlags: { expiresIn: undefined } })`.",
+   "original_text": "`ComposerMoreActions` conditionally shows a \"Remove expiration time\" button when expiration is active. Removing expiration is handled by calling `onChange({ draftFlags: { expiresIn: undefined } })`.",
+   "identifiers": [
+    "ComposerMoreActions",
+    "Remove expiration time",
+    "onChange({ draftFlags: { expiresIn: undefined } })"
+   ],
+   "own_identifiers": [
+    "Remove expiration time",
+    "onChange({ draftFlags: { expiresIn: undefined } })"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test exercises 'Remove expiration time'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "New file `applications/mail/src/app/components/composer/actions/ComposerPasswordActions.tsx` defines `ComposerPasswordActions`, a React function component and default export. Props: { isPassword: boolean, onChange: MessageChange, onPassword: () => void }. Output: JSX.Element. It renders the external encryption actions in the composer.",
+   "identifiers": [
+    "applications/mail/src/app/components/composer/actions/ComposerPasswordActions.tsx",
+    "ComposerPasswordActions",
+    "isPassword",
+    "onChange",
+    "MessageChange",
+    "onPassword"
+   ],
+   "own_identifiers": [
+    "applications/mail/src/app/components/composer/actions/ComposerPasswordActions.tsx",
+    "ComposerPasswordActions",
+    "isPassword",
+    "onPassword"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The component is not imported; tests render Composer only.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "`ComposerPasswordActions` renders different controls depending on whether encryption is set. When encryption is not set, it displays a lock button (data-testid=\"composer:password-button\"). When encryption is active, it displays a dropdown (data-testid=\"composer:encryption-options-button\") with two options: \"Edit encryption\" (data-testid=\"composer:edit-outside-encryption\") and \"Remove encryption\" (data-testid=\"composer:remove-outside-encryption\").",
+   "identifiers": [
+    "ComposerPasswordActions",
+    "composer:password-button",
+    "composer:encryption-options-button",
+    "Edit encryption",
+    "composer:edit-outside-encryption",
+    "Remove encryption",
+    "composer:remove-outside-encryption"
+   ],
+   "own_identifiers": [
+    "composer:password-button",
+    "composer:encryption-options-button",
+    "composer:edit-outside-encryption",
+    "Remove encryption",
+    "composer:remove-outside-encryption"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use composer:password-button, composer:encryption-options-button, composer:edit-outside-encryption and composer:remove-outside-encryption.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "New file `applications/mail/src/app/components/composer/modals/PasswordInnerModalForm.tsx` defines `PasswordInnerModalForm`, a React function component and default export. Props: { message?: MessageState, password: string, setPassword: (password: string) => void, passwordHint: string, setPasswordHint: (hint: string) => void, isPasswordSet: boolean, setIsPasswordSet: (value: boolean) => void, isMatching: boolean, setIsMatching: (value: boolean) => void, validator: (validations: string[]) => string }. Output: JSX.Element. It is a reusable form for configuring the external encryption password and hint, used by both ComposerPasswordModal and ComposerExpirationModal.",
+   "identifiers": [
+    "applications/mail/src/app/components/composer/modals/PasswordInnerModalForm.tsx",
+    "PasswordInnerModalForm",
+    "message",
+    "password",
+    "setPassword",
+    "passwordHint",
+    "setPasswordHint",
+    "isPasswordSet",
+    "setIsPasswordSet",
+    "isMatching",
+    "setIsMatching",
+    "validator",
+    "MessageState",
+    "ComposerPasswordModal",
+    "ComposerExpirationModal"
+   ],
+   "own_identifiers": [
+    "applications/mail/src/app/components/composer/modals/PasswordInnerModalForm.tsx",
+    "PasswordInnerModalForm",
+    "message",
+    "password",
+    "setPassword",
+    "setPasswordHint",
+    "isPasswordSet",
+    "setIsPasswordSet",
+    "isMatching",
+    "setIsMatching",
+    "validator",
+    "ComposerPasswordModal",
+    "ComposerExpirationModal"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "PasswordInnerModalForm is not imported or referenced by the tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "`PasswordInnerModalForm` changes its fields based on the redesign feature flag. When the flag is enabled, it shows a single password field (data-testid=\"encryption-modal:password-input\") with a copy button. When the flag is disabled, it shows password and confirmation fields. It always shows a password hint field (data-testid=\"encryption-modal:password-hint\").",
+   "original_text": "`PasswordInnerModalForm` changes its fields based on the `EORedesign` feature flag. When the flag is enabled, it shows a single password field (data-testid=\"encryption-modal:password-input\") with a copy button. When the flag is disabled, it shows password and confirmation fields. It always shows a password hint field (data-testid=\"encryption-modal:password-hint\").",
+   "identifiers": [
+    "PasswordInnerModalForm",
+    "EORedesign",
+    "encryption-modal:password-input",
+    "encryption-modal:password-hint"
+   ],
+   "own_identifiers": [
+    "encryption-modal:password-hint"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "With EORedesign on, tests fill only the single encryption-modal:password-input field; a required confirmation field would block submission.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "New file `applications/mail/src/app/hooks/composer/useExternalExpiration.ts` defines `useExternalExpiration`, an exported React hook. Input: message?: MessageState. Output: { password: string, setPassword: (string) => void, passwordHint: string, setPasswordHint: (string) => void, isPasswordSet: boolean, setIsPasswordSet: (boolean) => void, isMatching: boolean, setIsMatching: (boolean) => void, validator: (validations: string[]) => string, onFormSubmit: () => void }. It manages the external encryption form state and returns all state values and setters needed by PasswordInnerModalForm, plus validator and onFormSubmit for form handling.",
+   "identifiers": [
+    "applications/mail/src/app/hooks/composer/useExternalExpiration.ts",
+    "useExternalExpiration",
+    "MessageState",
+    "password",
+    "setPassword",
+    "passwordHint",
+    "setPasswordHint",
+    "isPasswordSet",
+    "setIsPasswordSet",
+    "isMatching",
+    "setIsMatching",
+    "validator",
+    "onFormSubmit",
+    "PasswordInnerModalForm"
+   ],
+   "own_identifiers": [
+    "applications/mail/src/app/hooks/composer/useExternalExpiration.ts",
+    "useExternalExpiration",
+    "onFormSubmit"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The hook is not referenced by the tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "`useExternalExpiration` initializes password and passwordHint from the message data if available, and uses `useFormErrors` for validation.",
+   "identifiers": [
+    "useExternalExpiration",
+    "useFormErrors"
+   ],
+   "own_identifiers": [
+    "useFormErrors"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Internal use of useFormErrors is not observed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "`applications/mail/src/app/components/composer/actions/MoreActionsExtension.tsx` defines `MoreActionsExtension`, a React function component and default export, renamed from EditorToolbarExtension. Props: { message: Message | undefined, onChangeFlag: MessageChangeFlag }. Output: JSX.Element. It renders auxiliary composer toggles in the \"more actions\" menu: an \"Attach public key\" toggle and a \"Request read receipt\" toggle. It communicates state changes via the onChangeFlag callback using MESSAGE_FLAGS.",
+   "identifiers": [
+    "applications/mail/src/app/components/composer/actions/MoreActionsExtension.tsx",
+    "MoreActionsExtension",
+    "EditorToolbarExtension",
+    "Message",
+    "MessageChangeFlag",
+    "onChangeFlag",
+    "Attach public key",
+    "Request read receipt",
+    "MESSAGE_FLAGS"
+   ],
+   "own_identifiers": [
+    "applications/mail/src/app/components/composer/actions/MoreActionsExtension.tsx",
+    "MoreActionsExtension",
+    "EditorToolbarExtension",
+    "Message",
+    "onChangeFlag",
+    "Attach public key",
+    "Request read receipt",
+    "MESSAGE_FLAGS"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "MoreActionsExtension and its toggles are not referenced by the tests.",
+   "visibility": "visible"
+  }
+ ]
+}

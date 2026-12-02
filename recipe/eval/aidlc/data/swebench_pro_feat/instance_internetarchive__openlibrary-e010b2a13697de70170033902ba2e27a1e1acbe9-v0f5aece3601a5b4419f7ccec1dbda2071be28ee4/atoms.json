@@ -1,0 +1,229 @@
+{
+ "summary": {
+  "task": "instance_internetarchive__openlibrary-e010b2a13697de70170033902ba2e27a1e1acbe9-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Open Library should support Project Runeberg as an external book provider, so that Runeberg identifiers are represented in work metadata and works available from Runeberg (classic Nordic/Scandinavian literature) can be surfaced and linked consistently, like existing providers such as Project Gutenberg.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "All new tests exercise a Runeberg provider: test_runeberg_provider_is_wired_into_search_and_dispatch asserts get_book_provider_by_name('runeberg') is not None, and test_get_doc_carries_id_project_runeberg_from_source checks Runeberg ids in work metadata.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The work metadata document produced for search results must include a dedicated Runeberg identifier field, consistently present alongside existing provider identifier fields such as `id_project_gutenberg`, `id_librivox`, `id_standard_ebooks`, and `id_openstax`.",
+   "identifiers": [
+    "id_project_gutenberg",
+    "id_librivox",
+    "id_standard_ebooks",
+    "id_openstax"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_doc compares the full get_doc output dict, which includes 'id_project_runeberg': [] alongside id_project_gutenberg, id_librivox, id_standard_ebooks and id_openstax.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The new work metadata field is named `id_project_runeberg`.",
+   "identifiers": [
+    "id_project_runeberg"
+   ],
+   "own_identifiers": [
+    "id_project_runeberg"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_doc and test_get_doc_carries_id_project_runeberg_from_source use the literal key 'id_project_runeberg'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The value of `id_project_runeberg` is a list of strings (`list[str]`).",
+   "identifiers": [
+    "id_project_runeberg",
+    "list[str]"
+   ],
+   "own_identifiers": [
+    "list[str]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_doc_carries_id_project_runeberg_from_source asserts doc['id_project_runeberg'] == runeberg_ids (lists of strings); test_get_doc expects [].",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`id_project_runeberg` is populated from the corresponding identifiers present in the source document when available.",
+   "identifiers": [
+    "id_project_runeberg"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_doc_carries_id_project_runeberg_from_source[runeberg_ids1/2] passes ['strindberg'] and ['drabant','strindberg'] in the source and asserts they are carried through.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When no `id_project_runeberg` identifiers are available in the source document, the field must still be included with an empty list (`[]`) so the structure remains predictable and consistent with the other provider identifier fields.",
+   "identifiers": [
+    "id_project_runeberg",
+    "[]"
+   ],
+   "own_identifiers": [
+    "[]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_doc uses a source without the field and expects 'id_project_runeberg': [] in the exact dict comparison.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "A new class `ProjectRunebergProvider` (`book_providers.ProjectRunebergProvider`) is defined in `/app/openlibrary/book_providers.py`: a book provider class for Project Runeberg, a trusted provider of classic Nordic (Scandinavian) literature in electronic form.",
+   "identifiers": [
+    "ProjectRunebergProvider",
+    "book_providers.ProjectRunebergProvider",
+    "/app/openlibrary/book_providers.py"
+   ],
+   "own_identifiers": [
+    "ProjectRunebergProvider",
+    "book_providers.ProjectRunebergProvider",
+    "/app/openlibrary/book_providers.py"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The tests never reference the class name ProjectRunebergProvider. They obtain the provider via get_book_provider_by_name('runeberg') from openlibrary.book_providers.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "`ProjectRunebergProvider` uses the short name `runeberg`, so it is resolvable via `get_book_provider_by_name('runeberg')`.",
+   "identifiers": [
+    "ProjectRunebergProvider",
+    "runeberg",
+    "get_book_provider_by_name('runeberg')"
+   ],
+   "own_identifiers": [
+    "runeberg",
+    "get_book_provider_by_name('runeberg')"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Every Runeberg test calls get_book_provider_by_name('runeberg'). test_runeberg_acquisition_url_derives_from_best_identifier checks acq.provider_name == provider.short_name.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`ProjectRunebergProvider` must be registered in the module-level provider list so it participates in search-key generation and provider dispatch like the existing providers.",
+   "identifiers": [
+    "ProjectRunebergProvider"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_runeberg_provider_is_wired_into_search_and_dispatch asserts provider.solr_key in get_solr_keys() and provider in get_book_providers(work). Sniffing via is_non_ia_ocaid also depends on registration.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Method `book_providers.ProjectRunebergProvider.is_own_ocaid(self, ocaid: str) -> bool` returns whether the ocaid (IA item ID) is an archive of content from Project Runeberg.",
+   "identifiers": [
+    "book_providers.ProjectRunebergProvider.is_own_ocaid",
+    "is_own_ocaid",
+    "ocaid: str",
+    "bool"
+   ],
+   "own_identifiers": [
+    "book_providers.ProjectRunebergProvider.is_own_ocaid",
+    "is_own_ocaid",
+    "ocaid: str"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_runeberg_ocaid_drives_provider_sniffing calls provider.is_own_ocaid(ocaid) and checks the result with 'is True' / 'is False', which requires a bool return.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "An ocaid is treated as Project Runeberg's (`is_own_ocaid` returns true) whenever `runeberg` appears anywhere within it — a substring match, not only a prefix.",
+   "identifiers": [
+    "is_own_ocaid",
+    "runeberg"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_runeberg_ocaid_drives_provider_sniffing[someitem_runeberg-True] requires a substring match rather than a prefix match. The gutenberg and empty-string cases must return False.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "Method `book_providers.ProjectRunebergProvider.get_acquisitions(self, edition: Edition) -> list[Acquisition]` returns a list of acquisition options for reading the edition from Project Runeberg.",
+   "identifiers": [
+    "book_providers.ProjectRunebergProvider.get_acquisitions",
+    "get_acquisitions",
+    "edition: Edition",
+    "list[Acquisition]"
+   ],
+   "own_identifiers": [
+    "book_providers.ProjectRunebergProvider.get_acquisitions",
+    "get_acquisitions",
+    "edition: Edition",
+    "list[Acquisition]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_runeberg_acquisition_url_derives_from_best_identifier calls provider.get_acquisitions(edition=object()) and expects a list.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "`get_acquisitions` offers reading from Project Runeberg as a single open-access web acquisition, following the same shape as the other external web-reading providers.",
+   "identifiers": [
+    "get_acquisitions"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The acquisition test asserts len(acquisitions) == 1, acq.format == 'web', acq.ebook_access is EbookAccess.PUBLIC and acq.provider_name == provider.short_name.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "The acquisition URL is built from the edition's best identifier as `https://runeberg.org/{identifier}/`.",
+   "identifiers": [
+    "https://runeberg.org/{identifier}/"
+   ],
+   "own_identifiers": [
+    "https://runeberg.org/{identifier}/"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The acquisition test patches get_best_identifier and asserts acq.url == f'https://runeberg.org/{identifier}/'.",
+   "visibility": "visible"
+  }
+ ]
+}

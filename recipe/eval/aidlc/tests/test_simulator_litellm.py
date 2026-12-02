@@ -100,11 +100,9 @@ def test_claude_requires_the_litellm_patch(monkeypatch):
         require_litellm_patch("anthropic/claude-sonnet-5-5")
 
 
-def test_harness_rejects_retired_simulator_keys():
+def test_harness_simulator_defaults():
     from aidlc_exp.harness import AidlcOpenHandsHarness
 
-    with pytest.raises(ValueError, match="sim_sampling"):
-        AidlcOpenHandsHarness().configure({"agent_kwargs": {"condition": "c2", "sim_effort": "high"}})
     h = AidlcOpenHandsHarness()
     h.configure({"agent_kwargs": {"condition": "c2"}})
     assert h.sim_model == "anthropic/claude-sonnet-5-5" and h.sim_settings()["reasoning_effort"] == "high"

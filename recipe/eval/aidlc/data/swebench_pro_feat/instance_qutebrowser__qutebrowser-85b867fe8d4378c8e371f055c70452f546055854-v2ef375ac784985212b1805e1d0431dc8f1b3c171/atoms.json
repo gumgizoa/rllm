@@ -1,0 +1,97 @@
+{
+ "summary": {
+  "task": "instance_qutebrowser__qutebrowser-85b867fe8d4378c8e371f055c70452f546055854-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide a centralized, shared helper that parses user-provided coordinate strings in \"x,y\" format (e.g. \"13,-42\") into the corresponding QPoint, replacing ad-hoc/inconsistent manual string parsing so coordinate-related functionality can rely on a single consistent helper.",
+   "identifiers": [
+    "QPoint"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestParsePoint::test_valid calls utils.parse_point('1,1') etc. and compares the result to a QPoint, so the shared 'x,y'-to-QPoint helper is exercised directly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The function is `parse_point`, located in `qutebrowser/utils/utils.py`, signature taking `s: str` and returning a `QPoint`.",
+   "identifiers": [
+    "parse_point",
+    "qutebrowser/utils/utils.py",
+    "s: str",
+    "QPoint"
+   ],
+   "own_identifiers": [
+    "parse_point",
+    "qutebrowser/utils/utils.py",
+    "s: str"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "All TestParsePoint tests call utils.parse_point(value) with a single string argument and compare the result to QPoint(...).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Parsing splits the input on a comma into exactly two values and converts each to an integer; the returned QPoint has x and y equal to those two integers (e.g. \"123,789\" yields x=123, y=789).",
+   "identifiers": [
+    "QPoint"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_valid[123,789-expected1] asserts utils.parse_point('123,789') == QPoint(123, 789).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Negative integer coordinates are supported (e.g. \"-123,-789\" yields a QPoint at x=-123, y=-789).",
+   "identifiers": [
+    "QPoint"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_valid[-123,-789-expected2] asserts utils.parse_point('-123,-789') == QPoint(-123, -789).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When the input is not a valid \"x,y\" pair of integers (not exactly two comma-separated values, or a value is not an integer), the function raises ValueError.",
+   "identifiers": [
+    "ValueError"
+   ],
+   "own_identifiers": [
+    "ValueError"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_hypothesis_text feeds arbitrary text and only catches ValueError, so any other exception type on invalid input fails the test. test_invalid (which checks the message) is not graded.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When the input parses into two integers too large in magnitude to be represented as QPoint coordinates (out-of-range values), the function must still raise ValueError rather than letting any other exception type propagate, so callers can handle all bad input uniformly through a single error type.",
+   "identifiers": [
+    "ValueError",
+    "QPoint"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_hypothesis_sophisticated joins arbitrary-size integers as 'x,y' and catches only ValueError. An OverflowError from QPoint on out-of-range values would fail the test.",
+   "visibility": "visible"
+  }
+ ]
+}

@@ -32,7 +32,7 @@ Two differences from swe-feat, both because V2 covers Go and JS/TS:
 
 Usage (from the rllm repo root)::
 
-    export RLLM_HOME=/data/MMI/eungizoa/rllm-home
+    export RLLM_HOME=<rllm home>
     python -m aidlc_exp.datasets.swebench_pro_feat.feature_prefilter
 
 Writes ``out/prefilter_report.jsonl`` (one decision per task, with the new

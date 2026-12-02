@@ -1,0 +1,191 @@
+{
+ "summary": {
+  "task": "instance_navidrome__navidrome-5e549255201e622c911621a7b770477b1f5a89be",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Albums need multi-genre support. Currently each album carries a single Genre string, so albums that truly span multiple genres can't be represented accurately, and downstream queries and counts (e.g., genre album counts) miss valid albums. An album must be able to hold multiple genres.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestPersistence fixtures in persistence_suite_test.go give albumRadioactivity two genres (Genres: model.Genres{genreElectronic, genreRock}). The album repository Get/GetAll tests compare albums with Equal, so multi-genre support is required.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "`model.Album` exposes a `Genres` field (collection) of type `model.Genres`, which is a slice of `model.Genre`.",
+   "identifiers": [
+    "model.Album",
+    "Genres",
+    "model.Genres",
+    "model.Genre"
+   ],
+   "own_identifiers": [
+    "model.Album",
+    "Genres",
+    "model.Genres",
+    "model.Genre"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The fixture album literals use the field `Genres: model.Genres{genreRock}` on model.Album. A different field name or type would fail to compile.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "An album's genres are persisted through an album-genre relation table; the album-genre relation is many-to-many.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The tests observe genres only through repository reads and genre counts. No table name or relation structure is referenced, and other storage designs could satisfy the assertions.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The legacy single `Genre` string field remains on `model.Album` for backward compatibility, but it is no longer the single source of truth / only representation of an album's genres.",
+   "identifiers": [
+    "Genre",
+    "model.Album"
+   ],
+   "own_identifiers": [
+    "Genre"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The fixture literals still set `Genre: \"Rock\"` / `Genre: \"Electronic\"` on model.Album. Removing the field would break compilation of TestPersistence.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "An album's `Genres` holds the unique set of genres aggregated from the album's tracks: each contributing genre appears exactly once (no duplicates). For an album whose tracks span both the `Electronic` and `Rock` genres, `Genres` is `model.Genres{genreElectronic, genreRock}` in that order; for an album whose tracks are only `Rock`, `Genres` is `model.Genres{genreRock}`.",
+   "identifiers": [
+    "Genres",
+    "Electronic",
+    "Rock",
+    "model.Genres{genreElectronic, genreRock}",
+    "model.Genres{genreRock}",
+    "genreElectronic",
+    "genreRock"
+   ],
+   "own_identifiers": [
+    "Electronic",
+    "Rock",
+    "model.Genres{genreElectronic, genreRock}",
+    "model.Genres{genreRock}",
+    "genreElectronic",
+    "genreRock"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "albumRadioactivity expects Genres model.Genres{genreElectronic, genreRock} and the Beatles albums expect model.Genres{genreRock}. Repository read-back is compared with Equal, so duplicates or a different order would fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "`AlbumRepository` exposes a public method `Put(*model.Album) error`.",
+   "identifiers": [
+    "AlbumRepository",
+    "Put(*model.Album) error",
+    "Put"
+   ],
+   "own_identifiers": [
+    "AlbumRepository",
+    "Put(*model.Album) error",
+    "Put"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test DB initialization calls `err := alr.Put(&a)` on albumRepository, replacing alr.put(a.ID, &a).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "`AlbumRepository.Put` persists the album together with its genre relations using create-or-update semantics; saving an album populates the album row and its album-genre links so that the persisted album can later be read back with its `Genres` populated.",
+   "identifiers": [
+    "AlbumRepository",
+    "Put",
+    "Genres"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Albums are seeded via alr.Put and later read back in the AlbumRepository tests with Equal against fixtures that include Genres. Put must persist the genre links.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Genre album/song counts are computed from the album-genre relations: `GenreRepository.GetAll()` computes `AlbumCount` as the number of distinct albums linked to each genre through the album-genre relation table (not from the legacy single `Genre` string), so an album that includes a given genre is counted toward that genre even when it is not the album's primary `Genre` string. `SongCount` is likewise derived for each genre.",
+   "identifiers": [
+    "GenreRepository",
+    "GenreRepository.GetAll()",
+    "AlbumCount",
+    "SongCount",
+    "Genre"
+   ],
+   "own_identifiers": [
+    "GenreRepository",
+    "GenreRepository.GetAll()",
+    "AlbumCount",
+    "SongCount"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "In the genre_repository_test GetAll test, Rock's AlbumCount changes to 3 because Radioactivity (whose primary Genre is Electronic) is now counted via the album-genre relation.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "For the seeded test data, the genres returned by `GenreRepository.GetAll()` include `model.Genre{ID: \"gn-1\", Name: \"Electronic\", AlbumCount: 1, SongCount: 2}` and `model.Genre{ID: \"gn-2\", Name: \"Rock\", AlbumCount: 3, SongCount: 3}`.",
+   "identifiers": [
+    "GenreRepository.GetAll()",
+    "model.Genre{ID: \"gn-1\", Name: \"Electronic\", AlbumCount: 1, SongCount: 2}",
+    "model.Genre{ID: \"gn-2\", Name: \"Rock\", AlbumCount: 3, SongCount: 3}",
+    "gn-1",
+    "gn-2",
+    "AlbumCount",
+    "SongCount"
+   ],
+   "own_identifiers": [
+    "model.Genre{ID: \"gn-1\", Name: \"Electronic\", AlbumCount: 1, SongCount: 2}",
+    "model.Genre{ID: \"gn-2\", Name: \"Rock\", AlbumCount: 3, SongCount: 3}",
+    "gn-1",
+    "gn-2"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The genre_repository_test ConsistOf asserts model.Genre{ID: \"gn-1\", Name: \"Electronic\", AlbumCount: 1, SongCount: 2} and model.Genre{ID: \"gn-2\", Name: \"Rock\", AlbumCount: 3, SongCount: 3}.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "All repositories continue to respect the provided `QueryOptions` (filters, sort, order, offset, limit) uniformly across `GetAll(...)`.",
+   "identifiers": [
+    "QueryOptions",
+    "GetAll(...)"
+   ],
+   "own_identifiers": [
+    "QueryOptions",
+    "GetAll(...)"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Existing repository tests in the TestPersistence suite call GetAll with model.QueryOptions (sort/max etc.). A genre-join rewrite that broke option handling would fail them, though the patch does not add new option tests.",
+   "visibility": "visible"
+  }
+ ]
+}

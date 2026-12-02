@@ -1,0 +1,302 @@
+{
+ "summary": {
+  "task": "instance_internetarchive__openlibrary-5fb312632097be7e9ac6ab657964af115224d15d-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4",
+  "condition": "c6",
+  "hidden": [
+   "D2",
+   "D3",
+   "D4",
+   "F2",
+   "F4",
+   "F5",
+   "F7"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "D2",
+    "D3",
+    "D4",
+    "F4",
+    "F5",
+    "F7"
+   ],
+   "derivable": [
+    "F2"
+   ]
+  },
+  "dependencies": {
+   "D1": {
+    "D4": [
+     "list[dict]"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Author pages should show external profile links from Wikidata in a structured, language-aware way. Wikidata entities carry Wikipedia links in different languages and identifiers for external services like Google Scholar, and these should be exposed as external profiles so users can more easily reach trusted external sources about an author.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "General motivation only; no test depends on its exact wording or content.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "`WikidataEntity` must have `statements` typed as `dict[str, list[dict]]` and `sitelinks` typed as `dict[str, dict]`.",
+   "identifiers": [
+    "WikidataEntity",
+    "statements",
+    "dict[str, list[dict]]",
+    "sitelinks",
+    "dict[str, dict]"
+   ],
+   "own_identifiers": [
+    "WikidataEntity",
+    "statements",
+    "dict[str, list[dict]]",
+    "sitelinks",
+    "dict[str, dict]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "All new tests assign entity.sitelinks = {'enwiki': {'url': ...}} and entity.statements = {'P2038': [{'value': {'content': ...}}]}. The attribute names and these dict shapes must match what the methods read.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "`WikidataEntity` must provide the method signature `_get_wikipedia_link(language: str='en') -> tuple[str, str] | None`.",
+   "identifiers": [
+    "WikidataEntity",
+    "_get_wikipedia_link",
+    "language: str='en'",
+    "tuple[str, str] | None"
+   ],
+   "own_identifiers": [
+    "_get_wikipedia_link",
+    "tuple[str, str] | None"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_wikipedia_link calls entity._get_wikipedia_link('es') and _get_wikipedia_link() with the default, and asserts a (url, lang) tuple or None.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "`WikidataEntity` must provide the method signature `_get_statement_values(property_id: str) -> list[str]`.",
+   "identifiers": [
+    "WikidataEntity",
+    "_get_statement_values",
+    "property_id: str",
+    "list[str]"
+   ],
+   "own_identifiers": [
+    "_get_statement_values",
+    "property_id: str",
+    "list[str]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_statement_values calls entity._get_statement_values('P2038') and compares the result to lists of strings.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "New method `WikidataEntity.get_external_profiles` in `openlibrary/core/wikidata.py`, with input `language: str = 'en'` and output `list[dict]`; returns a list of external profile dicts for the entity.",
+   "identifiers": [
+    "openlibrary/core/wikidata.py",
+    "WikidataEntity.get_external_profiles",
+    "get_external_profiles",
+    "language: str = 'en'",
+    "list[dict]"
+   ],
+   "own_identifiers": [
+    "openlibrary/core/wikidata.py",
+    "WikidataEntity.get_external_profiles",
+    "get_external_profiles",
+    "language: str = 'en'",
+    "list[dict]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_external_profiles and test_get_external_profiles_multiple_social call entity.get_external_profiles('en') and iterate the returned list and check len(profiles).",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Each external profile dict (Wikipedia, Wikidata, Google Scholar) must include the keys `url`, `icon_url`, and `label`.",
+   "identifiers": [
+    "url",
+    "icon_url",
+    "label"
+   ],
+   "own_identifiers": [
+    "url",
+    "icon_url",
+    "label"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests access p['label'], p['url'] and p['icon_url'] on every profile type.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Each entry in `sitelinks` maps a wiki key such as `f'{lang}wiki'` to a dict that contains at least a string field named `'url'` holding the Wikipedia page URL for that language. The entity's private helper that resolves the Wikipedia link must read the Wikipedia URL directly from this `'url'` field of the matching sitelink entry and must not derive or construct it from any other field (e.g. a page title).",
+   "original_text": "Each entry in `sitelinks` maps a wiki key such as `f'{lang}wiki'` to a dict that contains at least a string field named `'url'` holding the Wikipedia page URL for that language. `_get_wikipedia_link` must read the Wikipedia URL directly from this `'url'` field of the matching sitelink entry and must not derive or construct it from any other field (e.g. a page title).",
+   "identifiers": [
+    "sitelinks",
+    "f'{lang}wiki'",
+    "'url'",
+    "_get_wikipedia_link"
+   ],
+   "own_identifiers": [
+    "f'{lang}wiki'",
+    "'url'"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The sitelinks fixtures contain only {'url': ...}, with no title. test_get_wikipedia_link and test_get_external_profiles assert the exact url, so deriving it from a title would fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The entity's private helper that resolves the Wikipedia link must return `(url, lang)` for the requested language if `f'{lang}wiki'` exists in `sitelinks` (where `url` is that entry's `'url'` value and `lang` equals the requested language code); otherwise it must return `(url, 'en')` using the `'url'` value of `sitelinks['enwiki']` if `enwiki` exists; otherwise it must return `None`.",
+   "original_text": "`_get_wikipedia_link` must return `(url, lang)` for the requested language if `f'{lang}wiki'` exists in `sitelinks` (where `url` is that entry's `'url'` value and `lang` equals the requested language code); otherwise it must return `(url, 'en')` using the `'url'` value of `sitelinks['enwiki']` if `enwiki` exists; otherwise it must return `None`.",
+   "identifiers": [
+    "_get_wikipedia_link",
+    "f'{lang}wiki'",
+    "sitelinks",
+    "'url'",
+    "sitelinks['enwiki']",
+    "enwiki",
+    "'en'",
+    "None"
+   ],
+   "own_identifiers": [
+    "sitelinks['enwiki']",
+    "enwiki"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_wikipedia_link asserts the requested language is returned, 'fr' falls back to ('...Example', 'en'), empty sitelinks returns None, and 'en' with no enwiki returns None.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The entity's private helper that extracts values for a property's statements must return all string contents found at `statement[\"value\"][\"content\"]` for the given property id in the order they appear in the list, skipping entries missing `value` or `content`, and must return an empty list if the property is absent.",
+   "original_text": "`_get_statement_values` must return all string contents found at `statement[\"value\"][\"content\"]` for the given property id in the order they appear in the list, skipping entries missing `value` or `content`, and must return an empty list if the property is absent.",
+   "identifiers": [
+    "_get_statement_values",
+    "statement[\"value\"][\"content\"]",
+    "value",
+    "content"
+   ],
+   "own_identifiers": [
+    "statement[\"value\"][\"content\"]",
+    "value",
+    "content"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_statement_values checks multiple values come back in order, a missing property P9999 gives [], and malformed entries are skipped, leaving ['Valid'].",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The Wikipedia profile must use the URL returned by the entity's private Wikipedia-link helper for the given language, label `\"Wikipedia\"`, and icon `/static/images/identifier_icons/wikipedia.svg`.",
+   "original_text": "The Wikipedia profile must use the URL from `_get_wikipedia_link(language)`, label `\"Wikipedia\"`, and icon `/static/images/identifier_icons/wikipedia.svg`.",
+   "identifiers": [
+    "_get_wikipedia_link",
+    "\"Wikipedia\"",
+    "/static/images/identifier_icons/wikipedia.svg"
+   ],
+   "own_identifiers": [
+    "\"Wikipedia\"",
+    "/static/images/identifier_icons/wikipedia.svg"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_external_profiles selects the profile with label == 'Wikipedia' and asserts its url and icon_url == '/static/images/identifier_icons/wikipedia.svg'.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The Wikidata profile must use url `https://www.wikidata.org/wiki/{self.id}`, label `\"Wikidata\"`, and icon `/static/images/identifier_icons/wikidata.svg`.",
+   "identifiers": [
+    "https://www.wikidata.org/wiki/{self.id}",
+    "\"Wikidata\"",
+    "/static/images/identifier_icons/wikidata.svg"
+   ],
+   "own_identifiers": [
+    "https://www.wikidata.org/wiki/{self.id}",
+    "\"Wikidata\"",
+    "/static/images/identifier_icons/wikidata.svg"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_get_external_profiles selects label == 'Wikidata' and asserts url == 'https://www.wikidata.org/wiki/Q42' and icon_url == '/static/images/identifier_icons/wikidata.svg'.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "The entity's new method that lists external profiles must return the combination of the Wikipedia and Wikidata profiles with one Google Scholar entry per value from Wikidata property `P1960`; multiple values yield multiple entries.",
+   "original_text": "`get_external_profiles` must return the combination of the Wikipedia and Wikidata profiles with one Google Scholar entry per value from Wikidata property `P1960`; multiple values yield multiple entries.",
+   "identifiers": [
+    "get_external_profiles",
+    "P1960"
+   ],
+   "own_identifiers": [
+    "P1960"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use 'P1960' statements. test_get_external_profiles asserts len(profiles) == 3, and test_get_external_profiles_multiple_social asserts 2 scholar profiles.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "Each Google Scholar profile entry is a dict with `url` = `https://scholar.google.com/citations?user=` + value, `icon_url` = `/static/images/identifier_icons/google_scholar.svg`, and `label` = `\"Google Scholar\"`.",
+   "identifiers": [
+    "url",
+    "icon_url",
+    "label",
+    "https://scholar.google.com/citations?user=",
+    "/static/images/identifier_icons/google_scholar.svg",
+    "\"Google Scholar\""
+   ],
+   "own_identifiers": [
+    "https://scholar.google.com/citations?user=",
+    "/static/images/identifier_icons/google_scholar.svg",
+    "\"Google Scholar\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests assert label 'Google Scholar', url 'https://scholar.google.com/citations?user=scholar123' and icon_url '/static/images/identifier_icons/google_scholar.svg'.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  }
+ ]
+}

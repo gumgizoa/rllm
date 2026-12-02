@@ -1,34 +1,0 @@
-  Using materialised dataset at 
-/data/MMI/eungizoa/rllm-home/datasets/swebenchpro_v2_feat
-
-╭──────────────────────────────────────────────────────────────────────────────╮
-│   Benchmark       swebenchpro_v2_feat  (test, 6 examples)                    │
-│   Model           Qwen3.8-Flash-Next                                         │
-│   Agent           aidlc_exp.harness:AidlcOpenHandsHarness                    │
-│   Evaluator       per-task (135 tasks)                                       │
-│   Git history     hidden from the agent, restored for the verifier           │
-│   Network         off for the agent, on for the verifier                     │
-│   Sampling        {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20,           │
-│                   'min_p': 0.0, 'presence_penalty': 0.0,                     │
-│                   'repetition_penalty': 1.0, 'reasoning_effort': 'xhigh',    │
-│                   'chat_template_kwargs': {'enable_thinking': True}}         │
-│                   (gateway-enforced)                                         │
-╰──────────────────────────────────────────────────────────────────────────────╯
-
-Generating trajectories:   0%|          | 0/6 [00:00<?, ?it/s][33m[instance_gravitational__teleport-1330415d33a27594c948a36d9d7701f496229e9f:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 1724s (setup=5s env_create=1s env_setup=0s env_install=0s agentflow=1707s [llm=1390s/107 steps] evaluator=4s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  17%|█▋        | 1/6 [28:43<2:23:38, 1723.70s/it][32m[instance_gravitational__teleport-eefac60a350930e5f295f94a2d55b94c1988c04e-vee9b09fb20c43af7e520f57e9239bbcf46b7113d:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3301s (setup=9s env_create=1s env_setup=0s env_install=0s agentflow=3261s [llm=2649s/152 steps] evaluator=20s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  33%|███▎      | 2/6 [55:01<1:49:10, 1637.62s/it][32m[instance_NodeBB__NodeBB-767973717be700f46f06f3e7f4fc550c63509046-vnan:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3338s (setup=2s env_create=1s env_setup=0s env_install=0s agentflow=3311s [llm=2899s/148 steps] evaluator=14s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  50%|█████     | 3/6 [55:37<45:19, 906.61s/it]   WARNING:2026-11-15 11:20:32,767:[instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 170
-[33m[instance_element-hq__element-web-66d0b318bc6fee0d17b54c1781d6ab5d5d323135-vnan:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 4033s (setup=3s env_create=1s env_setup=0s env_install=0s agentflow=4007s [llm=3512s/170 steps] evaluator=11s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
-Generating trajectories:  67%|██████▋   | 4/6 [1:07:12<27:25, 822.99s/it][32m[instance_navidrome__navidrome-0130c6dc13438b48cf0fdfab08a89e357b5517c9:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3066s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=3040s [llm=2468s/153 steps] evaluator=13s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  83%|████████▎ | 5/6 [1:19:49<13:19, 799.21s/it][32m[instance_future-architect__vuls-86b60e1478e44d28b1aff6b9ac7e95ceb05bc5fc:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2538s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=2523s [llm=1971s/164 steps] evaluator=2s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories: 100%|██████████| 6/6 [1:37:19<00:00, 884.35s/it]Generating trajectories: 100%|██████████| 6/6 [1:37:19<00:00, 973.21s/it]
-╭──────────── Results ─────────────╮
-│   Accuracy        66.7%  (4/6)   │
-│   Errors          0              │
-╰──────────────────────────────────╯
-
-  Saved to 
-/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10b/rllm-c6-L2.js
-on
-

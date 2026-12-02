@@ -1,0 +1,479 @@
+{
+ "summary": {
+  "task": "instance_future-architect__vuls-1832b4ee3a20177ad313d806983127cb6e53f5cf",
+  "condition": "c6",
+  "hidden": [
+   "F10",
+   "F12",
+   "F15",
+   "F7"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "F10",
+    "F7"
+   ],
+   "derivable": [
+    "F12",
+    "F15"
+   ]
+  },
+  "dependencies": {
+   "F12": {
+    "F7": [
+     "Info.plist"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Vuls must support macOS (Apple) hosts for vulnerability scanning and detection. It must recognize the operating system and capture OS family and release information. It must collect installed application metadata and provide the Apple-specific platform and application identifiers needed for vulnerability matching. Currently only Linux, FreeBSD and Windows are supported. No new interfaces are introduced.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "All new fail-to-pass tests (Test_parseSWVers, Test_macos_parseInstalledPackages, TestEOL_IsStandardSupportEnded macOS cases) exercise macOS detection, EOL and app collection.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The `constant` package must expose four Apple platform family identifiers named `MacOSX`, `MacOSXServer`, `MacOS` and `MacOSServer`. They represent, respectively, the legacy \"Mac OS X\" client and server product lines and the modern \"macOS\" client and server product lines.",
+   "identifiers": [
+    "constant",
+    "MacOSX",
+    "MacOSXServer",
+    "MacOS",
+    "MacOSServer"
+   ],
+   "own_identifiers": [
+    "constant",
+    "MacOSX",
+    "MacOSXServer",
+    "MacOS",
+    "MacOSServer"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "macos_test.go uses constant.MacOSX, constant.MacOSXServer, constant.MacOS, constant.MacOSServer; os_test.go uses family: MacOSX and MacOS.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`config.GetEOL` must handle Apple families. Under `MacOSX` and `MacOSXServer`, versions 10.0 through 10.15 must be reported as found with standard support already ended. Under `MacOS` and `MacOSServer`, versions 11, 12 and 13 must be reported as supported: `found=true` with an EOL entry whose standard support has not ended.",
+   "identifiers": [
+    "config.GetEOL",
+    "MacOSX",
+    "MacOSXServer",
+    "MacOS",
+    "MacOSServer",
+    "10.0",
+    "10.15",
+    "11",
+    "12",
+    "13",
+    "found=true"
+   ],
+   "own_identifiers": [
+    "config.GetEOL",
+    "10.0",
+    "10.15",
+    "11",
+    "12",
+    "13",
+    "found=true"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEOL_IsStandardSupportEnded/Mac_OS_X_10.15_EOL expects found=true, stdEnded=true; macOS_13.4.1_supported expects found=true, stdEnded=false.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "`config.GetEOL` matches releases as follows, ignoring any further version component. For `MacOSX`/`MacOSXServer` it looks up the release by its major.minor version (`10.15.7` matches `10.15`). For `MacOS`/`MacOSServer` it looks up the release by its major version only (`13.4.1` matches `13`).",
+   "identifiers": [
+    "config.GetEOL",
+    "MacOSX",
+    "MacOSXServer",
+    "MacOS",
+    "MacOSServer",
+    "10.15.7",
+    "10.15",
+    "13.4.1",
+    "13"
+   ],
+   "own_identifiers": [
+    "10.15.7",
+    "13.4.1"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test cases use release \"10.15.7\" with MacOSX and \"13.4.1\" with MacOS, which require the major.minor and major-only lookups; Test_majorDotMinor also graded.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Add a macOS detector that runs `sw_vers` and parses `ProductName` and `ProductVersion` from its output. It maps recognized product names to the Apple family constants and returns the product version as the release.",
+   "identifiers": [
+    "sw_vers",
+    "ProductName",
+    "ProductVersion"
+   ],
+   "own_identifiers": [
+    "sw_vers",
+    "ProductName",
+    "ProductVersion"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_parseSWVers feeds sw_vers output containing ProductName/ProductVersion lines and checks the parsed family and version.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A package-level function named `parseSWVers` must be available in the `scanner` package. It accepts the raw standard output of the `sw_vers` command and returns the Apple family constant, the product version string, and an error.",
+   "identifiers": [
+    "parseSWVers",
+    "scanner",
+    "sw_vers"
+   ],
+   "own_identifiers": [
+    "parseSWVers",
+    "scanner"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_parseSWVers calls pname, pversion, err := parseSWVers(tt.stdout) in package scanner.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`parseSWVers` must match `ProductName` values case-sensitively:\n- `\"Mac OS X\"` maps to `MacOSX`\n- `\"Mac OS X Server\"` maps to `MacOSXServer`\n- `\"macOS\"` maps to `MacOS`\n- `\"macOS Server\"` maps to `MacOSServer`",
+   "identifiers": [
+    "parseSWVers",
+    "ProductName",
+    "Mac OS X",
+    "Mac OS X Server",
+    "macOS",
+    "macOS Server",
+    "MacOSX",
+    "MacOSXServer",
+    "MacOS",
+    "MacOSServer"
+   ],
+   "own_identifiers": [
+    "Mac OS X",
+    "Mac OS X Server",
+    "macOS",
+    "macOS Server"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_parseSWVers cases map \"Mac OS X\", \"Mac OS X Server\", \"macOS\", \"macOS Server\" to the respective constants; the \"MacOS\" casing is expected to fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "`parseSWVers` must return an error when `ProductName` is not one of the four recognized values. It must also return an error when `ProductVersion` is empty or absent.",
+   "identifiers": [
+    "parseSWVers",
+    "ProductName",
+    "ProductVersion"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_parseSWVers/ProductName_error (ProductName MacOS) and ProductVersion_error (empty version) both expect wantErr true.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The `scanner` package must provide a dedicated macOS scanner backed by an unexported concrete type named `macos`, which holds the distro and family information for the Apple platform.",
+   "identifiers": [
+    "scanner",
+    "macos"
+   ],
+   "own_identifiers": [
+    "macos"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_macos_parseInstalledPackages constructs o := &macos{}.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The `macos` type must provide a method `parseInstalledPackages(stdout string) (models.Packages, models.SrcPackages, error)`. It converts the collected macOS application metadata stdout into package entries.",
+   "identifiers": [
+    "macos",
+    "parseInstalledPackages",
+    "parseInstalledPackages(stdout string) (models.Packages, models.SrcPackages, error)",
+    "models.Packages",
+    "models.SrcPackages"
+   ],
+   "own_identifiers": [
+    "parseInstalledPackages",
+    "parseInstalledPackages(stdout string) (models.Packages, models.SrcPackages, error)",
+    "models.Packages",
+    "models.SrcPackages"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "got, _, err := o.parseInstalledPackages(tt.stdout) compared against a models.Packages value.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The stdout supplied to `parseInstalledPackages` must be read as a sequence of records separated by blank lines.",
+   "identifiers": [
+    "parseInstalledPackages"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Happy-case stdout contains six records separated by blank lines, and all six are expected in the result.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`parseInstalledPackages` must emit the final record at end of input even when no trailing blank line follows it.",
+   "identifiers": [
+    "parseInstalledPackages"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The last record (Sample) has no trailing blank line and is still expected as \"Sample\" in the want map.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "Each record contains five lines in this fixed order:\n1. `Info.plist: <absolute path to the .app/Contents/Info.plist>`\n2. `CFBundleDisplayName: <value>`\n3. `CFBundleName: <value>`\n4. `CFBundleShortVersionString: <value>`\n5. `CFBundleIdentifier: <value>`",
+   "identifiers": [
+    "Info.plist",
+    "CFBundleDisplayName",
+    "CFBundleName",
+    "CFBundleShortVersionString",
+    "CFBundleIdentifier"
+   ],
+   "own_identifiers": [
+    "Info.plist",
+    "CFBundleDisplayName",
+    "CFBundleName",
+    "CFBundleShortVersionString",
+    "CFBundleIdentifier"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test input uses the Info.plist / CFBundleDisplayName / CFBundleName / CFBundleShortVersionString / CFBundleIdentifier lines in that order.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "Each line must be split at its first `:` only. The tag is the text before it and the value is everything after it. Values that themselves contain `:` (such as absolute paths and sentinel strings) are kept whole.",
+   "identifiers": [
+    ":"
+   ],
+   "own_identifiers": [
+    ":"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Values such as '/Applications/Firefox.app/Contents/Info.plist: Could not extract value...' contain colons and must be kept whole for sentinel detection and the .app fallback.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "Trailing tab or whitespace on any value must be trimmed.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Input values end with tabs (e.g. 'Code\\t'), while the expected Name, Version and Repository have no trailing whitespace.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "When a field could not be read, that line's value takes the substring form `<original path>: Could not extract value, error: No value at that key path or invalid key path: <FIELD>`. `<FIELD>` is the tag name of the field that could not be read (one of the four per-application plist keys being extracted). `parseInstalledPackages` must detect this sentinel by its `Could not extract value, error: ... <FIELD>` suffix and treat the field as absent for that record. The leading path may differ from the path of the record's own application plist file.",
+   "original_text": "When a field could not be read, that line's value takes the substring form `<original path>: Could not extract value, error: No value at that key path or invalid key path: <FIELD>`. `<FIELD>` is the tag name (`CFBundleDisplayName`, `CFBundleName`, `CFBundleShortVersionString`, or `CFBundleIdentifier`). `parseInstalledPackages` must detect this sentinel by its `Could not extract value, error: ... <FIELD>` suffix and treat the field as absent for that record. The leading path may differ from the record's own `Info.plist` path.",
+   "identifiers": [
+    "Could not extract value, error: No value at that key path or invalid key path: <FIELD>",
+    "parseInstalledPackages",
+    "CFBundleDisplayName",
+    "CFBundleName",
+    "CFBundleShortVersionString",
+    "CFBundleIdentifier",
+    "Info.plist"
+   ],
+   "own_identifiers": [
+    "Could not extract value, error: No value at that key path or invalid key path: <FIELD>"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Firefox, Maps, Contacts and Sample records use the 'Could not extract value, error: No value at that key path or invalid key path: <FIELD>' sentinel; Sample's sentinel path differs from its own Info.plist path.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "An unrecognised line tag (anything other than the five record tags) must make `parseInstalledPackages` return an error. A line that lacks a `:` separator must also produce an error return.",
+   "identifiers": [
+    "parseInstalledPackages",
+    ":"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test case supplies an unknown tag or a line without a colon; the only case has wantErr false.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "The package name is resolved in this order:\n1. The bundle display-name field.\n2. Fallback to the bundle name field.\n3. Fallback to the name of the enclosing `.app` bundle directory with its `.app` extension removed.\n\nFor example, an application whose plist file is at `/Applications/Example.app/Contents/Info.plist` is named `Example`.",
+   "original_text": "The package name is resolved in this order:\n1. `CFBundleDisplayName`.\n2. Fallback to `CFBundleName`.\n3. Fallback to the name of the enclosing `.app` bundle directory with its `.app` extension removed.\n\nFor example, an application whose `Info.plist` is at `/Applications/Example.app/Contents/Info.plist` is named `Example`.",
+   "identifiers": [
+    "CFBundleDisplayName",
+    "CFBundleName",
+    ".app",
+    "Info.plist",
+    "/Applications/Example.app/Contents/Info.plist",
+    "Example"
+   ],
+   "own_identifiers": [
+    ".app",
+    "/Applications/Example.app/Contents/Info.plist",
+    "Example"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Firefox resolves via CFBundleName, Maps via CFBundleDisplayName, and Sample via the .app directory name, all asserted in the want map.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "Each discovered application must produce a `models.Package` entry keyed by the resolved name. Its fields are set as follows:\n- `Name`: the resolved package name, identical to its key in the returned map.\n- `Version`: from the bundle short version string field.\n- `Repository`: from the bundle identifier field.",
+   "original_text": "Each discovered application must produce a `models.Package` entry keyed by the resolved name. Its fields are set as follows:\n- `Name`: the resolved package name, identical to its key in the returned map.\n- `Version`: from `CFBundleShortVersionString`.\n- `Repository`: from `CFBundleIdentifier`.",
+   "identifiers": [
+    "models.Package",
+    "Name",
+    "Version",
+    "Repository",
+    "CFBundleShortVersionString",
+    "CFBundleIdentifier"
+   ],
+   "own_identifiers": [
+    "models.Package",
+    "Name",
+    "Version",
+    "Repository"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "reflect.DeepEqual against models.Packages entries keyed by name with Name, Version and Repository fields.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F14",
+   "stage": "functional_design",
+   "text": "When the bundle short version string field or the bundle identifier field could not be read for an application, the corresponding package field (`Version` / `Repository`) must be empty rather than containing the unread-value/error text.",
+   "original_text": "When `CFBundleShortVersionString` or `CFBundleIdentifier` could not be read for an application, the corresponding package field (`Version` / `Repository`) must be empty rather than containing the unread-value/error text.",
+   "identifiers": [
+    "CFBundleShortVersionString",
+    "CFBundleIdentifier",
+    "Version",
+    "Repository"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Contacts expects Version \"\"; Sample expects only Name, with empty Version and Repository.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F15",
+   "stage": "functional_design",
+   "text": "`parseInstalledPackages` must not log and must not use any scanner base fields or state (such as the logger or `ServerInfo`). It may therefore be invoked on a zero-value `macos{}`.",
+   "identifiers": [
+    "parseInstalledPackages",
+    "ServerInfo",
+    "macos{}"
+   ],
+   "own_identifiers": [
+    "ServerInfo",
+    "macos{}"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test calls parseInstalledPackages on a zero-value &macos{}; using a logger or ServerInfo would panic or misbehave.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "`parseIfconfig` must be moved onto the shared base scanner type and must no longer be defined on the FreeBSD scanner. The FreeBSD scanner must reuse the shared behavior while preserving its existing behavior.",
+   "identifiers": [
+    "parseIfconfig"
+   ],
+   "own_identifiers": [
+    "parseIfconfig"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "TestParseIfconfig calls newBsd(...).parseIfconfig, which works whether the method is defined on bsd or inherited from base; the location is not observable.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F16",
+   "stage": "functional_design",
+   "text": "The shared `parseIfconfig` parses `/sbin/ifconfig` output into only global-unicast IPv4 and IPv6 addresses.",
+   "identifiers": [
+    "parseIfconfig",
+    "/sbin/ifconfig"
+   ],
+   "own_identifiers": [
+    "/sbin/ifconfig"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParseIfconfig expects only 10.0.2.15 and 2001:db8::68, excluding loopback and link-local addresses.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "Existing Linux, Windows and FreeBSD behavior must be preserved, except for FreeBSD reusing the shared `parseIfconfig` implementation.",
+   "identifiers": [
+    "parseIfconfig"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestParseIfconfig verifies that the FreeBSD scanner (newBsd) still parses ifconfig output with the same results.",
+   "visibility": "visible"
+  }
+ ]
+}

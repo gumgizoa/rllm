@@ -1,28 +1,0 @@
-  Using materialised dataset at 
-/data/MMI/eungizoa/rllm-home/datasets/swebenchpro_v2_feat
-
-╭──────────────────────────────────────────────────────────────────────────────╮
-│   Benchmark       swebenchpro_v2_feat  (test, 1 examples)                    │
-│   Model           Qwen3.8-Flash-Next                                         │
-│   Agent           aidlc_exp.harness:AidlcOpenHandsHarness                    │
-│   Evaluator       per-task (135 tasks)                                       │
-│   Git history     hidden from the agent, restored for the verifier           │
-│   Network         off for the agent, on for the verifier                     │
-│   Sampling        {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20,           │
-│                   'min_p': 0.0, 'presence_penalty': 0.0,                     │
-│                   'repetition_penalty': 1.0, 'reasoning_effort': 'xhigh',    │
-│                   'chat_template_kwargs': {'enable_thinking': True,          │
-│                   'preserve_thinking': False}} (gateway-enforced)            │
-╰──────────────────────────────────────────────────────────────────────────────╯
-
-Generating trajectories:   0%|          | 0/1 [00:00<?, ?it/s][32m[instance_NodeBB__NodeBB-f1a80d48cc45877fcbadf34c2345dd9709722c7f-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 1668s (setup=2s env_create=1s env_setup=0s env_install=0s agentflow=1634s [llm=1051s/248 steps] evaluator=14s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories: 100%|██████████| 1/1 [27:48<00:00, 1668.51s/it]Generating trajectories: 100%|██████████| 1/1 [27:48<00:00, 1668.51s/it]
-╭───────────── Results ─────────────╮
-│   Accuracy        100.0%  (1/1)   │
-│   Errors          0               │
-╰───────────────────────────────────╯
-
-  Saved to 
-/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/full-flash-next-1124-
-rerun/rllm-c2-on.json
-

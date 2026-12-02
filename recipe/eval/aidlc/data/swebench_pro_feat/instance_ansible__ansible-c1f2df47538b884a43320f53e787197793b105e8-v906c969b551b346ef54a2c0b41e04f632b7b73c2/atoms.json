@@ -1,0 +1,463 @@
+{
+ "summary": {
+  "task": "instance_ansible__ansible-c1f2df47538b884a43320f53e787197793b105e8-v906c969b551b346ef54a2c0b41e04f632b7b73c2",
+  "condition": "c6",
+  "hidden": [
+   "D12",
+   "D3",
+   "F4"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D12",
+    "D3"
+   ],
+   "partial": [],
+   "derivable": [
+    "F4"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add a new Ansible module named `bigip_message_routing_route` (`network.f5.bigip_message_routing_route`) that manages generic message routing routes on F5 BIG-IP devices as desired state, so routes can be created, updated and deleted idempotently instead of by hand through the BIG-IP UI or custom REST scripts. The module must exist and be available for use.",
+   "identifiers": [
+    "bigip_message_routing_route",
+    "network.f5.bigip_message_routing_route"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route",
+    "network.f5.bigip_message_routing_route"
+   ],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "The test file imports from ansible.modules.network.f5.bigip_message_routing_route (and library.modules.bigip_message_routing_route), so the module name must match exactly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The module is implemented in the file `lib/ansible/modules/network/f5/bigip_message_routing_route.py` (Type: file, Input: N/A, Output: N/A).",
+   "identifiers": [
+    "lib/ansible/modules/network/f5/bigip_message_routing_route.py"
+   ],
+   "own_identifiers": [
+    "lib/ansible/modules/network/f5/bigip_message_routing_route.py"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The import path ansible.modules.network.f5.bigip_message_routing_route resolves to lib/ansible/modules/network/f5/bigip_message_routing_route.py; a different file location would make the import fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The module accepts the parameters `name` (string, required), `description` (string, optional), `src_address` (string, optional), `dst_address` (string, optional), `peer_selection_mode` (string, optional), `peers` (list of strings, optional), `partition` (string) and `state` (string).",
+   "identifiers": [
+    "name",
+    "description",
+    "src_address",
+    "dst_address",
+    "peer_selection_mode",
+    "peers",
+    "partition",
+    "state"
+   ],
+   "own_identifiers": [
+    "name",
+    "description",
+    "src_address",
+    "dst_address",
+    "peer_selection_mode",
+    "peers",
+    "partition",
+    "state"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_module_parameters and test_create_generic_route pass name, partition, description, dst_address, src_address, peer_selection_mode and peers. test_remove_generic_route passes state. AnsibleModule validates all of these against the argument_spec.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The `peer_selection_mode` parameter accepts the choices `ratio` and `sequential`.",
+   "identifiers": [
+    "peer_selection_mode",
+    "ratio",
+    "sequential"
+   ],
+   "own_identifiers": [
+    "ratio",
+    "sequential"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_create_generic_route and test_update_generic_peer set peer_selection_mode='ratio' through AnsibleModule, so the choices must include 'ratio'. The fixture value 'sequential' is asserted in test_api_parameters.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The `partition` parameter defaults to `\"Common\"`.",
+   "identifiers": [
+    "partition",
+    "Common"
+   ],
+   "own_identifiers": [
+    "Common"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests that omit partition (update, remove) use already-qualified peers or no peers, and partition is never asserted from its default value. The 'Common' value in test_api_parameters comes from the fixture, not the default.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The `state` parameter accepts the choices `present` and `absent`, with default `\"present\"`.",
+   "identifiers": [
+    "state",
+    "present",
+    "absent"
+   ],
+   "own_identifiers": [
+    "present",
+    "absent"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_remove_generic_route uses state='absent'. test_create_generic_route and test_update_generic_peer omit state and rely on the default 'present' to trigger create/update.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The `peers` parameter is exposed using fully qualified names in the form `/<partition>/<peer name>`, incorporating the configured `partition`; a peer value that already begins with `/` is preserved unchanged (e.g. with `partition` `foobar`, `[\"plain_peer\", \"/Common/qualified_peer\"]` is exposed as `[\"/foobar/plain_peer\", \"/Common/qualified_peer\"]`).",
+   "identifiers": [
+    "peers",
+    "partition",
+    "/<partition>/<peer name>"
+   ],
+   "own_identifiers": [
+    "/<partition>/<peer name>"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_module_parameters_fq_peers asserts p.peers == ['/foobar/plain_peer', '/Common/qualified_peer'].",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Values read from the device use the API field names `sourceAddress`, `destinationAddress` and `peerSelectionMode`, which are exposed as `src_address`, `dst_address` and `peer_selection_mode` respectively, while `name`, `partition`, `description` and `peers` keep their names; the same device field names are used when sending values to the device. Field mappings are consistent between `ModuleParameters` and `ApiParameters`.",
+   "identifiers": [
+    "sourceAddress",
+    "destinationAddress",
+    "peerSelectionMode",
+    "src_address",
+    "dst_address",
+    "peer_selection_mode",
+    "name",
+    "partition",
+    "description",
+    "peers",
+    "ModuleParameters",
+    "ApiParameters"
+   ],
+   "own_identifiers": [
+    "sourceAddress",
+    "destinationAddress",
+    "peerSelectionMode"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_api_parameters loads the fixture containing sourceAddress, destinationAddress and peerSelectionMode, and asserts p.src_address, p.dst_address and p.peer_selection_mode.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.Parameters` (Input: params: dict, Output: N/A): base parameter container defining API field mappings and returnable/updatable attribute sets; parameter handling exposes values for `name`, `partition`, `description`, `src_address`, `dst_address`, `peer_selection_mode` and `peers`.",
+   "identifiers": [
+    "bigip_message_routing_route.Parameters",
+    "name",
+    "partition",
+    "description",
+    "src_address",
+    "dst_address",
+    "peer_selection_mode",
+    "peers"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.Parameters"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The base Parameters class is not imported or referenced by any test. The value exposure is observed only through ModuleParameters and ApiParameters.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.ApiParameters` (Input: params: dict, Output: N/A): parameter view over device API responses for BIG-IP message routing routes; constructing parameter objects from API-shaped data is supported via `ApiParameters`.",
+   "identifiers": [
+    "bigip_message_routing_route.ApiParameters",
+    "ApiParameters"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.ApiParameters",
+    "ApiParameters"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "ApiParameters is imported and used as ApiParameters(params=...) in test_api_parameters and test_update_generic_peer.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.ModuleParameters` (Input: params: dict, Output: N/A): parameter view over module input that transforms peers to fully qualified names; constructing parameter objects from module input is supported via `ModuleParameters`.",
+   "identifiers": [
+    "bigip_message_routing_route.ModuleParameters",
+    "ModuleParameters"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.ModuleParameters",
+    "ModuleParameters"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "ModuleParameters is imported and used as ModuleParameters(params=args) in test_module_parameters and test_module_parameters_fq_peers.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.Changes` (Input: params: dict, Output: N/A): tracks effective changes and renders values to return from module execution.",
+   "identifiers": [
+    "bigip_message_routing_route.Changes"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.Changes"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Changes is not referenced in the tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.UsableChanges` (Input: params: dict, Output: N/A): concrete change set used by managers during create and update operations.",
+   "identifiers": [
+    "bigip_message_routing_route.UsableChanges"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.UsableChanges"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "UsableChanges is not referenced in the tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.ReportableChanges` (Input: params: dict, Output: N/A): change view for values reported in the module result.",
+   "identifiers": [
+    "bigip_message_routing_route.ReportableChanges"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.ReportableChanges"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "ReportableChanges is not referenced in the tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.Difference` (Input: want: Parameters, have: Parameters = None, Output: N/A): compares desired vs current state for specific fields like description, addresses, and peers.",
+   "identifiers": [
+    "bigip_message_routing_route.Difference",
+    "want",
+    "have",
+    "Parameters"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.Difference"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Difference is not imported. Only its behaviour is observed, which is covered by F5.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D11",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.BaseManager` (Input: module: AnsibleModule, kwargs: dict, Output: N/A): shared CRUD flow including present/absent routing, idempotency checks, and result assembly.",
+   "identifiers": [
+    "bigip_message_routing_route.BaseManager",
+    "AnsibleModule"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.BaseManager"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "BaseManager is not imported or referenced by name in the tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D12",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.GenericModuleManager` (Input: module: AnsibleModule, kwargs: dict, Output: N/A): implements HTTP calls to BIG-IP for generic message-routing routes operations.",
+   "identifiers": [
+    "bigip_message_routing_route.GenericModuleManager",
+    "AnsibleModule"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.GenericModuleManager"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "GenericModuleManager is imported and constructed with module=module. The tests mock its exists, create_on_device, update_on_device, read_current_from_device and remove_from_device methods.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D13",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.ModuleManager` (Input: module: AnsibleModule, kwargs: dict, Output: N/A): top-level dispatcher that validates context and selects the appropriate manager.",
+   "identifiers": [
+    "bigip_message_routing_route.ModuleManager",
+    "AnsibleModule"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.ModuleManager"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "ModuleManager is imported and constructed with module=module. The tests mock version_less_than_14 and get_manager and call exec_module().",
+   "visibility": "visible"
+  },
+  {
+   "id": "D14",
+   "stage": "application_design",
+   "text": "Class `bigip_message_routing_route.ArgumentSpec` (Input: N/A, Output: N/A): declares the Ansible argument schema including options, defaults, and choices.",
+   "identifiers": [
+    "bigip_message_routing_route.ArgumentSpec"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.ArgumentSpec"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "ArgumentSpec() is created in setUp, and its argument_spec and supports_check_mode attributes are passed to AnsibleModule.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D15",
+   "stage": "application_design",
+   "text": "Function `bigip_message_routing_route.main` (Input: N/A, Output: N/A): module entry point that builds the argument specification, instantiates the module, runs the manager, and exits with the result or fails with the error message.",
+   "identifiers": [
+    "bigip_message_routing_route.main"
+   ],
+   "own_identifiers": [
+    "bigip_message_routing_route.main"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "main is not called by any test.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Comparison logic detects differences for `description`, `src_address`, `dst_address`, `peer_selection_mode` and `peers` between desired and current configurations; a route whose current `peer_selection_mode` differs from the requested one is treated as needing an update, and the requested value appears in the result.",
+   "identifiers": [
+    "description",
+    "src_address",
+    "dst_address",
+    "peer_selection_mode",
+    "peers"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_update_generic_peer: the fixture has peerSelectionMode 'sequential' while the request uses 'ratio'. The test asserts results['changed'] is True and results['peer_selection_mode'] == 'ratio', plus dst_address and peers.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "When executed with `state=\"present\"` and the route does not exist, the route is created and the result indicates `changed=True` and includes the provided parameter values.",
+   "identifiers": [
+    "state",
+    "present",
+    "changed=True"
+   ],
+   "own_identifiers": [
+    "changed=True"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_create_generic_route mocks exists=False and asserts changed is True and that the provided description, dst_address, src_address, peer_selection_mode and peers appear in the results.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When executed with `state=\"present\"` and the route exists but differs in one or more parameters, the route is updated and the result indicates `changed=True` and includes the updated values.",
+   "identifiers": [
+    "state",
+    "present",
+    "changed=True"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_update_generic_peer asserts changed is True and that the updated dst_address, peer_selection_mode and peers appear in the results.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "When executed with `state=\"absent\"` and the route exists, the route is removed from the device and the result indicates `changed=True`.",
+   "identifiers": [
+    "state",
+    "absent",
+    "changed=True"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_remove_generic_route asserts changed is True and gm.remove_from_device.called is True.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "The module result dictionary includes `description`, `src_address`, `dst_address`, `peer_selection_mode` and `peers` only for values that were provided or changed, and omits those keys otherwise; e.g. a removal that supplies no such values produces no `description` key.",
+   "identifiers": [
+    "description",
+    "src_address",
+    "dst_address",
+    "peer_selection_mode",
+    "peers"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_remove_generic_route asserts 'description' not in results.",
+   "visibility": "visible"
+  }
+ ]
+}

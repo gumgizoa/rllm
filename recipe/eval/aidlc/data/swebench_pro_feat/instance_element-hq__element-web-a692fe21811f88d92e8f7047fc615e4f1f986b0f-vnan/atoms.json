@@ -1,0 +1,379 @@
+{
+ "summary": {
+  "task": "instance_element-hq__element-web-a692fe21811f88d92e8f7047fc615e4f1f986b0f-vnan",
+  "condition": "c6",
+  "hidden": [
+   "D3",
+   "D4",
+   "D5",
+   "F11"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "D3",
+    "D4"
+   ],
+   "derivable": [
+    "D5",
+    "F11"
+   ]
+  },
+  "dependencies": {
+   "D4": {
+    "D3": [
+     "src/createRoom.ts"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Server administrators need a way to force-disable end-to-end encryption (E2EE) for all new rooms through the server's .well-known configuration, regardless of user preferences. Currently the server can only force encryption to be enabled; there is no equivalent mechanism to force it off. The policy is controlled centrally by administrators.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "All fail-to-pass tests exercise the .well-known force_disable policy, e.g. shouldForceDisableEncryption-test 'should return true when force_disable property is true' and the CreateRoomDialog force_disable tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The force-disable configuration applies both when creating new rooms and when displaying the available options in the user interface. When encryption is forced off, the option to enable encryption is hidden.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "CreateRoomDialog-test 'should use server .well-known force_disable for encryption setting' asserts the toggle is unchecked and disabled. 'should submit encryption=false on room creation when .well-known forces disable' covers room creation.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The file `WellKnownUtils.ts` extends the `IE2EEWellKnown` interface with an optional boolean property `force_disable`. This adds the `.well-known` `force_disable` option, which represents an administrator policy to disable end-to-end encryption for new rooms.",
+   "identifiers": [
+    "WellKnownUtils.ts",
+    "IE2EEWellKnown",
+    "force_disable",
+    ".well-known"
+   ],
+   "own_identifiers": [
+    "force_disable"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test fixtures use the 'io.element.e2ee': { force_disable: true } key in getClientWellKnown mocks across all new tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The `CreateRoomDialog` component calls the new shared permission helper for encryption changeability to decide two things for private rooms: whether encryption is user-changeable, and whether an enforced value applies.",
+   "original_text": "The `CreateRoomDialog` component calls the shared helper `checkUserIsAllowedToChangeEncryption` to decide two things for private rooms: whether encryption is user-changeable, and whether an enforced value applies.",
+   "identifiers": [
+    "CreateRoomDialog",
+    "checkUserIsAllowedToChangeEncryption"
+   ],
+   "own_identifiers": [
+    "CreateRoomDialog"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The dialog tests only observe the rendered toggle state and onFinished output. They do not mock or spy on checkUserIsAllowedToChangeEncryption being called from CreateRoomDialog.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "`src/createRoom.ts` introduces a permission helper `checkUserIsAllowedToChangeEncryption(client, chatPreset)` as a named export. Its inputs are client: MatrixClient and chatPreset: Preset, and it returns a Promise of the new encryption-setting result type.",
+   "original_text": "`src/createRoom.ts` introduces a permission helper `checkUserIsAllowedToChangeEncryption(client, chatPreset)` as a named export. Its inputs are client: MatrixClient and chatPreset: Preset, and it returns `Promise<AllowedEncryptionSetting>`.",
+   "identifiers": [
+    "src/createRoom.ts",
+    "checkUserIsAllowedToChangeEncryption",
+    "MatrixClient",
+    "Preset",
+    "Promise<AllowedEncryptionSetting>"
+   ],
+   "own_identifiers": [
+    "checkUserIsAllowedToChangeEncryption",
+    "src/createRoom.ts"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "createRoom-test imports { checkUserIsAllowedToChangeEncryption } from '../src/createRoom' and awaits checkUserIsAllowedToChangeEncryption(mockClient, Preset.PrivateChat).",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The `AllowedEncryptionSetting` type is defined in `src/createRoom.ts` (or clearly imported there). It has the shape `allowChange: boolean` plus an optional `forcedValue: boolean`, and describes the contract the rest of the app can rely on.",
+   "identifiers": [
+    "AllowedEncryptionSetting",
+    "allowChange",
+    "forcedValue",
+    "src/createRoom.ts"
+   ],
+   "own_identifiers": [
+    "AllowedEncryptionSetting",
+    "allowChange",
+    "forcedValue"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "createRoom-test asserts toEqual({ allowChange: false, forcedValue: true }), { allowChange: false, forcedValue: false } and { allowChange: true }.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "A new file `src/utils/room/shouldForceDisableEncryption.ts` is a utility module for checking whether encryption should be forcibly disabled based on well-known configuration. It exposes a named export (not a default export) `shouldForceDisableEncryption(client: MatrixClient): boolean`, which is synchronous.",
+   "identifiers": [
+    "src/utils/room/shouldForceDisableEncryption.ts",
+    "shouldForceDisableEncryption",
+    "MatrixClient"
+   ],
+   "own_identifiers": [
+    "src/utils/room/shouldForceDisableEncryption.ts",
+    "shouldForceDisableEncryption"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "shouldForceDisableEncryption-test imports the named export { shouldForceDisableEncryption } from 'src/utils/room/shouldForceDisableEncryption'. It calls it synchronously, expecting toEqual(false/true) without await.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "In `CreateRoomDialog`, the outcome of the new shared encryption-permission helper is the source of truth. The UI's interactivity follows the \"changeable\" decision (the result's changeability flag), and any enforced value (the result's optional enforced-value field) becomes the effective encryption state.",
+   "original_text": "In `CreateRoomDialog`, the outcome of `checkUserIsAllowedToChangeEncryption` is the source of truth. The UI's interactivity follows the \"changeable\" (allowChange) decision, and any enforced value (forcedValue) becomes the effective encryption state.",
+   "identifiers": [
+    "CreateRoomDialog",
+    "checkUserIsAllowedToChangeEncryption",
+    "allowChange",
+    "forcedValue"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The CreateRoomDialog tests assert getE2eeEnableToggleIsDisabled() is truthy and the checked state matches the forced value, both for force_disable and for server-forced encryption.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "While the encryption-permission decision is still being determined, the encryption control in the dialog must not appear interactable, to avoid flicker or misleading affordances.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The tests always await flushPromises() before asserting, so the loading state is never observed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When creating a room, the dialog submits the effective encryption state it is showing to the user. It must not substitute a local \"safe\" fallback.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should submit encryption=false on room creation when .well-known forces disable' expects onFinished toHaveBeenCalledWith(true, objectContaining({ encryption: false })).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "If a forced configuration is in effect, it takes precedence over any default props or prior defaults in the dialog. The encryption control visually reflects the enforced state and is non-interactive.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should override defaultEncrypted when server .well-known forces disabled encryption' and 'should override defaultEncrypted when server forces enabled encryption' assert the forced state and a disabled toggle.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The new shared encryption-permission helper evaluates both sources of truth: first whether the server forces encryption on for the given preset/room type, then the `.well-known` force-disable policy. It does not mutate UI state, is pure aside from logging, and is safe to call from components during initialization.",
+   "original_text": "`checkUserIsAllowedToChangeEncryption` evaluates both sources of truth: first whether the server forces encryption on for the given preset/room type, then the `.well-known` force-disable policy. It does not mutate UI state, is pure aside from logging, and is safe to call from components during initialization.",
+   "identifiers": [
+    "checkUserIsAllowedToChangeEncryption",
+    ".well-known"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The createRoom-test cases cover both the server source (doesServerForceEncryptionForPreset) and the well-known source. The conflict test asserts the server check wins.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "When the server policy and the `.well-known` policy conflict, the new shared encryption-permission helper prefers the server policy and emits a concise warning to the console to aid diagnosis.",
+   "original_text": "When the server policy and the `.well-known` policy conflict, `checkUserIsAllowedToChangeEncryption` prefers the server policy and emits a concise warning to the console to aid diagnosis.",
+   "identifiers": [
+    "checkUserIsAllowedToChangeEncryption",
+    ".well-known"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should not allow changing when server forces enabled and wk forces disabled encryption' expects { allowChange: false, forcedValue: true }. The warning itself is not checked.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "Results of the new shared encryption-permission helper when a policy applies: if the server mandates encryption on, it reports that changes are not allowed (changeability flag false) and encryption is effectively enabled (enforced-value field true). If the .well-known policy mandates encryption off, it reports that changes are not allowed (changeability flag false) and encryption is effectively disabled (enforced-value field false).",
+   "original_text": "Results of `checkUserIsAllowedToChangeEncryption` when a policy applies: if the server mandates encryption on, it reports that changes are not allowed (allowChange false) and encryption is effectively enabled (forcedValue true). If the .well-known policy mandates encryption off, it reports that changes are not allowed (allowChange false) and encryption is effectively disabled (forcedValue false).",
+   "identifiers": [
+    "checkUserIsAllowedToChangeEncryption",
+    "allowChange",
+    "forcedValue"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should not allow changing when server forces encryption' expects {allowChange:false, forcedValue:true}. 'should not allow changing when well-known force_disable is true' expects {allowChange:false, forcedValue:false}.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "When neither the server nor `.well-known` forces a value, the new shared encryption-permission helper resolves to an object whose changeability flag is `true` and whose optional enforced-value field is absent or `undefined`. An enforced-value field of `null` or `false` is not acceptable.",
+   "original_text": "When neither the server nor `.well-known` forces a value, `checkUserIsAllowedToChangeEncryption` resolves to an object whose `allowChange` is `true` and whose `forcedValue` is absent or `undefined`. A `forcedValue` of `null` or `false` is not acceptable.",
+   "identifiers": [
+    "checkUserIsAllowedToChangeEncryption",
+    "allowChange",
+    "forcedValue",
+    "true",
+    "undefined",
+    "null",
+    "false"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should allow changing when neither server nor well known force encryption' uses toEqual({ allowChange: true }), which a null or false forcedValue would fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "The new shared encryption-permission helper must call `client.doesServerForceEncryptionForPreset(chatPreset)` with the preset as its sole argument. It must not call any other client method besides the well-known accessor.",
+   "original_text": "`checkUserIsAllowedToChangeEncryption` must call `client.doesServerForceEncryptionForPreset(chatPreset)` with the preset as its sole argument. It must not call any other client method besides the well-known accessor.",
+   "identifiers": [
+    "checkUserIsAllowedToChangeEncryption",
+    "client.doesServerForceEncryptionForPreset(chatPreset)",
+    "doesServerForceEncryptionForPreset"
+   ],
+   "own_identifiers": [
+    "client.doesServerForceEncryptionForPreset(chatPreset)",
+    "doesServerForceEncryptionForPreset"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test expects mockClient.doesServerForceEncryptionForPreset toHaveBeenCalledWith(Preset.PrivateChat). The mock client built by getMockClientWithEventEmitter only defines doesServerForceEncryptionForPreset and getClientWellKnown, so a call to any other method would fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "`shouldForceDisableEncryption` returns true only when the `force_disable` flag is present and set to true; in that case all new rooms should be created with encryption disabled. In all other cases it returns false: missing well-known, missing field, or falsy or non-boolean values.",
+   "identifiers": [
+    "shouldForceDisableEncryption",
+    "force_disable"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The shouldForceDisableEncryption tests cover undefined well-known, a missing property, false, 1 (non-boolean) and true.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "`shouldForceDisableEncryption` bases its decision solely on the `.well-known` E2EE (io.element.e2ee) payload, with no side effects. It must read the policy via `getE2EEWellKnown(client)` from `WellKnownUtils`, which uses `client.getClientWellKnown()`. It must not call `waitForClientWellKnown` or any other client method.",
+   "identifiers": [
+    "shouldForceDisableEncryption",
+    "getE2EEWellKnown(client)",
+    "WellKnownUtils",
+    "client.getClientWellKnown()",
+    "waitForClientWellKnown",
+    "io.element.e2ee"
+   ],
+   "own_identifiers": [
+    "waitForClientWellKnown"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The mock client only provides getClientWellKnown, so calling waitForClientWellKnown would break the tests. The fixtures use the 'io.element.e2ee' payload.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "`shouldForceDisableEncryption` includes brief inline documentation. It clarifies that server-level \"force enabled\" settings are resolved elsewhere (e.g. by higher-level logic), while this helper is concerned strictly with the .well-known \"force disabled\" policy.",
+   "identifiers": [
+    "shouldForceDisableEncryption"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Inline documentation is not observable by any test.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "The `force_disable` flag is distinct from the existing E2EE default setting and, when present and true, takes precedence over defaults. `getE2EEWellKnown` consumers can read the new field without any breaking change to current behavior. Inline documentation clarifies that `force_disable: true` indicates a forced \"encryption off\" policy for room creation and UI controls.",
+   "identifiers": [
+    "force_disable",
+    "getE2EEWellKnown",
+    "force_disable: true"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "rooms-test 'should return false when encryption is force disabled' uses force_disable true with default true and expects false. The dialog test with default: true and force_disable: true expects the toggle unchecked.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F14",
+   "stage": "functional_design",
+   "text": "In `src/utils/rooms.ts`, `privateShouldBeEncrypted(client)` honors the .well-known force-disable policy first: if encryption is forcibly disabled, it returns false immediately. Otherwise it keeps the current behavior: it uses the E2EE \"default\" setting and treats rooms as encrypted unless that default is explicitly set to false.",
+   "identifiers": [
+    "src/utils/rooms.ts",
+    "privateShouldBeEncrypted(client)"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "rooms-test 'should return false when encryption is force disabled' covers force-disable taking priority. The existing default-behaviour cases in privateShouldBeEncrypted() cover the unchanged fallback.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F15",
+   "stage": "functional_design",
+   "text": "The existing encryption microcopy strings must not change. When .well-known force_disable is true, the dialog must show the existing text 'Your server admin has disabled end-to-end encryption by default in private rooms & Direct Messages.'",
+   "identifiers": [
+    "force_disable",
+    "Your server admin has disabled end-to-end encryption by default in private rooms & Direct Messages."
+   ],
+   "own_identifiers": [
+    "Your server admin has disabled end-to-end encryption by default in private rooms & Direct Messages."
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "CreateRoomDialog tests call screen.getByText('Your server admin has disabled end-to-end encryption by default in private rooms & Direct Messages.').",
+   "visibility": "visible"
+  }
+ ]
+}

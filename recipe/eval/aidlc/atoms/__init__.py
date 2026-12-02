@@ -1,1 +1,1 @@
-"""Hidden-atom pipelines (aidlc_exp.atoms): atoms-v2, atoms-v3 probe, the 384-task set."""
+"""Hidden-atom pipeline (aidlc_exp.atoms): labels -> probe rounds -> finalize; CLI aidlc_exp.atoms.pipeline."""

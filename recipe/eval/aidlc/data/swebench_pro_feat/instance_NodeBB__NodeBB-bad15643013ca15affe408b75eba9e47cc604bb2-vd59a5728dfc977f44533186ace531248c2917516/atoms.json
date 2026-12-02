@@ -1,0 +1,132 @@
+{
+ "summary": {
+  "task": "instance_NodeBB__NodeBB-bad15643013ca15affe408b75eba9e47cc604bb2-vd59a5728dfc977f44533186ace531248c2917516",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "`meta.userOrGroupExists` must accept an array of user or group slugs (in addition to a single slug), so callers can ask about several slugs in one call; for array input it resolves to an array of booleans (boolean[]), one per supplied slug, where each entry reports whether that slug identifies an existing user or an existing group. Today an array is not recognized as a collection of slugs, so the call fails or gives an answer that does not correspond to the supplied slugs, forcing one lookup per name.",
+   "identifiers": [
+    "meta.userOrGroupExists"
+   ],
+   "own_identifiers": [
+    "meta.userOrGroupExists"
+   ],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "The test 'should return true/false if user/group exists or not' calls meta.userOrGroupExists with an array and uses deepStrictEqual against boolean arrays such as [false, true].",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "When `meta.userOrGroupExists` receives a single slug, it must keep resolving (via a Promise) to a bare boolean that reports whether that slug identifies an existing user or an existing group.",
+   "identifiers": [
+    "meta.userOrGroupExists"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The same test awaits a single-slug call and checks it with assert.strictEqual(await meta.userOrGroupExists('registered-users'), true), so the call must return a Promise resolving to a bare boolean.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Output alignment for array input: the resulting boolean array preserves input order, has exactly the same length as the input (one-to-one), and duplicate slugs are mapped positionally (each position gets its own entry for the slug at that position).",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "deepStrictEqual compares against ordered arrays of the input's length, e.g. ['doesnot exist','John Smith'] must give [false, true]. Duplicate slugs are not tested, but order and length are.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Existence is determined per slug, each element of an array evaluated on its own, across both the user namespace and the group namespace; a slug counts as existing if it matches either namespace. A single call can therefore resolve to any mix of `true` and `false` entries.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "['doesnot exist','John Smith'] must give [false,true], a mix of results. ['administrators','John Smith'] must give [true,true], where one entry is a group and the other a user.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "A slug supplied in human-readable form must be normalized to its canonical slug form before lookup, both for a single input and for every element of an array input, so names differing only in spacing or letter case resolve to the same stored identifier.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'John Smith' must resolve to true both as a single input and inside an array, which only works if it is normalized to its slug form before lookup.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Validation: `meta.userOrGroupExists` must reject (not resolve) when a single input is falsy, and must reject when any element of an array input is falsy (including empty string or undefined), reporting the same invalid-input error used for a falsy single slug.",
+   "identifiers": [
+    "meta.userOrGroupExists"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "assert.rejects(meta.userOrGroupExists(['', undefined])) requires a rejection when array elements are falsy.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Rejections for invalid input use the message `[[error:invalid-data]]` and are delivered via Promise rejection.",
+   "identifiers": [
+    "[[error:invalid-data]]"
+   ],
+   "own_identifiers": [
+    "[[error:invalid-data]]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The rejection is checked with { message: '[[error:invalid-data]]' }.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "New method `User.getUidsByUserslugs` in `src/user/index.js`, taking input `userslugs: string[]` and returning `Promise<(number | null)[]>`, resolving an array of userslugs to their UIDs.",
+   "identifiers": [
+    "User.getUidsByUserslugs",
+    "src/user/index.js",
+    "userslugs: string[]",
+    "Promise<(number | null)[]>"
+   ],
+   "own_identifiers": [
+    "User.getUidsByUserslugs",
+    "src/user/index.js",
+    "userslugs: string[]",
+    "Promise<(number | null)[]>"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test patch never calls User.getUidsByUserslugs; it only exercises meta.userOrGroupExists.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`User.getUidsByUserslugs` preserves input order and yields null at the position of any userslug that does not belong to an existing user.",
+   "identifiers": [
+    "User.getUidsByUserslugs"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test calls getUidsByUserslugs directly, so its null-for-missing contract is not observed.",
+   "visibility": "visible"
+  }
+ ]
+}

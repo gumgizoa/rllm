@@ -1,0 +1,192 @@
+{
+ "summary": {
+  "task": "instance_ansible__ansible-415e08c2970757472314e515cb63a51ad825c45e-v7eee2454f617569fd6889f2211f75bc02a35f9f8",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "F1",
+   "F6"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "F1"
+   ],
+   "partial": [],
+   "derivable": [
+    "F6"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The common module utilities should provide a reusable helper that selects the best available locale for parsing human-readable output of external tools invoked by Ansible modules. The 'C' locale often lacks proper Unicode handling, while UTF-8 capable locales (e.g. C.utf8, en_US.utf8) handle such text reliably. The helper inspects the locales actually installed on the system, prefers a UTF-8 capable locale when present, and uses 'C' only as a last resort, so that modules avoid Unicode-related issues when a better locale is available.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestLocale::test_finding_best asserts 'C.utf8' is chosen over 'C'/'POSIX' when available, and test_finding_last asserts 'C' is used as the fallback. Both depend on the UTF-8-first, C-last-resort behaviour.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new module file `lib/ansible/module_utils/common/locale.py` (`ansible/module_utils/common/locale.py`) provides locale-selection utilities and defines a function named `get_best_parsable_locale` that returns a locale name as a `str`.",
+   "identifiers": [
+    "lib/ansible/module_utils/common/locale.py",
+    "ansible/module_utils/common/locale.py",
+    "get_best_parsable_locale",
+    "str"
+   ],
+   "own_identifiers": [
+    "lib/ansible/module_utils/common/locale.py",
+    "ansible/module_utils/common/locale.py",
+    "get_best_parsable_locale"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_locale.py does `from ansible.module_utils.common.locale import get_best_parsable_locale`. test_recursive_finder expects 'ansible/module_utils/common/locale.py' in the collected paths.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The signature of the new locale-selection function is `(module, preferences=None)`, where `module` is an `AnsibleModule`-compatible object exposing `get_bin_path` and `run_command`, and `preferences` is an optional ordered list of locale names (list or None).",
+   "original_text": "The signature is `get_best_parsable_locale(module, preferences=None)`, where `module` is an `AnsibleModule`-compatible object exposing `get_bin_path` and `run_command`, and `preferences` is an optional ordered list of locale names (list or None).",
+   "identifiers": [
+    "get_best_parsable_locale",
+    "module",
+    "preferences",
+    "AnsibleModule",
+    "get_bin_path",
+    "run_command"
+   ],
+   "own_identifiers": [
+    "module",
+    "preferences"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call get_best_parsable_locale(self.mock_module) and get_best_parsable_locale(self.mock_module, preferences=['MINE', 'C.utf8']). The mock exposes get_bin_path and run_command.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When `preferences is None`, the default preference order must be exactly `['C.utf8', 'en_US.utf8', 'C', 'POSIX']` (favoring UTF-8 capable locales).",
+   "identifiers": [
+    "preferences",
+    "['C.utf8', 'en_US.utf8', 'C', 'POSIX']"
+   ],
+   "own_identifiers": [
+    "['C.utf8', 'en_US.utf8', 'C', 'POSIX']"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_finding_best expects 'C.utf8', test_finding_middle expects 'en_US.utf8' (over C), and test_finding_last expects 'C' (over POSIX). These outcomes are only consistent with the default order ['C.utf8','en_US.utf8','C','POSIX'].",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The helper locates the `locale` executable via `module.get_bin_path(\"locale\")` and enumerates the installed locales by running `module.run_command([locale, '-a'])`.",
+   "identifiers": [
+    "locale",
+    "module.get_bin_path(\"locale\")",
+    "module.run_command([locale, '-a'])",
+    "-a"
+   ],
+   "own_identifiers": [
+    "module.get_bin_path(\"locale\")",
+    "module.run_command([locale, '-a'])",
+    "-a"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests mock mock_module.get_bin_path (returning '/usr/bin/locale') and mock_module.run_command (returning a (0, stdout, '') tuple). The implementation must get the locale list through module.run_command to see the mocked output; the exact args are not asserted.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Available locales are parsed from the command's stdout by splitting on newlines; blank lines are ignored.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The mocked stdout is newline-separated with a trailing newline (e.g. \"C.utf8\\nen_US.utf8\\nC\\nPOSIX\\n\"). Correct results require splitting on newlines.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Matching is an exact string comparison: the helper returns the first locale from `preferences` that is present in the available list, preserving the preference order regardless of the order in which locales were reported (no normalization, case-folding, or alias mapping).",
+   "identifiers": [
+    "preferences"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_finding_C_on_no_match uses 'fr_FR.UTF8' and expects 'C', so there must be no fuzzy match. test_finding_prefered and test_finding_middle rely on returning the first preference that is present.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "A caller-supplied `preferences` list takes precedence over the default list, so the first matching entry from the caller's list is returned.",
+   "identifiers": [
+    "preferences"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_finding_prefered passes preferences=['MINE', 'C.utf8'] and asserts 'MINE' is returned.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "If none of the preferred locales are present in the available list, the helper returns `'C'`, even if `'C'` is not itself reported by `locale -a`.",
+   "identifiers": [
+    "'C'",
+    "locale -a"
+   ],
+   "own_identifiers": [
+    "'C'"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_finding_C_on_no_match: stdout \"fr_FR.UTF8\\nMINE\\n\" contains no 'C', yet the test asserts locale == 'C'.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The new locale helper module under module_utils/common must be reachable via the static import graph rooted at `lib/ansible/module_utils/basic.py` (the recursive module_utils finder starts from `basic.py` and only collects modules directly or transitively imported from it; merely creating the file is not sufficient). To achieve this, `lib/ansible/module_utils/basic.py` must gain a top-level (module-load-time) import of that new locale helper module (or its locale-selection function), placed alongside the other `from ansible.module_utils.common.*` imports near the top of `basic.py`, so the recursive finder lists this path among collected module_utils contents.",
+   "original_text": "The new module `ansible/module_utils/common/locale.py` must be reachable via the static import graph rooted at `lib/ansible/module_utils/basic.py` (the recursive module_utils finder starts from `basic.py` and only collects modules directly or transitively imported from it; merely creating the file is not sufficient). To achieve this, `lib/ansible/module_utils/basic.py` must gain a top-level (module-load-time) import of `ansible.module_utils.common.locale` (or its `get_best_parsable_locale` symbol), placed alongside the other `from ansible.module_utils.common.*` imports near the top of `basic.py`, so the recursive finder lists this path among collected module_utils contents.",
+   "identifiers": [
+    "ansible/module_utils/common/locale.py",
+    "lib/ansible/module_utils/basic.py",
+    "basic.py",
+    "ansible.module_utils.common.locale",
+    "get_best_parsable_locale",
+    "from ansible.module_utils.common.*"
+   ],
+   "own_identifiers": [
+    "lib/ansible/module_utils/basic.py",
+    "basic.py",
+    "ansible.module_utils.common.locale"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "In test_recursive_finder (test_no_module_utils, test_import_six, etc.), the expected MODULE_UTILS_BASIC_FILES now includes 'ansible/module_utils/common/locale.py'. That path is only found if basic.py imports it.",
+   "visibility": "visible"
+  }
+ ]
+}

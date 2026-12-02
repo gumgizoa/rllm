@@ -1,0 +1,500 @@
+{
+ "summary": {
+  "task": "instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan",
+  "condition": "c6",
+  "hidden": [
+   "D10",
+   "D7",
+   "D8",
+   "D9",
+   "F3",
+   "F5",
+   "F9"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D10",
+    "D8",
+    "F5"
+   ],
+   "partial": [
+    "D7",
+    "D9",
+    "F3"
+   ],
+   "derivable": [
+    "F9"
+   ]
+  },
+  "dependencies": {
+   "F8": {
+    "D7": [
+     "aria-disabled"
+    ]
+   },
+   "D8": {
+    "D7": [
+     "mx_DeviceDetailHeading_renameForm"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Users have many active sessions listed under Settings > Security & Privacy, and session names are often generic (a browser and OS label, or only the device ID), which makes it hard to identify sessions. Session details must allow renaming both the current session and other sessions from the session/device details view, so users can assign recognizable names such as \"Work Laptop\" or \"Home PC\".",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "SessionManagerTab 'renames current session' and 'renames other session' rename both alicesDevice and alicesMobileDevice via the details view.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The rename flow must provide a clear Rename action to start renaming, a text input to enter a new session name, Save and Cancel actions, visible progress while saving, and a clear error if the name cannot be saved.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "DeviceDetailHeading tests click the rename CTA, change the input, then submit or cancel. 'disables form while device name is saving' checks progress; 'displays error when device name fails to save' checks the error.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The editing view must show helper text warning users that session names may be visible to other people they communicate with.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'displays name edit form on rename button click' asserts the span.mx_Caption helper text is present.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The heading must display `display_name` when present, and must fall back to `device_id` when `display_name` is undefined.",
+   "identifiers": [
+    "display_name",
+    "device_id"
+   ],
+   "own_identifiers": [
+    "display_name",
+    "device_id"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'renders device id as fallback when device has no display name' sets display_name: undefined and expects getByText(device.device_id); the snapshot shows 'My device'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The rename text input must be limited to 100 characters (`maxlength=\"100\"`).",
+   "identifiers": [
+    "100",
+    "maxlength=\"100\""
+   ],
+   "own_identifiers": [
+    "100",
+    "maxlength=\"100\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test asserts input.getAttribute('maxlength') equals '100'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The edit form must use the user-facing strings `Rename session` (form heading) and `Please be aware that session names are also visible to people you communicate with` (helper text).",
+   "identifiers": [
+    "Rename session",
+    "Please be aware that session names are also visible to people you communicate with"
+   ],
+   "own_identifiers": [
+    "Rename session",
+    "Please be aware that session names are also visible to people you communicate with"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test asserts textContent contains 'Rename session' and 'Please be aware that session names are also visible to people you communicate with'.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Saving must accept an empty string as a valid session display name.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'saves an empty session display name successfully' expects setDeviceDetails to be called with (device_id, {display_name: ''}).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Saving must skip the API update and the device-list refresh when the submitted name is the same as the current `display_name`.",
+   "identifiers": [
+    "display_name"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'does not rename session or refresh devices is session name is unchanged' expects setDeviceDetails not called and getDevices called only once.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "On successful save, the new session name must be persisted, the device list must refresh, and the UI must return to the non-editing heading view. After a successful save or cancel, the heading must return to read mode and render the stable read container with `data-testid=\"device-detail-heading\"`.",
+   "identifiers": [
+    "data-testid=\"device-detail-heading\""
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'toggles out of editing mode when device name is saved successfully' expects getByTestId('device-detail-heading'); 'renames current session' expects getDevices called 2 times.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "Canceling must close the editing form without saving changes and restore the non-editing heading view.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'cancelling edit switches back to original display' clicks the cancel CTA and expects the mx_DeviceDetailHeading element to be present.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "While a rename save is in progress, the form controls must be disabled, the save and cancel controls must expose `aria-disabled=\"true\"`, and a loading indicator rendered with class `mx_Spinner` must be shown; the loading indicator must be removed once the save resolves or fails.",
+   "identifiers": [
+    "aria-disabled=\"true\"",
+    "mx_Spinner"
+   ],
+   "own_identifiers": [
+    "aria-disabled=\"true\"",
+    "mx_Spinner"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'disables form while device name is saving' expects aria-disabled 'true' on both CTAs and an mx_Spinner; the error test expects the spinner to be removed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "If saving fails, the UI must show the exact message `Failed to set display name`, and that error must be cleared before a retry submit.",
+   "identifiers": [
+    "Failed to set display name"
+   ],
+   "own_identifiers": [
+    "Failed to set display name"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Error test calls queryByText('Failed to set display name') and expects it truthy, then expects it falsy after retry.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The device-name save operation exposed by `useOwnDevices` must accept `(deviceId: string, deviceName: string): Promise<void>`.",
+   "identifiers": [
+    "useOwnDevices",
+    "(deviceId: string, deviceName: string): Promise<void>"
+   ],
+   "own_identifiers": [
+    "useOwnDevices",
+    "(deviceId: string, deviceName: string): Promise<void>"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test imports or calls useOwnDevices directly; its signature is only exercised indirectly through SessionManagerTab.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "The device-name save operation must persist names through `matrixClient.setDeviceDetails(deviceId, { display_name: deviceName })`.",
+   "identifiers": [
+    "matrixClient.setDeviceDetails(deviceId, { display_name: deviceName })",
+    "setDeviceDetails"
+   ],
+   "own_identifiers": [
+    "matrixClient.setDeviceDetails(deviceId, { display_name: deviceName })",
+    "setDeviceDetails"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests expect mockClient.setDeviceDetails to have been called with (device_id, { display_name: newDeviceName }).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "When the device-name save operation succeeds, it must refresh the device list.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Rename tests expect mockClient.getDevices toHaveBeenCalledTimes(2).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "When the device-name save operation fails, it must log `logger.error(\"Error setting session display name\", error)` and propagate an error with the user-facing message `Failed to set display name`.",
+   "identifiers": [
+    "logger.error(\"Error setting session display name\", error)",
+    "Error setting session display name",
+    "Failed to set display name"
+   ],
+   "own_identifiers": [
+    "logger.error(\"Error setting session display name\", error)",
+    "Error setting session display name"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'displays an error when session display name fails to save' expects logSpy called with ('Error setting session display name', error) and the device-rename-error element.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "`setDeviceDetails` may return a plain non-promise value (for example `undefined` from a bare `jest.fn()` mock); the save operation must still treat such a call as a successful update, refresh the device list, and must not invoke methods on that return value.",
+   "identifiers": [
+    "setDeviceDetails",
+    "undefined",
+    "jest.fn()"
+   ],
+   "own_identifiers": [
+    "undefined",
+    "jest.fn()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "mockClient.setDeviceDetails is a bare jest.fn() returning undefined; 'renames current session' still expects getDevices called twice.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Components that render session details must pass the save operation to the heading with the target device id already bound, so the heading receives a `(deviceName: string) => Promise<void>` callback.",
+   "identifiers": [
+    "(deviceName: string) => Promise<void>"
+   ],
+   "own_identifiers": [
+    "(deviceName: string) => Promise<void>"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "DeviceDetailHeading test expects saveDeviceName toHaveBeenCalledWith('new device name'), i.e. only the name, with the device id already bound.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "A new module `src/components/views/settings/devices/DeviceDetailHeading.tsx` (file `DeviceDetailHeading.tsx`) defines the session heading component, which must be available as a named export `DeviceDetailHeading`; a default export does not satisfy the contract.",
+   "identifiers": [
+    "src/components/views/settings/devices/DeviceDetailHeading.tsx",
+    "DeviceDetailHeading.tsx",
+    "DeviceDetailHeading"
+   ],
+   "own_identifiers": [
+    "src/components/views/settings/devices/DeviceDetailHeading.tsx",
+    "DeviceDetailHeading.tsx",
+    "DeviceDetailHeading"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test imports { DeviceDetailHeading } from src/components/views/settings/devices/DeviceDetailHeading.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "`DeviceDetailHeading` is a React function component taking `props: { device: DeviceWithVerification; saveDeviceName: (deviceName: string) => Promise<void> }` and returning `JSX.Element`; it renders the session/device heading, exposes a Rename action, and switches into an edit form that can save or cancel a new session name.",
+   "identifiers": [
+    "DeviceDetailHeading",
+    "props: { device: DeviceWithVerification; saveDeviceName: (deviceName: string) => Promise<void> }",
+    "DeviceWithVerification",
+    "saveDeviceName",
+    "device",
+    "JSX.Element"
+   ],
+   "own_identifiers": [
+    "props: { device: DeviceWithVerification; saveDeviceName: (deviceName: string) => Promise<void> }",
+    "DeviceWithVerification",
+    "saveDeviceName",
+    "device",
+    "JSX.Element"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests render DeviceDetailHeading with the props device and saveDeviceName.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "The read-mode heading container must render with `class=\"mx_DeviceDetailHeading\"` and `data-testid=\"device-detail-heading\"`. Inside it, the session name must be rendered as an `h3` heading carrying `class=\"mx_Heading_h3\"`, and the Rename action must appear alongside it.",
+   "identifiers": [
+    "mx_DeviceDetailHeading",
+    "data-testid=\"device-detail-heading\"",
+    "h3",
+    "mx_Heading_h3"
+   ],
+   "own_identifiers": [
+    "mx_DeviceDetailHeading",
+    "data-testid=\"device-detail-heading\"",
+    "h3",
+    "mx_Heading_h3"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Snapshot shows div class mx_DeviceDetailHeading with data-testid device-detail-heading, containing h3.mx_Heading_h3.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "The read-mode Rename action must render as an accessible button exposing `role=\"button\"` and `tabindex=\"0\"`, with `class` including `mx_AccessibleButton`, `mx_DeviceDetailHeading_renameCta`, `mx_AccessibleButton_hasKind`, and `mx_AccessibleButton_kind_link_inline`, `data-testid=\"device-heading-rename-cta\"`, and the visible label `Rename`.",
+   "identifiers": [
+    "role=\"button\"",
+    "tabindex=\"0\"",
+    "mx_AccessibleButton",
+    "mx_DeviceDetailHeading_renameCta",
+    "mx_AccessibleButton_hasKind",
+    "mx_AccessibleButton_kind_link_inline",
+    "data-testid=\"device-heading-rename-cta\"",
+    "Rename"
+   ],
+   "own_identifiers": [
+    "role=\"button\"",
+    "tabindex=\"0\"",
+    "mx_AccessibleButton",
+    "mx_DeviceDetailHeading_renameCta",
+    "mx_AccessibleButton_hasKind",
+    "mx_AccessibleButton_kind_link_inline",
+    "data-testid=\"device-heading-rename-cta\"",
+    "Rename"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Snapshot shows the rename CTA with role, tabindex, classes, data-testid device-heading-rename-cta and the label 'Rename'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "The edit-mode view must render as a `<form method=\"post\">` carrying `class=\"mx_DeviceDetailHeading_renameForm\"` and an `aria-disabled` attribute reflecting the saving state. The form heading must be a `<p class=\"mx_DeviceDetailHeading_renameFormHeading\">` containing the rename form's heading text string.",
+   "original_text": "The edit-mode view must render as a `<form method=\"post\">` carrying `class=\"mx_DeviceDetailHeading_renameForm\"` and an `aria-disabled` attribute reflecting the saving state. The form heading must be a `<p class=\"mx_DeviceDetailHeading_renameFormHeading\">` containing the `Rename session` string.",
+   "identifiers": [
+    "<form method=\"post\">",
+    "mx_DeviceDetailHeading_renameForm",
+    "aria-disabled",
+    "<p class=\"mx_DeviceDetailHeading_renameFormHeading\">",
+    "mx_DeviceDetailHeading_renameFormHeading",
+    "Rename session"
+   ],
+   "own_identifiers": [
+    "<form method=\"post\">",
+    "mx_DeviceDetailHeading_renameForm",
+    "aria-disabled",
+    "<p class=\"mx_DeviceDetailHeading_renameFormHeading\">",
+    "mx_DeviceDetailHeading_renameFormHeading"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test queries form.mx_DeviceDetailHeading_renameForm, checks method 'post' and aria-disabled 'false', and checks p.mx_DeviceDetailHeading_renameFormHeading.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "The edit-mode input must be exposed with `data-testid=\"device-rename-input\"` and rendered inside a field wrapper whose `class` includes `mx_Field`, `mx_Field_input` and `mx_DeviceDetailHeading_renameFormInput`; the underlying `<input>` must be `type=\"text\"`, have `maxlength=\"100\"`, `autocomplete=\"off\"`, and be pre-populated with the current session name.",
+   "identifiers": [
+    "data-testid=\"device-rename-input\"",
+    "mx_Field",
+    "mx_Field_input",
+    "mx_DeviceDetailHeading_renameFormInput",
+    "<input>",
+    "type=\"text\"",
+    "maxlength=\"100\"",
+    "autocomplete=\"off\""
+   ],
+   "own_identifiers": [
+    "data-testid=\"device-rename-input\"",
+    "mx_Field",
+    "mx_Field_input",
+    "mx_DeviceDetailHeading_renameFormInput",
+    "<input>",
+    "type=\"text\"",
+    "autocomplete=\"off\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test uses device-rename-input, checks type, maxlength, autocomplete and value 'My device', and queries .mx_Field.mx_Field_input.mx_DeviceDetailHeading_renameFormInput.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "The edit-mode helper text must be rendered inside a `<span class=\"mx_Caption\">` element, and the save error (when present) must be exposed as an element with `data-testid=\"device-rename-error\"`.",
+   "identifiers": [
+    "<span class=\"mx_Caption\">",
+    "mx_Caption",
+    "data-testid=\"device-rename-error\""
+   ],
+   "own_identifiers": [
+    "<span class=\"mx_Caption\">",
+    "mx_Caption",
+    "data-testid=\"device-rename-error\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test queries span.mx_Caption; the SessionManagerTab error test calls getByTestId('device-rename-error').",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "The edit-mode Save and Cancel controls must render as accessible buttons exposing `role=\"button\"` and `tabindex=\"0\"`. Save must expose `data-testid=\"device-rename-submit-cta\"` with `class` including `mx_AccessibleButton_hasKind` and `mx_AccessibleButton_kind_primary`; Cancel must expose `data-testid=\"device-rename-cancel-cta\"` with `class` including `mx_AccessibleButton_hasKind` and `mx_AccessibleButton_kind_secondary`.",
+   "identifiers": [
+    "role=\"button\"",
+    "tabindex=\"0\"",
+    "data-testid=\"device-rename-submit-cta\"",
+    "mx_AccessibleButton_hasKind",
+    "mx_AccessibleButton_kind_primary",
+    "data-testid=\"device-rename-cancel-cta\"",
+    "mx_AccessibleButton_kind_secondary"
+   ],
+   "own_identifiers": [
+    "data-testid=\"device-rename-submit-cta\"",
+    "mx_AccessibleButton_kind_primary",
+    "data-testid=\"device-rename-cancel-cta\"",
+    "mx_AccessibleButton_kind_secondary"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use device-rename-submit-cta and device-rename-cancel-cta, and check className contains mx_AccessibleButton_kind_primary and mx_AccessibleButton_kind_secondary.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  }
+ ]
+}

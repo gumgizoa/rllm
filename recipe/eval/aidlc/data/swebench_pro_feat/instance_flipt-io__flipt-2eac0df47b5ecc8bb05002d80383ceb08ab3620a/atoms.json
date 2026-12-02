@@ -1,0 +1,150 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-2eac0df47b5ecc8bb05002d80383ceb08ab3620a",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The 'flipt.ping' telemetry payload must reflect the instance's analytics configuration: it should indicate whether analytics is enabled and, when enabled, which analytics storage backend is configured (e.g. ClickHouse). Its payload version identifier must match the current payload format revision. Currently the payload lacks analytics state/backend info even when analytics is enabled, and its version identifier is outdated, which creates ambiguity for telemetry consumers. To reproduce, run Flipt with telemetry active under two configurations (analytics disabled; analytics enabled with a storage backend such as ClickHouse), emit 'flipt.ping' and inspect the payload.",
+   "identifiers": [
+    "flipt.ping"
+   ],
+   "own_identifiers": [
+    "flipt.ping"
+   ],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing's new cases 'with analytics not enabled' and 'with analytics enabled' assert on the analytics content of msg.Properties[\"flipt\"]. TestPing, TestPing_Existing and TestPing_SpecifyStateDir assert the version is \"1.5\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Telemetry must emit event 'flipt.ping' with 'properties.version = \"1.5\"' for this payload revision.",
+   "identifiers": [
+    "flipt.ping",
+    "properties.version",
+    "1.5"
+   ],
+   "own_identifiers": [
+    "properties.version",
+    "1.5"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing, TestPing_Existing and TestPing_SpecifyStateDir all assert.Equal(t, \"1.5\", msg.Properties[\"version\"]) and assert.Equal(t, \"flipt.ping\", msg.Event).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Telemetry must include 'properties.uuid' equal to the event 'AnonymousId'. This identifier must persist across runs by honoring the configured telemetry state directory: reuse it when present, generate it when absent.",
+   "identifiers": [
+    "properties.uuid",
+    "AnonymousId"
+   ],
+   "own_identifiers": [
+    "properties.uuid",
+    "AnonymousId"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing asserts msg.AnonymousId == msg.Properties[\"uuid\"]. TestPing_Existing asserts the reused uuid 1545d8a8-.... TestPing_SpecifyStateDir checks the state file written under the configured directory.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The 'properties.flipt' object must include 'version' (the running Flipt version), 'os', 'arch', an 'experimental' object (which may be empty), and 'storage.database' reflecting the configured database.",
+   "identifiers": [
+    "properties.flipt",
+    "version",
+    "os",
+    "arch",
+    "experimental",
+    "storage.database"
+   ],
+   "own_identifiers": [
+    "properties.flipt",
+    "version",
+    "os",
+    "arch",
+    "experimental",
+    "storage.database"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing compares msg.Properties[\"flipt\"] to the want map with keys version, os, arch, storage.database and experimental:{}. The other tests check flipt.version == \"1.0.0\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Analytics information is exposed in the payload as the object 'properties.flipt.analytics' containing a 'storage' string field that identifies the configured analytics backend.",
+   "identifiers": [
+    "properties.flipt.analytics",
+    "storage"
+   ],
+   "own_identifiers": [
+    "properties.flipt.analytics",
+    "storage"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing 'with analytics enabled' expects the want map to contain \"analytics\": map[string]any{\"storage\": \"clickhouse\"}.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Analytics exposure is configuration gated: when analytics is enabled, 'properties.flipt.analytics' must be present with a non-empty 'storage' string; when analytics is disabled or not configured, 'properties.flipt.analytics' must be absent from the payload.",
+   "identifiers": [
+    "properties.flipt.analytics",
+    "storage"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing 'with analytics not enabled' (Clickhouse Enabled:false) expects no 'analytics' key in the exact map equality. The enabled case expects it to be present.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When ClickHouse is the configured analytics backend and analytics is enabled, 'properties.flipt.analytics.storage' must be '\"clickhouse\"'.",
+   "identifiers": [
+    "properties.flipt.analytics.storage",
+    "clickhouse"
+   ],
+   "own_identifiers": [
+    "clickhouse"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPing 'with analytics enabled' expects \"storage\": \"clickhouse\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "All references to 'analytics.Client', 'analytics.Track', and so on (the Segment analytics library) must be changed to 'segment.*'. No new interfaces are introduced.",
+   "identifiers": [
+    "analytics.Client",
+    "analytics.Track",
+    "segment.*"
+   ],
+   "own_identifiers": [
+    "analytics.Client",
+    "analytics.Track",
+    "segment.*"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The segment import alias appears only inside the test file. Production code may alias the library however it likes without affecting compilation or the assertions.",
+   "visibility": "visible"
+  }
+ ]
+}

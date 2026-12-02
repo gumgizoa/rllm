@@ -1,6 +1,6 @@
 """Gate Router, static signals: stages, artifact paths, completion headings, question files, RE check.
 
-``docs/design/router-redesign.md`` sections 1 and 2.4. This module only observes a turn; the state
+``docs/gate-router.md`` sections 1 and 2.4. This module only observes a turn; the state
 machine that decides what the observation means (expected and actual stage, deviations, replies) is
 ``workflow.py``, and the orchestrator (``harness.py``) performs the actions.
 """
@@ -14,7 +14,7 @@ from . import qfile
 
 # ------------------------------------------------------------------ stages
 
-STAGES = ("WD", "RE", "RA", "AD", "FD", "CGP", "CG", "BT")  # Workflow Planning merged into RA (2026-11-27)
+STAGES = ("WD", "RE", "RA", "AD", "FD", "CGP", "CG", "BT")  # Workflow Planning is part of RA
 IDX = {s: i for i, s in enumerate(STAGES)}
 STAGE_NAMES = {
     "WD": "Workspace Detection",
@@ -43,7 +43,7 @@ APPROVAL_GATE = {"RE": "G1", "RA": "G3", "AD": "G5", "FD": "G6", "CGP": "G7", "C
 # disclosure_path in the ledger tells questions from reviews
 QUESTION_GATE = {"RA": "G2", "AD": "G5", "FD": "G6"}
 # stages that may ask questions (question-format-guide.md, Where Questions Go). Reverse Engineering, Code
-# Generation, Build and Test and acceptance never ask (Code Generation stopped asking on 2026-11-29)
+# Generation, Build and Test and acceptance never ask
 QUESTION_STAGES = ("RA", "AD", "FD")
 
 # stage -> completion heading pattern
@@ -74,7 +74,7 @@ _DOC_STAGE = [
     (re.compile(r"^aidlc-docs/construction/plans/[^/]*functional-design[^/]*\.md$"), "FD"),
     (re.compile(r"^aidlc-docs/construction/[^/]+/functional-design/"), "FD"),
     (re.compile(r"^aidlc-docs/construction/plans/[^/]*code-generation[^/]*\.md$"), "CGP"),
-    # no stage writes here since the code summary was dropped (2026-11-27); a stray summary still counts as CG work
+    # no rule writes here; a stray code summary counts as Code Generation work
     (re.compile(r"^aidlc-docs/construction/[^/]+/code/"), "CG"),
     (re.compile(r"^aidlc-docs/construction/build-and-test/"), "BT"),
 ]
@@ -179,7 +179,7 @@ def message_stage(message: str) -> str | None:
 
 @dataclass
 class QuestionObs:
-    """The question files a turn presents (design doc 4.2): question files that changed in this turn, or
+    """The question files a turn presents (gate-router.md 4.2): question files that changed in this turn, or
     that the message names, and still wait for answers. ``rejected`` is set when they must be sent back:
     ``prefilled`` (the agent filled an answer slot), ``misplaced`` (questions outside the question files of
     the rules) or ``malformed`` (a question file whose layout is wrong)."""
@@ -290,7 +290,7 @@ MSG = {
     "approve": "Approve & Continue",
     "continue": "Please continue.",
     "already_approved_off": "This stage was already approved. Please continue.",
-    # intervention on (design doc 7.2)
+    # intervention on (gate-router.md 7.2)
     "already_approved_on": "[WORKFLOW] {stage} is already approved. Continue with {expected}.",
     "skip_fallback": (
         "[WORKFLOW] You {verb} {stage}, but {skipped} {have} not been completed and approved. Every stage runs in "

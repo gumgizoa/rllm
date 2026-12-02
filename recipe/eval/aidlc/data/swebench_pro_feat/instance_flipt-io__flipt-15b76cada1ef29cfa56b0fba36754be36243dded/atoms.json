@@ -1,0 +1,219 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-15b76cada1ef29cfa56b0fba36754be36243dded",
+  "condition": "c6",
+  "hidden": [
+   "F3",
+   "F5"
+  ],
+  "by_kind": {
+   "hidden": [
+    "F3"
+   ],
+   "partial": [],
+   "derivable": [
+    "F5"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add caching support for evaluation rollouts in Flipt. Today rollouts are not cached, so every flag evaluation with rollouts queries the database, which causes extra database load and slower responses. Rule and rollout retrieval should become efficient, and the user-facing interface should behave the same as before.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetEvaluationRolloutsCached and TestGetEvaluationRollouts exercise rollout caching via cachedStore.GetEvaluationRollouts. Without caching, the cache key and cached-value assertions would fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Evaluation rules and rollouts are returned in a consistent, predictable order that follows their rank-based sequence.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No graded test asserts on ordering by rank. Each test uses a single rollout.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The cache package's const block declares both `evaluationRulesCacheKeyFmt` and `evaluationRolloutsCacheKeyFmt`, which define the cache key formats for rules and rollouts.",
+   "identifiers": [
+    "evaluationRulesCacheKeyFmt",
+    "evaluationRolloutsCacheKeyFmt"
+   ],
+   "own_identifiers": [
+    "evaluationRulesCacheKeyFmt",
+    "evaluationRolloutsCacheKeyFmt"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The constant names are unexported and never referenced in the tests. Only the resulting key strings are asserted.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "`evaluationRulesCacheKeyFmt` has the pattern `\"s:er:%s:%s\"`.",
+   "identifiers": [
+    "evaluationRulesCacheKeyFmt",
+    "s:er:%s:%s"
+   ],
+   "own_identifiers": [
+    "s:er:%s:%s"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The 's:er:ns:flag-1' key is asserted only in TestGetEvaluationRulesCached, which is not a graded test.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`evaluationRolloutsCacheKeyFmt` has the pattern `\"s:ero:%s:%s\"`. GetEvaluationRollouts(ctx, namespaceKey, flagKey) builds the cache key with fmt.Sprintf(evaluationRolloutsCacheKeyFmt, namespaceKey, flagKey), with the namespace first and the flag second. This produces keys of the form `s:ero:<namespace>:<flag>`.",
+   "identifiers": [
+    "evaluationRolloutsCacheKeyFmt",
+    "s:ero:%s:%s",
+    "GetEvaluationRollouts",
+    "fmt.Sprintf",
+    "s:ero:<namespace>:<flag>"
+   ],
+   "own_identifiers": [
+    "s:ero:%s:%s",
+    "s:ero:<namespace>:<flag>"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both graded tests assert assert.Equal(t, \"s:ero:ns:flag-1\", cacher.cacheKey), which fixes both the format and the namespace-then-flag argument order.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Add the method `GetEvaluationRollouts(ctx, namespaceKey, flagKey)` to the cached `Store` struct. It retrieves evaluation rollouts for a namespace key and a flag key.",
+   "identifiers": [
+    "GetEvaluationRollouts",
+    "Store",
+    "ctx",
+    "namespaceKey",
+    "flagKey"
+   ],
+   "own_identifiers": [
+    "GetEvaluationRollouts"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both tests call cachedStore.GetEvaluationRollouts(context.TODO(), \"ns\", \"flag-1\") on the Store returned by NewStore.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "`GetEvaluationRollouts` first tries to read the rollouts from the cache using a key built from `evaluationRolloutsCacheKeyFmt`. On a cache miss it fetches the rollouts from the underlying store, then populates the cache before returning.",
+   "identifiers": [
+    "GetEvaluationRollouts",
+    "evaluationRolloutsCacheKeyFmt"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetEvaluationRolloutsCached requires a cache hit to return without calling the store (AssertNotCalled). TestGetEvaluationRollouts requires a miss to call the store mock and then set cacher.cachedValue.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The cached store's `GetEvaluationRollouts` uses the existing `s.get` and `s.set` helpers for cache interaction, so that JSON (un)marshalling stays consistent with the other cached methods.",
+   "identifiers": [
+    "GetEvaluationRollouts",
+    "s.get",
+    "s.set"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both tests depend on JSON (un)marshalling consistent with the helpers. TestGetEvaluationRollouts asserts cachedValue == []byte(`[{\"rank\":1}]`), and the cached test unmarshals `[{\"rank\":1}]`.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The `EvaluationStore` interface includes a `GetEvaluationRollouts` declaration that returns rollouts for the given namespace key and flag key.",
+   "identifiers": [
+    "EvaluationStore",
+    "GetEvaluationRollouts"
+   ],
+   "own_identifiers": [
+    "EvaluationStore"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The cached wrapper delegates to the embedded storage store, so the interface must declare GetEvaluationRollouts. TestGetEvaluationRollouts mocks store.On(\"GetEvaluationRollouts\", ...) on common.StoreMock.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The underlying `storage.Store` implementation exposes `GetEvaluationRollouts(ctx, namespaceKey, flagKey)`, so that the cached wrapper can delegate to it on a cache miss.",
+   "identifiers": [
+    "storage.Store",
+    "GetEvaluationRollouts"
+   ],
+   "own_identifiers": [
+    "storage.Store"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetEvaluationRollouts expects delegation to the underlying store's GetEvaluationRollouts(ctx, \"ns\", \"flag-1\") through the mock.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "All fields of the `EvaluationRollout`, `RolloutThreshold`, and `RolloutSegment` structs have `json` tags with `omitempty`, so that empty values are omitted from the serialized output.",
+   "identifiers": [
+    "EvaluationRollout",
+    "RolloutThreshold",
+    "RolloutSegment",
+    "json",
+    "omitempty"
+   ],
+   "own_identifiers": [
+    "EvaluationRollout",
+    "RolloutThreshold",
+    "RolloutSegment",
+    "json",
+    "omitempty"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetEvaluationRollouts asserts the serialized value is exactly `[{\"rank\":1}]`, which requires lowercase json tags with omitempty on EvaluationRollout. The cached test unmarshals the \"rank\" key.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "A single rollout with only `Rank` set to 1 must serialize to `[{\"rank\":1}]`.",
+   "identifiers": [
+    "Rank",
+    "[{\"rank\":1}]"
+   ],
+   "own_identifiers": [
+    "Rank",
+    "[{\"rank\":1}]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetEvaluationRollouts: assert.Equal(t, []byte(`[{\"rank\":1}]`), cacher.cachedValue) with expectedRollouts {{Rank: 1}}.",
+   "visibility": "visible"
+  }
+ ]
+}

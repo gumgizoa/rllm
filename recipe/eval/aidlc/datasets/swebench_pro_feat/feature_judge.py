@@ -25,7 +25,7 @@ Runs after ``feature_prefilter.py``. Three steps, each resumable:
 
 Usage (from the rllm repo root; the API key is read from ``aidlc/.env``)::
 
-    export RLLM_HOME=/data/MMI/eungizoa/rllm-home
+    export RLLM_HOME=<rllm home>
     J="python -m aidlc_exp.datasets.swebench_pro_feat.feature_judge"
     $J judge --scope all       # or --scope prefilter (only the prefilter-kept tasks)
     $J rejudge

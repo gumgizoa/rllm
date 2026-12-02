@@ -1,0 +1,150 @@
+{
+ "summary": {
+  "task": "instance_internetarchive__openlibrary-91efee627df01e32007abf2d6ebf73f9d9053076-vbee42ad1b72fb23c6a1c874868a720b370983ed2",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "F3"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1"
+   ],
+   "partial": [],
+   "derivable": [
+    "F3"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add a year-agnostic date-range check to the date utility module: determine whether a given date (or the current date when none is supplied) falls within a recurring month-and-day window, comparing only month and day and ignoring the year; needed for seasonal logic.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "test_within_date_range checks that the result depends only on month/day and ignores the year. Example: 2031-06-02 is False and 2031-01-11 is True for a 2030-based range.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The function is a new public function named `within_date_range` located in `openlibrary/utils/dateutil.py` (referenced as `dateutil.within_date_range`), returning `bool`.",
+   "identifiers": [
+    "within_date_range",
+    "openlibrary/utils/dateutil.py",
+    "dateutil.within_date_range",
+    "bool"
+   ],
+   "own_identifiers": [
+    "within_date_range",
+    "openlibrary/utils/dateutil.py",
+    "dateutil.within_date_range"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_within_date_range calls dateutil.within_date_range, imported from openlibrary/utils/dateutil.py, and asserts `is True` / `is False`, which requires real bool return values.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Signature of the new date-range check function: `(start_month: int, start_day: int, end_month: int, end_day: int, current_date: datetime.datetime | None = None) -> bool` — the range is given as four integers (start month, start day, end month, end day) plus an optional current date.",
+   "original_text": "Signature: `within_date_range(start_month: int, start_day: int, end_month: int, end_day: int, current_date: datetime.datetime | None = None) -> bool` — the range is given as four integers (start month, start day, end month, end day) plus an optional current date.",
+   "identifiers": [
+    "within_date_range",
+    "start_month",
+    "start_day",
+    "end_month",
+    "end_day",
+    "current_date",
+    "datetime.datetime | None = None"
+   ],
+   "own_identifiers": [
+    "start_month",
+    "start_day",
+    "end_month",
+    "end_day",
+    "current_date",
+    "datetime.datetime | None = None"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call within_date_range(start_month, start_day, end_month, end_day, current_date=...), passing four positional ints and the keyword argument current_date.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When `current_date` is omitted (None), the function must use the actual current date.",
+   "identifiers": [
+    "current_date"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Every test call passes current_date explicitly, so the default-to-now behaviour is never exercised.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When the start month precedes the end month, treat the range as contained within a single calendar year: return `True` only for dates from the start month/day through the end month/day inclusive, and `False` for dates before the start or after the end.",
+   "identifiers": [
+    "True",
+    "False"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The single-year case (Jan 2 to May 20) asserts True for Feb 1 and False for Jan 1, May 25 and Oct 13.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When the start month follows the end month, treat the range as wrapping across two years (e.g. December through the following February): return `True` for dates from the start month/day through the end of the year and from the start of the year through the end month/day inclusive, and `False` for dates in the excluded middle of the year.",
+   "identifiers": [
+    "True",
+    "False"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The multi-year case (Dec 1 to Feb 1) asserts True for 2031-01-11 and False for Nov 15 and Feb 2.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When the start month equals the end month, treat the range as confined to that single month: return `True` only for dates in that month whose day is between the start day and end day inclusive, and `False` for any date in a different month or with a day outside that span.",
+   "identifiers": [
+    "True",
+    "False"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The single-month case (Jun 3 to Jun 10) asserts True for Jun 8 and False for May 8, Jun 2 and Jun 20.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Start and end boundaries are inclusive in all cases: a date exactly equal to the start or end month/day returns `True`.",
+   "identifiers": [
+    "True"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "In all three cases the test asserts True when current_date equals start_date and when it equals end_date.",
+   "visibility": "visible"
+  }
+ ]
+}

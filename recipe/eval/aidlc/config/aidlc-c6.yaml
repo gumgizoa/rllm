@@ -11,12 +11,12 @@ condenser_max_tokens: 0   # condenser off: a run that overflows the model contex
 agent_budget_s: 14400
 finish_tool: neutral   # finish tool described as "whole workflow complete only; never for questions or approvals; the user may still reply" (runner.NEUTRAL_FINISH_DESCRIPTION)
 condition: c6
-intervention: "off"   # Gate Router workflow fallbacks and warnings (docs/design/router-redesign.md); for on, use a copy of this file with "on"
+intervention: "off"   # Gate Router workflow fallbacks and warnings (docs/gate-router.md); for on, use a copy of this file with "on"
 uat_level: L2   # feedback level L0-L3 (override with --agent-kwargs uat_level=L1 ...)
 uat_rounds: 3   # k: UAT feedback rounds after the first acceptance run
-judge_model: Qwen3.8-Flash-Next   # stage judge (docs/design/router-redesign.md 6): decides every turn's presentation; OpenAI-compatible endpoint
-judge_base_url: http://27.122.129.133:8007/v1   # judge on 8007; the agent shares 8007 and the local server through lb_proxy :18000
+judge_model: Qwen3.8-Flash-Next   # stage judge (docs/gate-router.md 6): decides every turn's presentation; OpenAI-compatible endpoint
+judge_base_url: http://27.122.129.133:8007/v1   # OpenAI-compatible endpoint serving judge_model
 sim_model: anthropic/claude-sonnet-5-5
 sim_sampling: config/sim-claude-sonnet-5-5.yaml   # litellm.completion kwargs (effort, caching, fallback)
-# atoms: the harness default data/atoms-v3 (run on its 106 tasks, data/atoms-v3/c6-task-indices.txt);
-# atoms_dir: data/atoms-v2 reproduces the atoms-v2 runs up to 2026-11-17
+# atoms: the harness default data/swebench_pro_feat (106 tasks, data/swebench_pro_feat/c6-indices.txt);
+# atoms_dir: data/swe_feature_384 for the swe-feature 384 set

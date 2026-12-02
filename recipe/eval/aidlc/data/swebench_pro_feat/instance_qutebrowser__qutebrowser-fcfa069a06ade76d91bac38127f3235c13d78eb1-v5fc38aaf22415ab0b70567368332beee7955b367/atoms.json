@@ -1,0 +1,248 @@
+{
+ "summary": {
+  "task": "instance_qutebrowser__qutebrowser-fcfa069a06ade76d91bac38127f3235c13d78eb1-v5fc38aaf22415ab0b70567368332beee7955b367",
+  "condition": "c6",
+  "hidden": [
+   "D1"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1"
+   ],
+   "partial": [],
+   "derivable": []
+  },
+  "dependencies": {
+   "R1": {
+    "D1": [
+     "major",
+     "minor"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "SQLite stores its schema version in `PRAGMA user_version` as a single 32-bit integer. qutebrowser needs to treat that integer as two separate components, a major and a minor version, so that compatible (minor) schema changes can be distinguished from incompatible (major) ones. A small value object is needed that can pack a major/minor pair into the single integer used by `PRAGMA user_version` and unpack it back again. It must hold a major and a minor integer, parse the integer into its components, pack the components back into the integer with validation, and support equality comparison.",
+   "identifiers": [
+    "PRAGMA user_version"
+   ],
+   "own_identifiers": [
+    "PRAGMA user_version"
+   ],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "High-level motivation only. The PRAGMA user_version concept is not referenced in the tests; the concrete behaviour is covered by the other atoms.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "`UserVersion` (`sql.UserVersion`) must be a public class in `qutebrowser.misc.sql` (path `qutebrowser/misc/sql.py`). Its constructor is `UserVersion(major, minor)` with inputs major: int, minor: int, and it exposes attributes `major` and `minor`.",
+   "identifiers": [
+    "UserVersion",
+    "sql.UserVersion",
+    "qutebrowser.misc.sql",
+    "qutebrowser/misc/sql.py",
+    "major",
+    "minor"
+   ],
+   "own_identifiers": [
+    "UserVersion",
+    "sql.UserVersion",
+    "qutebrowser.misc.sql",
+    "qutebrowser/misc/sql.py",
+    "major",
+    "minor"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "All TestUserVersion tests call sql.UserVersion(major, minor) or sql.UserVersion.from_int and read version.major and version.minor.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Constructing the new version value object from its two version components (the high-order one and the low-order one) must accept any pair of integers and store them on the corresponding component attributes without performing range validation or raising any exception.",
+   "original_text": "`UserVersion(major, minor)` must accept any pair of integers and store them on `major` and `minor` without performing range validation or raising any exception.",
+   "identifiers": [
+    "UserVersion",
+    "major",
+    "minor"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_to_int_invalid constructs sql.UserVersion(-1, 0), (0, 0x10000) and similar outside the pytest.raises block. Raising in the constructor would make the test fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Two instances of the new version value object must compare equal when, and only when, their (high-order component, low-order component) pairs are equal.",
+   "original_text": "Two `UserVersion` instances must compare equal when, and only when, their `(major, minor)` pairs are equal.",
+   "identifiers": [
+    "UserVersion",
+    "major",
+    "minor"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_to_int_hypothesis asserts version.from_int(version.to_int()) == version, which requires value-based equality.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "`from_int` is a classmethod on the new version value class with inputs `cls, num: int`, returning an instance of that class. It must be callable both directly on the class as `from_int(num)` and via an existing instance.",
+   "original_text": "`UserVersion.from_int` is a classmethod with inputs `cls, num: int` returning a `UserVersion`. It must be callable both as `UserVersion.from_int(num)` and via an existing instance.",
+   "identifiers": [
+    "UserVersion.from_int",
+    "UserVersion",
+    "from_int",
+    "num"
+   ],
+   "own_identifiers": [
+    "UserVersion.from_int",
+    "from_int",
+    "num"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call sql.UserVersion.from_int(val) as a classmethod, and test_to_int_hypothesis calls version.from_int(...) through an instance.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The class-level `from_int(num)` of the new version value class splits the integer into the high-order version component as the high 16 bits (bits 31–16, i.e. `num >> 16`) and the low-order version component as the low 16 bits (bits 15–0, i.e. `num & 0xFFFF`), and returns the corresponding version value object.",
+   "original_text": "`UserVersion.from_int(num)` splits the integer into `major` as the high 16 bits (bits 31–16, i.e. `num >> 16`) and `minor` as the low 16 bits (bits 15–0, i.e. `num & 0xFFFF`), and returns the corresponding `UserVersion`.",
+   "identifiers": [
+    "UserVersion.from_int",
+    "UserVersion",
+    "major",
+    "minor",
+    "num >> 16",
+    "num & 0xFFFF"
+   ],
+   "own_identifiers": [
+    "num >> 16",
+    "num & 0xFFFF"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_from_int asserts that 0x0008_0001 gives major 8, minor 1, and that 0x7FFF_FFFF gives major 0x7FFF, minor 0xFFFF.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The `from_int(num)` constructor of the new version value class accepts only `0 <= num <= 0x7FFF_FFFF`; if `num` is outside that range (e.g. `0x8000_0000` or `-1`), it must raise `AssertionError`.",
+   "original_text": "`UserVersion.from_int(num)` accepts only `0 <= num <= 0x7FFF_FFFF`; if `num` is outside that range (e.g. `0x8000_0000` or `-1`), it must raise `AssertionError`.",
+   "identifiers": [
+    "UserVersion.from_int",
+    "0x7FFF_FFFF",
+    "0x8000_0000",
+    "-1",
+    "AssertionError"
+   ],
+   "own_identifiers": [
+    "0x7FFF_FFFF",
+    "0x8000_0000",
+    "AssertionError"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_from_int_invalid with 0x8000_0000 and -1 expects pytest.raises(AssertionError).",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "`to_int` is an instance method on the new version value class with input `self` returning an `int`.",
+   "original_text": "`UserVersion.to_int` is an instance method with input `self` returning an `int`.",
+   "identifiers": [
+    "UserVersion.to_int",
+    "to_int"
+   ],
+   "own_identifiers": [
+    "UserVersion.to_int",
+    "to_int"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_to_int and the hypothesis tests call version.to_int().",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The `to_int()` method of the new version value object must return the packed integer formed by shifting the high-order version component left by 16 bits and OR-ing in the low-order version component.",
+   "original_text": "`UserVersion.to_int()` must return the packed integer `(major << 16) | minor`.",
+   "identifiers": [
+    "UserVersion.to_int",
+    "(major << 16) | minor"
+   ],
+   "own_identifiers": [
+    "(major << 16) | minor"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_to_int asserts that (8, 1) gives 0x0008_0001 and (0x7FFF, 0xFFFF) gives 0x7FFF_FFFF.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "The `to_int()` method of the new version value object must validate that each component fits in its allotted bits: it must raise `AssertionError` if the high-order version component is outside 0 to 0x7FFF (inclusive) or the low-order version component is outside 0 to 0xFFFF (inclusive) (e.g. a high-order component of -1, a low-order component of -1, a low-order component of 0x10000, or a high-order component of 0x8000).",
+   "original_text": "`UserVersion.to_int()` must validate that each component fits in its allotted bits: it must raise `AssertionError` if `major` is outside `0 <= major <= 0x7FFF` or `minor` is outside `0 <= minor <= 0xFFFF` (e.g. `major=-1`, `minor=-1`, `minor=0x10000`, or `major=0x8000`).",
+   "identifiers": [
+    "UserVersion.to_int",
+    "AssertionError",
+    "major",
+    "minor",
+    "0x7FFF",
+    "0xFFFF",
+    "0x10000",
+    "0x8000",
+    "-1"
+   ],
+   "own_identifiers": [
+    "0x7FFF",
+    "0xFFFF",
+    "0x10000",
+    "0x8000"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_to_int_invalid with (-1,0), (0,-1), (0,0x10000) and (0x8000,0) expects AssertionError from to_int().",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "The two conversions must round-trip: for any `0 <= num <= 0x7FFF_FFFF`, converting `num` with `from_int` and then back with `to_int()` yields `num`; and for any valid high-order/low-order component values, constructing the version value object from them, calling `to_int()`, and passing the result to `from_int` yields an object equal to the original. For example, `0x0008_0001` corresponds to high-order component 8 and low-order component 1, and `0x7FFF_FFFF` corresponds to high-order component 0x7FFF and low-order component 0xFFFF.",
+   "original_text": "The two conversions must round-trip: for any `0 <= num <= 0x7FFF_FFFF`, `UserVersion.from_int(num).to_int() == num`; and for any valid `major`/`minor`, `UserVersion.from_int(UserVersion(major, minor).to_int()) == UserVersion(major, minor)`. For example, `0x0008_0001` corresponds to `major=8, minor=1`, and `0x7FFF_FFFF` corresponds to `major=0x7FFF, minor=0xFFFF`.",
+   "identifiers": [
+    "UserVersion.from_int",
+    "UserVersion",
+    "to_int",
+    "0x7FFF_FFFF",
+    "0x0008_0001",
+    "0x7FFF",
+    "0xFFFF"
+   ],
+   "own_identifiers": [
+    "0x0008_0001"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_from_int_hypothesis and test_to_int_hypothesis assert the round-trip properties.",
+   "visibility": "visible"
+  }
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-a42d38a1bb1df267c53d9d4a706cf34825ae3da9",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add a configurable Cross-Site Request Forgery (CSRF) key to the authentication session configuration so CSRF settings can be expressed in configuration and loaded consistently with the rest of the authentication session settings; currently no CSRF key field exists and the key is ignored when set.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad (advanced config) expects Session.CSRF.Key to be populated from YAML. Without a CSRF key field this assertion fails.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The authentication session configuration must include a CSRF configuration section at `authentication.session.csrf` with a string field `key` at `authentication.session.csrf.key`.",
+   "identifiers": [
+    "authentication.session.csrf",
+    "authentication.session.csrf.key"
+   ],
+   "own_identifiers": [
+    "authentication.session.csrf",
+    "authentication.session.csrf.key"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "testdata/advanced.yml sets authentication.session.csrf.key. TestLoad expects that value to land in Session.CSRF.Key, so the exact path is required.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The configuration loader must correctly parse a YAML configuration file that sets `authentication.session.csrf.key` and map that value into the authentication session configuration used at runtime, so the loaded configuration reflects the provided key.",
+   "identifiers": [
+    "authentication.session.csrf.key"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad loads advanced.yml with csrf: key: \"abcdefghijklmnopqrstuvwxyz1234567890\" and asserts CSRF: AuthenticationSessionCSRF{Key: ...} in the expected config.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "The CSRF key must be loadable from the environment using the project's standard environment-variable binding scheme, such that `FLIPT_AUTHENTICATION_SESSION_CSRF_KEY` populates `authentication.session.csrf.key`, consistent with all other configuration fields.",
+   "identifiers": [
+    "FLIPT_AUTHENTICATION_SESSION_CSRF_KEY",
+    "authentication.session.csrf.key"
+   ],
+   "own_identifiers": [
+    "FLIPT_AUTHENTICATION_SESSION_CSRF_KEY"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad has an env variant (readYAMLIntoEnv builds FLIPT_* vars, including FLIPT_AUTHENTICATION_SESSION_CSRF_KEY). Test_mustBindEnv checks that every config field is bindable via env.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The CSRF key is sensitive and must never be serialized into JSON output of the configuration: its JSON struct tag must be `-`, so it cannot leak through endpoints that marshal configuration to JSON.",
+   "identifiers": [
+    "-"
+   ],
+   "own_identifiers": [
+    "-"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestServeHTTPOmitsCSRFKey asserts that the marshaled JSON body does not contain csrfKey. That requires the json:\"-\" tag on the Key field.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Add a new struct `config.AuthenticationSessionCSRF` in `internal/config/authentication.go` holding CSRF prevention settings, with a single string field `Key` (mapstructure tag `key`).",
+   "identifiers": [
+    "config.AuthenticationSessionCSRF",
+    "internal/config/authentication.go",
+    "Key",
+    "key"
+   ],
+   "own_identifiers": [
+    "config.AuthenticationSessionCSRF",
+    "internal/config/authentication.go",
+    "Key",
+    "key"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad and TestServeHTTPOmitsCSRFKey use the AuthenticationSessionCSRF{Key: ...} struct literal, so the type and field names must match.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "`AuthenticationSessionCSRF` is embedded into `AuthenticationSession` as the field `CSRF` with mapstructure tag `csrf`.",
+   "identifiers": [
+    "AuthenticationSessionCSRF",
+    "AuthenticationSession",
+    "CSRF",
+    "csrf"
+   ],
+   "own_identifiers": [
+    "CSRF",
+    "csrf"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both tests reference cfg.Authentication.Session.CSRF (field CSRF). advanced.yml uses the 'csrf' key, which must map via the mapstructure tag csrf.",
+   "visibility": "visible"
+  }
+ ]
+}

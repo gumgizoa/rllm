@@ -1,0 +1,173 @@
+{
+ "summary": {
+  "task": "instance_gravitational__teleport-a95b3ae0667f9e4b2404bf61f51113e6d83f01cd",
+  "condition": "c6",
+  "hidden": [
+   "D2",
+   "F2"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D2"
+   ],
+   "partial": [],
+   "derivable": [
+    "F2"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "`tsh` should support selecting a default Kubernetes cluster through an environment variable, consistent with how it already reads other Teleport settings from the environment, so that users who regularly work with a specific cluster (e.g., contractors or representatives assigned to a specific cluster) have it selected automatically instead of selecting it manually after logging in.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "Motivational/purpose statement; no test depends on its exact content beyond what D1/F1 capture.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "`tsh` must recognize the `TELEPORT_KUBE_CLUSTER` environment variable and assign its value to the `KubernetesCluster` field when no Kubernetes cluster is specified through the CLI.",
+   "identifiers": [
+    "TELEPORT_KUBE_CLUSTER",
+    "KubernetesCluster"
+   ],
+   "own_identifiers": [
+    "TELEPORT_KUBE_CLUSTER",
+    "KubernetesCluster"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEnvFlags/kube_cluster_env/TELEPORT_KUBE_CLUSTER_set sets envMap[kubeClusterEnvVar] and asserts outCLIConf.KubernetesCluster equals the env value. Assigning it to a different field would fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "A Kubernetes cluster specified through the CLI must take precedence over `TELEPORT_KUBE_CLUSTER`.",
+   "identifiers": [
+    "TELEPORT_KUBE_CLUSTER"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEnvFlags/kube_cluster_env/TELEPORT_KUBE_CLUSTER_and_CLI_flag_is_set,_prefer_CLI expects KubernetesCluster to stay \"e.example.com\" when the env value is \"g.example.com\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "`tsh` must recognize both `TELEPORT_CLUSTER` and the legacy `TELEPORT_SITE` environment variable for setting `SiteName`. When both are set, `TELEPORT_CLUSTER` must take precedence.",
+   "identifiers": [
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE",
+    "SiteName"
+   ],
+   "own_identifiers": [
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE",
+    "SiteName"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "cluster_env subtests: TELEPORT_SITE_set and TELEPORT_CLUSTER_set each set SiteName; TELEPORT_SITE_and_TELEPORT_CLUSTER_set,_prefer_TELEPORT_CLUSTER expects \"d.example.com\" (from clusterEnvVar).",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "A `SiteName` specified through the CLI must take precedence over `TELEPORT_CLUSTER` and `TELEPORT_SITE`, whether either or both environment variables are set.",
+   "identifiers": [
+    "SiteName",
+    "TELEPORT_CLUSTER",
+    "TELEPORT_SITE"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "cluster_env/TELEPORT_SITE_and_TELEPORT_CLUSTER_and_CLI_flag_is_set,_prefer_CLI expects SiteName \"e.example.com\". cluster_env/CLI_flag_is_set keeps the CLI value.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When `TELEPORT_HOME` is set, its normalized value must be assigned to `HomePath`, overriding any value supplied through the CLI.",
+   "identifiers": [
+    "TELEPORT_HOME",
+    "HomePath"
+   ],
+   "own_identifiers": [
+    "TELEPORT_HOME",
+    "HomePath"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "teleport_home_env/TELEPORT_HOME_overrides_distinct_CLI_HomePath_and_normalizes: CLI \"cli-data\" with env \"env-data/\" expects HomePath \"env-data\". Also the prefer_env subtest.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Path normalization of the `TELEPORT_HOME` value must remove trailing separators; for example, `teleport-data/` must become `teleport-data`.",
+   "identifiers": [
+    "TELEPORT_HOME",
+    "teleport-data/",
+    "teleport-data"
+   ],
+   "own_identifiers": [
+    "teleport-data/",
+    "teleport-data"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "teleport_home_env/TELEPORT_HOME_set: homeEnvVar \"teleport-data/\" is expected to yield HomePath \"teleport-data\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Empty or unset environment variables must not overwrite existing CLI values. If no applicable CLI or environment value is provided, `KubernetesCluster`, `SiteName`, and `HomePath` must remain empty.",
+   "identifiers": [
+    "KubernetesCluster",
+    "SiteName",
+    "HomePath"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The nothing_set subtests expect an empty CLIConf. The CLI_flag_is_set subtests with an empty envMap expect CLI values preserved, compared via require.Equal on the full CLIConf.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A function named `setEnvFlags` must accept a `*CLIConf` and an environment lookup callback compatible with `func(string) string`; after it returns, `SiteName`, `KubernetesCluster`, and `HomePath` must reflect the precedence and normalization rules. No new public interfaces are introduced.",
+   "identifiers": [
+    "setEnvFlags",
+    "*CLIConf",
+    "CLIConf",
+    "func(string) string",
+    "SiteName",
+    "KubernetesCluster",
+    "HomePath"
+   ],
+   "own_identifiers": [
+    "setEnvFlags",
+    "*CLIConf",
+    "CLIConf",
+    "func(string) string"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEnvFlags calls setEnvFlags(&tc.inCLIConf, func(envName string) string {...}) directly; the name and signature are required for compilation.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  }
+ ]
+}

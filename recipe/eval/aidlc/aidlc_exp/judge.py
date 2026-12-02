@@ -1,4 +1,4 @@
-"""Stage judge (``docs/design/router-redesign.md`` section 6): observation only.
+"""Stage judge (``docs/gate-router.md`` section 6): observation only.
 
 Called by ``workflow.Tracker.begin`` for every turn that ends with a message: it decides what the turn
 presented (an approval request for a stage, a wait for the user outside a gate, or nothing) and which

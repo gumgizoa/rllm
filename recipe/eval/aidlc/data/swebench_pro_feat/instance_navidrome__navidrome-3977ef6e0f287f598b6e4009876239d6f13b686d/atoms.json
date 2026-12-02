@@ -1,0 +1,153 @@
+{
+ "summary": {
+  "task": "instance_navidrome__navidrome-3977ef6e0f287f598b6e4009876239d6f13b686d",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The hashing utility (hasher) must support explicit deterministic seeding per identifier, so that \"random\" ordering is reproducible: it must be possible to fix a seed for an identifier, reseed it, and later restore the same seed to recover the same order. Higher-level features that rely on consistent \"random\" ordering need this to guarantee stability and reproducibility.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestHasher 'keeps the same hash for the same id and seed' exercises fixing a seed, reseeding, and restoring it to recover the same hash.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Using the same identifier and seed combination must produce consistent, stable, repeatable hash values for the same input; after setting a specific seed for an identifier, subsequent hash operations with that identifier are reproducible.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "After hasher.SetSeed(id, \"original_seed\"), the test asserts Expect(sum).To(Equal(hashFunc(id, input))).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Reseeding an identifier must change the hash output for the same input string.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "After hasher.Reseed(id), the test asserts Expect(sum).NotTo(Equal(hashFunc(id, input))).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Restoring a previously used seed for an identifier must restore the original hash behavior and produce the same hash values as before.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Calling hasher.SetSeed(id, \"original_seed\") again, the test asserts Expect(sum).To(Equal(hashFunc(id, input))).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The hasher must automatically handle seed initialization when no seed exists for a given identifier.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Existing specs in the TestHasher suite call hashFunc(\"1\", input) and hashFunc(\"2\", input) without setting a seed first, so they rely on automatic seed initialization.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "In `utils/hasher/hasher.go`, the struct `Hasher` is exported (previously private as `hasher`, now public). It maintains a map of per-ID seeds and a global maphash seed for deterministic hashing.",
+   "identifiers": [
+    "utils/hasher/hasher.go",
+    "Hasher",
+    "hasher",
+    "maphash"
+   ],
+   "own_identifiers": [
+    "utils/hasher/hasher.go",
+    "Hasher",
+    "hasher",
+    "maphash"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test only uses package-level functions (hasher.HashFunc, hasher.SetSeed, hasher.Reseed). The exported Hasher struct type is never referenced; the grep hit 'hasher' is just the package name.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "In `utils/hasher/hasher.go`, a package-level function `SetSeed(id string, seed string)` with no return value sets the seed for the given identifier on the global Hasher instance.",
+   "identifiers": [
+    "utils/hasher/hasher.go",
+    "SetSeed",
+    "Hasher"
+   ],
+   "own_identifiers": [
+    "SetSeed"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test calls the package-level hasher.SetSeed(id, \"original_seed\") with two string args.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "In `utils/hasher/hasher.go`, a method `SetSeed(id string, seed string)` on `Hasher` with no return value sets the seed for the given identifier in the Hasher's internal seeds map.",
+   "identifiers": [
+    "utils/hasher/hasher.go",
+    "SetSeed",
+    "Hasher"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test calls only the package-level SetSeed. The method on the Hasher struct is not observed directly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "In `utils/hasher/hasher.go`, a method `Reseed(id string)` on `Hasher` with no return value generates a new random seed for the given identifier.",
+   "identifiers": [
+    "utils/hasher/hasher.go",
+    "Reseed",
+    "Hasher"
+   ],
+   "own_identifiers": [
+    "Reseed"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test calls the package-level hasher.Reseed(id), which likely already existed. The method on the Hasher type itself is not referenced.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "In `utils/hasher/hasher.go`, a method `HashFunc()` on `Hasher` takes no input and returns `func(id, str string) uint64`, a function that hashes a string using the seed for the given identifier.",
+   "identifiers": [
+    "utils/hasher/hasher.go",
+    "HashFunc",
+    "Hasher",
+    "func(id, str string) uint64"
+   ],
+   "own_identifiers": [
+    "HashFunc",
+    "func(id, str string) uint64"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test uses the pre-existing package-level hasher.HashFunc(). The HashFunc method on the Hasher type is not referenced directly.",
+   "visibility": "visible"
+  }
+ ]
+}

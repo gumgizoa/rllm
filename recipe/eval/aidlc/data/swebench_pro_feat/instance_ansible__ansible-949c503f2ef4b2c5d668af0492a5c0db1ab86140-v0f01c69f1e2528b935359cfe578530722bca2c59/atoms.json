@@ -1,0 +1,305 @@
+{
+ "summary": {
+  "task": "instance_ansible__ansible-949c503f2ef4b2c5d668af0492a5c0db1ab86140-v0f01c69f1e2528b935359cfe578530722bca2c59",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D2",
+   "D3",
+   "D4",
+   "F4",
+   "F6",
+   "R2"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "D2",
+    "D3",
+    "D4"
+   ],
+   "partial": [
+    "F4",
+    "F6"
+   ],
+   "derivable": [
+    "R2"
+   ]
+  },
+  "dependencies": {
+   "D4": {
+    "D3": [
+     "ansible.config.manager"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Configuration options defined for each listed Galaxy server must be recognized when settings are gathered. Today they are not, so defaults such as timeouts are not applied and per-server options are not resolved, which gives incomplete or inaccurate configuration results. The change must make defaults apply and per-server options resolve consistently.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "test_timeout_server_config (fail_to_pass cases) and test_galaxy_server_defs_expose_all_options check that per-server options resolve and that defaults such as timeout apply.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "When servers are named in `GALAXY_SERVER_LIST`, the option definitions for each named server should be registered.",
+   "identifiers": [
+    "GALAXY_SERVER_LIST"
+   ],
+   "own_identifiers": [
+    "GALAXY_SERVER_LIST"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_galaxy_server_missing_required_url_raises and test_client_id monkeypatch C.GALAXY_SERVER_LIST. They rely on the definitions for the listed servers being registered (the required url raises; client_id is resolved).",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When registering server option definitions from the server list, empty or falsy entries are skipped so that only real servers are taken into account.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_galaxy_server_defs_skip_falsy_entries calls load_galaxy_server_defs(['falsy_a', '', None, 'falsy_b']) and asserts not has_configuration_definition('galaxy_server', '').",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Add the method `ConfigManager.load_galaxy_server_defs` in `lib/ansible/config/manager.py`. It takes (self, server_list), where server_list is an iterable of str, and returns None. It dynamically registers configuration definitions for each Galaxy server in server_list.",
+   "identifiers": [
+    "ConfigManager.load_galaxy_server_defs",
+    "lib/ansible/config/manager.py",
+    "server_list"
+   ],
+   "own_identifiers": [
+    "ConfigManager.load_galaxy_server_defs",
+    "lib/ansible/config/manager.py",
+    "server_list"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Several new tests call C.config.load_galaxy_server_defs([...]) directly with a list of server names.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Add the exception class `AnsibleRequiredOptionError` in `lib/ansible/errors/__init__.py`. It takes an optional message (str).",
+   "identifiers": [
+    "AnsibleRequiredOptionError",
+    "lib/ansible/errors/__init__.py"
+   ],
+   "own_identifiers": [
+    "AnsibleRequiredOptionError",
+    "lib/ansible/errors/__init__.py"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_galaxy_server_missing_required_url_raises runs 'from ansible.errors import AnsibleRequiredOptionError'.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When a required option has no configured value, resolving the configuration must fail by raising the new exception class for missing required options. This applies to a required Galaxy server option such as `url`, and also to required plugin options. The point is that a missing required option is reported distinctly from other configuration errors.",
+   "original_text": "When a required option has no configured value, resolving the configuration must fail by raising `AnsibleRequiredOptionError`. This applies to a required Galaxy server option such as `url`, and also to required plugin options. The point is that a missing required option is reported distinctly from other configuration errors.",
+   "identifiers": [
+    "AnsibleRequiredOptionError",
+    "url"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_galaxy_server_missing_required_url_raises uses pytest.raises(AnsibleRequiredOptionError) on galaxy_cli.run() when the server has no url.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The supported Galaxy server options are `url`, `username`, `password`, `token`, `auth_url`, `api_version`, `validate_certs`, `client_id`, and `timeout`. These names should be discoverable when the supported options are looked up.",
+   "identifiers": [
+    "url",
+    "username",
+    "password",
+    "token",
+    "auth_url",
+    "api_version",
+    "validate_certs",
+    "client_id",
+    "timeout"
+   ],
+   "own_identifiers": [
+    "url",
+    "username",
+    "password",
+    "token",
+    "auth_url",
+    "api_version",
+    "validate_certs",
+    "client_id",
+    "timeout"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_galaxy_server_defs_expose_all_options asserts resolved['url'], 'username', 'password', 'token', 'auth_url', 'api_version', 'validate_certs', 'client_id' and 'timeout'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The supported Galaxy server option definitions are exposed through `GALAXY_SERVER_DEF`, available from `ansible.config.manager`.",
+   "identifiers": [
+    "GALAXY_SERVER_DEF",
+    "ansible.config.manager"
+   ],
+   "own_identifiers": [
+    "GALAXY_SERVER_DEF",
+    "ansible.config.manager"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_client_id iterates over manager.GALAXY_SERVER_DEF, imported via 'from ansible.config import manager'.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Among the base Galaxy server option definitions, `url` is treated as required.",
+   "original_text": "Among the Galaxy server options in `GALAXY_SERVER_DEF`, `url` is treated as required.",
+   "identifiers": [
+    "GALAXY_SERVER_DEF",
+    "url"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_galaxy_server_missing_required_url_raises expects AnsibleRequiredOptionError when url is missing, so url must be required.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "Extra optional-default settings for Galaxy servers are reachable through `GALAXY_SERVER_ADDITIONAL`, available from `ansible.config.manager`.",
+   "identifiers": [
+    "GALAXY_SERVER_ADDITIONAL",
+    "ansible.config.manager"
+   ],
+   "own_identifiers": [
+    "GALAXY_SERVER_ADDITIONAL"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_timeout_server_config uses manager.GALAXY_SERVER_ADDITIONAL.copy(), sets ['timeout']['default'], and calls monkeypatch.setattr(manager, 'GALAXY_SERVER_ADDITIONAL', ...).",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "In the additional optional-default Galaxy server settings, `api_version` is limited to the choices `None`, `2`, or `3`.",
+   "original_text": "In `GALAXY_SERVER_ADDITIONAL`, `api_version` is limited to the choices `None`, `2`, or `3`.",
+   "identifiers": [
+    "GALAXY_SERVER_ADDITIONAL",
+    "api_version",
+    "None",
+    "2",
+    "3"
+   ],
+   "own_identifiers": [
+    "2",
+    "3"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_galaxy_server_api_version_and_token_defaults expects api_version=2 to give 2, api_version=4 to raise AnsibleOptionsError, and an unset api_version to be None.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "In the additional optional-default Galaxy server settings, `token` defaults to `None`.",
+   "original_text": "In `GALAXY_SERVER_ADDITIONAL`, `token` defaults to `None`.",
+   "identifiers": [
+    "GALAXY_SERVER_ADDITIONAL",
+    "token",
+    "None"
+   ],
+   "own_identifiers": [
+    "None"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_galaxy_server_api_version_and_token_defaults asserts that get_config_value('token', ..., plugin_name='bare_api') is None.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "In the additional optional-default Galaxy server settings, `timeout` takes its default from `GALAXY_SERVER_TIMEOUT` unless a default is already set.",
+   "original_text": "In `GALAXY_SERVER_ADDITIONAL`, `timeout` takes its default from `GALAXY_SERVER_TIMEOUT` unless a default is already set.",
+   "identifiers": [
+    "GALAXY_SERVER_ADDITIONAL",
+    "timeout",
+    "GALAXY_SERVER_TIMEOUT"
+   ],
+   "own_identifiers": [
+    "GALAXY_SERVER_TIMEOUT"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_timeout_server_config sets GALAXY_SERVER_ADDITIONAL['timeout']['default'] = timeout_fallback and expects that value to be used, so an existing default must not be overwritten.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "Galaxy server timeout precedence, highest first: an explicit command value, then a per-server setting, then the fallback from the global Galaxy server timeout setting. When nothing is configured, the timeout is 60.",
+   "original_text": "Galaxy server timeout precedence, highest first: an explicit command value, then a per-server setting, then the fallback from `GALAXY_SERVER_TIMEOUT`. When nothing is configured, the timeout is 60.",
+   "identifiers": [
+    "GALAXY_SERVER_TIMEOUT",
+    "60"
+   ],
+   "own_identifiers": [
+    "60"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test_timeout_server_config parametrizations [30-20-10-30], [None-20-10-20], [None-None-10-10] and [None-None-None-60] assert the precedence order and the default of 60.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "When the `ansible-galaxy` collection command builds its server connections, it should apply each server's resolved options, such as `client_id`. For example, a configured value like `galaxy-ng` must reach the matching server.",
+   "identifiers": [
+    "ansible-galaxy",
+    "client_id",
+    "galaxy-ng"
+   ],
+   "own_identifiers": [
+    "ansible-galaxy",
+    "galaxy-ng"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_client_id configures client_id 'galaxy-ng' for server1 and asserts it reaches the matching server's connection.",
+   "visibility": "visible"
+  }
+ ]
+}

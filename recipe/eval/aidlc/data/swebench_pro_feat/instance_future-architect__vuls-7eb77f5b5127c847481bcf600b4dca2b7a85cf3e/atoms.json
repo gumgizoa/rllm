@@ -1,0 +1,298 @@
+{
+ "summary": {
+  "task": "instance_future-architect__vuls-7eb77f5b5127c847481bcf600b4dca2b7a85cf3e",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The configuration layer needs a structured way to describe how a host's ports should be scanned, so that more advanced scanning options can later be driven from `config.toml`. The change introduces a per-server port scan configuration type that holds the settings a user supplies.",
+   "identifiers": [
+    "config.toml"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "General motivation about config.toml-driven scanning; no test parses config.toml or asserts anything about this purpose statement.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The port scan configuration holds these user-supplied settings: a scanner binary path, a privilege flag, a list of scan techniques given as string codes, and a source port.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPortScanConf_IsZero builds PortScanConf{ScannerBinPath: \"/usr/bin/nmap\"}, {ScanTechniques: []string{\"sS\"}}, {SourcePort: \"443\"} and {HasPrivileged: true}, so all four settings must exist with these types (string, []string, string, bool).",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The port scan settings are configured in `config.toml` under a per-server `portscan` table, e.g. `[servers.192-168-0-238.portscan]`, with keys `scannerBinPath` (e.g. \"/usr/bin/nmap\"), `hasPrivileged` (e.g. true), `scanTechniques` (e.g. [\"sS\"]) and `sourcePort` (e.g. \"443\").",
+   "identifiers": [
+    "config.toml",
+    "portscan",
+    "[servers.192-168-0-238.portscan]",
+    "scannerBinPath",
+    "hasPrivileged",
+    "scanTechniques",
+    "sourcePort",
+    "/usr/bin/nmap",
+    "443",
+    "sS"
+   ],
+   "own_identifiers": [
+    "portscan",
+    "[servers.192-168-0-238.portscan]",
+    "scannerBinPath",
+    "hasPrivileged",
+    "scanTechniques",
+    "sourcePort",
+    "/usr/bin/nmap",
+    "443"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test loads TOML or checks the `portscan` table or its key names. The tests use Go struct fields only; the matching values ('/usr/bin/nmap', '443') are just literal test data.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A configuration struct `config.PortScanConf` is defined in `config/portscan.go`, holding the scanner binary path, privilege flag, scan-technique string codes, and source port.",
+   "identifiers": [
+    "config.PortScanConf",
+    "PortScanConf",
+    "config/portscan.go"
+   ],
+   "own_identifiers": [
+    "config.PortScanConf",
+    "PortScanConf",
+    "config/portscan.go"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both tests are in package config and construct the `PortScanConf` struct directly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The configuration layer must translate users' scan-technique string codes into a well-defined set of internal scan-technique values so the rest of the system can reason about them consistently, and must clearly signal when a code is not one of the supported techniques.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPortScanConf_getScanTechniques/unknown expects an unsupported code 'sU' to be reported as NotSupportTechnique; the other subtests check the translation into ScanTechnique values.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "The supported scan techniques are: TCP SYN, Connect(), ACK, Window, Maimon scans, and TCP Null, FIN, and Xmas scans.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPortScanConf_getScanTechniques/all_techniques checks all eight supported techniques; 'sU' (UDP) must come out as unsupported.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "A `config.ScanTechnique` enumeration type (listed in the interface as Type: struct) is defined in `config/portscan.go`, with a distinguished value `NotSupportTechnique` representing any unrecognized technique, plus values `TCPSYN`, `TCPConnect`, `TCPACK`, `TCPWindow`, `TCPMaimon`, `TCPNull`, `TCPFIN`, and `TCPXmas`.",
+   "identifiers": [
+    "config.ScanTechnique",
+    "ScanTechnique",
+    "config/portscan.go",
+    "NotSupportTechnique",
+    "TCPSYN",
+    "TCPConnect",
+    "TCPACK",
+    "TCPWindow",
+    "TCPMaimon",
+    "TCPNull",
+    "TCPFIN",
+    "TCPXmas"
+   ],
+   "own_identifiers": [
+    "config.ScanTechnique",
+    "ScanTechnique",
+    "NotSupportTechnique",
+    "TCPSYN",
+    "TCPConnect",
+    "TCPACK",
+    "TCPWindow",
+    "TCPMaimon",
+    "TCPNull",
+    "TCPFIN",
+    "TCPXmas"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests reference ScanTechnique, NotSupportTechnique, TCPSYN, TCPConnect, TCPACK, TCPWindow, TCPMaimon, TCPNull, TCPFIN and TCPXmas by name.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Each supported `ScanTechnique` is associated with its string code: `TCPSYN` to \"sS\", `TCPConnect` to \"sT\", `TCPACK` to \"sA\", `TCPWindow` to \"sW\", `TCPMaimon` to \"sM\", `TCPNull` to \"sN\", `TCPFIN` to \"sF\", `TCPXmas` to \"sX\".",
+   "identifiers": [
+    "ScanTechnique",
+    "TCPSYN",
+    "TCPConnect",
+    "TCPACK",
+    "TCPWindow",
+    "TCPMaimon",
+    "TCPNull",
+    "TCPFIN",
+    "TCPXmas",
+    "sS",
+    "sT",
+    "sA",
+    "sW",
+    "sM",
+    "sN",
+    "sF",
+    "sX"
+   ],
+   "own_identifiers": [
+    "sS",
+    "sT",
+    "sA",
+    "sW",
+    "sM",
+    "sN",
+    "sF",
+    "sX"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "all_techniques maps sS..sX to TCPSYN..TCPXmas in order; the single and multiple subtests check sS->TCPSYN and sT->TCPConnect.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "Method `config.PortScanConf.GetScanTechniques` in `config/portscan.go` takes no input and returns `[]ScanTechnique`, converting the configured scan-technique string codes into the corresponding `ScanTechnique` values.",
+   "identifiers": [
+    "config.PortScanConf.GetScanTechniques",
+    "GetScanTechniques",
+    "config/portscan.go",
+    "[]ScanTechnique",
+    "ScanTechnique",
+    "PortScanConf"
+   ],
+   "own_identifiers": [
+    "config.PortScanConf.GetScanTechniques",
+    "GetScanTechniques",
+    "[]ScanTechnique"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call c.GetScanTechniques() and use reflect.DeepEqual against a []ScanTechnique.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "`PortScanConf.GetScanTechniques` matches the configured codes against the string codes case-insensitively (translation is tolerant of letter casing).",
+   "identifiers": [
+    "PortScanConf.GetScanTechniques"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The mixed_case ('Ss') and uppercase ('SS') subtests expect TCPSYN.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The result of `PortScanConf.GetScanTechniques` preserves the order and count of the input entries: a single recognized input yields a single-element slice and multiple recognized inputs yield one element per input.",
+   "identifiers": [
+    "PortScanConf.GetScanTechniques"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The single, multiple and all_techniques subtests compare slices whose order and length match the input.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When the configured scan-technique list is empty, `PortScanConf.GetScanTechniques` returns an empty (zero-length) slice rather than a slice containing `NotSupportTechnique`.",
+   "identifiers": [
+    "PortScanConf.GetScanTechniques",
+    "NotSupportTechnique"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The 'nil' subtest expects []ScanTechnique{} (non-nil and empty) under reflect.DeepEqual.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "For each configured entry that does not match any supported string code, `PortScanConf.GetScanTechniques` appends `NotSupportTechnique` to the result in that entry's position.",
+   "identifiers": [
+    "PortScanConf.GetScanTechniques",
+    "NotSupportTechnique"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The 'unknown' subtest expects []ScanTechnique{NotSupportTechnique} for 'sU'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "text": "The port scan configuration type needs a cheap way to report whether it carries any settings at all, so an unconfigured (empty) value can be distinguished from one a user has populated.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestPortScanConf_IsZero checks that an empty config is distinguished from a populated one.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Method `config.PortScanConf.IsZero` in `config/portscan.go` takes no input and returns `bool`, reporting whether the port scan configuration is effectively empty.",
+   "identifiers": [
+    "config.PortScanConf.IsZero",
+    "IsZero",
+    "config/portscan.go",
+    "PortScanConf"
+   ],
+   "own_identifiers": [
+    "config.PortScanConf.IsZero",
+    "IsZero"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call tt.conf.IsZero() and compare the result to a bool.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`PortScanConf.IsZero` returns `true` only when the scanner binary path is empty, the scan-technique list is empty, the source port is empty, and the privilege flag is unset; it returns `false` when any of those fields is set.",
+   "identifiers": [
+    "PortScanConf.IsZero"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The zero subtest expects true; not_zero, techniques_only, source_port_only and privileged_only each set one field and expect false.",
+   "visibility": "visible"
+  }
+ ]
+}

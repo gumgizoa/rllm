@@ -1,0 +1,240 @@
+{
+ "summary": {
+  "task": "instance_gravitational__teleport-46aa81b1ce96ebb4ebed2ae53fd78cd44a05da6c-vee9b09fb20c43af7e520f57e9239bbcf46b7113d",
+  "condition": "c6",
+  "hidden": [
+   "F2",
+   "F5",
+   "F6"
+  ],
+  "by_kind": {
+   "hidden": [
+    "F2",
+    "F5"
+   ],
+   "partial": [],
+   "derivable": [
+    "F6"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Rendered tables currently size every column to its longest value, so one long free form cell pushes neighbouring columns out of alignment and buries the rest of the row, and nothing can be printed beneath the table body. The change lets long cells be abbreviated per column and lets explanatory footnotes be printed below the body, telling a reader where the full text can be found.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "Motivation and background only. No test asserts this content directly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "A table column can be configured with a title, an optional maximum cell length, and a footnote label. Explanatory text can be registered for a footnote label. A table accepts such configured columns and such footnotes.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Conceptual capability statement. The exact names and fields the tests use are covered by D1, D2 and D3.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "`MakeTable([]string)` and `AddRow([]string)` must preserve existing table behavior. Columns and rows declared the way they are today keep behaving as they do today.",
+   "identifiers": [
+    "MakeTable",
+    "AddRow"
+   ],
+   "own_identifiers": [
+    "MakeTable",
+    "AddRow"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestFullTable and TestHeadlessTable call MakeTable and AddRow and compare the output against the unchanged fullTable and headlessTable constants.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The `lib/asciitable` package (file `lib/asciitable/table.go`) must expose a public struct `Column` with the fields `Title string`, `MaxCellLength int`, and `FootnoteLabel string`. These define the column title, an optional cell-length limit, and a marker appended to truncated cells.",
+   "identifiers": [
+    "lib/asciitable",
+    "lib/asciitable/table.go",
+    "Column",
+    "Title",
+    "MaxCellLength",
+    "FootnoteLabel"
+   ],
+   "own_identifiers": [
+    "lib/asciitable",
+    "lib/asciitable/table.go",
+    "Column",
+    "Title",
+    "MaxCellLength",
+    "FootnoteLabel"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestTruncatedTable constructs Column{Title:..., MaxCellLength:..., FootnoteLabel:...}.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The `Table` type must provide a method `AddColumn(c Column)` with no return value, which appends a configured column to the table.",
+   "identifiers": [
+    "Table",
+    "AddColumn",
+    "Column"
+   ],
+   "own_identifiers": [
+    "Table",
+    "AddColumn"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestTruncatedTable calls table.AddColumn(Column{...}).",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The `Table` type must provide a method `AddFootnote(label string, note string)` with no return value, which associates explanatory text with a footnote label. The text is displayed when truncated cells reference that label.",
+   "identifiers": [
+    "Table",
+    "AddFootnote"
+   ],
+   "own_identifiers": [
+    "AddFootnote"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestTruncatedTable calls table.AddFootnote(\"[*]\", ...) and table.AddFootnote(\"[**]\", ...).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "A column named only by a header (as created via `MakeTable`) leaves `MaxCellLength` at zero and `FootnoteLabel` empty.",
+   "identifiers": [
+    "MaxCellLength",
+    "FootnoteLabel",
+    "MakeTable"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestTruncatedTable: the Name column comes from MakeTable, and 'Joe Forrester' must render untruncated in truncatedTable.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "A cell that exceeds a positive `MaxCellLength` must render as the first `MaxCellLength` characters followed by the literal `...`. If the column has a non-empty `FootnoteLabel`, one space and the label follow the ellipsis; otherwise the value ends after `...`. Examples: `Trains are much better than cars` with limit `25` and label `[*]` renders as `Trains are much better th... [*]`; `for ever and ever` with limit `2` and no label renders as `fo...`.",
+   "identifiers": [
+    "MaxCellLength",
+    "FootnoteLabel",
+    "...",
+    "Trains are much better than cars",
+    "25",
+    "[*]",
+    "Trains are much better th... [*]",
+    "for ever and ever",
+    "2",
+    "fo..."
+   ],
+   "own_identifiers": [
+    "...",
+    "Trains are much better than cars",
+    "25",
+    "Trains are much better th... [*]",
+    "for ever and ever",
+    "2",
+    "fo..."
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "truncatedTable expects 'Trains are much better th... [*]', 'fo...' and 'yyyyyyyyyyyyyyyyyyyyyyyyy... [*]'.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "A `MaxCellLength` value of `0` disables truncation for that column (the column is unbounded). Cells whose length is less than or equal to `MaxCellLength`, and all cells in columns where `MaxCellLength` is `0`, render exactly as given, without an ellipsis or footnote label.",
+   "identifiers": [
+    "MaxCellLength",
+    "0"
+   ],
+   "own_identifiers": [
+    "0"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestTruncatedTable: '40' with limit 2 and 'Read the bible' with limit 25 render as-is. TestFullTable has no truncation.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Column widths must be calculated from the values actually rendered after truncation, counting any ellipsis and footnote label.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The column widths and padding in truncatedTable (e.g. the Motto column dash width of 32) reflect the truncated values including the ellipsis and label.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "After the table body, the output must include the footnote registered for every label referenced by a truncated cell. The footnote section is separated from the body by a blank line, and each entry has the format `<label> <note>` (the label, one space, the note). Example: a footnote registered with label `[*]` and note `Full motto was truncated, use the \"tctl motto get\" subcommand to view full motto.` renders as `[*] Full motto was truncated, use the \"tctl motto get\" subcommand to view full motto.`",
+   "identifiers": [
+    "<label> <note>",
+    "[*]",
+    "Full motto was truncated, use the \"tctl motto get\" subcommand to view full motto.",
+    "[*] Full motto was truncated, use the \"tctl motto get\" subcommand to view full motto."
+   ],
+   "own_identifiers": [
+    "<label> <note>",
+    "[*]",
+    "Full motto was truncated, use the \"tctl motto get\" subcommand to view full motto.",
+    "[*] Full motto was truncated, use the \"tctl motto get\" subcommand to view full motto."
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "truncatedTable ends with a blank line followed by '[*] Full motto was truncated, use the \"tctl motto get\" subcommand to view full motto.'",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Each referenced footnote label is emitted only once, however many truncated cells use it. Registered footnotes that no truncated cell references must not appear.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestTruncatedTable: '[*]' is referenced by two cells but appears once, and the registered '[**]' footnote must not appear.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "Headless tables (no header names) must continue to render without a header row. If a row contains more values than the configured number of columns, the excess values must continue to be ignored.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestHeadlessTable expects headlessTable with no header row and the 3rd column chopped off.",
+   "visibility": "visible"
+  }
+ ]
+}

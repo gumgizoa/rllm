@@ -1,0 +1,312 @@
+{
+ "summary": {
+  "task": "instance_protonmail__webclients-5f0745dd6993bb1430a951c62a49807c6635cd77",
+  "condition": "c6",
+  "hidden": [
+   "D2",
+   "F4",
+   "F8"
+  ],
+  "by_kind": {
+   "hidden": [
+    "F4"
+   ],
+   "partial": [],
+   "derivable": [
+    "D2",
+    "F8"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Make the Bitcoin payment experience easier to follow. The Bitcoin payment component should show that it is still preparing the payment while deposit details are being obtained. Once details are shown, it should watch for an incoming payment so the surrounding checkout learns when the payment clears and can move on by itself, instead of leaving the user on a static screen.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "High-level purpose statement; its concrete behaviours are captured by other atoms and nothing in the test depends on this wording.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The `Bitcoin` component must accept the props `amount`, `currency`, `type`, `awaitingPayment`, optional `enableValidation`, and optional `onTokenValidated`.",
+   "identifiers": [
+    "Bitcoin",
+    "amount",
+    "currency",
+    "type",
+    "awaitingPayment",
+    "enableValidation",
+    "onTokenValidated"
+   ],
+   "own_identifiers": [
+    "Bitcoin",
+    "amount",
+    "currency",
+    "type",
+    "awaitingPayment",
+    "enableValidation",
+    "onTokenValidated"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "All tests render BitcoinContext with amount, currency, type, onTokenValidated and awaitingPayment; 'should check the token every 10 seconds' also passes enableValidation={true}.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "On mount, `Bitcoin` must initialize by requesting a Bitcoin payment token for the given `amount` and `currency` by calling `createToken` from `@proton/shared/lib/api/payments`.",
+   "identifiers": [
+    "Bitcoin",
+    "amount",
+    "currency",
+    "createToken",
+    "@proton/shared/lib/api/payments"
+   ],
+   "own_identifiers": [
+    "createToken",
+    "@proton/shared/lib/api/payments"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests import createToken from '@proton/shared/lib/api/payments' and mock createTokenUrl via addApiMock; the component must call that endpoint to get the response.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "While the `createToken` token request is in flight, `Bitcoin` must render a loading indicator in place of the payment details.",
+   "identifiers": [
+    "Bitcoin",
+    "createToken"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should show loading during the initial fetching' asserts a loader is in the document right after render.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The loading element rendered while the `createToken` request is in flight must have `data-testid=\"circle-loader\"`.",
+   "identifiers": [
+    "createToken",
+    "data-testid=\"circle-loader\"",
+    "circle-loader"
+   ],
+   "own_identifiers": [
+    "data-testid=\"circle-loader\"",
+    "circle-loader"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test asserts queryByTestId('circle-loader') toBeInTheDocument.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "On a successful `createToken` response, `Bitcoin` must persist the returned `Token` together with the `CoinAddress` and the `CoinAmount` carried in the response's `Data`.",
+   "identifiers": [
+    "createToken",
+    "Bitcoin",
+    "Token",
+    "CoinAddress",
+    "CoinAmount",
+    "Data"
+   ],
+   "own_identifiers": [
+    "Token",
+    "CoinAddress",
+    "CoinAmount",
+    "Data"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "defaultTokenResponse uses Token/Data.CoinAddress/Data.CoinAmount. 'should render' checks the address and amount, and the polling test mocks getTokenStatus('token-123'), which needs the persisted Token.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "`Bitcoin` must render the persisted Bitcoin address and the persisted Bitcoin amount as visible text in the DOM inside its container. For a response of `{ Token: 'token-123', Data: { CoinAddress: 'address-123', CoinAmount: '0.00135' } }`, the container must show both the string `'address-123'` and the string `'0.00135'`.",
+   "identifiers": [
+    "Bitcoin",
+    "Token",
+    "Data",
+    "CoinAddress",
+    "CoinAmount",
+    "token-123",
+    "address-123",
+    "0.00135"
+   ],
+   "own_identifiers": [
+    "token-123",
+    "address-123",
+    "0.00135"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should render' asserts that container toHaveTextContent('address-123') and toHaveTextContent('0.00135').",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Status polling must become active only when `enableValidation` is true and a token has been persisted/exists.",
+   "identifiers": [
+    "enableValidation"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should check the token every 10 seconds' passes enableValidation={true} after the token loads and expects polling to trigger onTokenValidated.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Polling must wait 10000 ms before its first status check, and must then repeat every 10000 ms until the token becomes chargeable or the component unmounts.",
+   "identifiers": [
+    "10000"
+   ],
+   "own_identifiers": [
+    "10000"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The polling test advances timers by 11000 ms per step and expects a status check within each step (test name: 'every 10 seconds').",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Each poll must query the status of the persisted (current) token by calling `getTokenStatus` from `@proton/shared/lib/api/payments` with that token.",
+   "identifiers": [
+    "getTokenStatus",
+    "@proton/shared/lib/api/payments"
+   ],
+   "own_identifiers": [
+    "getTokenStatus"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test mocks addApiMock(getTokenStatus('token-123').url, ...), so polling must call getTokenStatus with the persisted token.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "A returned `Status` equal to `PAYMENT_TOKEN_STATUS.STATUS_PENDING` (from `@proton/components/payments/core`) must leave polling active; a returned `Status` equal to `PAYMENT_TOKEN_STATUS.STATUS_CHARGEABLE` is the signal to stop polling.",
+   "identifiers": [
+    "Status",
+    "PAYMENT_TOKEN_STATUS",
+    "PAYMENT_TOKEN_STATUS.STATUS_PENDING",
+    "PAYMENT_TOKEN_STATUS.STATUS_CHARGEABLE",
+    "@proton/components/payments/core"
+   ],
+   "own_identifiers": [
+    "Status",
+    "PAYMENT_TOKEN_STATUS",
+    "PAYMENT_TOKEN_STATUS.STATUS_PENDING",
+    "PAYMENT_TOKEN_STATUS.STATUS_CHARGEABLE",
+    "@proton/components/payments/core"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test returns PAYMENT_TOKEN_STATUS.STATUS_PENDING and then STATUS_CHARGEABLE, imported from '@proton/components/payments/core'; pending must keep polling and chargeable must trigger the callback.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When the token becomes chargeable, `onTokenValidated` must be invoked exactly once, and no further poll and no further `onTokenValidated` invocation must occur afterwards.",
+   "identifiers": [
+    "onTokenValidated"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Asserts onTokenValidated toHaveBeenCalledTimes(1), then advances timers again and asserts it is still called once.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "New file `packages/testing/lib/flush-promises.ts` (name `flush-promises`) providing the function `flushPromises`, which takes no input, returns a `Promise` that resolves once currently pending microtasks and promises have been flushed, and must be exported from `@proton/testing`.",
+   "identifiers": [
+    "packages/testing/lib/flush-promises.ts",
+    "flush-promises",
+    "flushPromises",
+    "Promise",
+    "@proton/testing"
+   ],
+   "own_identifiers": [
+    "packages/testing/lib/flush-promises.ts",
+    "flush-promises",
+    "flushPromises",
+    "@proton/testing"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports flushPromises from '@proton/testing' and awaits it.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "The promise returned by `flushPromises` must still resolve when the global timer functions have been replaced by a mocked scheduler that advances only on explicit time-advancement calls (for example, a legacy fake-timer mechanism), so that awaiting it between successive time advancements does not stall the caller; the scheduling primitive used internally must not be one that a typical legacy fake-timer mock replaces.",
+   "identifiers": [
+    "flushPromises"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "jest.useFakeTimers() is set in beforeAll and the test awaits flushPromises() between advanceTimersByTime calls; it must resolve under fake timers.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "New file `packages/components/containers/payments/BitcoinInfoMessage.tsx` providing a default-exported component `BitcoinInfoMessage` with input `rest: HTMLAttributes<HTMLDivElement>` and output `JSX.Element`, which spreads the received attributes onto its container element.",
+   "identifiers": [
+    "packages/components/containers/payments/BitcoinInfoMessage.tsx",
+    "BitcoinInfoMessage",
+    "rest: HTMLAttributes<HTMLDivElement>",
+    "JSX.Element"
+   ],
+   "own_identifiers": [
+    "packages/components/containers/payments/BitcoinInfoMessage.tsx",
+    "BitcoinInfoMessage",
+    "rest: HTMLAttributes<HTMLDivElement>"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "BitcoinInfoMessage is not referenced in the tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "`BitcoinInfoMessage` is the informational message shown alongside the Bitcoin payment details; it renders the deposit instructions for a Bitcoin payment together with a link to the Bitcoin payment help page.",
+   "identifiers": [
+    "BitcoinInfoMessage"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The tests do not check the info message content or the help link.",
+   "visibility": "visible"
+  }
+ ]
+}

@@ -1,0 +1,268 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-c6a7b1fd933e763b1675281b30077e161fa115a1",
+  "condition": "c6",
+  "hidden": [
+   "F4",
+   "F6"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "F4"
+   ],
+   "derivable": [
+    "F6"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Exported configuration files previously lacked metadata such as the namespace or version format. This could lead to unintended imports into the wrong environment, especially with multiple namespaces, and to silent configuration conflicts. Export files must carry namespace and version metadata, and import must validate them.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestExport_Metadata asserts that the exported YAML contains version and namespace metadata. TestImport_InvalidVersion and TestImport_Namespaces assert that import validates this metadata.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The importer can be configured with a CLI-provided namespace that is used during import.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestImport_Namespaces configures the importer with a CLI namespace via WithNamespace(tc.cliNamespace) and checks how it is used.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The importer can be configured to create the target namespace when it does not already exist.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestImport_CreateNamespace asserts that creator.createNSReqs is populated when WithCreateNamespace is set, and empty when it is not.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "The exporter must write version and namespace metadata into the exported YAML document, and the importer must be able to read them back.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestExport_Metadata checks the exported output. TestImport_Export and TestImport_Namespaces import documents with version/namespace fields and assert the namespace is read.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The `NewImporter` function in `internal/ext/importer.go` must completely replace the former positional-parameter constructor. Its signature must be `NewImporter(store Creator, opts ...ImportOpt) *Importer`; it constructs an importer from a Creator store and a variadic list of import options.",
+   "identifiers": [
+    "NewImporter",
+    "NewImporter(store Creator, opts ...ImportOpt) *Importer",
+    "internal/ext/importer.go",
+    "Creator",
+    "Importer"
+   ],
+   "own_identifiers": [
+    "NewImporter",
+    "NewImporter(store Creator, opts ...ImportOpt) *Importer"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "All tests call NewImporter(creator) or NewImporter(creator, WithNamespace(...), WithCreateNamespace()); FuzzImport also uses NewImporter(&mockCreator{}).",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The type `ImportOpt` (`ext.ImportOpt`) must be defined in `internal/ext/importer.go` as `func(*Importer)`, a functional-option type used to configure an `Importer`.",
+   "identifiers": [
+    "ImportOpt",
+    "ext.ImportOpt",
+    "internal/ext/importer.go",
+    "func(*Importer)",
+    "Importer"
+   ],
+   "own_identifiers": [
+    "ImportOpt",
+    "ext.ImportOpt",
+    "func(*Importer)",
+    "internal/ext/importer.go"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test patch never names the ImportOpt type; any option type name or definition would compile with the tests' call sites.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "An exported option constructor `WithNamespace(ns string) ImportOpt` (`ext.WithNamespace`, in `internal/ext/importer.go`) must be provided; applying the returned option sets the importer's CLI-provided namespace to `ns`.",
+   "identifiers": [
+    "WithNamespace",
+    "WithNamespace(ns string) ImportOpt",
+    "ext.WithNamespace",
+    "internal/ext/importer.go",
+    "ImportOpt"
+   ],
+   "own_identifiers": [
+    "WithNamespace",
+    "WithNamespace(ns string) ImportOpt",
+    "ext.WithNamespace"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestImport_Namespaces and TestImport_CreateNamespace call WithNamespace(...).",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "An exported option constructor `WithCreateNamespace() ImportOpt` (`ext.WithCreateNamespace`, in `internal/ext/importer.go`) must be provided; applying the returned option makes the importer create the target namespace when it does not already exist.",
+   "identifiers": [
+    "WithCreateNamespace",
+    "WithCreateNamespace() ImportOpt",
+    "ext.WithCreateNamespace",
+    "internal/ext/importer.go",
+    "ImportOpt"
+   ],
+   "own_identifiers": [
+    "WithCreateNamespace",
+    "WithCreateNamespace() ImportOpt",
+    "ext.WithCreateNamespace"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestImport_CreateNamespace calls WithCreateNamespace() and asserts creator.createNSReqs[0].Key == \"newns\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "The in-memory document representation in `internal/ext` must carry the version and namespace metadata, serialized as YAML fields `version` and `namespace`, so that exported documents serialize these fields and imported documents can read them back. The version is read from YAML into a string field.",
+   "identifiers": [
+    "internal/ext",
+    "version",
+    "namespace"
+   ],
+   "own_identifiers": [
+    "internal/ext",
+    "version",
+    "namespace"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test docs use YAML keys `version:` and `namespace:`; TestExport_Metadata asserts the output contains `version: \"1.0\"` and `namespace: myns`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When `NewImporter` is constructed with no options, the resulting importer must have an empty namespace and must not create namespaces.",
+   "identifiers": [
+    "NewImporter"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestImport_CreateNamespace's second importer (no WithCreateNamespace) asserts Empty(creator2.createNSReqs). TestImport uses NewImporter(creator) with no options.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The supported document version string is `\"1.0\"`. A document with an empty or absent version must be accepted. Because the version is decoded into a string field, an unquoted scalar such as `version: 1.0` is decoded as the string `\"1.0\"` and must also be accepted. Only a non-empty version that is not `\"1.0\"` is unsupported.",
+   "identifiers": [
+    "\"1.0\"",
+    "version: 1.0"
+   ],
+   "own_identifiers": [
+    "\"1.0\"",
+    "version: 1.0"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestImport_Namespaces uses unquoted `version: 1.0` and expects success. TestImport testdata fixtures likely have no version and must still import. TestImport_Export uses \"1.0\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When the document version is unsupported, the importer must return an error with the exact format: `unsupported version: <version>`.",
+   "identifiers": [
+    "unsupported version: <version>"
+   ],
+   "own_identifiers": [
+    "unsupported version: <version>"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestImport_InvalidVersion: assert.EqualError(t, err, \"unsupported version: 5.0\").",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When both the document namespace and the CLI-provided namespace are non-empty and differ, the importer must return an error with the exact format: `namespace mismatch: namespaces must match in file and args if both provided: <docNamespace> != <cliNamespace>`.",
+   "identifiers": [
+    "namespace mismatch: namespaces must match in file and args if both provided: <docNamespace> != <cliNamespace>"
+   ],
+   "own_identifiers": [
+    "namespace mismatch: namespaces must match in file and args if both provided: <docNamespace> != <cliNamespace>"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestImport_Namespaces 'import with different namespaces' case asserts EqualError with the exact 'namespace mismatch: namespaces must match in file and args if both provided: %s != %s' message.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When the document contains a namespace and the CLI namespace is not provided, the importer must use the document's namespace for all imported resources.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestImport_Export asserts flagReqs[0].NamespaceKey == \"default\"; TestImport_Namespaces 'import without cli namespace' expects docNamespace.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "When the CLI namespace is provided and the document namespace is empty, the importer must use the CLI-provided namespace for all imported resources.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestImport_Namespaces 'import without doc namespace' expects flagReqs[0].NamespaceKey == cliNamespace.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "The exporter must set the `version` field to `\"1.0\"` and the `namespace` field to the current namespace in the exported YAML document.",
+   "identifiers": [
+    "version",
+    "namespace",
+    "\"1.0\""
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestExport_Metadata asserts Contains(out, \"version: \\\"1.0\\\"\") and Contains(out, \"namespace: myns\") for NewExporter(mockLister{}, \"myns\").",
+   "visibility": "visible"
+  }
+ ]
+}

@@ -7,7 +7,7 @@
 ## 1. 준비
 
 ```bash
-export RLLM_HOME=/data/MMI/eungizoa/rllm-home   # swebenchpro_v2_full이 준비된 곳 (`recipe/eval/swebench-pro-v2/README.md` 1장)
+export RLLM_HOME=<rllm home>   # swebenchpro_v2_full이 준비된 곳 (`recipe/eval/swebench-pro-v2/README.md` 1장)
 # Claude API key: aidlc/.env의 ANTHROPIC_API_KEY (git에 올라가지 않는다)
 ```
 

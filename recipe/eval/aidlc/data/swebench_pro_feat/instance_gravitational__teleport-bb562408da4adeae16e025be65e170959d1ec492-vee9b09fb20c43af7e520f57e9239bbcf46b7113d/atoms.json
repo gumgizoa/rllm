@@ -1,0 +1,616 @@
+{
+ "summary": {
+  "task": "instance_gravitational__teleport-bb562408da4adeae16e025be65e170959d1ec492-vee9b09fb20c43af7e520f57e9239bbcf46b7113d",
+  "condition": "c6",
+  "hidden": [
+   "D14",
+   "F10",
+   "F6",
+   "R5"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D14",
+    "F10"
+   ],
+   "partial": [],
+   "derivable": [
+    "F6",
+    "R5"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Teleport needs a reusable buffer utility that distributes appended events to multiple independent consumers (cursors) while preserving the order and completeness of events for each consumer. Each consumer reads at its own pace without blocking other consumers.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestConcurrentFanout runs multiple independent cursors and checks per-cursor order and completeness (`unexpected event (expected %d, got %d)`).",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The buffer lives in the `fanoutbuffer` package at path `lib/utils/fanoutbuffer/buffer.go`; all new types and functions (Config, Buffer, Cursor, NewBuffer and their methods) are declared in this file.",
+   "identifiers": [
+    "fanoutbuffer",
+    "lib/utils/fanoutbuffer/buffer.go"
+   ],
+   "own_identifiers": [
+    "fanoutbuffer",
+    "lib/utils/fanoutbuffer/buffer.go"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test file is lib/utils/fanoutbuffer/buffer_test.go with `package fanoutbuffer` and accesses unexported `buf.rw` and `buf.ring`, so the code must live in this package.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The package provides a public generic struct type `Buffer[T]` that stores appended items and lets multiple cursors consume the event stream independently.",
+   "identifiers": [
+    "Buffer[T]",
+    "Buffer"
+   ],
+   "own_identifiers": [
+    "Buffer[T]",
+    "Buffer"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests never name the `Buffer` type; they only use the value returned by `NewBuffer[int]`. Its fields are covered by D14 and D15.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Callers can configure the buffer's capacity, the backlog grace period, and the clock behavior.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestBasics configures `Capacity`, `GracePeriod` and `Clock` via `Config{...}`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Public configuration struct `Config` with fields `Capacity`, `GracePeriod` and `Clock`; `Config.Clock` must be of type `clockwork.Clock`.",
+   "identifiers": [
+    "Config",
+    "Capacity",
+    "GracePeriod",
+    "Clock",
+    "clockwork.Clock"
+   ],
+   "own_identifiers": [
+    "Config",
+    "Capacity",
+    "GracePeriod",
+    "Clock",
+    "clockwork.Clock"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestBasics uses `Config{Capacity: bufSize, GracePeriod: gracePeriod, Clock: clock}` with `clock` from `clockwork.NewFakeClock()`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "Public method `Config.SetDefaults()` (no inputs, no outputs) fills unset `Config` fields with default values; `NewBuffer` must initialize a buffer using `Config.SetDefaults()`.",
+   "identifiers": [
+    "Config.SetDefaults",
+    "SetDefaults()",
+    "Config",
+    "NewBuffer"
+   ],
+   "own_identifiers": [
+    "Config.SetDefaults",
+    "SetDefaults()"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "`SetDefaults` is never called in the tests; only `NewBuffer(Config{})` is used.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Defaults when unset: `Capacity` defaults to `512`, `GracePeriod` defaults to `30 seconds`, and `Clock` defaults to a real-time clock.",
+   "identifiers": [
+    "Capacity",
+    "GracePeriod",
+    "Clock",
+    "512",
+    "30 seconds"
+   ],
+   "own_identifiers": [
+    "512",
+    "30 seconds"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "`Config{}` is used, but no test depends on the exact default values 512 or 30s.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Public generic constructor `NewBuffer[T](cfg Config) *Buffer[T]` creates a new fanout buffer using the provided configuration.",
+   "identifiers": [
+    "NewBuffer[T]",
+    "NewBuffer",
+    "cfg Config",
+    "*Buffer[T]"
+   ],
+   "own_identifiers": [
+    "NewBuffer[T]",
+    "NewBuffer",
+    "cfg Config"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "All tests call `NewBuffer[int](Config{...})`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "Public method `Buffer.Append(items ...T)` (no output) appends one or more items to the buffer.",
+   "identifiers": [
+    "Buffer.Append",
+    "Append",
+    "items ...T"
+   ],
+   "own_identifiers": [
+    "Buffer.Append",
+    "Append",
+    "items ...T"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call `buf.Append(outbuf[:]...)`, `buf.Append(i)` and `buf.Append(123, 456)`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "Appending one or more items appends them in order and makes them available to all currently open cursors.",
+   "identifiers": [
+    "Buffer[T].Append"
+   ],
+   "own_identifiers": [
+    "Buffer[T].Append"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestConcurrentFanout and TestBasics assert in-order delivery of appended items to every cursor.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "Public method `Buffer.NewCursor()` returns `*Cursor[T]`, creating a new cursor for the buffer.",
+   "identifiers": [
+    "Buffer.NewCursor",
+    "NewCursor",
+    "*Cursor[T]"
+   ],
+   "own_identifiers": [
+    "Buffer.NewCursor",
+    "NewCursor"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call `buf.NewCursor()` and pass the result as `*Cursor[int]`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Each cursor returned by `Buffer[T].NewCursor()` starts reading from the end of the buffer at the time the cursor is created, so it receives only items appended after its creation.",
+   "identifiers": [
+    "Buffer[T].NewCursor()"
+   ],
+   "own_identifiers": [
+    "Buffer[T].NewCursor()"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "All cursors are created before any append, so no test distinguishes starting at the end from starting at the beginning.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "Public generic struct type `Cursor[T]` used by consumers to read items from a fanout buffer.",
+   "identifiers": [
+    "Cursor",
+    "Cursor[T]"
+   ],
+   "own_identifiers": [
+    "Cursor",
+    "Cursor[T]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCursorFinalizer declares goroutine parameters `cursor *Cursor[int]`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "Public method `Cursor.Read(ctx context.Context, out []T) (n int, err error)` reads items into `out`.",
+   "identifiers": [
+    "Cursor.Read",
+    "Read",
+    "ctx context.Context",
+    "out []T",
+    "n int",
+    "err error"
+   ],
+   "own_identifiers": [
+    "Cursor.Read",
+    "Read",
+    "ctx context.Context",
+    "out []T",
+    "n int",
+    "err error"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call `n, err := cursor.Read(ctx, rbuf[:])`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`Cursor[T].Read` blocks until items are available, the context is canceled, the buffer is closed, or the cursor becomes invalid. It copies available items into `out` in order and returns the number of items copied; it returns as soon as at least one item is available, with `n` equal to the number of items copied (a single appended item yields `n == 1`).",
+   "identifiers": [
+    "Cursor[T].Read",
+    "out",
+    "n",
+    "n == 1"
+   ],
+   "own_identifiers": [
+    "Cursor[T].Read",
+    "n == 1"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestBasics asserts `require.Equal(t, 1, n)` after a single Append. TestCursorFinalizer checks `n != 1`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Blocked `Read` calls must be woken by a later `Append`.",
+   "identifiers": [
+    "Read",
+    "Append"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "In TestConcurrentFanout and TestCursorFinalizer, goroutines block in Read before Append and must be woken by it.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "Public method `Cursor.TryRead(out []T) (n int, err error)` attempts a non-blocking read from the cursor into `out`.",
+   "identifiers": [
+    "Cursor.TryRead",
+    "TryRead",
+    "out []T"
+   ],
+   "own_identifiers": [
+    "Cursor.TryRead",
+    "TryRead"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestBasics calls `cursor.TryRead(rbuf[:])`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "`Cursor[T].TryRead(out []T)` performs a non-blocking read; if no items are available it returns `0, nil`.",
+   "identifiers": [
+    "Cursor[T].TryRead",
+    "0, nil"
+   ],
+   "own_identifiers": [
+    "Cursor[T].TryRead",
+    "0, nil"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestBasics asserts NoError and Zero n from TryRead on an empty buffer.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D11",
+   "stage": "application_design",
+   "text": "Public method `Cursor.Close()` returns `error` and closes the cursor.",
+   "identifiers": [
+    "Cursor.Close",
+    "Close()"
+   ],
+   "own_identifiers": [
+    "Cursor.Close",
+    "Close()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call `cursor.Close()` (deferred).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`Cursor[T].Close()` releases the cursor and decrements the unread wait count for any items the cursor has not observed. Calling `Close()` more than once must be safe.",
+   "identifiers": [
+    "Cursor[T].Close()",
+    "Close()"
+   ],
+   "own_identifiers": [
+    "Cursor[T].Close()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "In TestCursorFinalizer the closed cursor reads only one item, so its Close must decrement `ring[1].wait` for that to reach 0.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "The buffer supports explicit cursor cleanup as well as automatic cleanup for leaked (unclosed) cursors.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCursorFinalizer exercises both a closed cursor and a leaked, unclosed cursor.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "If a cursor is garbage collected without being explicitly closed, its finalizer releases the cursor in the same way as `Close()` and decrements unread wait counts for items the cursor has not observed.",
+   "identifiers": [
+    "Close()"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCursorFinalizer requires the unclosed cursor's finalizer to drop `buf.ring[1].wait.Load()` to 0.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "The buffer must not keep a strong reference to the cursors it creates: an unreferenced, unclosed cursor must become garbage-collectable, and its finalizer must run within a few `runtime.GC()` cycles, releasing that cursor's unread entries so their `wait.Load()` drops to `0`.",
+   "identifiers": [
+    "runtime.GC()",
+    "wait.Load()",
+    "0"
+   ],
+   "own_identifiers": [
+    "runtime.GC()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCursorFinalizer calls `runtime.GC()` inside `require.Eventually` until `wait.Load() == 0`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D12",
+   "stage": "application_design",
+   "text": "Public method `Buffer.Close()` (no inputs, no outputs) closes the buffer.",
+   "identifiers": [
+    "Buffer.Close"
+   ],
+   "own_identifiers": [
+    "Buffer.Close"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call `defer buf.Close()`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "`Buffer.Close` permanently closes the fanout buffer and terminates associated cursors; after `Buffer.Close`, cursor operations must not block or panic.",
+   "identifiers": [
+    "Buffer.Close"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "`buf.Close` runs only after all cursors are done; no test checks cursor behavior after the buffer is closed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "text": "The buffer must support safe concurrent use and high-concurrency fanout, allowing many cursors to read the same appended event stream without losing, duplicating, or reordering events for any cursor.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestConcurrentFanout uses 400 cursors and 20000 events, checking for no loss, duplication or reordering.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "R6",
+   "stage": "requirements",
+   "text": "The buffer handles slow consumers: when a cursor falls behind beyond the configured capacity, the buffer retains unread backlog temporarily before reporting that the consumer has fallen too far behind (once the backlog grace period is exceeded).",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestBasics covers the overflow backlog case and then the grace-period-exceeded error.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D13",
+   "stage": "application_design",
+   "text": "The error reported to a slow cursor is the exported error `ErrGracePeriodExceeded`, which must be detectable with `errors.Is`.",
+   "identifiers": [
+    "ErrGracePeriodExceeded",
+    "errors.Is"
+   ],
+   "own_identifiers": [
+    "ErrGracePeriodExceeded",
+    "errors.Is"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestBasics asserts `require.ErrorIs(t, err, ErrGracePeriodExceeded)`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "A lagging cursor's unread backlog expires `GracePeriod` after the `Clock` time at which the unread entry was displaced from the fixed-size ring by wrap-around; expiry is evaluated (cleanup triggered) on a later `Append`, and only after that does the slow cursor's next `Read` return `ErrGracePeriodExceeded`.",
+   "identifiers": [
+    "GracePeriod",
+    "Clock",
+    "Append",
+    "Read",
+    "ErrGracePeriodExceeded"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestBasics advances the clock by `gracePeriod*2`, then Appends (cleanup), then expects Read to return ErrGracePeriodExceeded.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "Backlog that has not expired must remain readable: appending twice `Capacity` items and reading them all back without advancing the clock must return every item in order.",
+   "identifiers": [
+    "Capacity"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestBasics appends `bufSize*2` items and reads them all back in order with no error.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D14",
+   "stage": "application_design",
+   "text": "For package-level validation, `Buffer[T]` exposes a package-accessible `rw` lock usable with `RLock()` and `RUnlock()` while inspecting buffer state.",
+   "identifiers": [
+    "Buffer[T]",
+    "rw",
+    "RLock()",
+    "RUnlock()"
+   ],
+   "own_identifiers": [
+    "rw",
+    "RLock()",
+    "RUnlock()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCursorFinalizer calls `buf.rw.RLock()` and `buf.rw.RUnlock()`.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D15",
+   "stage": "application_design",
+   "text": "For package-level validation, `Buffer[T]` exposes a package-accessible `ring` slice containing stored entries, and each ring entry exposes a `wait` field of type `atomic.Uint64` (from `sync/atomic`) whose `Load()` returns a `uint64`.",
+   "identifiers": [
+    "Buffer[T]",
+    "ring",
+    "wait",
+    "atomic.Uint64",
+    "sync/atomic",
+    "Load()",
+    "uint64"
+   ],
+   "own_identifiers": [
+    "ring",
+    "wait",
+    "atomic.Uint64",
+    "sync/atomic",
+    "Load()",
+    "uint64"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCursorFinalizer uses `buf.ring[0].wait.Load()` compared with `uint64(2)`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "A ring entry's `wait.Load()` equals the number of currently open cursors that have not yet observed that entry; after appending a batch while two cursors are open, each newly written ring entry initially has `wait.Load() == uint64(2)` until those cursors read or are released.",
+   "identifiers": [
+    "wait.Load()",
+    "wait.Load() == uint64(2)"
+   ],
+   "own_identifiers": [
+    "wait.Load()",
+    "wait.Load() == uint64(2)"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCursorFinalizer asserts `require.Equal(t, uint64(2), buf.ring[0].wait.Load())` and the same for `ring[1]`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "Entries are not eagerly removed or trimmed once all cursors have observed them: they remain in place (and indexable, e.g. `ring[0]` and `ring[1]`) until overwritten by the ring's fixed-size wrap-around. An entry whose `wait.Load()` returns `0` only signals that cursors are caught up on it, not that its storage has been reclaimed.",
+   "identifiers": [
+    "ring[0]",
+    "ring[1]",
+    "wait.Load()",
+    "0"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCursorFinalizer indexes `buf.ring[1]` after the reads; eager trimming would break this.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F14",
+   "stage": "functional_design",
+   "text": "`ring` must be preallocated with `len(ring) == Capacity` and the write index must start at `0`, so the first two appended items occupy `ring[0]` and `ring[1]`.",
+   "identifiers": [
+    "ring",
+    "len(ring) == Capacity",
+    "Capacity",
+    "ring[0]",
+    "ring[1]"
+   ],
+   "own_identifiers": [
+    "len(ring) == Capacity",
+    "ring[0]",
+    "ring[1]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCursorFinalizer expects the first two appended items at `ring[0]` and `ring[1]`.",
+   "visibility": "visible"
+  }
+ ]
+}

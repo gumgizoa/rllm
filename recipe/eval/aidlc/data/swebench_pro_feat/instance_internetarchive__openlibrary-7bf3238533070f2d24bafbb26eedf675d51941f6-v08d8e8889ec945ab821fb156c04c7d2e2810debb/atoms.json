@@ -1,0 +1,154 @@
+{
+ "summary": {
+  "task": "instance_internetarchive__openlibrary-7bf3238533070f2d24bafbb26eedf675d51941f6-v08d8e8889ec945ab821fb156c04c7d2e2810debb",
+  "condition": "c6",
+  "hidden": [
+   "D1"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1"
+   ],
+   "partial": [],
+   "derivable": []
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Open Library's Solr work documents should carry reading-log engagement signals: how many users want to read, are currently reading, or have already read a title, plus a total reading-log count. A typed summary of reading-log counts is available from the data provider and is merged into each work's Solr document during indexing.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "test_reading_log_counts_merged_into_work_doc checks that the reading-log counts returned by the data provider end up in the work doc built by build_data.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The reading-log count fields are named `readinglog_count`, `want_to_read_count`, `currently_reading_count`, and `already_read_count`, and are integers.",
+   "identifiers": [
+    "readinglog_count",
+    "want_to_read_count",
+    "currently_reading_count",
+    "already_read_count"
+   ],
+   "own_identifiers": [
+    "readinglog_count",
+    "want_to_read_count",
+    "currently_reading_count",
+    "already_read_count"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both tests assert the exact keys d['readinglog_count'], 'want_to_read_count', 'currently_reading_count' and 'already_read_count' (present with integer values in one test, absent in the other).",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Define a TypedDict named `WorkReadingLogSolrSummary` in `openlibrary/solr/data_provider.py` holding the four integer count fields. It must be importable from `openlibrary/solr/data_provider.py` so callers can import it alongside `DataProvider`.",
+   "identifiers": [
+    "WorkReadingLogSolrSummary",
+    "openlibrary/solr/data_provider.py",
+    "DataProvider"
+   ],
+   "own_identifiers": [
+    "WorkReadingLogSolrSummary",
+    "openlibrary/solr/data_provider.py"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test patch never imports or references WorkReadingLogSolrSummary. FakeDataProvider just returns a plain dict.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Add a method `get_work_reading_log(self, work_key: str) -> WorkReadingLogSolrSummary | None` to the `DataProvider` class in `openlibrary/solr/data_provider.py`, defining the reading-log summary contract on the data-provider interface.",
+   "identifiers": [
+    "get_work_reading_log",
+    "DataProvider.get_work_reading_log",
+    "work_key",
+    "DataProvider",
+    "WorkReadingLogSolrSummary",
+    "openlibrary/solr/data_provider.py"
+   ],
+   "own_identifiers": [
+    "get_work_reading_log",
+    "DataProvider.get_work_reading_log",
+    "work_key",
+    "DataProvider"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "FakeDataProvider and DataProviderWithReadingLog override get_work_reading_log(self, work_key). build_data must call exactly this method name with a single work key argument for the override to take effect.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The `SolrDocument` type includes the four reading-log count fields as optional fields so they can be safely added when present.",
+   "identifiers": [
+    "SolrDocument"
+   ],
+   "own_identifiers": [
+    "SolrDocument"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "SolrDocument is a type annotation only. No test inspects it at runtime.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`DataProvider.get_work_reading_log` returns a `WorkReadingLogSolrSummary` mapping of the reading-log counts for the given work in a Solr-ready shape, or `None` when no reading-log data is available.",
+   "identifiers": [
+    "DataProvider.get_work_reading_log",
+    "WorkReadingLogSolrSummary"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests' providers return either a dict of counts or None. build_data must handle both return shapes, which test_reading_log_counts_merged_into_work_doc and test_reading_log_fields_absent_when_no_data verify.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When building each work's Solr document in `openlibrary/solr/update_work.py`, call `data_provider.get_work_reading_log(w[\"key\"])` and, when the call returns a mapping, merge that mapping into the document via `doc.update`.",
+   "identifiers": [
+    "openlibrary/solr/update_work.py",
+    "data_provider.get_work_reading_log(w[\"key\"])",
+    "doc.update"
+   ],
+   "own_identifiers": [
+    "openlibrary/solr/update_work.py",
+    "data_provider.get_work_reading_log(w[\"key\"])",
+    "doc.update"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_reading_log_counts_merged_into_work_doc requires build_data to call data_provider.get_work_reading_log and merge the returned mapping into the doc. It asserts d['readinglog_count']==14 and the other three counts.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When `get_work_reading_log` returns `None` (no data available for a work), leave the Solr document unchanged so the reading-log count fields stay absent.",
+   "identifiers": [
+    "get_work_reading_log"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_reading_log_fields_absent_when_no_data uses a provider returning None and asserts none of the four keys appear. Calling doc.update(None) would raise, and adding default values would break the absence assertions.",
+   "visibility": "visible"
+  }
+ ]
+}

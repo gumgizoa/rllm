@@ -1,0 +1,111 @@
+{
+ "summary": {
+  "task": "instance_NodeBB__NodeBB-3c85b944e30a0ba8b3ec9e1f441c74f383625a15-v4fbcfae8b15e4ce5d132c408bca69ebb9cf146ed",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Administrators should be able to configure which non-admin groups are allowed to bypass Maintenance Mode, so members of those groups can continue accessing the forum content while it remains unavailable to the rest of the user base, granting selective access without granting admin rights.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "The new test 'should return 200 for members of an exempt non-admin group' checks the selective bypass for members of a non-admin group during maintenance mode.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The configurable list of groups exempt from Maintenance Mode is named groupsExemptFromMaintenanceMode and must exist as an array in the meta configuration so that group names can be added to or removed from it.",
+   "identifiers": [
+    "groupsExemptFromMaintenanceMode"
+   ],
+   "own_identifiers": [
+    "groupsExemptFromMaintenanceMode"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both maintenance tests use meta.config.groupsExemptFromMaintenanceMode by that exact name. One calls .push('guests') on it, so it must already exist as an array.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "While Maintenance Mode is enabled, any request from a user who is a member of a group listed in groupsExemptFromMaintenanceMode must proceed normally instead of being redirected to the maintenance holding page.",
+   "identifiers": [
+    "groupsExemptFromMaintenanceMode"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should return 200 for members of an exempt non-admin group' sets groupsExemptFromMaintenanceMode = [groupName], logs in a group member and asserts statusCode 200 on /api/recent.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Unauthenticated visitors must be treated as members of the guests group; if guests appears in groupsExemptFromMaintenanceMode, unauthenticated requests must be allowed to proceed during Maintenance Mode and receive a normal (200) response.",
+   "identifiers": [
+    "guests",
+    "groupsExemptFromMaintenanceMode",
+    "200"
+   ],
+   "own_identifiers": [
+    "guests"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should return 200 if guests are allowed' pushes 'guests' into the config and sends an unauthenticated request, asserting statusCode 200.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When Maintenance Mode is disabled, forum behavior must remain unchanged for all users regardless of the groupsExemptFromMaintenanceMode configuration.",
+   "identifiers": [
+    "groupsExemptFromMaintenanceMode"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No new test checks the config's effect while maintenance mode is disabled. The existing pass-to-pass tests run with default config and would pass with essentially any reasonable implementation.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A function `advanced` in `src/controllers/admin/settings.js`, signature (req: Request, res: Response) returning Promise<void>, handles the admin route displaying the advanced settings page and renders the `admin/settings/advanced` template.",
+   "identifiers": [
+    "advanced",
+    "src/controllers/admin/settings.js",
+    "admin/settings/advanced"
+   ],
+   "own_identifiers": [
+    "advanced",
+    "src/controllers/admin/settings.js",
+    "admin/settings/advanced"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should render advanced settings page with exempt-group data' requests /api/admin/settings/advanced and expects 200, so a controller must serve that route. The exact function name and file are only partly observed, but the route and template rendering are required.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The `advanced` controller retrieves the non-privilege groups and passes them in the render context under the key `groupsExemptFromMaintenanceMode`, whose value is an Array of group data used for configuring groups exempt from maintenance mode.",
+   "identifiers": [
+    "advanced",
+    "groupsExemptFromMaintenanceMode"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should render advanced settings page with exempt-group data' asserts Array.isArray(body.groupsExemptFromMaintenanceMode).",
+   "visibility": "visible"
+  }
+ ]
+}

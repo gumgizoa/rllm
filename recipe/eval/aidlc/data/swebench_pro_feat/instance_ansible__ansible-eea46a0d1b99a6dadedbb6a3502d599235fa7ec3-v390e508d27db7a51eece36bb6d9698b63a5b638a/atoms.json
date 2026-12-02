@@ -1,0 +1,337 @@
+{
+ "summary": {
+  "task": "instance_ansible__ansible-eea46a0d1b99a6dadedbb6a3502d599235fa7ec3-v390e508d27db7a51eece36bb6d9698b63a5b638a",
+  "condition": "c6",
+  "hidden": [
+   "F4"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "F4"
+   ],
+   "derivable": []
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Ansible Network should provide a new module for running commands on Ericsson ECCLI devices. It sends a list of arbitrary CLI commands to a remote ECCLI device and returns their output. Currently no such module exists, which blocks basic automation tasks such as executing CLI commands, gathering device information, and conditional logic based on command outputs.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "All tests run eric_eccli_command.main() with commands and assert result['stdout'] contains the device output (test_eric_eccli_command_simple, test_eric_eccli_command_multiple).",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The module should support waiting for the command output to satisfy a list of conditions (`wait_for`). A `match` policy selects whether all or any conditions must hold. The commands are retried a configurable number of times (`retries`) with a configurable delay between attempts (`interval`). The module fails if the conditions are never satisfied.",
+   "identifiers": [
+    "wait_for",
+    "match",
+    "retries",
+    "interval"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_eric_eccli_command_wait_for, _wait_for_fails, _retries, _match_any, _match_all and _match_all_failure pass wait_for, match and retries and assert success, failure or call counts.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The module should support Ansible check mode. In check mode, configuration commands are not executed and a warning is recorded instead. Outside check mode, configuration commands run normally.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_eric_eccli_command_configure_check_warning sets _ansible_check_mode True and asserts the warning; test_eric_eccli_command_configure_not_warning checks normal mode.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The new Ansible module is named `eric_eccli_command` and lives in the file `lib/ansible/modules/network/eric_eccli/eric_eccli_command.py`.",
+   "identifiers": [
+    "eric_eccli_command",
+    "lib/ansible/modules/network/eric_eccli/eric_eccli_command.py"
+   ],
+   "own_identifiers": [
+    "eric_eccli_command",
+    "lib/ansible/modules/network/eric_eccli/eric_eccli_command.py"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test does `from ansible.modules.network.eric_eccli import eric_eccli_command`; the module name and file path must match exactly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A new module utilities file at `lib/ansible/module_utils/network/eric_eccli/eric_eccli.py` must expose a function `run_commands(module, commands, check_rc=True)`. Its inputs are module: AnsibleModule, commands: list and check_rc: bool, and it returns a list. The command module imports it by name and invokes it to execute the requested commands against the target device. It returns their textual outputs as a list with one entry per command. Command execution is delegated to this helper so that the transport layer can be supplied independently of the command module.",
+   "identifiers": [
+    "lib/ansible/module_utils/network/eric_eccli/eric_eccli.py",
+    "run_commands",
+    "module",
+    "commands",
+    "check_rc",
+    "check_rc=True"
+   ],
+   "own_identifiers": [
+    "lib/ansible/module_utils/network/eric_eccli/eric_eccli.py",
+    "run_commands",
+    "check_rc",
+    "check_rc=True"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "setUp patches 'ansible.modules.network.eric_eccli.eric_eccli_command.run_commands'. The side_effect unpacks exactly `module, commands = args` and returns a list of outputs, so the name, import style and positional call signature matter.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The command module file `lib/ansible/modules/network/eric_eccli/eric_eccli_command.py` defines a function `parse_commands(module, warnings)`. Its inputs are module: AnsibleModule and warnings: list, and it returns a list.",
+   "identifiers": [
+    "parse_commands",
+    "module",
+    "warnings",
+    "lib/ansible/modules/network/eric_eccli/eric_eccli_command.py"
+   ],
+   "own_identifiers": [
+    "parse_commands"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The tests never reference parse_commands directly; only main is invoked.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The command module has a `main` function. It initializes an Ansible module that supports check mode and accepts these parameters: a required `commands` list, `wait_for` (alias `waitfor`), `match`, `retries` and `interval`.",
+   "identifiers": [
+    "main",
+    "commands",
+    "wait_for",
+    "waitfor",
+    "match",
+    "retries",
+    "interval"
+   ],
+   "own_identifiers": [
+    "main",
+    "commands",
+    "wait_for",
+    "waitfor",
+    "match",
+    "retries",
+    "interval"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call self.module.main() and set args commands, wait_for, match and retries; check mode support is needed for the _ansible_check_mode test.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`parse_commands` must transform the module's `commands` parameter into a normalized list of command items.",
+   "identifiers": [
+    "parse_commands",
+    "commands"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The mocked run_commands side_effect reads item['command'] for each command, so the normalized items must be dicts with a 'command' key.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Any command whose text begins with `conf` is treated as a configuration command.",
+   "identifiers": [
+    "conf"
+   ],
+   "own_identifiers": [
+    "conf"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_eric_eccli_command_configure_check_warning expects 'configure terminal' to be detected as a config command and warned about.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When check mode is enabled, `parse_commands` must remove each configuration command from the returned command list so it is not executed.",
+   "identifiers": [
+    "parse_commands"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Whether 'configure terminal' is actually removed is not observed: the mock returns the configure_terminal fixture either way and no command list is asserted.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "For each configuration command skipped during check mode, `parse_commands` must append a string to the provided warnings list. The string has the exact format `only non-config commands are supported when using check mode, not executing <command>`, where `<command>` is the raw command text with no quoting or backtick wrapping. For example, `configure terminal` produces `only non-config commands are supported when using check mode, not executing configure terminal`.",
+   "identifiers": [
+    "parse_commands",
+    "only non-config commands are supported when using check mode, not executing <command>",
+    "only non-config commands are supported when using check mode, not executing configure terminal",
+    "configure terminal"
+   ],
+   "own_identifiers": [
+    "only non-config commands are supported when using check mode, not executing <command>",
+    "only non-config commands are supported when using check mode, not executing configure terminal",
+    "configure terminal"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_eric_eccli_command_configure_check_warning asserts result['warnings'] == ['only non-config commands are supported when using check mode, not executing configure terminal'].",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When check mode is not enabled, configuration commands must remain in the command list and be executed normally. No warning is appended, so the resulting warnings list is empty.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_eric_eccli_command_configure_not_warning asserts result['warnings'] == [].",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Parameter choices and defaults: `match` has choices `any`/`all` with default `all`. `retries` defaults to 10. `interval` defaults to 1.",
+   "identifiers": [
+    "match",
+    "any",
+    "all",
+    "retries",
+    "interval",
+    "10",
+    "1"
+   ],
+   "own_identifiers": [
+    "any",
+    "all",
+    "10",
+    "1"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_eric_eccli_command_wait_for_fails asserts run_commands.call_count == 10 (the default retries); match='any'/'all' values are used in the match tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "`main` must collect warnings for commands skipped based on execution mode and expose them in the result under a `warnings` key.",
+   "identifiers": [
+    "main",
+    "warnings"
+   ],
+   "own_identifiers": [
+    "warnings"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both configure tests read result['warnings'].",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "`main` must build a conditional for each entry in `wait_for` and evaluate the conditionals against the command outputs after each attempt. Between attempts it re-runs the commands and sleeps `interval` seconds until the conditions are satisfied. It succeeds as soon as the conditions are met.",
+   "identifiers": [
+    "main",
+    "wait_for",
+    "interval"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_eric_eccli_command_wait_for and the match tests rely on conditionals evaluated against the outputs, with commands re-run until the conditions are satisfied.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "With `match` set to `all`, every conditional must be satisfied. With `match` set to `any`, satisfying a single conditional is sufficient.",
+   "identifiers": [
+    "match",
+    "all",
+    "any"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_eric_eccli_command_match_any succeeds with one true condition; test_eric_eccli_command_match_all_failure fails when one condition is false.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "The number of command executions follows the retry configuration. With the default `retries` of 10, the commands are run up to 10 times. With `retries` set to 2, they are run up to 2 times.",
+   "identifiers": [
+    "retries",
+    "10",
+    "2"
+   ],
+   "own_identifiers": [
+    "2"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_eric_eccli_command_retries asserts call_count == 2; test_eric_eccli_command_wait_for_fails asserts call_count == 10.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "When the `wait_for` conditions are never satisfied within the configured number of retries, `main` must fail the module and report the unmet conditionals.",
+   "identifiers": [
+    "wait_for",
+    "main"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_eric_eccli_command_wait_for_fails, _retries and _match_all_failure call execute_module(failed=True), which expects AnsibleFailJson with failed set.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "On success, `main` must exit with `changed` set to `False`. It returns the collected command outputs under a `stdout` key, which is a list with one entry per executed command.",
+   "identifiers": [
+    "main",
+    "changed",
+    "False",
+    "stdout"
+   ],
+   "own_identifiers": [
+    "changed",
+    "False",
+    "stdout"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "execute_module asserts result['changed'] == False; the simple and multiple tests assert len(result['stdout']) of 1 and 2 respectively.",
+   "visibility": "visible"
+  }
+ ]
+}

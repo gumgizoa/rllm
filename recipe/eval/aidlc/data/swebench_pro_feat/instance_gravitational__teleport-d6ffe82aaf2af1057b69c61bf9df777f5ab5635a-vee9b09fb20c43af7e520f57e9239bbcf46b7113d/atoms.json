@@ -1,0 +1,627 @@
+{
+ "summary": {
+  "task": "instance_gravitational__teleport-d6ffe82aaf2af1057b69c61bf9df777f5ab5635a-vee9b09fb20c43af7e520f57e9239bbcf46b7113d",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D8",
+   "F2",
+   "F3",
+   "F6"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "D8"
+   ],
+   "partial": [
+    "F3"
+   ],
+   "derivable": [
+    "F2",
+    "F6"
+   ]
+  },
+  "dependencies": {
+   "D2": {
+    "D8": [
+     "MatchExpression"
+    ]
+   },
+   "D9": {
+    "D8": [
+     "MatchExpression"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Role template expressions currently support only limited transformation handling. Nested `email.local` and `regexp.replace` calls are unreliable, and constant expressions (quoted string literals passed directly to transformation functions) are not consistently supported. The change must let administrators use more complex role templates that combine multiple transformations or compute values without requiring trait lookup.",
+   "identifiers": [
+    "email.local",
+    "regexp.replace"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestApplyTraits/logins_substitute_in_allow_rule_with_multiple_functions_and_regexps and .../can_have_constant_expressions exercise nested email.local/regexp.replace and constant string arguments.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "`NewExpression` must accept a role template that names a variable, holds a single literal value, or applies transformation functions such as `email.local` and `regexp.replace`. This includes transformations nested inside one another to any depth.",
+   "identifiers": [
+    "NewExpression",
+    "email.local",
+    "regexp.replace"
+   ],
+   "own_identifiers": [
+    "NewExpression",
+    "email.local",
+    "regexp.replace"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestVariable, TestInterpolate and TestVarValidation call NewExpression on variables, literals (`foo`), email.local and regexp.replace; TestApplyTraits uses deeply nested regexp.replace(regexp.replace(email.local(regexp.replace(...)))).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Inside `email.local` and `regexp.replace`, the value being transformed must be accepted when it comes from any of the following: a variable, a double-quoted string literal, or the result of another supported transformation.",
+   "identifiers": [
+    "email.local",
+    "regexp.replace"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestVariable/regexp_replace_constant_expression expects regexpReplace(stringLit(\"abc\"),...). TestApplyTraits constant cases use email.local(\"vitor@goteleport.com\"), and nested cases pass a transformation result as the source.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The match and replacement portions of `regexp.replace` must be accepted only as double-quoted string literals.",
+   "identifiers": [
+    "regexp.replace"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestVariable/regexp_replace_with_variable_replacement and regexp_replace_with_variable_expression expect trace.BadParameter when non-literal pattern or replacement arguments are given.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`NewExpression` must reject each of the following with a `trace.BadParameter` error: malformed template brackets; a lone literal placed as the whole bracketed expression; an incomplete variable reference; a variable path with too many segments; a match check used where a value is expected; an unknown function; and any transformation given the wrong number or shape of arguments.",
+   "identifiers": [
+    "NewExpression",
+    "trace.BadParameter"
+   ],
+   "own_identifiers": [
+    "trace.BadParameter"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestVariable cases invalid_string_variable, invalid_int_variable, incomplete_variables_are_not_allowed, too_many_levels_of_nesting..., regexp_function_call_not_allowed, non_existing_function, missing_args, no_args, extra_args and invalid_arg_type all expect trace.BadParameter.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When an expression names a variable, interpolating it must resolve that variable to the values held under its name in the supplied traits. It must produce one result per stored value, and must carry across any fixed text surrounding the template.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInterpolate/mapped_traits expects [a b]. TestInterpolate/traits_with_prefix_and_suffix expects IAM#a; and IAM#b;.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When an expression carries no template brackets at all, `NewExpression` must represent the whole text as a variable whose namespace is `LiteralNamespace` and whose name is that text. Interpolating it must yield that text itself, without any trait lookup.",
+   "identifiers": [
+    "NewExpression",
+    "LiteralNamespace"
+   ],
+   "own_identifiers": [
+    "LiteralNamespace"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestVariable/string_literal expects Expression{expr: variable(LiteralNamespace, \"foo\")}. TestInterpolate/literal_expression expects [foo].",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The `Interpolate` method on `Expression` must take a variable-validation function as its first argument and the traits map as its second. Its signature is `Interpolate(varValidation func(namespace, name string) error, traits map[string][]string) ([]string, error)`.",
+   "identifiers": [
+    "Interpolate",
+    "Expression",
+    "Interpolate(varValidation func(namespace, name string) error, traits map[string][]string) ([]string, error)"
+   ],
+   "own_identifiers": [
+    "Interpolate",
+    "Interpolate(varValidation func(namespace, name string) error, traits map[string][]string) ([]string, error)"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInterpolate and TestVarValidation call expr.Interpolate(noVarValidation, tt.traits) and expr.Interpolate(tt.varValidation, tt.traits).",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Interpolation must apply the validation function to each variable reference, by its namespace, before the reference is resolved. Interpolation must fail when the validation rejects the reference.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestVarValidation/validate_namespace_error expects an error when the validation function rejects the internal namespace.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When a referenced variable has no entry in the supplied traits, interpolation must fail and must yield no values.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInterpolate/missed_traits expects a NotFound error with empty values. TestVarValidation/variable_not_found expects an error.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "An `email.local` transformation must reduce each address it receives to its local portion. It must fail with the bad-parameter error kind used for invalid input when handed a value that is not a parseable address.",
+   "original_text": "An `email.local` transformation must reduce each address it receives to its local portion. It must fail with a `trace.BadParameter` error when handed a value that is not a parseable address.",
+   "identifiers": [
+    "email.local",
+    "trace.BadParameter"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInterpolate/mapped_traits_with_email.local expects [alice bob]. TestInterpolate/error_in_mapping_traits checks require.IsType against trace.BadParameter.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "A `regexp.replace` transformation must leave out inputs that do not match its pattern and must rewrite the rest, so a mixed input set interpolates only to the rewritten matches.",
+   "identifiers": [
+    "regexp.replace"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInterpolate/regexp_replacement_with_no_match expects only [test2-matched].",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "`NewMatcher` must return a `*MatchExpression`.",
+   "identifiers": [
+    "NewMatcher",
+    "*MatchExpression"
+   ],
+   "own_identifiers": [
+    "NewMatcher",
+    "*MatchExpression"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch compares tt.out (a MatchExpression) against *matcher with require.Equal, so NewMatcher must return *MatchExpression.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "`NewMatcher` must accept a plain string, a glob-style pattern, or a raw regular expression as a direct match.",
+   "identifiers": [
+    "NewMatcher"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch/string_literal, TestMatch/wildcard and TestMatch/raw_regexp expect successful matchers.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "`NewMatcher` must also accept `regexp.match` or `regexp.not_match` taking a single double-quoted string literal, optionally wrapped in fixed surrounding text.",
+   "identifiers": [
+    "NewMatcher",
+    "regexp.match",
+    "regexp.not_match"
+   ],
+   "own_identifiers": [
+    "regexp.match",
+    "regexp.not_match"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch regexp.match_simple_call, regexp.match_call and regexp.not_match_call, plus TestMatchers, parse regexp.match/regexp.not_match with a prefix and suffix.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "`NewMatcher` must reject each of the following with the bad-parameter error kind used for invalid input: a variable reference; an expression that yields a value instead of a match decision; a nested or unknown function; and an unparseable regular expression.",
+   "original_text": "`NewMatcher` must reject each of the following with a `trace.BadParameter` error: a variable reference; an expression that yields a value instead of a match decision; a nested or unknown function; and an unparseable regular expression.",
+   "identifiers": [
+    "NewMatcher",
+    "trace.BadParameter"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch not_a_boolean_expression, not_a_boolean_variable, unknown_function, bad_regexp and unknown_namespace expect trace.BadParameter.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "A value built by `NewMatcher` must report a match only when the candidate carries the configured surrounding text (prefix and suffix) and the enclosed portion satisfies the chosen match or negated-match check.",
+   "original_text": "A matcher built by `NewMatcher` must report a match only when the candidate carries the configured surrounding text (prefix and suffix) and the enclosed portion satisfies the chosen match or negated-match check.",
+   "identifiers": [
+    "NewMatcher"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatchers prefix/suffix_matcher_positive/negative, not_matcher and regexp_matcher_positive/negative check Match results.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "text": "Applying traits to a role's templated logins must resolve values composed of nested transformations and of constant transformation expressions. It must produce the computed results even when no trait is consulted.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestApplyTraits new cases expect computed logins, including the constant-expression case with empty inTraits.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "A new public source file `lib/utils/parse/ast.go` (file `ast.go`) holds the expression node types used by role template parsing. These cover string literals, namespaced variables, `email.local`, `regexp.replace`, `regexp.match` and `regexp.not_match`.",
+   "identifiers": [
+    "lib/utils/parse/ast.go",
+    "ast.go"
+   ],
+   "own_identifiers": [
+    "lib/utils/parse/ast.go",
+    "ast.go"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test depends on which file in the package declares the nodes.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The `lib/utils/parse` package must export an `Expr` interface. The pointer types `*StringLitExpr`, `*VarExpr`, `*EmailLocalExpr`, `*RegexpReplaceExpr`, `*RegexpMatchExpr` and `*RegexpNotMatchExpr` must each implement it, so a pointer to a node, and not the node value, is what is held wherever an `Expr` is expected. The public structs are: `StringLitExpr` (double-quoted string literal argument to a transformation), `VarExpr` (namespaced variable), `EmailLocalExpr` (`email.local` transformation over an inner expression), `RegexpReplaceExpr` (`regexp.replace` transformation over an inner expression), `RegexpMatchExpr` (boolean `regexp.match` match check) and `RegexpNotMatchExpr` (boolean `regexp.not_match` match check).",
+   "original_text": "The `lib/utils/parse` package must export an `Expr` interface. The pointer types `*StringLitExpr`, `*VarExpr`, `*EmailLocalExpr`, `*RegexpReplaceExpr`, `*RegexpMatchExpr` and `*RegexpNotMatchExpr` must each implement it, so a pointer to a node, and not the node value, is what is held wherever an `Expr` is expected. The public structs are: `StringLitExpr` (double-quoted string literal argument to a transformation), `VarExpr` (namespaced variable), `EmailLocalExpr` (`email.local` transformation over an inner expression), `RegexpReplaceExpr` (`regexp.replace` transformation over an inner expression), `RegexpMatchExpr` (boolean `regexp.match` matcher) and `RegexpNotMatchExpr` (boolean `regexp.not_match` matcher).",
+   "identifiers": [
+    "lib/utils/parse",
+    "Expr",
+    "StringLitExpr",
+    "VarExpr",
+    "EmailLocalExpr",
+    "RegexpReplaceExpr",
+    "RegexpMatchExpr",
+    "RegexpNotMatchExpr",
+    "*StringLitExpr",
+    "*VarExpr",
+    "*EmailLocalExpr",
+    "*RegexpReplaceExpr",
+    "*RegexpMatchExpr",
+    "*RegexpNotMatchExpr"
+   ],
+   "own_identifiers": [
+    "lib/utils/parse",
+    "Expr",
+    "StringLitExpr",
+    "VarExpr",
+    "EmailLocalExpr",
+    "RegexpReplaceExpr",
+    "RegexpMatchExpr",
+    "RegexpNotMatchExpr",
+    "*StringLitExpr",
+    "*VarExpr",
+    "*EmailLocalExpr",
+    "*RegexpReplaceExpr",
+    "*RegexpMatchExpr",
+    "*RegexpNotMatchExpr"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test helpers stringLit, variable, etc. return &StringLitExpr{...}, &VarExpr{...}, etc. as type Expr.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "Each AST node type (`StringLitExpr`, `VarExpr`, `EmailLocalExpr`, `RegexpReplaceExpr`, `RegexpMatchExpr`, `RegexpNotMatchExpr`) exposes three methods: `String()` returning `string`; `Kind()` returning `reflect.Kind`; and `Evaluate(ctx EvaluateContext)` returning `(any, error)`.",
+   "identifiers": [
+    "String",
+    "Kind",
+    "Evaluate",
+    "EvaluateContext",
+    "reflect.Kind",
+    "StringLitExpr",
+    "VarExpr",
+    "EmailLocalExpr",
+    "RegexpReplaceExpr",
+    "RegexpMatchExpr",
+    "RegexpNotMatchExpr"
+   ],
+   "own_identifiers": [
+    "String",
+    "Kind",
+    "Evaluate",
+    "EvaluateContext",
+    "reflect.Kind"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests never call String, Kind or Evaluate directly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "Node `Kind` values are as follows. `StringLitExpr`, `VarExpr`, `EmailLocalExpr` and `RegexpReplaceExpr` report that they evaluate to a string value. `RegexpMatchExpr` and `RegexpNotMatchExpr` report that they evaluate to a boolean value.",
+   "identifiers": [
+    "Kind",
+    "StringLitExpr",
+    "VarExpr",
+    "EmailLocalExpr",
+    "RegexpReplaceExpr",
+    "RegexpMatchExpr",
+    "RegexpNotMatchExpr"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Kind values are not asserted. Rejection behaviour is covered by other atoms.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "Node `String` representations are as follows: `StringLitExpr` returns the quoted string representation of the literal; `VarExpr` returns the variable in canonical `namespace.name` form; `EmailLocalExpr` returns the `email.local(...)` function call representation; `RegexpReplaceExpr` returns the `regexp.replace(...)` function call representation with source, pattern and replacement; `RegexpMatchExpr` returns the `regexp.match(...)` representation; `RegexpNotMatchExpr` returns the `regexp.not_match(...)` representation.",
+   "identifiers": [
+    "String",
+    "StringLitExpr",
+    "VarExpr",
+    "EmailLocalExpr",
+    "RegexpReplaceExpr",
+    "RegexpMatchExpr",
+    "RegexpNotMatchExpr",
+    "namespace.name",
+    "email.local(...)",
+    "regexp.replace(...)",
+    "regexp.match(...)",
+    "regexp.not_match(...)"
+   ],
+   "own_identifiers": [
+    "namespace.name",
+    "email.local(...)",
+    "regexp.replace(...)",
+    "regexp.match(...)",
+    "regexp.not_match(...)"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test checks String() output.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F14",
+   "stage": "functional_design",
+   "text": "Evaluate behaviour of the value nodes is as follows. `StringLitExpr.Evaluate` returns the literal's value as a single-element string list. `VarExpr.Evaluate` resolves the variable through the evaluation context and returns its string values. `EmailLocalExpr.Evaluate` evaluates the inner expression and extracts the local part from each resulting email address. `RegexpReplaceExpr.Evaluate` evaluates the source expression and applies the configured regexp replacement to each matching string.",
+   "identifiers": [
+    "StringLitExpr.Evaluate",
+    "VarExpr.Evaluate",
+    "EmailLocalExpr.Evaluate",
+    "RegexpReplaceExpr.Evaluate"
+   ],
+   "own_identifiers": [
+    "StringLitExpr.Evaluate",
+    "VarExpr.Evaluate",
+    "EmailLocalExpr.Evaluate",
+    "RegexpReplaceExpr.Evaluate"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Evaluate methods are not called directly. Observable behaviour is covered via Interpolate atoms.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F15",
+   "stage": "functional_design",
+   "text": "Evaluate behaviour of the boolean match-check nodes is as follows. `RegexpMatchExpr.Evaluate` evaluates whether `ctx.MatcherInput` matches the configured regexp. `RegexpNotMatchExpr.Evaluate` evaluates whether `ctx.MatcherInput` does not match the configured regexp.",
+   "original_text": "Evaluate behaviour of the matcher nodes is as follows. `RegexpMatchExpr.Evaluate` evaluates whether `ctx.MatcherInput` matches the configured regexp. `RegexpNotMatchExpr.Evaluate` evaluates whether `ctx.MatcherInput` does not match the configured regexp.",
+   "identifiers": [
+    "RegexpMatchExpr.Evaluate",
+    "RegexpNotMatchExpr.Evaluate",
+    "ctx.MatcherInput"
+   ],
+   "own_identifiers": [
+    "RegexpMatchExpr.Evaluate",
+    "RegexpNotMatchExpr.Evaluate",
+    "ctx.MatcherInput"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Evaluate and MatcherInput are not referenced in tests. Match behaviour is covered by F11/D9.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "The AST node types must be constructible through named struct-literal syntax under lowercase field names, each holding the value that node needs at construction time. The fields are: `StringLitExpr` with a `value` field; `VarExpr` with `namespace` and `name` fields; `EmailLocalExpr` with an `email` field of type `Expr`; `RegexpReplaceExpr` with `source` (of type `Expr`), `re` (a compiled regular expression) and `replacement` fields; `RegexpMatchExpr` with an `re` field; and `RegexpNotMatchExpr` with an `re` field.",
+   "identifiers": [
+    "StringLitExpr",
+    "VarExpr",
+    "EmailLocalExpr",
+    "RegexpReplaceExpr",
+    "RegexpMatchExpr",
+    "RegexpNotMatchExpr",
+    "Expr",
+    "value",
+    "namespace",
+    "name",
+    "email",
+    "source",
+    "re",
+    "replacement"
+   ],
+   "own_identifiers": [
+    "value",
+    "namespace",
+    "name",
+    "email",
+    "source",
+    "re",
+    "replacement"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test helpers construct the nodes with these fields: StringLitExpr{value:}, VarExpr{namespace:, name:}, EmailLocalExpr{email:}, RegexpReplaceExpr{source:, re:, replacement:}, RegexpMatchExpr{re:}, RegexpNotMatchExpr{re:}.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "The `Expression` container must carry fields named `prefix`, `expr` and `suffix`. They hold, respectively, any fixed text preceding the template, the parsed inner node, and any fixed text following it.",
+   "identifiers": [
+    "Expression",
+    "prefix",
+    "expr",
+    "suffix"
+   ],
+   "own_identifiers": [
+    "Expression",
+    "prefix",
+    "expr",
+    "suffix"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestVariable constructs Expression{prefix:, expr:, suffix:} and compares it with the parsed result.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "`MatchExpression` is a public struct in `lib/utils/parse/parse.go` that combines optional prefix and suffix checks with an internal boolean matcher expression. It must carry fields named `prefix`, `suffix` and `matcher`.",
+   "identifiers": [
+    "MatchExpression",
+    "lib/utils/parse/parse.go",
+    "prefix",
+    "suffix",
+    "matcher"
+   ],
+   "own_identifiers": [
+    "MatchExpression",
+    "lib/utils/parse/parse.go",
+    "matcher"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatch constructs MatchExpression{prefix:, matcher:, suffix:} and compares it with require.Equal.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "`MatchExpression` has a method `Match(in string) bool`. It returns true only when the input satisfies the configured prefix, suffix and internal boolean match-check expression.",
+   "original_text": "`MatchExpression` has a method `Match(in string) bool`. It returns true only when the input satisfies the configured prefix, suffix and internal boolean matcher expression.",
+   "identifiers": [
+    "MatchExpression.Match",
+    "Match",
+    "MatchExpression"
+   ],
+   "own_identifiers": [
+    "MatchExpression.Match",
+    "Match"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestMatchers calls matcher.Match(tt.in) and compares the bool result.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "Code elsewhere in the `lib/utils/parse` package that still constructs these values under the previous field names must be updated to use the new field names. The package must then build cleanly, with no build error expected at any such place.",
+   "identifiers": [
+    "lib/utils/parse"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "This is generic build wiring with no specific content observed by the tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D11",
+   "stage": "application_design",
+   "text": "Every caller elsewhere in the repository must be updated to the new signatures, and the packages holding those callers must still build.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "This is generic caller-update wiring with no specific content asserted.",
+   "visibility": "visible"
+  },
+  {
+   "id": "H1",
+   "stage": "harness",
+   "text": "The `lib/utils/parse` package must not declare package-scope identifiers named `stringLit`, `variable`, `emailLocal`, `regexpReplace`, `regexpMatch` or `regexpNotMatch`. Those names must stay free for other declarations in the package.",
+   "identifiers": [
+    "lib/utils/parse",
+    "stringLit",
+    "variable",
+    "emailLocal",
+    "regexpReplace",
+    "regexpMatch",
+    "regexpNotMatch"
+   ],
+   "own_identifiers": [
+    "stringLit",
+    "variable",
+    "emailLocal",
+    "regexpReplace",
+    "regexpMatch",
+    "regexpNotMatch"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "parse_test.go declares package-level functions stringLit, variable, emailLocal, regexpReplace, regexpMatch and regexpNotMatch; a collision would break compilation of the test package.",
+   "visibility": "visible"
+  }
+ ]
+}

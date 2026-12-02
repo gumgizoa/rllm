@@ -1,0 +1,405 @@
+{
+ "summary": {
+  "task": "instance_protonmail__webclients-2f2f6c311c6128fe86976950d3c0c2db07b03921",
+  "condition": "c6",
+  "hidden": [
+   "D2",
+   "D3",
+   "F11",
+   "F3",
+   "F8"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D2",
+    "F3"
+   ],
+   "partial": [
+    "D3",
+    "F11"
+   ],
+   "derivable": [
+    "F8"
+   ]
+  },
+  "dependencies": {
+   "D1": {
+    "F3": [
+     "silence"
+    ]
+   },
+   "D2": {
+    "F3": [
+     "silence"
+    ]
+   },
+   "F1": {
+    "F3": [
+     "silence"
+    ]
+   },
+   "F2": {
+    "F3": [
+     "silence"
+    ]
+   },
+   "D4": {
+    "D3": [
+     "useShareActions",
+     "useShareActions.ts"
+    ]
+   },
+   "F4": {
+    "D2": [
+     "ShareID"
+    ]
+   },
+   "F11": {
+    "F3": [
+     "HTTP_STATUS_CODE.NOT_FOUND"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Legacy drive shares are stored in an outdated format and may no longer be accessible; the application needs a mechanism to identify which shares remain in this legacy format and to migrate them. The migration fetches the unmigrated legacy shares and submits re-encrypted key packets for them, reporting shares whose session keys cannot be resolved as unreadable.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "General purpose statement. The exact observable behaviour is asserted through the more specific atoms (F4–F11), not through this description.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new function `queryUnmigratedShares` must be defined and exported in `packages/shared/lib/api/drive/share.ts`. It takes no input and returns a request object of shape `{ method: 'get', url: 'drive/migrations/shareaccesswithnode/unmigrated', silence: number[] }`.",
+   "identifiers": [
+    "queryUnmigratedShares",
+    "packages/shared/lib/api/drive/share.ts",
+    "share.ts"
+   ],
+   "own_identifiers": [
+    "queryUnmigratedShares",
+    "packages/shared/lib/api/drive/share.ts",
+    "share.ts"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'query function request shapes' calls jest.requireActual('@proton/shared/lib/api/drive/share').queryUnmigratedShares(), so the export name and module location must match.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A new function `queryMigrateLegacyShares` must be defined and exported in `packages/shared/lib/api/drive/share.ts`. Its input is `data: { PassphraseNodeKeyPackets: { ShareID: string; PassphraseNodeKeyPacket: string }[]; UnreadableShareIDs?: string[] }` (a `PassphraseNodeKeyPackets` array and an optional `UnreadableShareIDs` array), and it returns `{ method: 'post', url: 'drive/migrations/shareaccesswithnode', data: object, silence: number[] }`.",
+   "identifiers": [
+    "queryMigrateLegacyShares",
+    "packages/shared/lib/api/drive/share.ts",
+    "PassphraseNodeKeyPackets",
+    "ShareID",
+    "PassphraseNodeKeyPacket",
+    "UnreadableShareIDs"
+   ],
+   "own_identifiers": [
+    "queryMigrateLegacyShares",
+    "PassphraseNodeKeyPackets",
+    "ShareID",
+    "PassphraseNodeKeyPacket",
+    "UnreadableShareIDs"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports queryMigrateLegacyShares from '@proton/shared/lib/api/drive/share'. Tests assert calls with {PassphraseNodeKeyPackets:[{ShareID, PassphraseNodeKeyPacket}], UnreadableShareIDs}.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`queryUnmigratedShares()` builds the request listing shares still pending migration: a GET request (`method` is `'get'`) to the endpoint `drive/migrations/shareaccesswithnode/unmigrated`; the request object carries only `method`, `url` and `silence`.",
+   "identifiers": [
+    "queryUnmigratedShares",
+    "method",
+    "'get'",
+    "drive/migrations/shareaccesswithnode/unmigrated",
+    "url",
+    "silence"
+   ],
+   "own_identifiers": [
+    "drive/migrations/shareaccesswithnode/unmigrated",
+    "'get'"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "queryUnmigratedShares test uses toEqual({method:'get', url:'drive/migrations/shareaccesswithnode/unmigrated', silence:[...]}), an exact shape with no extra keys.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The new request builder for submitting legacy-share migrations builds the request that submits one migration batch: a POST request (`method` is `'post'`) to the endpoint `drive/migrations/shareaccesswithnode` whose `data` is the object it receives, unchanged; the request object carries only `method`, `url`, `data` and `silence`.",
+   "original_text": "`queryMigrateLegacyShares(data)` builds the request that submits one migration batch: a POST request (`method` is `'post'`) to the endpoint `drive/migrations/shareaccesswithnode` whose `data` is the object it receives, unchanged; the request object carries only `method`, `url`, `data` and `silence`.",
+   "identifiers": [
+    "queryMigrateLegacyShares",
+    "method",
+    "'post'",
+    "drive/migrations/shareaccesswithnode",
+    "data",
+    "url",
+    "silence"
+   ],
+   "own_identifiers": [
+    "'post'",
+    "drive/migrations/shareaccesswithnode"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "queryMigrateLegacyShares test uses toEqual({method:'post', url:'drive/migrations/shareaccesswithnode', data: inputData, silence:[...]}).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Both `queryUnmigratedShares` and the new migration-submission request builder produce requests with a `silence` list that is exactly `[HTTP_STATUS_CODE.NOT_FOUND]` (they silence NOT_FOUND responses).",
+   "original_text": "Both `queryUnmigratedShares` and `queryMigrateLegacyShares` requests have a `silence` list that is exactly `[HTTP_STATUS_CODE.NOT_FOUND]` (they silence NOT_FOUND responses).",
+   "identifiers": [
+    "queryUnmigratedShares",
+    "queryMigrateLegacyShares",
+    "silence",
+    "HTTP_STATUS_CODE.NOT_FOUND"
+   ],
+   "own_identifiers": [
+    "silence",
+    "HTTP_STATUS_CODE.NOT_FOUND"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both shape tests expect silence: [HTTP_STATUS_CODE.NOT_FOUND].",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "A new function `migrateShares` must be defined in and returned (exposed as an action) by the `useShareActions` hook in `applications/drive/src/app/store/_shares/useShareActions.ts`. It takes no input and returns `Promise<void>`.",
+   "identifiers": [
+    "migrateShares",
+    "useShareActions",
+    "applications/drive/src/app/store/_shares/useShareActions.ts",
+    "useShareActions.ts",
+    "Promise<void>"
+   ],
+   "own_identifiers": [
+    "migrateShares",
+    "useShareActions",
+    "applications/drive/src/app/store/_shares/useShareActions.ts",
+    "useShareActions.ts"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports useShareActions from './useShareActions' and calls result.current.migrateShares().",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "In `useShareActions.ts`, the `useShareActions` hook must extract `getShare` and `getShareSessionKey` from the result of calling `useShare`.",
+   "identifiers": [
+    "useShareActions.ts",
+    "useShareActions",
+    "getShare",
+    "getShareSessionKey",
+    "useShare"
+   ],
+   "own_identifiers": [
+    "getShare",
+    "getShareSessionKey",
+    "useShare"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The './useShare' mock only provides getShare, getShareSessionKey and getShareCreatorKeys. The 'corrupted' path relies on getShareSessionKey throwing.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When invoked, the new share-migration function requests the pending share identifiers through `queryUnmigratedShares` and reads them from the `ShareIDs` field of the response; if `ShareIDs` is absent or empty it returns early.",
+   "original_text": "When invoked, `migrateShares` requests the pending share identifiers through `queryUnmigratedShares` and reads them from the `ShareIDs` field of the response; if `ShareIDs` is absent or empty it returns early.",
+   "identifiers": [
+    "migrateShares",
+    "queryUnmigratedShares",
+    "ShareIDs"
+   ],
+   "own_identifiers": [
+    "ShareIDs"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "mockedDebounceRequest resolves {ShareIDs: [...]}, and the implementation must read the ShareIDs field for any submission to happen.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The promise returned by the new share-migration function resolves only once every batch has been submitted.",
+   "original_text": "The promise returned by `migrateShares` resolves only once every batch has been submitted.",
+   "identifiers": [
+    "migrateShares"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'migrateShares with 120 shares' awaits migrateShares() and then asserts all three batch calls have been made.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "The new share-migration function submits the received identifiers through the new migration-submission request builder in consecutive batches of at most 50 identifiers (using a chunking utility), in the order they were returned, one submission per batch and none skipped.",
+   "original_text": "`migrateShares` submits the received identifiers through `queryMigrateLegacyShares` in consecutive batches of at most 50 identifiers (using a chunking utility), in the order they were returned, one submission per batch and none skipped.",
+   "identifiers": [
+    "migrateShares",
+    "queryMigrateLegacyShares",
+    "50"
+   ],
+   "own_identifiers": [
+    "50"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The 120-shares test expects calls with shareIds.slice(0,50), slice(50,100) and slice(100,120), in order.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "For each share ID in a batch, the new share-migration function retrieves the share object, the link private key using the share's root link ID, and the share session key.",
+   "original_text": "For each share ID in a batch, `migrateShares` retrieves the share object, the link private key using the share's root link ID, and the share session key.",
+   "identifiers": [
+    "migrateShares"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The session key must be fetched via getShareSessionKey so that the 'corrupted' throw is detected. getShare and getLinkPrivateKey are mocked for this flow.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "For each share whose session key can be obtained, the batch's list of key packets carries one entry whose share-identifier field is the share identifier and whose key-packet field is the passphrase session key of that share encrypted to the key of its root link and encoded in base64.",
+   "original_text": "For each share whose session key can be obtained, the batch's `PassphraseNodeKeyPackets` list carries one entry whose `ShareID` is the share identifier and whose `PassphraseNodeKeyPacket` is the passphrase session key of that share encrypted to the key of its root link and encoded in base64.",
+   "identifiers": [
+    "PassphraseNodeKeyPackets",
+    "ShareID",
+    "PassphraseNodeKeyPacket"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests expect PassphraseNodeKeyPacket: uint8ArrayToBase64String(PassphraseNodeKeyPacket) together with ShareID.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "The encrypted session key in the new share-migration function is computed using `getEncryptedSessionKey` imported from `@proton/shared/lib/calendar/crypto/encrypt`.",
+   "original_text": "The encrypted session key in `migrateShares` is computed using `getEncryptedSessionKey` imported from `@proton/shared/lib/calendar/crypto/encrypt`.",
+   "identifiers": [
+    "migrateShares",
+    "getEncryptedSessionKey",
+    "@proton/shared/lib/calendar/crypto/encrypt"
+   ],
+   "own_identifiers": [
+    "getEncryptedSessionKey",
+    "@proton/shared/lib/calendar/crypto/encrypt"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test mocks '@proton/shared/lib/calendar/crypto/encrypt' getEncryptedSessionKey to return a fixed Uint8Array whose base64 form is asserted.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "When the session key of a share cannot be obtained, that share produces no key packet and its identifier is added to the batch's list of unreadable share identifiers.",
+   "original_text": "When the session key of a share cannot be obtained, that share produces no key packet and its identifier is added to the batch's `UnreadableShareIDs` list.",
+   "identifiers": [
+    "UnreadableShareIDs"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should send non-decryptable shares to api' expects UnreadableShareIDs: ['corrupted'] and no packet for that share.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "For each batch, after processing all shares in the batch, the new share-migration function invokes the new migration-submission request builder with the key packets collected for that batch and includes the list of unreadable share identifiers only if that list is non-empty; when every share of a batch produced a key packet the submitted object carries no unreadable-shares field at all (an empty list is not accepted).",
+   "original_text": "For each batch, after processing all shares in the batch, `migrateShares` invokes `queryMigrateLegacyShares` with the `PassphraseNodeKeyPackets` collected for that batch and includes `UnreadableShareIDs` only if the list is non-empty; when every share of a batch produced a key packet the submitted object carries no `UnreadableShareIDs` field at all (an empty list is not accepted).",
+   "identifiers": [
+    "migrateShares",
+    "queryMigrateLegacyShares",
+    "PassphraseNodeKeyPackets",
+    "UnreadableShareIDs"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "toHaveBeenCalledWith({PassphraseNodeKeyPackets:[...]}) in the migrateShares tests would fail if UnreadableShareIDs: [] were included.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "When either `queryUnmigratedShares` or the new migration-submission request builder's request fails with an error whose `err?.data?.Code` equals `HTTP_STATUS_CODE.NOT_FOUND` (404), the new share-migration function catches it and stops: no further batch is submitted and the returned promise resolves instead of rejecting (returns early without throwing).",
+   "original_text": "When either `queryUnmigratedShares` or `queryMigrateLegacyShares` fails with an error whose `err?.data?.Code` equals `HTTP_STATUS_CODE.NOT_FOUND` (404), `migrateShares` catches it and stops: no further batch is submitted and the returned promise resolves instead of rejecting (returns early without throwing).",
+   "identifiers": [
+    "queryUnmigratedShares",
+    "queryMigrateLegacyShares",
+    "err?.data?.Code",
+    "data.Code",
+    "HTTP_STATUS_CODE.NOT_FOUND",
+    "404",
+    "migrateShares"
+   ],
+   "own_identifiers": [
+    "err?.data?.Code",
+    "data.Code",
+    "404"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The two 'stop migration when server respond 404' tests reject with {data:{Code: HTTP_STATUS_CODE.NOT_FOUND}}. They await migrateShares without expecting a throw and assert no further queryLegacyShares calls.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "The new share-migration function must issue its requests directly, without wrapping/registering them with the page leave-prevention guard (`preventLeave` from `usePreventLeave`): the migration runs in the background and must not block leaving the page.",
+   "original_text": "`migrateShares` must issue its requests directly, without wrapping/registering them with the page leave-prevention guard (`preventLeave` from `usePreventLeave`): the migration runs in the background and must not block leaving the page.",
+   "identifiers": [
+    "migrateShares",
+    "preventLeave",
+    "usePreventLeave"
+   ],
+   "own_identifiers": [
+    "preventLeave",
+    "usePreventLeave"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "usePreventLeave is mocked with preventLeave: jest.fn(), which returns undefined. Wrapping requests in it would yield undefined responses and break the migrateShares assertions.",
+   "visibility": "visible"
+  }
+ ]
+}

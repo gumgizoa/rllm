@@ -1,0 +1,289 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-e5fe37c379e1eec2dd3492c5737c0be761050b26",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Flipt must be able to fetch and subscribe to feature flag configurations from OCI repositories, making OCI repositories usable as a reliable source of truth for flag data. The new OCI source must handle both remote registries and local OCI directories, and local OCI sources must reflect changes made by external processes without manual updates, while staying compatible with the existing snapshot source abstraction. (References FLI-661; based on PR #2332, to be rebased on `gm/fs-oci` branch.)",
+   "identifiers": [
+    "FLI-661",
+    "gm/fs-oci"
+   ],
+   "own_identifiers": [
+    "FLI-661",
+    "gm/fs-oci"
+   ],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "High-level purpose and ticket references; no test depends on FLI-661 or the branch name.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The `SnapshotSource` interface's `Get` method must be updated to accept a `context.Context` parameter. All existing source implementations (git, local filesystem, and s3 backends) must be updated to this new signature, and all calling code must pass a context (e.g. `context.Background()`) when calling `Get`.",
+   "identifiers": [
+    "SnapshotSource",
+    "Get",
+    "context.Context",
+    "context.Background()"
+   ],
+   "own_identifiers": [
+    "SnapshotSource",
+    "context.Background()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The git, local and s3 source tests call source.Get(context.Background()). In store_test.go the mock source implements Get(context.Context) to satisfy SnapshotSource, so the interface signature must match.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A new struct `oci.Source` (referred to as `storage/fs/oci.Source`) must be created in `internal/storage/fs/oci/source.go`, in the `oci` source package, and must satisfy the `fs.SnapshotSource` interface, building snapshots from fetched OCI manifest contents.",
+   "identifiers": [
+    "oci.Source",
+    "storage/fs/oci.Source",
+    "internal/storage/fs/oci/source.go",
+    "fs.SnapshotSource",
+    "Source"
+   ],
+   "own_identifiers": [
+    "oci.Source",
+    "storage/fs/oci.Source",
+    "internal/storage/fs/oci/source.go",
+    "Source"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "internal/storage/fs/oci/source_test.go is in package oci and uses the type Source (&Source{}, *Source in testSource), so it requires Source in that package.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The `Source` struct must include fields for the current snapshot, the current content digest, a logger, the polling interval, and a reference to the OCI store.",
+   "identifiers": [
+    "Source"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests never access the struct's fields; Test_SourceString only uses the zero-value &Source{}.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "Because `SnapshotSource` embeds `fmt.Stringer`, `Source` must implement a method `oci.Source.String()` with no input returning `string`.",
+   "identifiers": [
+    "SnapshotSource",
+    "fmt.Stringer",
+    "oci.Source.String",
+    "String()"
+   ],
+   "own_identifiers": [
+    "oci.Source.String",
+    "String()",
+    "fmt.Stringer"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_SourceString calls (&Source{}).String() and expects a string.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`Source.String()` must return the exact literal string `\"oci\"`.",
+   "identifiers": [
+    "String()",
+    "\"oci\""
+   ],
+   "own_identifiers": [
+    "\"oci\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_SourceString asserts require.Equal(t, \"oci\", (&Source{}).String()).",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "A new function `oci.NewSource(logger *zap.Logger, store *oci.Store, opts ...containers.Option[Source]) (*Source, error)` in `internal/storage/fs/oci/source.go` must construct and configure a new OCI `Source`, using the `containers.Option` pattern for optional configuration.",
+   "identifiers": [
+    "oci.NewSource",
+    "NewSource",
+    "*zap.Logger",
+    "*oci.Store",
+    "containers.Option[Source]",
+    "containers.Option",
+    "*Source"
+   ],
+   "own_identifiers": [
+    "oci.NewSource",
+    "NewSource",
+    "containers.Option"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "testSource calls NewSource(zaptest.NewLogger(t), store, WithPollInterval(time.Second)), with store from fliptoci.NewStore, and uses the (*Source, error) return.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "A new function `oci.WithPollInterval(tick time.Duration) containers.Option[Source]` in `internal/storage/fs/oci/source.go` must return an option that configures the interval at which the source polls the origin for updates.",
+   "identifiers": [
+    "oci.WithPollInterval",
+    "WithPollInterval",
+    "time.Duration",
+    "containers.Option[Source]"
+   ],
+   "own_identifiers": [
+    "oci.WithPollInterval",
+    "WithPollInterval"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "testSource calls WithPollInterval(time.Second) as an option to NewSource.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "`Source` must implement method `oci.Source.Get(context.Context) (*storagefs.StoreSnapshot, error)`; snapshot files must be returned in a form compatible with `storagefs.StoreSnapshot` so downstream consumers can use them directly.",
+   "identifiers": [
+    "oci.Source.Get",
+    "context.Context",
+    "*storagefs.StoreSnapshot",
+    "storagefs.StoreSnapshot"
+   ],
+   "own_identifiers": [
+    "oci.Source.Get",
+    "storagefs.StoreSnapshot"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_SourceGet and Test_SourceSubscribe call source.Get(context.Background()) and use the result as a snapshot (snap.GetNamespace, assert.Equal(snap, found)).",
+   "visibility": "visible"
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "`Source` must implement method `oci.Source.Subscribe(ctx context.Context, ch chan<- *storagefs.StoreSnapshot)` with no return value.",
+   "identifiers": [
+    "oci.Source.Subscribe",
+    "Subscribe",
+    "context.Context",
+    "chan<- *storagefs.StoreSnapshot"
+   ],
+   "own_identifiers": [
+    "oci.Source.Subscribe",
+    "Subscribe"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_SourceSubscribe runs go source.Subscribe(ctx, ch) with ch of type chan *storagefs.StoreSnapshot.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "The `fetchFiles` function in the `internal/oci` package must be modified to accept an `oras.ReadOnlyTarget` parameter named `store` and use it instead of the internal store field, so it can be used with different store instances.",
+   "identifiers": [
+    "fetchFiles",
+    "internal/oci",
+    "oras.ReadOnlyTarget",
+    "store"
+   ],
+   "own_identifiers": [
+    "fetchFiles",
+    "internal/oci",
+    "oras.ReadOnlyTarget"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "fetchFiles is unexported and no test in the patch calls it; its exact parameter shape is not observed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "For local OCI directories, the store must be re-instantiated on every fetch so that changes to the directory contents made by an external process are detected, rather than serving stale references cached in memory.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_SourceSubscribe writes new contents through a separate oci.New target in the same directory (updateRepoContents) and expects the source to see the change and yield flag foo. This requires re-instantiating the local store on each fetch.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`Get` must fetch from the OCI store using an `IfNoMatch` condition based on the current digest. When the fetched content matches the current digest, it returns the previously built snapshot unchanged; otherwise it builds a new snapshot from the fetched files, updates the stored current snapshot and current digest, and returns the new snapshot.",
+   "identifiers": [
+    "Get",
+    "IfNoMatch"
+   ],
+   "own_identifiers": [
+    "IfNoMatch"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_SourceSubscribe calls Get again after cancel and asserts assert.Equal(t, snap, found), i.e. unchanged content returns the same snapshot; Test_SourceGet checks the built snapshot.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "`Subscribe` must poll the source at the configured interval, return when the context is done (respecting cancellation), and close the provided channel before returning.",
+   "identifiers": [
+    "Subscribe"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_SourceSubscribe cancels the context and asserts the channel is closed (_, open := <-ch; require.False(open)).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "`Subscribe` must send a snapshot onto the channel only when the content digest has changed since the previous fetch.",
+   "identifiers": [
+    "Subscribe"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test_SourceSubscribe primes the source with Get, then expects the first received snapshot to contain flag foo. Sending an unchanged snapshot first would make GetFlag fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`fetchFiles` must fetch each layer's content from the provided store, read the `fliptoci.AnnotationFliptNamespace` annotation from each layer, and correctly populate the snapshot namespaces and flags, processing layers with media types `fliptoci.MediaTypeFliptNamespace` and `fliptoci.MediaTypeFliptFeatures` for snapshot generation.",
+   "identifiers": [
+    "fetchFiles",
+    "fliptoci.AnnotationFliptNamespace",
+    "fliptoci.MediaTypeFliptNamespace",
+    "fliptoci.MediaTypeFliptFeatures"
+   ],
+   "own_identifiers": [
+    "fliptoci.AnnotationFliptNamespace",
+    "fliptoci.MediaTypeFliptNamespace",
+    "fliptoci.MediaTypeFliptFeatures"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test layers use fliptoci.AnnotationFliptNamespace and fliptoci.MediaTypeFliptNamespace, and the manifest uses MediaTypeFliptFeatures. Test_SourceGet and Test_SourceSubscribe depend on these being parsed into the production namespace and flag foo.",
+   "visibility": "visible"
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "summary": {
+  "task": "instance_element-hq__element-web-72a8f8f03b1a01bb70ef8a5bb61759416991b32c-vnan",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide a way for components to read the current window width from the existing UI state (UIStore) and be notified/updated automatically when the window is resized, so components depending on viewport size stay consistent with what UIStore reports.",
+   "identifiers": [
+    "UIStore"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "Both useWindowWidth-test tests check that the hook reads UIStore's width and updates on resize. This is the core capability being tested.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new file must be created at `src/hooks/useWindowWidth.ts` (module `useWindowWidth.ts`) exporting a React hook for tracking window width using UIStore.",
+   "identifiers": [
+    "src/hooks/useWindowWidth.ts",
+    "useWindowWidth.ts",
+    "UIStore"
+   ],
+   "own_identifiers": [
+    "src/hooks/useWindowWidth.ts",
+    "useWindowWidth.ts"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports from \"../../src/hooks/useWindowWidth\", so a different file location would fail the import.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The exported React hook is named `useWindowWidth`, a function taking no input and returning a number (the current window width).",
+   "identifiers": [
+    "useWindowWidth"
+   ],
+   "own_identifiers": [
+    "useWindowWidth"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports the named export { useWindowWidth } and calls renderHook(() => useWindowWidth()), asserting a numeric result.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "On first render, `useWindowWidth` returns the numeric value of `UIStore.instance.windowWidth`.",
+   "identifiers": [
+    "useWindowWidth",
+    "UIStore.instance.windowWidth"
+   ],
+   "own_identifiers": [
+    "UIStore.instance.windowWidth"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should return the current width of window, according to UIStore' sets UIStore.instance.windowWidth = 768 and expects result.current toBe(768).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The hook updates its return value when `UIStore.instance.windowWidth` is changed and `UI_EVENTS.Resize` is emitted from `UIStore` (i.e. it subscribes to the UIStore resize event).",
+   "identifiers": [
+    "UIStore.instance.windowWidth",
+    "UI_EVENTS.Resize",
+    "UIStore"
+   ],
+   "own_identifiers": [
+    "UI_EVENTS.Resize"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should update the value when UIStore's value changes' sets windowWidth = 1024, emits UI_EVENTS.Resize, and expects 1024. This only passes if the hook subscribes to the Resize event.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "After the resize event, the hook continues to return the new updated width in subsequent renders.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "After act(), the update test reads result.current from the re-render and expects the new value 1024, so the hook must keep returning the updated width.",
+   "visibility": "visible"
+  }
+ ]
+}

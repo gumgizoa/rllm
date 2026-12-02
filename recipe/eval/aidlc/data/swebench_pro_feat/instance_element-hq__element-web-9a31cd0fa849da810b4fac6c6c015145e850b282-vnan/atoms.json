@@ -1,0 +1,182 @@
+{
+ "summary": {
+  "task": "instance_element-hq__element-web-9a31cd0fa849da810b4fac6c6c015145e850b282-vnan",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Room Settings must let users set a room's join rule to knock (\"Ask to join\"), so people can request access without the room being public or being invited directly. Currently the join rule options only cover public, invite-only and restricted. Like the restricted option, a room whose version does not support knock must get a path from the join rule settings that prompts for a room upgrade.",
+   "identifiers": [
+    "Ask to join"
+   ],
+   "own_identifiers": [
+    "Ask to join"
+   ],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "The knock test cases use the label \"Ask to join\" and look it up via screen.getByText(label), then click it to trigger the upgrade dialog.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The \"Ask to join\" (Knock) option must only be presented when the `feature_ask_to_join` feature flag is enabled via SettingsStore. If the flag is disabled, the join rule settings must not offer the option at all.",
+   "identifiers": [
+    "feature_ask_to_join",
+    "SettingsStore",
+    "Ask to join"
+   ],
+   "own_identifiers": [
+    "feature_ask_to_join",
+    "SettingsStore"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The beforeEach mocks SettingsStore.getValue so that only 'feature_ask_to_join' returns true. The test 'should not show knock room join rule' mocks getValue to false and asserts queryByText('Ask to join') is not in the document.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The changes are made in JoinRuleSettings.tsx. No new interfaces are introduced.",
+   "identifiers": [
+    "JoinRuleSettings.tsx"
+   ],
+   "own_identifiers": [
+    "JoinRuleSettings.tsx"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test imports JoinRuleSettings from src/components/views/settings/JoinRuleSettings, so the change must live in that file.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Knock support is determined by a room-version support check against PreferredRoomVersions.KnockRooms. When `feature_ask_to_join` is enabled, the room version does not support knock and `promptUpgrade` is false, the \"Ask to join\" option must not be shown.",
+   "identifiers": [
+    "PreferredRoomVersions.KnockRooms",
+    "promptUpgrade",
+    "feature_ask_to_join",
+    "Ask to join"
+   ],
+   "own_identifiers": [
+    "PreferredRoomVersions.KnockRooms",
+    "promptUpgrade"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should not show knock room join rule when upgrade is disabled' uses room version 6 with promptUpgrade false and asserts 'Ask to join' is absent. This depends on the KnockRooms support check.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When `feature_ask_to_join` is enabled, the room version does not support knock and `promptUpgrade` is true, the Knock option must be shown with its \"Ask to join\" label. An \"Upgrade required\" pill/indicator must be rendered nested inside that label, as the restricted option already does, indicating an upgrade is needed before the setting can take effect.",
+   "identifiers": [
+    "feature_ask_to_join",
+    "promptUpgrade",
+    "Ask to join",
+    "Upgrade required"
+   ],
+   "own_identifiers": [
+    "Upgrade required"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should show knock room join rule when upgrade is enabled' asserts within(screen.getByText('Ask to join')).getByText('Upgrade required'), so the pill must be nested inside the label.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The existing Restricted (\"Space members\") option keeps its current behaviour, based on the existing capability check against PreferredRoomVersions.RestrictedRooms. When the room version does not support restricted and `promptUpgrade` is false, the option is hidden. When `promptUpgrade` is true, it is shown with an \"Upgrade required\" pill nested inside its \"Space members\" label.",
+   "identifiers": [
+    "Space members",
+    "PreferredRoomVersions.RestrictedRooms",
+    "promptUpgrade",
+    "Upgrade required"
+   ],
+   "own_identifiers": [
+    "Space members",
+    "PreferredRoomVersions.RestrictedRooms"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The restricted test cases use the 'Space members' label with version 8 and assert the label is hidden when promptUpgrade is false. When promptUpgrade is true they assert the 'Upgrade required' pill is nested inside it.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Selecting either Knock (\"Ask to join\") or Restricted on a room version that does not support the chosen rule must open the room upgrade dialog instead of changing the join rule immediately. This lets the user proceed with an upgrade before the rule can be applied.",
+   "identifiers": [
+    "Ask to join"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The upgrade tests click the label and then await screen.findByRole('dialog') before clicking 'Upgrade'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The upgrade workflow must be invoked through a single shared helper, rather than separate ad-hoc dialog creation per rule. The same path must handle both the Knock and Restricted upgrade flows consistently.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test checks whether a single shared helper is used internally. The tests only observe dialog behaviour.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "When the user confirms the upgrade in the dialog, the room must be upgraded by calling the client's upgradeRoom with the room id and the preferred room version for the chosen rule. That version is PreferredRoomVersions.KnockRooms for Knock and PreferredRoomVersions.RestrictedRooms for Restricted.",
+   "identifiers": [
+    "upgradeRoom",
+    "PreferredRoomVersions.KnockRooms",
+    "PreferredRoomVersions.RestrictedRooms"
+   ],
+   "own_identifiers": [
+    "upgradeRoom"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The upgrade tests assert expect(client.upgradeRoom).toHaveBeenCalledWith(roomId, preferredRoomVersion), where the version is KnockRooms or RestrictedRooms depending on the rule.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "While an upgrade (knock or restricted) runs, the upgrade dialog must report progress the same way the existing restricted upgrade does. It shows \"Upgrading room\" while the room is being upgraded and \"Loading new room\" until the upgraded room is available.",
+   "identifiers": [
+    "Upgrading room",
+    "Loading new room"
+   ],
+   "own_identifiers": [
+    "Upgrading room",
+    "Loading new room"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The upgrade tests assert within(dialog).getByText('Upgrading room'). The progress text is the same for both knock and restricted flows, so knock must report progress the same way.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "Once the upgrade flow completes and the upgraded room is available, the open upgrade dialog must be closed. This holds both when the room has parent spaces and members to migrate and when it has no parent spaces or members.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Both upgrade tests (with parent spaces/members and with none) end by asserting expect(screen.queryByRole('dialog')).not.toBeInTheDocument().",
+   "visibility": "visible"
+  }
+ ]
+}

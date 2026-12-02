@@ -1,0 +1,321 @@
+{
+ "summary": {
+  "task": "instance_gravitational__teleport-59d39dee5a8a66e5b8a18a9085a199d369b1fba8-v626ec2a48416b10a88641359a169d99e935ff037",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D2",
+   "D3",
+   "D4"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "partial": [],
+   "derivable": [
+    "D4"
+   ]
+  },
+  "dependencies": {
+   "D1": {
+    "D2": [
+     "CADownloader",
+     "Download"
+    ]
+   },
+   "D3": {
+    "D2": [
+     "CADownloader",
+     "lib/srv/db/ca.go",
+     "Download"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Cloud-hosted database instances (RDS, Redshift and Cloud SQL) must have their root CA certificate obtained automatically when one is not explicitly provided. This removes the need to manually download the Cloud SQL instance root CA certificate. The way a certificate is obtained must become substitutable rather than hard-wired inside the database service. The goal is to reduce onboarding friction and the number of configuration knobs.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestInitCACert subtests assert RDS, Redshift and Cloud SQL servers without a CA end up with the downloaded cert (fixtures.TLSCACertPEM). The substitutable downloader is exercised via fakeDownloader injected into Config.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The configuration check for a `Database` must no longer require a Cloud SQL instance root certificate. A Cloud SQL database that specifies both a GCP project ID and an instance ID but no explicit CA certificate must be accepted as valid, because the certificate is obtained automatically at runtime.",
+   "identifiers": [
+    "Database"
+   ],
+   "own_identifiers": [
+    "Database"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestCheckDatabase case 'GCP Cloud SQL no root cert' changed outErr from true to false for a Database with ProjectID/InstanceID and no CA cert.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The database server `Config` must expose an optional exported field named `CADownloader` whose type is the new CA downloader interface.",
+   "original_text": "The database server `Config` must expose an optional exported field named `CADownloader` whose type is the `CADownloader` interface.",
+   "identifiers": [
+    "Config",
+    "CADownloader"
+   ],
+   "own_identifiers": [
+    "Config"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "access_test.go setupDatabaseServer sets Config field `CADownloader: &fakeDownloader{...}`. The ca_test tests access databaseServer.cfg.CADownloader.(*fakeDownloader).",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When the CA downloader field of the database server `Config` is left unset, configuration defaulting (`CheckAndSetDefaults`) must populate it. It is set to a real downloader built by the new real-downloader constructor function for the configured data directory.",
+   "original_text": "When the `CADownloader` field of the database server `Config` is left unset, configuration defaulting (`CheckAndSetDefaults`) must populate it. It is set to a real downloader constructed via `NewRealDownloader` for the configured data directory.",
+   "identifiers": [
+    "CADownloader",
+    "Config",
+    "CheckAndSetDefaults",
+    "NewRealDownloader"
+   ],
+   "own_identifiers": [
+    "CheckAndSetDefaults"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "All tests explicitly set CADownloader in Config. No test checks that CheckAndSetDefaults populates it with NewRealDownloader.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "A public interface `CADownloader` must be defined in `lib/srv/db/ca.go` for components that obtain the root CA certificate of a cloud-hosted database instance. It declares a single method `Download(context.Context, types.DatabaseServer) ([]byte, error)`, which returns the CA certificate bytes along with any error encountered during retrieval.",
+   "identifiers": [
+    "CADownloader",
+    "lib/srv/db/ca.go",
+    "Download",
+    "context.Context",
+    "types.DatabaseServer"
+   ],
+   "own_identifiers": [
+    "CADownloader",
+    "lib/srv/db/ca.go",
+    "Download"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "fakeDownloader implements Download(_ context.Context, server types.DatabaseServer) ([]byte, error) and must satisfy the CADownloader interface type of the Config field. TestRealDownloaderUnsupportedType calls downloader.Download(ctx, selfHosted).",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "A function `NewRealDownloader(dataDir string) CADownloader` must be defined in `lib/srv/db/ca.go`. It returns the default/real implementation of the CA downloader interface for the given data directory, and that implementation satisfies that interface.",
+   "original_text": "A function `NewRealDownloader(dataDir string) CADownloader` must be defined in `lib/srv/db/ca.go`. It returns the default/real `CADownloader` implementation for the given data directory, and that implementation satisfies the `CADownloader` interface.",
+   "identifiers": [
+    "NewRealDownloader",
+    "dataDir",
+    "CADownloader",
+    "lib/srv/db/ca.go"
+   ],
+   "own_identifiers": [
+    "NewRealDownloader",
+    "dataDir"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestRealDownloaderUnsupportedType calls NewRealDownloader(t.TempDir()) and invokes .Download on the result.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The CA logic lives in two methods on the database `Server`. `initCACert` initializes the server's CA certificate, and `getCACert` retrieves the certificate bytes using the on-disk cache or the downloader.",
+   "identifiers": [
+    "Server",
+    "initCACert",
+    "getCACert"
+   ],
+   "own_identifiers": [
+    "Server",
+    "initCACert",
+    "getCACert"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInitCACertCaching and TestInitCACertInvalidPEM call databaseServer.initCACert(ctx, rds) and check the returned error. getCACert itself is not called directly.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "`initCACert` assigns a server's CA certificate only when one is not already set. If a CA certificate is already present (`GetCA()` returns a non-empty value), it leaves the certificate unchanged and returns without error. In that case it does not invoke any download.",
+   "identifiers": [
+    "initCACert",
+    "GetCA()"
+   ],
+   "own_identifiers": [
+    "GetCA()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInitCACert/shouldn't_download_RDS_CA_when_it's_set asserts that server.GetCA() still equals the preset 'rds-test-cert'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "`initCACert` dispatches on the server's type via `GetType()`. For `types.DatabaseTypeRDS`, `types.DatabaseTypeRedshift` and `types.DatabaseTypeCloudSQL` with no CA configured, it obtains the certificate via `getCACert`, which uses the CA downloader configured in `Config`. For self-hosted servers and any other type, it returns without obtaining or setting a certificate, leaving the CA unset or unchanged.",
+   "original_text": "`initCACert` dispatches on the server's type via `GetType()`. For `types.DatabaseTypeRDS`, `types.DatabaseTypeRedshift` and `types.DatabaseTypeCloudSQL` with no CA configured, it obtains the certificate via `getCACert`, which uses the `CADownloader` from `Config`. For self-hosted servers and any other type, it returns without obtaining or setting a certificate, leaving the CA unset or unchanged.",
+   "identifiers": [
+    "initCACert",
+    "GetType()",
+    "types.DatabaseTypeRDS",
+    "types.DatabaseTypeRedshift",
+    "types.DatabaseTypeCloudSQL",
+    "getCACert",
+    "CADownloader",
+    "Config"
+   ],
+   "own_identifiers": [
+    "GetType()",
+    "types.DatabaseTypeRDS",
+    "types.DatabaseTypeRedshift",
+    "types.DatabaseTypeCloudSQL"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInitCACert subtests: the self-hosted server's CA stays unset, while RDS, Redshift and Cloud SQL servers get fixtures.TLSCACertPEM from the configured fakeDownloader.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Before assignment, `initCACert` validates that the obtained bytes parse as a PEM-encoded X.509 certificate. Only after successful validation does it assign the certificate via `SetCA`. If validation fails, it returns a wrapped, descriptive error whose message contains the database server's name, and it does not assign a CA certificate.",
+   "identifiers": [
+    "initCACert",
+    "SetCA"
+   ],
+   "own_identifiers": [
+    "SetCA"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInitCACertInvalidPEM: the fake returns 'not a valid PEM certificate'. The test asserts require.Error, require.Contains(err.Error(), rds.GetName()) and require.Empty(rds.GetCA()).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "`getCACert` determines an on-disk cache path for the instance's certificate under the configured data directory. RDS and Redshift share a common well-known certificate file. Each Cloud SQL instance is cached under a filename derived from the database server's name.",
+   "identifiers": [
+    "getCACert"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInitCACertFilePerms reads entries directly in databaseServer.cfg.DataDir and requires that a cached .pem file exists there. TestInitCACertCaching relies on a stable per-instance cache path.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "If a cached certificate file already exists at the computed path, `getCACert` reads and returns its contents without invoking the configured CA downloader. As a result, the downloader is invoked at most once per database instance. Any subsequent `initCACert` for the same instance assigns the certificate read from the file rather than downloading again.",
+   "original_text": "If a cached certificate file already exists at the computed path, `getCACert` reads and returns its contents without invoking the configured `CADownloader`. As a result, the downloader is invoked at most once per database instance. Any subsequent `initCACert` for the same instance assigns the certificate read from the file rather than downloading again.",
+   "identifiers": [
+    "getCACert",
+    "CADownloader",
+    "initCACert"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInitCACertCaching asserts fakeDownloader.count == 1 after setup, and still 1 after rds.SetCA(nil) followed by initCACert.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When no cached file exists, `getCACert` obtains the certificate through the configured CA downloader. The database service itself, whichever downloader is configured, persists the returned bytes to the computed path inside the data directory with owner-only file permissions. It then returns those bytes.",
+   "original_text": "When no cached file exists, `getCACert` obtains the certificate through the configured `CADownloader`. The database service itself, whichever downloader is configured, persists the returned bytes to the computed path inside the data directory with owner-only file permissions. It then returns those bytes.",
+   "identifiers": [
+    "getCACert",
+    "CADownloader"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestInitCACertFilePerms asserts that the cached file's mode equals os.FileMode(teleport.FileMaskOwnerOnly), even with the fake downloader configured.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "The download method of the downloader returned by the real-downloader constructor function inspects the server's type via `GetType()` and routes RDS, Redshift and Cloud SQL servers to the appropriate retrieval logic. For any unsupported type, including self-hosted databases, it returns a clear non-nil error and nil certificate bytes.",
+   "original_text": "The `Download` method of the downloader returned by `NewRealDownloader` inspects the server's type via `GetType()` and routes RDS, Redshift and Cloud SQL servers to the appropriate retrieval logic. For any unsupported type, including self-hosted databases, it returns a clear non-nil error and nil certificate bytes.",
+   "identifiers": [
+    "Download",
+    "NewRealDownloader",
+    "GetType()"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestRealDownloaderUnsupportedType: Download on a self-hosted server must give require.Error(err) and require.Nil(bytes).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "The real downloader retrieves RDS and Redshift certificates from their existing well-known certificate download URLs; the RDS URL is region-aware.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test hits the real RDS/Redshift URLs. The fake downloader is used instead.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "The real downloader obtains a Cloud SQL instance's root certificate from the GCP SQL Admin API.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test exercises the GCP SQL Admin API.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "When the Cloud SQL certificate is missing or the GCP SQL Admin API request fails, the real downloader returns a descriptive, actionable error. For example, it may advise that the service's GCP IAM role needs the `cloudsql.instances.get` permission, or that the certificate can be configured manually.",
+   "identifiers": [
+    "cloudsql.instances.get"
+   ],
+   "own_identifiers": [
+    "cloudsql.instances.get"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test checks Cloud SQL error messages or 'cloudsql.instances.get'.",
+   "visibility": "visible"
+  }
+ ]
+}

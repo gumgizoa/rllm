@@ -1,0 +1,308 @@
+{
+ "summary": {
+  "task": "instance_ansible__ansible-77658704217d5f166404fc67997203c25381cb6e-v390e508d27db7a51eece36bb6d9698b63a5b638a",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The `nxos_vrf_af` module currently only offers the EVPN auto option and has no way to manually specify route-target values. It must support explicitly configuring `route-target import` and `route-target export` values under VRF address-family contexts. This is needed in MPLS VPN environments where multiple import/export route-targets are required for granular routing policies. Users must be able to define route-target values with a direction (import, export or both), with multiple entries for each address family.",
+   "identifiers": [
+    "nxos_vrf_af",
+    "route-target import",
+    "route-target export"
+   ],
+   "own_identifiers": [
+    "nxos_vrf_af"
+   ],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "All route_target tests (e.g. test_nxos_vrf_af_route_target_import_present_current_non_existing) assert emitted 'route-target import 65000:1000' / 'route-target export ...' commands.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Manual route-targets are configured on the device with per-direction commands of the form `route-target import <value>` and `route-target export <value>` under the address-family context. Example: `route-target import 1:1`, `route-target export 2:2` under `address-family ipv4 unicast` or `address-family ipv6 unicast` in `vrf context vrfA`.",
+   "identifiers": [
+    "route-target import",
+    "route-target export",
+    "vrf context vrfA",
+    "address-family ipv4 unicast",
+    "address-family ipv6 unicast"
+   ],
+   "own_identifiers": [
+    "route-target import",
+    "route-target export"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests assert the exact command strings 'route-target import 65000:1000', 'route-target export 65000:1000' and the 'no ...' variants under 'address-family ipv4 unicast'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The module must support management of VRF address-family contexts (`ipv4` and `ipv6`) with `state` options `present` and `absent`.",
+   "identifiers": [
+    "ipv4",
+    "ipv6",
+    "state",
+    "present",
+    "absent"
+   ],
+   "own_identifiers": [
+    "ipv4",
+    "ipv6"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_nxos_vrf_af_present_current_* and test_nxos_vrf_af_absent_current_* use afi='ipv4' with state present/absent and assert the resulting commands.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When `state=present`, the module must create the address-family context if it does not already exist.",
+   "identifiers": [
+    "state=present"
+   ],
+   "own_identifiers": [
+    "state=present"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_nxos_vrf_af_present_current_non_existing expects ['vrf context vrf0','address-family ipv4 unicast']; test_nxos_vrf_af_present_current_existing expects [].",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When `state=absent`, the module must remove the address-family context and ignore route-target-related options.",
+   "identifiers": [
+    "state=absent"
+   ],
+   "own_identifiers": [
+    "state=absent"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_nxos_vrf_af_auto_evpn_route_target_and_manual_route_targets_with_absent_vrf expects only ['vrf context vrf1','no address-family ipv4 unicast'] even though route_targets and auto evpn are given.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The module must support configuration of `route_target_both_auto_evpn` under an address-family. Setting it to `True` sets it and setting it to `False` removes it. No change is made when the configuration already matches the desired state.",
+   "identifiers": [
+    "route_target_both_auto_evpn",
+    "True",
+    "False"
+   ],
+   "own_identifiers": [
+    "route_target_both_auto_evpn"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_nxos_vrf_af_auto_evpn_route_target_* tests set route_target_both_auto_evpn True/False and assert 'route-target both auto evpn' / 'no route-target both auto evpn', or [] when unchanged.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "The module must offer a new option for manual route-targets that accepts multiple entries. Each entry carries a route-target value, a direction with choices `import`, `export` or `both`, and a per-entry state with choices `present` or `absent`.",
+   "identifiers": [
+    "import",
+    "export",
+    "both",
+    "present",
+    "absent"
+   ],
+   "own_identifiers": [
+    "import",
+    "export",
+    "both"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests pass direction 'import'/'export'/'both' and per-entry state 'present'/'absent' in route_targets entries.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The new option is named `route_targets` and is a list of dictionaries. Each dictionary has a required `rt` field (string value such as `65000:1000`), a `direction` field and a `state` field.",
+   "identifiers": [
+    "route_targets",
+    "rt",
+    "direction",
+    "state",
+    "65000:1000"
+   ],
+   "own_identifiers": [
+    "route_targets",
+    "rt",
+    "direction",
+    "state",
+    "65000:1000"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "set_module_args uses route_targets=[{'rt': '65000:1000', 'direction': ..., 'state': ...}] in all new tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Within each `route_targets` entry, `direction` defaults to `both` and `state` defaults to `present`.",
+   "identifiers": [
+    "route_targets",
+    "direction",
+    "both",
+    "state",
+    "present"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_nxos_vrf_af_route_target_default_direction_present_current_non_existing omits direction and expects both the import and export commands; the multi_direction test also omits direction for one entry.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "text": "The module must handle multiple route-target entries in a single invocation, adding those marked `present` and removing those marked `absent`.",
+   "identifiers": [
+    "present",
+    "absent"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "multi_*_absent_current_mix tests pass several entries with mixed present/absent and assert adds and removes in one result.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "Direction `both`, which is the default, adds or removes both the `import` and the `export` entries for the given value. When both commands are emitted for a single entry, the `import` command must be generated before the `export` command.",
+   "identifiers": [
+    "both",
+    "import",
+    "export"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_nxos_vrf_af_route_target_both_present_current_non_existing expects 'route-target import 65000:1000' before 'route-target export 65000:1000'; the multi_both tests assert the same order.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "The module must process the `route_targets` entries in the order they appear in the input list and emit the resulting commands in that same order.",
+   "identifiers": [
+    "route_targets"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "multi_* tests assert exact list equality with commands in input order (65000, 65001, 65002...).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When `route_target_both_auto_evpn` and manual `route_targets` are both configured in the same invocation, the `route-target both auto evpn` command must be emitted before any manual route-target commands.",
+   "identifiers": [
+    "route_target_both_auto_evpn",
+    "route_targets",
+    "route-target both auto evpn"
+   ],
+   "own_identifiers": [
+    "route-target both auto evpn"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_nxos_vrf_af_auto_evpn_route_target_and_manual_route_target expects 'route-target both auto evpn' before the import/export commands.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "Mixed scenarios, where some route-targets are present and others absent, must be supported. All changes are applied under the same VRF and address-family context in a single operation. Only entries that differ from the current configuration produce commands, and those commands appear in input-list order.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The *_current_mix and multi_both_current_only_import_or_export tests expect only the differing commands, in input order.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "The module must operate idempotently: no changes are generated when the current configuration already matches the requested state.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The *_present_current_existing and *_absent_current_non_existing tests assert changed=False and commands == [].",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "Whenever any change is produced, the emitted command list must begin with the `vrf context <vrf>` line, followed by the `address-family <afi> unicast` line, before any route-target or auto-evpn commands.",
+   "identifiers": [
+    "vrf context <vrf>",
+    "address-family <afi> unicast"
+   ],
+   "own_identifiers": [
+    "vrf context <vrf>",
+    "address-family <afi> unicast"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Every changed test asserts the command list starts with 'vrf context vrfX', 'address-family ipv4 unicast'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R6",
+   "stage": "requirements",
+   "text": "All operations must be scoped to the specified VRF and address-family only, without affecting unrelated VRFs or address families.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The fixture config.cfg contains vrf1/vrf11/vrf21/vrf31. Tests on vrf1 expect route-target adds even though vrf21 already has those RTs, so current-config parsing must be scoped to the target VRF.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Add a new function `match_current_rt(rt, direction, current, rt_commands)` in `lib/ansible/modules/network/nxos/nxos_vrf_af.py` (`nxos_vrf_af.match_current_rt`). Its inputs are rt: dict, direction: str, current: str and rt_commands: list, and it outputs a list. It compares the desired route-target state to the current config and appends add/remove commands to the rt_commands list.",
+   "identifiers": [
+    "match_current_rt",
+    "nxos_vrf_af.match_current_rt",
+    "lib/ansible/modules/network/nxos/nxos_vrf_af.py",
+    "rt",
+    "direction",
+    "current",
+    "rt_commands"
+   ],
+   "own_identifiers": [
+    "match_current_rt",
+    "nxos_vrf_af.match_current_rt",
+    "lib/ansible/modules/network/nxos/nxos_vrf_af.py",
+    "current",
+    "rt_commands"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The tests never import or call match_current_rt; they only exercise the module through execute_module.",
+   "visibility": "visible"
+  }
+ ]
+}

@@ -1,0 +1,377 @@
+{
+ "summary": {
+  "task": "instance_ansible__ansible-b748edea457a4576847a10275678127895d2f02f-v1055803c3a812189a1133297f7f5468579283f86",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "F11",
+   "F13",
+   "F2",
+   "F5"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "F13",
+    "F2"
+   ],
+   "partial": [
+    "F11"
+   ],
+   "derivable": [
+    "F5"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide a shared public helper in the shared URL-handling module utilities that assembles a `multipart/form-data` request body from a mapping of form entries (name-to-value pairs). It returns the `Content-Type` header value (including the `boundary`) together with the prepared byte-string body. Currently callers have no such public surface.",
+   "original_text": "Provide a shared public helper in the `ansible.module_utils.urls` module that assembles a `multipart/form-data` request body from a mapping of fields. It returns the `Content-Type` header value (including the `boundary`) together with the prepared byte-string body. Currently callers have no such public surface.",
+   "identifiers": [
+    "ansible.module_utils.urls",
+    "multipart/form-data"
+   ],
+   "own_identifiers": [
+    "multipart/form-data"
+   ],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "test_prepare_multipart.py imports `from ansible.module_utils.urls import prepare_multipart`. test_prepare_multipart asserts that it returns a multipart/form-data content type plus a bytes body.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The function `prepare_multipart` is defined in `lib/ansible/module_utils/urls.py` and must be importable from `ansible.module_utils.urls` (as `urls.prepare_multipart`). Its signature takes a single argument `fields: Mapping` and returns `Tuple[str, bytes]`.",
+   "identifiers": [
+    "prepare_multipart",
+    "lib/ansible/module_utils/urls.py",
+    "ansible.module_utils.urls",
+    "urls.prepare_multipart",
+    "fields",
+    "Mapping",
+    "Tuple[str, bytes]"
+   ],
+   "own_identifiers": [
+    "prepare_multipart",
+    "lib/ansible/module_utils/urls.py",
+    "ansible.module_utils.urls",
+    "urls.prepare_multipart",
+    "fields",
+    "Mapping",
+    "Tuple[str, bytes]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "All fail-to-pass tests import `prepare_multipart` from ansible.module_utils.urls and call it with a single `fields` mapping argument.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The values of the helper's input mapping may be either plain strings, treated as plain text form entries, or sub-mappings that describe a form entry (including file uploads) via the keys `filename`, `content`, and `mime_type`.",
+   "original_text": "The `fields` mapping values may be either plain strings, treated as plain text form fields, or sub-mappings that describe a form field (including file uploads) via the keys `filename`, `content`, and `mime_type`.",
+   "identifiers": [
+    "fields",
+    "filename",
+    "content",
+    "mime_type"
+   ],
+   "own_identifiers": [
+    "filename",
+    "content",
+    "mime_type"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test_prepare_multipart fields use plain strings and sub-dicts with the keys 'content', 'filename' and 'mime_type'. test_unknown_mime and test_bad_mime use the 'filename' and 'content' keys.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The new multipart form-data helper returns a tuple `(content_type, body)`. `content_type` is a string parsable as `multipart/form-data` with a non-empty `boundary` parameter. `body` is a byte-string containing the assembled multipart payload.",
+   "original_text": "`prepare_multipart` returns a tuple `(content_type, body)`. `content_type` is a string parsable as `multipart/form-data` with a non-empty `boundary` parameter. `body` is a byte-string containing the assembled multipart payload.",
+   "identifiers": [
+    "prepare_multipart",
+    "content_type",
+    "body",
+    "boundary",
+    "multipart/form-data"
+   ],
+   "own_identifiers": [
+    "content_type",
+    "body",
+    "boundary"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_prepare_multipart unpacks `content_type, b_data`. It asserts `headers.get_content_type() == 'multipart/form-data'` and `boundary is not None`, then compares the bytes body.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The returned `body` contains one MIME part per input field, with the parts ordered alphabetically by field name.",
+   "identifiers": [
+    "body"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The multipart.txt fixture orders parts file1..file6 then form_field_1..4, which is alphabetical. test_prepare_multipart does a byte comparison against it, even though the input dict lists the form_field entries first.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Each part carries `Content-Disposition: form-data; name=\"<field>\"`. When the field provides a `filename`, `; filename=\"<basename>\"` is appended, using the basename of the given filename.",
+   "identifiers": [
+    "Content-Disposition: form-data; name=\"<field>\"",
+    "; filename=\"<basename>\"",
+    "filename"
+   ],
+   "own_identifiers": [
+    "Content-Disposition: form-data; name=\"<field>\"",
+    "; filename=\"<basename>\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The fixture contains `Content-Disposition: form-data; name=\"file4\"; filename=\"client.pem\"`, the basename of the full path passed in. Plain fields carry no filename. Checked by byte comparison in test_prepare_multipart.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "For a sub-mapping field that provides `filename` but no `content`, the part payload is read from the file on disk. The part must then include `Content-Transfer-Encoding: base64` together with the corresponding `Content-Type` header.",
+   "identifiers": [
+    "filename",
+    "content",
+    "Content-Transfer-Encoding: base64",
+    "Content-Type"
+   ],
+   "own_identifiers": [
+    "Content-Transfer-Encoding: base64"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "In the fixture, parts file4, file5 and file6 (read from disk) carry `Content-Transfer-Encoding: base64` and a Content-Type. Checked by test_prepare_multipart.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The new multipart form-data helper must raise `TypeError` when its input argument (the form-entry mapping) is not a mapping (for example, when passed the string `\"foo\"`).",
+   "original_text": "`prepare_multipart` must raise `TypeError` when the `fields` argument is not a mapping (for example, when passed the string `\"foo\"`).",
+   "identifiers": [
+    "prepare_multipart",
+    "TypeError",
+    "fields",
+    "\"foo\""
+   ],
+   "own_identifiers": [
+    "\"foo\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_wrong_type: `pytest.raises(TypeError, prepare_multipart, 'foo')`.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "The new multipart form-data helper must raise `TypeError` when any value in its input form-entry mapping is neither a string nor a mapping (for example, `{\"foo\": None}`).",
+   "original_text": "`prepare_multipart` must raise `TypeError` when any value in the `fields` mapping is neither a string nor a mapping (for example, `{\"foo\": None}`).",
+   "identifiers": [
+    "prepare_multipart",
+    "TypeError",
+    "fields",
+    "{\"foo\": None}"
+   ],
+   "own_identifiers": [
+    "TypeError",
+    "{\"foo\": None}"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_wrong_type: `pytest.raises(TypeError, prepare_multipart, {'foo': None})`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "The new multipart form-data helper must raise `ValueError` when a sub-mapping value provides neither `filename` nor `content` (for example, `{\"foo\": {}}`).",
+   "original_text": "`prepare_multipart` must raise `ValueError` when a sub-mapping value provides neither `filename` nor `content` (for example, `{\"foo\": {}}`).",
+   "identifiers": [
+    "prepare_multipart",
+    "ValueError",
+    "filename",
+    "content",
+    "{\"foo\": {}}"
+   ],
+   "own_identifiers": [
+    "ValueError",
+    "{\"foo\": {}}"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_empty: `pytest.raises(ValueError, prepare_multipart, {'foo': {}})`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "When a sub-mapping field omits `mime_type` and the MIME type cannot be inferred, the corresponding MIME part in `body` carries `Content-Type: application/octet-stream` as a fallback. The type cannot be inferred when `mimetypes.guess_type` returns `None` or raises an exception.",
+   "identifiers": [
+    "mime_type",
+    "mimetypes.guess_type",
+    "None",
+    "body",
+    "Content-Type: application/octet-stream",
+    "application/octet-stream"
+   ],
+   "own_identifiers": [
+    "Content-Type: application/octet-stream",
+    "application/octet-stream"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_unknown_mime patches mimetypes.guess_type to return (None, None). test_bad_mime patches it with side_effect=TypeError. Both assert `b'Content-Type: application/octet-stream' in b_data`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "Within each individual MIME part, the headers must appear in this exact order: `Content-Transfer-Encoding` first (when it applies to that part), then `Content-Type`, then `Content-Disposition`.",
+   "identifiers": [
+    "Content-Transfer-Encoding",
+    "Content-Type",
+    "Content-Disposition"
+   ],
+   "own_identifiers": [
+    "Content-Transfer-Encoding",
+    "Content-Type",
+    "Content-Disposition"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The fixture's header order is Content-Transfer-Encoding, then Content-Type, then Content-Disposition. test_prepare_multipart compares bytes exactly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "Base64-encoded part payloads must be line-wrapped at 76 characters per line (per RFC 2045). A single unwrapped line is not acceptable.",
+   "identifiers": [
+    "76",
+    "RFC 2045"
+   ],
+   "own_identifiers": [
+    "76",
+    "RFC 2045"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The fixture's base64 payloads are wrapped at 76-character lines. The byte comparison in test_prepare_multipart would fail on unwrapped output.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F11",
+   "stage": "functional_design",
+   "text": "After boundary substitution, the overall assembled body must be byte-identical to the multipart body produced on Python 3 by Python's standard-library `email.mime.multipart.MIMEMultipart('form-data')` serialized with `email.policy.HTTP`. This includes that class's default `===============N==` boundary format.",
+   "identifiers": [
+    "email.mime.multipart.MIMEMultipart('form-data')",
+    "email.policy.HTTP",
+    "===============N=="
+   ],
+   "own_identifiers": [
+    "email.mime.multipart.MIMEMultipart('form-data')",
+    "email.policy.HTTP",
+    "===============N=="
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_prepare_multipart requires the body to be byte-identical (after boundary substitution) to the multipart.txt fixture, which uses CRLF line endings and the email-package HTTP-policy layout.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F12",
+   "stage": "functional_design",
+   "text": "Parts whose payload is supplied inline via `content` are emitted as raw bytes with no `Content-Transfer-Encoding` header, even when `filename` is also given. Only parts read from disk are base64-encoded.",
+   "identifiers": [
+    "content",
+    "filename",
+    "Content-Transfer-Encoding"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "In the fixture, file1, file2 and file3 have inline content plus a filename, yet have no Content-Transfer-Encoding header. Checked by byte comparison in test_prepare_multipart.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F13",
+   "stage": "functional_design",
+   "text": "Each part's header block consists only of the headers shown in the fixture `multipart.txt` (`Content-Transfer-Encoding` when applicable, then `Content-Type`, then `Content-Disposition`) and no other header. The `Content-Type` value carries no parameters. A plain string field produces exactly `Content-Type: text/plain`.",
+   "identifiers": [
+    "multipart.txt",
+    "Content-Transfer-Encoding",
+    "Content-Type",
+    "Content-Disposition",
+    "Content-Type: text/plain"
+   ],
+   "own_identifiers": [
+    "multipart.txt",
+    "Content-Type: text/plain"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The fixture's form_field_1 has exactly `Content-Type: text/plain` with no charset parameter and no extra headers such as MIME-Version. Checked by byte comparison.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F14",
+   "stage": "functional_design",
+   "text": "A sub-mapping that provides `content` but neither `filename` nor `mime_type` must produce `Content-Type: application/octet-stream`, not `text/plain`.",
+   "identifiers": [
+    "content",
+    "filename",
+    "mime_type",
+    "Content-Type: application/octet-stream",
+    "text/plain"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "form_field_2 is {'content': 'form_value_2'}, and the fixture expects `Content-Type: application/octet-stream` for it. Checked in test_prepare_multipart.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F15",
+   "stage": "functional_design",
+   "text": "Call `mimetypes.guess_type(filename)` through the `mimetypes` module at call time, not via a bound alias imported at module load. Any exception it raises is treated as an unknown type.",
+   "identifiers": [
+    "mimetypes.guess_type(filename)",
+    "mimetypes",
+    "mimetypes.guess_type"
+   ],
+   "own_identifiers": [
+    "mimetypes.guess_type(filename)",
+    "mimetypes",
+    "mimetypes.guess_type"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_unknown_mime and test_bad_mime use `mocker.patch('mimetypes.guess_type', ...)`. This only takes effect if the function is looked up through the module at call time. test_bad_mime raises TypeError from it, which must be treated as an unknown type.",
+   "visibility": "visible"
+  }
+ ]
+}

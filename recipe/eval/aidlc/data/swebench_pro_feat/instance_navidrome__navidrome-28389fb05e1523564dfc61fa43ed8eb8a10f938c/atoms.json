@@ -1,0 +1,150 @@
+{
+ "summary": {
+  "task": "instance_navidrome__navidrome-28389fb05e1523564dfc61fa43ed8eb8a10f938c",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D2",
+   "F3"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "D2"
+   ],
+   "partial": [],
+   "derivable": [
+    "F3"
+   ]
+  },
+  "dependencies": {
+   "D2": {
+    "D1": [
+     "model/playlist.go"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide foundational playlist handling for a future command-line M3U export feature: validate playlist files by extension and generate Extended M3U8 output from playlist data structures.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "High-level purpose statement; no test depends on its exact content beyond what F1/F2/F3/D1/D2 capture.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Playlist file validation determines whether a file path represents a valid playlist based on standard playlist file extensions.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "General capability description; the concrete rule tested (.m3u/.m3u8 accepted, 'testm3u' rejected) is captured by F1 and D1.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "M3U (.m3u) and M3U8 (.m3u8) extensions are recognized as valid playlists; paths whose name does not carry a recognized playlist extension are rejected.",
+   "identifiers": [
+    ".m3u",
+    ".m3u8"
+   ],
+   "own_identifiers": [
+    ".m3u",
+    ".m3u8"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "IsValidPlaylist() tests: model.IsValidPlaylist(\"path/to/test.m3u\") and \"test.m3u8\" expect BeTrue, \"testm3u\" expects BeFalse.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "Playlist data structures can be converted to Extended M3U8 format with proper headers and metadata, following Extended M3U specifications for compatibility with standard media players.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "General description of the M3U8 export; the exact format asserted is covered by F2/F3.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "M3U8 output includes the #EXTM3U header, a playlist name declaration, and track entries with duration (rounded to nearest second), artist and title, and file path reference.",
+   "identifiers": [
+    "#EXTM3U"
+   ],
+   "own_identifiers": [
+    "#EXTM3U"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "ToM3U8() test 'generates the correct M3U format' expects the '#EXTM3U' header and rounded durations (377.84->378, 374.49->374, 163.89->164) with artist - title and path lines.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Playlist line is exactly `#PLAYLIST:<name>` (no space); each entry is `#EXTINF:<rounded seconds>,<artist> - <title>` followed by the path line; every line is newline-terminated.",
+   "identifiers": [
+    "#PLAYLIST:",
+    "#EXTINF:"
+   ],
+   "own_identifiers": [
+    "#PLAYLIST:",
+    "#EXTINF:"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The expected string compares exactly '#PLAYLIST:Mellow sunset' and '#EXTINF:378,Morcheeba feat. Kurt Wagner - ...' followed by the path, with a trailing newline after the last line.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Function `IsValidPlaylist(filePath string) bool` in `model/playlist.go` returns true when the file extension identifies a supported playlist file.",
+   "identifiers": [
+    "IsValidPlaylist",
+    "model/playlist.go",
+    "filePath"
+   ],
+   "own_identifiers": [
+    "IsValidPlaylist",
+    "model/playlist.go",
+    "filePath"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "model_test calls model.IsValidPlaylist(string) and checks a bool result in the model package.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Method `ToM3U8()` with no input returning string, in `model/playlist.go`, exports the playlist to Extended M3U8 format.",
+   "identifiers": [
+    "ToM3U8",
+    "model/playlist.go"
+   ],
+   "own_identifiers": [
+    "ToM3U8"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test calls pls.ToM3U8() on model.Playlist and compares the returned string with Equal(expected).",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  }
+ ]
+}

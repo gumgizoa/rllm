@@ -1,5 +1,5 @@
 # litellm.completion kwargs of the user-simulator on a vLLM-served Qwen3.8-Flash-Next
-# (harness sim_model: hosted_vllm/Qwen3.8-Flash-Next). Sampling of config/qwen3_8-flash-next-nopreserve.yaml.
+# (harness sim_model: hosted_vllm/Qwen3.8-Flash-Next): the agent's sampling, past reasoning not kept.
 api_base: http://127.0.0.1:8100/v1
 api_key: EMPTY
 max_tokens: 32000

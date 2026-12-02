@@ -1,0 +1,185 @@
+{
+ "summary": {
+  "task": "instance_NodeBB__NodeBB-767973717be700f46f06f3e7f4fc550c63509046-vnan",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide a bulk capability to apply numeric increments to multiple objects in a single operation, avoiding the latency and error-proneness of incrementing one field at a time and one object at a time; values read immediately after completion should reflect the updates.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "'should increment multiple object fields' calls db.incrObjectFieldByBulk on two objects, then reads them back with getObjects and asserts the updated values.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "For each object, multiple fields can be incremented in the same request/call (e.g., { age: 5, newField: 10 }).",
+   "identifiers": [
+    "incrObjectFieldByBulk"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should increment multiple object fields' passes { age: 5, newField: 10 } for one key and asserts d[0].age==105 and d[0].newField==10.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "incrObjectFieldByBulk must support positive and negative integer increments.",
+   "identifiers": [
+    "incrObjectFieldByBulk"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should increment multiple object fields' passes { newField: -5 } and asserts d[1].newField == -5, so negative increments are tested.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "The bulk increment must be available for all three database backends: mongo, postgres and redis.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test suite runs against whichever single backend is configured; no test covers all three backends.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "New method `incrObjectFieldByBulk` added to the hash modules at `src/database/mongo/hash.js`, `src/database/postgres/hash.js` and `src/database/redis/hash.js`, with signature (data: Array<[string, { [field: string]: number }]>) => Promise<void>.",
+   "identifiers": [
+    "incrObjectFieldByBulk",
+    "src/database/mongo/hash.js",
+    "src/database/postgres/hash.js",
+    "src/database/redis/hash.js"
+   ],
+   "own_identifiers": [
+    "incrObjectFieldByBulk",
+    "src/database/mongo/hash.js",
+    "src/database/postgres/hash.js",
+    "src/database/redis/hash.js"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Every new test calls db.incrObjectFieldByBulk([...]) with an array of tuples, so the method name and signature must match.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "incrObjectFieldByBulk must accept input shaped as an array of [key, { field: increment, ... }] tuples (e.g., [['key', { a: 1, b: -2 }], ...]).",
+   "identifiers": [
+    "incrObjectFieldByBulk"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests pass input as [['testObject16', {age:5,newField:10}], ['testObject17', {...}]], so the tuple input format must be accepted.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "If the input is not an array or is an empty array, incrObjectFieldByBulk must return without performing any database or cache work.",
+   "identifiers": [
+    "incrObjectFieldByBulk"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should be a no-op and return undefined if data is not an array' (null/undefined/'abc') and 'for an empty array' assert strictEqual undefined and that the object is unchanged.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "If an object does not exist, incrObjectFieldByBulk must create it as part of the operation.",
+   "identifiers": [
+    "incrObjectFieldByBulk"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "testObject17, testObject16_ret and testObject16_dot do not exist beforehand; the tests read back values such as d[1].newField == -5.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "If a field does not exist, incrObjectFieldByBulk must initialize it to 0 then apply the increment.",
+   "identifiers": [
+    "incrObjectFieldByBulk"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "newField does not exist on testObject16, and the test asserts it becomes 10 (initialized to 0, then incremented).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "incrObjectFieldByBulk must return no data on success (undefined/void).",
+   "identifiers": [
+    "incrObjectFieldByBulk"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should return undefined on a successful bulk increment' asserts strictEqual(result, undefined).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "incrObjectFieldByBulk must store field names so that they read back unchanged, including field names that contain a \".\".",
+   "identifiers": [
+    "incrObjectFieldByBulk",
+    "."
+   ],
+   "own_identifiers": [
+    "."
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should work for field names with \".\" in them' increments 'my.dot.field' and asserts data['my.dot.field'] == 5.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "incrObjectFieldByBulk must invalidate cache entries for all affected keys after a successful write.",
+   "identifiers": [
+    "incrObjectFieldByBulk"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should invalidate cache so subsequent reads reflect the updated values' primes the cache with getObject, increments, then asserts after.counter == 5.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "incrObjectFieldByBulk must apply each field increment as an atomic add on the stored value, so increments are not lost when concurrent operations touch the same field.",
+   "identifiers": [
+    "incrObjectFieldByBulk"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should not lose increments when the same field is incremented concurrently' runs 10 parallel calls via Promise.all and asserts counter == 10.",
+   "visibility": "visible"
+  }
+ ]
+}

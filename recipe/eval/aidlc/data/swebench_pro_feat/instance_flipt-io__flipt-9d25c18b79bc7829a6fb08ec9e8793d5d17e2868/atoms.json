@@ -1,0 +1,573 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-9d25c18b79bc7829a6fb08ec9e8793d5d17e2868",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D10",
+   "D2",
+   "D3",
+   "D4",
+   "D5",
+   "D7",
+   "D8",
+   "D9",
+   "F9"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "D2",
+    "D3"
+   ],
+   "partial": [
+    "D10",
+    "D4",
+    "D5",
+    "D7",
+    "D8",
+    "D9"
+   ],
+   "derivable": [
+    "F9"
+   ]
+  },
+  "dependencies": {
+   "D1": {
+    "D4": [
+     "EvaluateFlag"
+    ]
+   },
+   "D2": {
+    "D1": [
+     "rpc/flipt/ofrep/ofrep.pb.go"
+    ]
+   },
+   "D3": {
+    "D2": [
+     "Reason"
+    ]
+   },
+   "D4": {
+    "D2": [
+     "EvaluatedFlag"
+    ],
+    "D1": [
+     "EvaluateFlagRequest",
+     "Context"
+    ]
+   },
+   "D7": {
+    "D9": [
+     "Bridge"
+    ],
+    "D1": [
+     "Context"
+    ],
+    "D8": [
+     "FlagKey"
+    ]
+   },
+   "D8": {
+    "D9": [
+     "Bridge"
+    ],
+    "D2": [
+     "Reason",
+     "Variant"
+    ],
+    "D7": [
+     "internal/server/ofrep/server.go"
+    ]
+   },
+   "D9": {
+    "D1": [
+     "Context"
+    ],
+    "D7": [
+     "EvaluationBridgeInput",
+     "internal/server/ofrep/server.go"
+    ],
+    "D8": [
+     "EvaluationBridgeOutput"
+    ]
+   },
+   "D10": {
+    "D9": [
+     "Bridge",
+     "OFREPEvaluationBridge"
+    ],
+    "D1": [
+     "Context"
+    ],
+    "D7": [
+     "EvaluationBridgeInput"
+    ],
+    "D8": [
+     "EvaluationBridgeOutput"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The feature-flag service needs a working OFREP-style path to evaluate one boolean or variant flag and return a normalized result with key, variant, value, reason, and metadata. Clients also need predictable failures for a missing flag key, invalid input, a flag that does not exist, and authentication or authorization problems.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestOFREPEvaluateFlag_ObservableResponse and TestOFREPEvaluateFlag_ObservableErrors check the normalized result (Key/Variant/Value/Reason/Metadata). TestEvaluateFlag_Failure checks errors for missing key, invalid input, not found, unauthenticated and unauthorized.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The request may carry an optional map of `string` to `string` (request context attributes). Every supplied pair must be forwarded to evaluation unchanged, without being dropped or changed. A request whose context map is absent or empty must still be evaluated and must return an evaluated flag.",
+   "original_text": "The request may carry an optional `Context` map of `string` to `string` (request context attributes). Every supplied pair must be forwarded to evaluation unchanged, without being dropped or changed. A request whose `Context` is absent or empty must still be evaluated and must return an evaluated flag.",
+   "identifiers": [
+    "Context"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestOFREPEvaluateFlag_ObservableResponse cases 'context attributes reach evaluation', 'are not altered', 'an absent context is not an error' and 'an empty context is not an error'. TestEvaluateFlag_Success matches input.Context[\"hello\"]==\"world\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The OFREP server must introduce a protobuf-generated message `EvaluateFlagRequest` (struct in `rpc/flipt/ofrep/ofrep.pb.go`), the request for evaluating one OFREP flag, with exported fields `Key` (`string`) and `Context` (`map[string]string`).",
+   "identifiers": [
+    "rpc/flipt/ofrep/ofrep.pb.go",
+    "EvaluateFlagRequest",
+    "Key",
+    "Context",
+    "map[string]string"
+   ],
+   "own_identifiers": [
+    "rpc/flipt/ofrep/ofrep.pb.go",
+    "EvaluateFlagRequest",
+    "Key",
+    "Context"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests construct &ofrep.EvaluateFlagRequest{Key: ..., Context: map[string]string{...}}.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The OFREP server must introduce a protobuf-generated message `EvaluatedFlag` (in `rpc/flipt/ofrep/ofrep.pb.go`), the result of an OFREP flag evaluation, which implements `proto.Message` and has exported fields `Key` (`string`), `Reason` (the new OFREP reason enumeration type), `Variant` (`string`), `Metadata` (`*structpb.Struct`), and `Value` (`*structpb.Value`).",
+   "original_text": "The OFREP server must introduce a protobuf-generated message `EvaluatedFlag` (in `rpc/flipt/ofrep/ofrep.pb.go`), the result of an OFREP flag evaluation, which implements `proto.Message` and has exported fields `Key` (`string`), `Reason` (`EvaluateReason`), `Variant` (`string`), `Metadata` (`*structpb.Struct`), and `Value` (`*structpb.Value`).",
+   "identifiers": [
+    "EvaluatedFlag",
+    "proto.Message",
+    "Key",
+    "Reason",
+    "EvaluateReason",
+    "Variant",
+    "Metadata",
+    "*structpb.Struct",
+    "Value",
+    "*structpb.Value",
+    "rpc/flipt/ofrep/ofrep.pb.go"
+   ],
+   "own_identifiers": [
+    "EvaluatedFlag",
+    "Reason",
+    "Variant",
+    "Metadata",
+    "Value"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests build &ofrep.EvaluatedFlag{Key, Reason, Variant, Value: structpb.NewBoolValue, Metadata: &structpb.Struct{}} and compare with proto.Equal.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The field of the OFREP evaluated-flag result that explains why the value was resolved must be a value of an enumeration named `EvaluateReason` whose values include `DISABLED`, `TARGETING_MATCH`, and `DEFAULT`, exported as `EvaluateReason_DISABLED`, `EvaluateReason_TARGETING_MATCH`, and `EvaluateReason_DEFAULT`.",
+   "original_text": "`Reason` must be a value of an enumeration named `EvaluateReason` whose values include `DISABLED`, `TARGETING_MATCH`, and `DEFAULT`, exported as `EvaluateReason_DISABLED`, `EvaluateReason_TARGETING_MATCH`, and `EvaluateReason_DEFAULT`.",
+   "identifiers": [
+    "Reason",
+    "EvaluateReason",
+    "DISABLED",
+    "TARGETING_MATCH",
+    "DEFAULT",
+    "EvaluateReason_DISABLED",
+    "EvaluateReason_TARGETING_MATCH",
+    "EvaluateReason_DEFAULT"
+   ],
+   "own_identifiers": [
+    "EvaluateReason",
+    "DISABLED",
+    "TARGETING_MATCH",
+    "DEFAULT",
+    "EvaluateReason_DISABLED",
+    "EvaluateReason_TARGETING_MATCH",
+    "EvaluateReason_DEFAULT"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use ofrep.EvaluateReason_DEFAULT, EvaluateReason_DISABLED and EvaluateReason_TARGETING_MATCH.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The OFREP server must expose a method `Server.EvaluateFlag` in `internal/server/ofrep/evaluation.go` with input `ctx context.Context, r *ofrep.EvaluateFlagRequest` and output `(*ofrep.EvaluatedFlag, error)`; it evaluates a single flag through the evaluation bridge and returns the normalized OFREP result carrying the flag's key, reason, variant, value, and metadata.",
+   "original_text": "The OFREP server must expose a method `Server.EvaluateFlag` in `internal/server/ofrep/evaluation.go` with input `ctx context.Context, r *ofrep.EvaluateFlagRequest` and output `(*ofrep.EvaluatedFlag, error)`; it evaluates a single flag through the evaluation bridge and returns the normalized OFREP result carrying `Key`, `Reason`, `Variant`, `Value`, and `Metadata`.",
+   "identifiers": [
+    "Server.EvaluateFlag",
+    "EvaluateFlag",
+    "internal/server/ofrep/evaluation.go",
+    "ctx context.Context, r *ofrep.EvaluateFlagRequest",
+    "(*ofrep.EvaluatedFlag, error)",
+    "*ofrep.EvaluateFlagRequest",
+    "*ofrep.EvaluatedFlag",
+    "Key",
+    "Reason",
+    "Variant",
+    "Value",
+    "Metadata"
+   ],
+   "own_identifiers": [
+    "Server.EvaluateFlag",
+    "EvaluateFlag",
+    "internal/server/ofrep/evaluation.go",
+    "ctx context.Context, r *ofrep.EvaluateFlagRequest",
+    "(*ofrep.EvaluatedFlag, error)"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call s.EvaluateFlag(ctx, &ofrep.EvaluateFlagRequest{...}) and use the (*EvaluatedFlag, error) results.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "The OFREP server must introduce error constructors in `internal/server/ofrep/errors.go`, used by the OFREP single-flag evaluation method, each returning `error`: `NewTargetingKeyMissing()` (no flag key in request), `NewBadRequestError(key string, err error)` (evaluation rejects request as invalid; carries flag key and underlying cause), `NewFlagNotFoundError(key string)` (requested flag does not exist; carries flag key), `NewUnauthenticatedError()` (unauthenticated), and `NewUnauthorizedError()` (unauthorized).",
+   "original_text": "The OFREP server must introduce error constructors in `internal/server/ofrep/errors.go`, used by `EvaluateFlag`, each returning `error`: `NewTargetingKeyMissing()` (no flag key in request), `NewBadRequestError(key string, err error)` (evaluation rejects request as invalid; carries flag key and underlying cause), `NewFlagNotFoundError(key string)` (requested flag does not exist; carries flag key), `NewUnauthenticatedError()` (unauthenticated), and `NewUnauthorizedError()` (unauthorized).",
+   "identifiers": [
+    "internal/server/ofrep/errors.go",
+    "EvaluateFlag",
+    "NewTargetingKeyMissing",
+    "NewBadRequestError",
+    "key string, err error",
+    "NewFlagNotFoundError",
+    "key string",
+    "NewUnauthenticatedError",
+    "NewUnauthorizedError",
+    "error"
+   ],
+   "own_identifiers": [
+    "internal/server/ofrep/errors.go",
+    "NewTargetingKeyMissing",
+    "NewBadRequestError",
+    "key string, err error",
+    "NewFlagNotFoundError",
+    "key string",
+    "NewUnauthenticatedError",
+    "NewUnauthorizedError"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEvaluateFlag_Failure calls NewTargetingKeyMissing(), NewBadRequestError(\"test-flag\", err), NewFlagNotFoundError(\"test-flag\"), NewUnauthenticatedError() and NewUnauthorizedError().",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D6",
+   "stage": "application_design",
+   "text": "The OFREP server constructor `New` must take a logger, a cache configuration, and an evaluation bridge (the new bridge interface) as three positional parameters in that order, and must return `*Server`.",
+   "original_text": "The OFREP server constructor `New` must take a logger, a cache configuration, and an evaluation bridge (`Bridge`) as three positional parameters in that order, and must return `*Server`.",
+   "identifiers": [
+    "New",
+    "*Server",
+    "Bridge"
+   ],
+   "own_identifiers": [
+    "New",
+    "*Server"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call New(zaptest.NewLogger(t), config.CacheConfig{}, bridge) (TestGetProviderConfiguration, TestEvaluateFlag_*, newOFREPServer) and newOFREPServer returns *ofrepserver.Server.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D7",
+   "stage": "application_design",
+   "text": "The OFREP server must introduce an evaluation bridge input type `EvaluationBridgeInput` in `internal/server/ofrep/server.go` (input the OFREP server passes to the bridge) with exported fields `FlagKey` (`string`), `NamespaceKey` (`string`), and `Context` (`map[string]string`).",
+   "identifiers": [
+    "EvaluationBridgeInput",
+    "internal/server/ofrep/server.go",
+    "FlagKey",
+    "NamespaceKey",
+    "Context",
+    "map[string]string"
+   ],
+   "own_identifiers": [
+    "EvaluationBridgeInput",
+    "internal/server/ofrep/server.go",
+    "NamespaceKey"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The bridge tests construct ofrep.EvaluationBridgeInput{FlagKey, NamespaceKey, Context}. The mock.MatchedBy checks input.NamespaceKey.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D8",
+   "stage": "application_design",
+   "text": "The OFREP server must introduce an evaluation bridge output type `EvaluationBridgeOutput` in `internal/server/ofrep/server.go` (output the bridge returns to the OFREP server) with exported fields `FlagKey` (`string`), `Reason` (`rpcevaluation.EvaluationReason`), `Variant` (`string`), and `Value` (`any`).",
+   "identifiers": [
+    "EvaluationBridgeOutput",
+    "internal/server/ofrep/server.go",
+    "FlagKey",
+    "Reason",
+    "rpcevaluation.EvaluationReason",
+    "Variant",
+    "Value",
+    "any"
+   ],
+   "own_identifiers": [
+    "EvaluationBridgeOutput",
+    "FlagKey"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use EvaluationBridgeOutput{FlagKey, Reason: rpcevaluation.EvaluationReason_..., Variant, Value} and assert output.FlagKey, .Reason, .Variant and .Value.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D9",
+   "stage": "application_design",
+   "text": "The OFREP server must introduce a `Bridge` interface in `internal/server/ofrep/server.go`, the dependency the OFREP server evaluates flags through (third parameter of `New`), declaring the single method `OFREPEvaluationBridge(ctx context.Context, input EvaluationBridgeInput) (EvaluationBridgeOutput, error)`.",
+   "identifiers": [
+    "Bridge",
+    "internal/server/ofrep/server.go",
+    "New",
+    "OFREPEvaluationBridge",
+    "ctx context.Context",
+    "input EvaluationBridgeInput",
+    "(EvaluationBridgeOutput, error)",
+    "EvaluationBridgeInput",
+    "EvaluationBridgeOutput"
+   ],
+   "own_identifiers": [
+    "Bridge",
+    "OFREPEvaluationBridge"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "bridge_stub_test.go declares var _ Bridge = &bridgeStub{} with method OFREPEvaluationBridge(ctx, input EvaluationBridgeInput) (EvaluationBridgeOutput, error).",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D10",
+   "stage": "application_design",
+   "text": "The evaluation server must implement the OFREP bridge entry point `Server.OFREPEvaluationBridge` in `internal/server/evaluation/ofrep_bridge.go` with input `ctx context.Context, input ofrep.EvaluationBridgeInput` and output `(ofrep.EvaluationBridgeOutput, error)`.",
+   "identifiers": [
+    "Server.OFREPEvaluationBridge",
+    "OFREPEvaluationBridge",
+    "internal/server/evaluation/ofrep_bridge.go",
+    "ctx context.Context, input ofrep.EvaluationBridgeInput",
+    "(ofrep.EvaluationBridgeOutput, error)"
+   ],
+   "own_identifiers": [
+    "Server.OFREPEvaluationBridge",
+    "internal/server/evaluation/ofrep_bridge.go",
+    "ctx context.Context, input ofrep.EvaluationBridgeInput",
+    "(ofrep.EvaluationBridgeOutput, error)"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestOFREPEvaluationBridge_Variant and TestOFREPEvaluationBridge_Boolean call s.OFREPEvaluationBridge(context.TODO(), ofrep.EvaluationBridgeInput{...}) on the evaluation Server.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Each request must target one flag through a non-empty `Key`. When the request's `Key` is empty, the OFREP single-flag evaluation method must return the error produced by the targeting-key-missing error constructor called with no arguments.",
+   "original_text": "Each request must target one flag through a non-empty `Key`. When `EvaluateFlagRequest.Key` is empty, `EvaluateFlag` must return the error produced by `NewTargetingKeyMissing()` called with no arguments.",
+   "identifiers": [
+    "Key",
+    "EvaluateFlagRequest.Key",
+    "EvaluateFlag",
+    "NewTargetingKeyMissing"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEvaluateFlag_Failure: an empty request expects NewTargetingKeyMissing() with codes.InvalidArgument. ObservableErrors also expects InvalidArgument for a missing key.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Within the request's context map, the value stored under the key `targetingKey` must be used as the entity that evaluation targets. A request whose context map holds no `targetingKey` must still be evaluated and must return an evaluated flag.",
+   "original_text": "Within the `Context` map, the value stored under the key `targetingKey` must be used as the entity that evaluation targets. A request whose `Context` holds no `targetingKey` must still be evaluated and must return an evaluated flag.",
+   "identifiers": [
+    "Context",
+    "targetingKey"
+   ],
+   "own_identifiers": [
+    "targetingKey"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestOFREPEvaluateFlag_TargetingKeyIdentifiesTheEntity: targetingKey user-42 matches the entity segment, while an absent targetingKey still evaluates.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The evaluation namespace must be the `x-flipt-namespace` value of the inbound metadata. When the inbound metadata carries no `x-flipt-namespace` value, the namespace must be `default`.",
+   "identifiers": [
+    "x-flipt-namespace",
+    "default"
+   ],
+   "own_identifiers": [
+    "x-flipt-namespace",
+    "default"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEvaluateFlag_Success checks input.NamespaceKey == \"default\" and == namespace taken from the x-flipt-namespace metadata. The e2e namespace cases also depend on this.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "A successful response must always carry the key, reason, variant, value, and metadata fields. The key must equal the evaluated flag key. The metadata must be a non-nil struct when it carries no entries.",
+   "original_text": "A successful response must always carry `Key`, `Reason`, `Variant`, `Value`, and `Metadata`. `Key` must equal the evaluated flag key. `Metadata` must be a non-nil struct when it carries no entries.",
+   "identifiers": [
+    "Key",
+    "Reason",
+    "Variant",
+    "Value",
+    "Metadata"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "proto.Equal against expected Metadata: &structpb.Struct{} requires a non-nil Metadata. Key must equal the flag key in all expected responses.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "In the OFREP single-flag evaluation response: for a boolean flag, the variant must be `\"true\"` or `\"false\"` and the value must be the boolean outcome. For a variant flag, the variant and the value must both be the selected variant key as a string, and must both be the empty string when evaluation selects no variant.",
+   "original_text": "In the `EvaluateFlag` response: for a boolean flag, `Variant` must be `\"true\"` or `\"false\"` and `Value` must be the boolean outcome. For a variant flag, `Variant` and `Value` must both be the selected variant key as a string, and must both be the empty string when evaluation selects no variant.",
+   "identifiers": [
+    "Variant",
+    "Value",
+    "\"true\"",
+    "\"false\""
+   ],
+   "own_identifiers": [
+    "\"true\"",
+    "\"false\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected Variant \"true\"/\"false\" with a bool Value; for a variant flag, Variant \"context-on\" with Value as a string. The disabled variant expects Variant \"\" and Value StringValue(\"\").",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Mapping of evaluation reasons: the internal default-evaluation reason must map to `DEFAULT`, the internal flag-disabled reason must map to the disabled value of the OFREP reason enumeration, and the internal match reason must map to the targeting-match value of the OFREP reason enumeration.",
+   "original_text": "Reason mapping: the internal default-evaluation reason must map to `DEFAULT`, the internal flag-disabled reason must map to `DISABLED`, and the internal match reason must map to `TARGETING_MATCH`.",
+   "identifiers": [
+    "DEFAULT",
+    "DISABLED",
+    "TARGETING_MATCH"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEvaluateFlag_Success maps DEFAULT_EVALUATION_REASON to EvaluateReason_DEFAULT and FLAG_DISABLED to DISABLED. The e2e tests expect TARGETING_MATCH on a match.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "Errors returned by the bridge must be mapped by the OFREP single-flag evaluation method to OFREP error constructors: an invalid error and a validation error produce the bad-request error constructor called with the request's flag key and the error; a not found error produces the flag-not-found error constructor called with the request's flag key; an unauthenticated error produces the unauthenticated error constructor with no arguments; an unauthorized error produces the unauthorized error constructor with no arguments.",
+   "original_text": "Errors returned by the bridge must be mapped by `EvaluateFlag` to OFREP error constructors: an invalid error and a validation error produce `NewBadRequestError(key, err)` carrying the request's flag key; a not found error produces `NewFlagNotFoundError(key)` carrying the request's flag key; an unauthenticated error produces `NewUnauthenticatedError()` with no arguments; an unauthorized error produces `NewUnauthorizedError()` with no arguments.",
+   "identifiers": [
+    "EvaluateFlag",
+    "NewBadRequestError",
+    "NewFlagNotFoundError",
+    "NewUnauthenticatedError",
+    "NewUnauthorizedError"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEvaluateFlag_Failure asserts assert.Equal(tc.expectedErr, err) for each bridge error type mapping.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "The errors returned by the constructors must carry a gRPC status code: the targeting-key-missing constructor and the bad-request constructor use `codes.InvalidArgument`; the flag-not-found constructor uses `codes.NotFound` and its message must contain the flag key it was called with; the unauthenticated constructor uses `codes.Unauthenticated`; the unauthorized constructor uses `codes.PermissionDenied`.",
+   "original_text": "The errors returned by the constructors must carry a gRPC status code: `NewTargetingKeyMissing` and `NewBadRequestError` use `codes.InvalidArgument`; `NewFlagNotFoundError` uses `codes.NotFound` and its message must contain the flag key it was called with; `NewUnauthenticatedError` uses `codes.Unauthenticated`; `NewUnauthorizedError` uses `codes.PermissionDenied`.",
+   "identifiers": [
+    "NewTargetingKeyMissing",
+    "NewBadRequestError",
+    "codes.InvalidArgument",
+    "NewFlagNotFoundError",
+    "codes.NotFound",
+    "NewUnauthenticatedError",
+    "codes.Unauthenticated",
+    "NewUnauthorizedError",
+    "codes.PermissionDenied"
+   ],
+   "own_identifiers": [
+    "codes.InvalidArgument",
+    "codes.NotFound",
+    "codes.Unauthenticated",
+    "codes.PermissionDenied"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEvaluateFlag_Failure checks status.Code against InvalidArgument/NotFound/Unauthenticated/PermissionDenied. ObservableErrors asserts the not-found message contains \"does-not-exist\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "The evaluation server's OFREP bridge method evaluates the flag named by the input in the input's namespace using the input's context, according to the flag's type. The returned flag key must equal the flag key it was given, and the returned reason must be the reason produced by evaluation. For a boolean flag, the returned variant must be `\"true\"` or `\"false\"` and the returned value must be the boolean outcome. For a variant flag, the returned variant and value must both be the selected variant key.",
+   "original_text": "`OFREPEvaluationBridge` evaluates the flag named by the input in the input's namespace using the input's context, according to the flag's type. The returned `FlagKey` must equal the `FlagKey` it was given, and the returned `Reason` must be the reason produced by evaluation. For a boolean flag, the returned `Variant` must be `\"true\"` or `\"false\"` and the returned `Value` must be the boolean outcome. For a variant flag, the returned `Variant` and `Value` must both be the selected variant key.",
+   "identifiers": [
+    "OFREPEvaluationBridge",
+    "FlagKey",
+    "Reason",
+    "Variant",
+    "Value",
+    "\"true\"",
+    "\"false\""
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The TestOFREPEvaluationBridge tests assert output.FlagKey == flagKey, Reason MATCH/DEFAULT, Variant \"boz\"/\"true\" and Value \"boz\"/true.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  }
+ ]
+}

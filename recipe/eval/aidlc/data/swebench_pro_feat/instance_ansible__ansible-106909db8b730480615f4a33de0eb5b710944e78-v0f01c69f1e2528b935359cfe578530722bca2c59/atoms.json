@@ -1,0 +1,232 @@
+{
+ "summary": {
+  "task": "instance_ansible__ansible-106909db8b730480615f4a33de0eb5b710944e78-v0f01c69f1e2528b935359cfe578530722bca2c59",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "F7",
+   "R2"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "R2"
+   ],
+   "partial": [],
+   "derivable": [
+    "F7"
+   ]
+  },
+  "dependencies": {
+   "D1": {
+    "R2": [
+     "multipart_encoding"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add an option to control the multipart body encoding type in the URI module's form-multipart support, which currently always encodes multipart payloads as base64; some platforms (e.g. OpenSearch) cannot process base64-encoded multipart content, while the same upload works with curl.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "General motivation (OpenSearch, curl). The tests check concrete names and behaviours captured by other atoms, not this purpose statement.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The `prepare_multipart` function must support a `multipart_encoding` key in each file's mapping value that specifies the encoding type for that file.",
+   "identifiers": [
+    "prepare_multipart",
+    "multipart_encoding"
+   ],
+   "own_identifiers": [
+    "multipart_encoding"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_prepare_multipart_7or8bit_encoding and test_unknown_wrong_multipart_encoding pass a 'multipart_encoding' key in the field dict to prepare_multipart.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When a file's mapping value does not include the new per-file encoding option, `prepare_multipart` must encode that file using `'base64'`.",
+   "original_text": "When a file's mapping value does not include `multipart_encoding`, `prepare_multipart` must encode that file using `'base64'`.",
+   "identifiers": [
+    "multipart_encoding",
+    "prepare_multipart",
+    "base64"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_prepare_multipart_default_base64_encoding omits multipart_encoding and asserts Content-Transfer-Encoding == 'base64' and that the decoded payload equals the file contents.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new function `set_multipart_encoding(encoding: str) -> Callable` must be created in `lib/ansible/module_utils/urls.py`; it maps encoding type strings to encoder functions, returning the encoder corresponding to the specified encoding type.",
+   "identifiers": [
+    "set_multipart_encoding",
+    "lib/ansible/module_utils/urls.py",
+    "encoding",
+    "Callable"
+   ],
+   "own_identifiers": [
+    "set_multipart_encoding",
+    "lib/ansible/module_utils/urls.py"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_set_multipart_encoding_valid_and_invalid and test_prepare_multipart_default_base64_encoding do `from ansible.module_utils.urls import set_multipart_encoding` and call it with an encoding string to get a callable.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The new encoder-selection function in urls.py must support `'base64'` and `'7or8bit'` as valid encoding types.",
+   "original_text": "`set_multipart_encoding` must support `'base64'` and `'7or8bit'` as valid encoding types.",
+   "identifiers": [
+    "set_multipart_encoding",
+    "base64",
+    "7or8bit"
+   ],
+   "own_identifiers": [
+    "base64",
+    "7or8bit"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_set_multipart_encoding_valid_and_invalid calls set_multipart_encoding('base64') and set_multipart_encoding('7or8bit'); test_prepare_multipart_7or8bit_encoding uses '7or8bit'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The new encoder-selection function in urls.py must raise a `ValueError` when called with an unsupported encoding type.",
+   "original_text": "`set_multipart_encoding` must raise a `ValueError` when called with an unsupported encoding type.",
+   "identifiers": [
+    "set_multipart_encoding",
+    "ValueError"
+   ],
+   "own_identifiers": [
+    "ValueError"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_set_multipart_encoding_valid_and_invalid: pytest.raises(ValueError, set_multipart_encoding, 'unknown').",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Encoding (default base64, or the value of the new per-file encoding option) applies only to parts whose data is read from `filename`; parts supplied via `content` remain unencoded as before.",
+   "original_text": "Encoding (default base64, or `multipart_encoding`) applies only to parts whose data is read from `filename`; parts supplied via `content` remain unencoded as before.",
+   "identifiers": [
+    "multipart_encoding",
+    "filename",
+    "content"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass test_prepare_multipart compares output against the fixture, which contains unencoded content-supplied parts; encoding those parts would break the comparison.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The new encoder-selection function in urls.py must return a callable that takes a single `Message` (from `email.message`) whose payload has already been set and mutates that message in place; its return value is not used.",
+   "original_text": "`set_multipart_encoding` must return a callable that takes a single `Message` (from `email.message`) whose payload has already been set and mutates that message in place; its return value is not used.",
+   "identifiers": [
+    "set_multipart_encoding",
+    "Message",
+    "email.message"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_set_multipart_encoding_valid_and_invalid builds a Message, calls set_payload, calls encoder_b64(m), then checks m.get('Content-Transfer-Encoding'). This relies on in-place mutation of a single Message argument.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "For `'base64'` the returned encoder callable must set the message's `Content-Transfer-Encoding` header to `base64` and base64-encode the payload; for `'7or8bit'` it must set `Content-Transfer-Encoding` to `7bit` for a pure-ASCII payload and `8bit` otherwise, leaving the payload unencoded.",
+   "identifiers": [
+    "base64",
+    "7or8bit",
+    "Content-Transfer-Encoding",
+    "7bit",
+    "8bit"
+   ],
+   "own_identifiers": [
+    "Content-Transfer-Encoding",
+    "7bit",
+    "8bit"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The tests assert Content-Transfer-Encoding == 'base64', == '7bit', or in ('7bit','8bit'). The 7or8bit test also checks the payload travels unencoded.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "For parts whose data is read from `filename`, the emitted headers must appear in the order `Content-Transfer-Encoding`, `Content-Type`, `Content-Disposition`.",
+   "identifiers": [
+    "filename",
+    "Content-Transfer-Encoding",
+    "Content-Type",
+    "Content-Disposition"
+   ],
+   "own_identifiers": [
+    "Content-Type",
+    "Content-Disposition"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass test_prepare_multipart compares the generated body to fixtures/multipart.txt, so header order for filename parts must match the existing CTE, Content-Type, Content-Disposition order.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "The output for parts read from `filename` under the default encoding must remain byte-for-byte identical to the current output for the same input.",
+   "identifiers": [
+    "filename"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass test_prepare_multipart asserts the output equals the existing fixture multipart.txt for filename parts under the default encoding.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "The `ValueError` for an unsupported value of the per-file encoding option must propagate unchanged out of `prepare_multipart`.",
+   "original_text": "The `ValueError` for an unsupported `multipart_encoding` must propagate unchanged out of `prepare_multipart`.",
+   "identifiers": [
+    "ValueError",
+    "multipart_encoding",
+    "prepare_multipart"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_unknown_wrong_multipart_encoding: pytest.raises(ValueError, prepare_multipart, fields) with multipart_encoding 'unknown'.",
+   "visibility": "visible"
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "summary": {
+  "task": "instance_internetarchive__openlibrary-92db3454aeaa02f89b4cdbc3103f7e95c9759f92-v2c55207218fb8a0138425cbf7d9675272e240b90",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "F1",
+   "R2"
+  ],
+  "by_kind": {
+   "hidden": [
+    "F1"
+   ],
+   "partial": [
+    "D1"
+   ],
+   "derivable": [
+    "R2"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Core purpose: keep Solr's maximum boolean clause limit aligned with the application's reading-log filter cap so that large reading-log searches (which can generate very large boolean queries) execute consistently without errors or incomplete results; if the values drift out of sync (Solr's limit lower than the backend cap), searches may fail or behave inconsistently.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "This is a general purpose statement. test_shared_constants checks concrete config and constant values, not this motivation.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The Solr service in `docker-compose.yml` must configure its boolean clause limit through the environment variable `SOLR_OPTS` containing the JVM flag `-Dsolr.max.booleanClauses=<N>`.",
+   "identifiers": [
+    "docker-compose.yml",
+    "SOLR_OPTS",
+    "-Dsolr.max.booleanClauses"
+   ],
+   "own_identifiers": [
+    "docker-compose.yml",
+    "SOLR_OPTS",
+    "-Dsolr.max.booleanClauses"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_shared_constants opens docker-compose.yml and reads services['solr']['environment']. It looks for an entry starting with 'SOLR_OPTS=' and an option starting with '-Dsolr.max.booleanClauses'. A different file, variable or flag name would raise StopIteration or a KeyError.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The Solr boolean clause limit is set to 30000, i.e. `SOLR_OPTS` contains `-Dsolr.max.booleanClauses=30000`.",
+   "identifiers": [
+    "-Dsolr.max.booleanClauses=30000",
+    "30000",
+    "SOLR_OPTS"
+   ],
+   "own_identifiers": [
+    "-Dsolr.max.booleanClauses=30000",
+    "30000"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_shared_constants asserts solr_opts_max_boolean_clauses >= FILTER_BOOK_LIMIT, where the cap is 30000 in the repo. A lower value would fail. The literal 30000 is not compared exactly, so larger values would also pass; the coupling is through the lower bound.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The value <N> of `-Dsolr.max.booleanClauses` must be an integer greater than or equal to the application-level constant capping the number of books used in a filter; equivalently, that application cap must not exceed the configured Solr value, so the two limits stay aligned.",
+   "original_text": "The value <N> of `-Dsolr.max.booleanClauses` must be an integer greater than or equal to the application cap `FILTER_BOOK_LIMIT`; equivalently `FILTER_BOOK_LIMIT` must not exceed the configured Solr value, so the two limits stay aligned.",
+   "identifiers": [
+    "-Dsolr.max.booleanClauses",
+    "FILTER_BOOK_LIMIT"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_shared_constants asserts exactly this rule: int value of -Dsolr.max.booleanClauses >= FILTER_BOOK_LIMIT.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The `SOLR_OPTS` value may span multiple lines in YAML, but its flags must be whitespace-separated so they can be parsed by splitting on whitespace.",
+   "identifiers": [
+    "SOLR_OPTS"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_shared_constants parses the flags with solr_opts.split() and int(opt.split('=',1)[1]). Flags that are not whitespace-separated would break the int parse or the startswith match.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The module `openlibrary/core/bookshelves.py` (`openlibrary.core.bookshelves`) must expose an importable integer constant named exactly `FILTER_BOOK_LIMIT` defining the application's cap for reading-log filtering, and it must remain in that module under that name so other modules can import it consistently.",
+   "identifiers": [
+    "openlibrary/core/bookshelves.py",
+    "openlibrary.core.bookshelves",
+    "FILTER_BOOK_LIMIT"
+   ],
+   "own_identifiers": [
+    "openlibrary/core/bookshelves.py",
+    "openlibrary.core.bookshelves",
+    "FILTER_BOOK_LIMIT"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_shared_constants does 'from openlibrary.core.bookshelves import FILTER_BOOK_LIMIT' and compares it as an integer.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "No new interfaces are introduced.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "This only states that no new interfaces are added; no test observes it.",
+   "visibility": "visible"
+  }
+ ]
+}

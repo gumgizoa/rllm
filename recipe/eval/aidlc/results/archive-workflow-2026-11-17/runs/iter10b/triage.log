@@ -1,7 +1,0 @@
-# Triage: iter10b
-
-- discordant failures: 2
-- workflow helped (C1 failed, C2 or C6 resolved): []
-
-- **element-hq__element-web-66d0b318bc6fee0d17b54c1781d** (c6-L2): budget. The run terminated with context_exceeded after 170 steps and 13 turns, with gates up to G7 approved. The post-hoc hidden tests on the final patch passed (passed=True, no f2p/p2p failures), so the implementation was correct. The workflow overhead (many question files, two change-request rounds at G3/G6, extensive aidlc-docs artifacts) consumed the context before the run could end cleanly. Fix: Raise the context/step budget for C6 or reduce workflow overhead, e.g. by compacting history between stages, so that correct implementations are not lost to overflow.
-- **gravitational__teleport-1330415d33a27594c948a36d9d7** (c6-L2): natural_model_failure. The run ended on a 'premature finish (second)' at turn 8 after 107 steps with an empty final patch, even though turn 6 had already sent a premature-finish nudge. The simulator disclosed the requested atoms (R2, F8, F5, D6, D8), and its change requests at G3 rested on actual contradictions in requirements.md, so the information flow worked. The routing log does show gate_skipped flags and an odd G3-before-G1 approval order, but the agent still reached G4/G5 approvals and then twice chose to stop without writing any code. The budget was not exhausted, so the failure is the agent ending the run before code generation. 

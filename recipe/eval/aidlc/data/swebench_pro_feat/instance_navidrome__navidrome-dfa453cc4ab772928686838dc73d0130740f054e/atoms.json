@@ -1,0 +1,195 @@
+{
+ "summary": {
+  "task": "instance_navidrome__navidrome-dfa453cc4ab772928686838dc73d0130740f054e",
+  "condition": "c6",
+  "hidden": [
+   "D3"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "D3"
+   ],
+   "derivable": []
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "The criteria package must be able to express inclusion or exclusion of tracks based on membership in a specific playlist. Such filters must be buildable, exchangeable in a JSON representation, and translatable into a SQL predicate that decides whether a track belongs to a referenced public playlist. Two operators provide this: one for inclusion (in playlist) and one for exclusion (not in playlist).",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestCriteria Operators table entries 'inPlaylist'/'notInPlaylist' exercise building, JSON marshaling and SQL translation of the playlist membership filters.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Two new operator types, `InPlaylist` (playlist-membership) and `NotInPlaylist` (playlist-exclusion), are declared in `model/criteria/operators.go`. Both have underlying type `map[string]interface{}`, the same shape as the sibling operator types already in that file (`InTheLast`, `NotInTheLast`, `Contains`, `InTheRange`, etc.). They are constructible as Go map literals `InPlaylist{\"id\": \"<playlist-id>\"}` / `NotInPlaylist{\"id\": \"<playlist-id>\"}`.",
+   "identifiers": [
+    "InPlaylist",
+    "NotInPlaylist",
+    "model/criteria/operators.go",
+    "map[string]interface{}",
+    "InTheLast",
+    "NotInTheLast",
+    "Contains",
+    "InTheRange"
+   ],
+   "own_identifiers": [
+    "InPlaylist",
+    "NotInPlaylist",
+    "model/criteria/operators.go"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests construct InPlaylist{\"id\": \"deadbeef-dead-beef\"} and NotInPlaylist{...} as map literals in both DescribeTables.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "Both `InPlaylist` and `NotInPlaylist` carry/expose the referenced playlist id under the `\"id\"` map key.",
+   "identifiers": [
+    "InPlaylist",
+    "NotInPlaylist",
+    "\"id\""
+   ],
+   "own_identifiers": [
+    "\"id\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Test literals use the \"id\" key, and the expected JSON `{\"inPlaylist\":{\"id\":...}}` and the SQL arg \"deadbeef-dead-beef\" depend on reading the \"id\" key.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "Both `InPlaylist` and `NotInPlaylist` (receiver named `ipl`) have methods `ToSql() (sql string, args []interface{}, err error)`, which builds the SQL fragment selecting tracks in (respectively not in) the referenced playlist, and `MarshalJSON() ([]byte, error)`, which serializes the criterion to JSON.",
+   "identifiers": [
+    "InPlaylist",
+    "NotInPlaylist",
+    "ipl",
+    "ToSql",
+    "MarshalJSON",
+    "sql string, args []interface{}, err error",
+    "[]byte, error"
+   ],
+   "own_identifiers": [
+    "ipl",
+    "ToSql",
+    "MarshalJSON"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The SQL table calls ToSql() on the operator and compares sql/args. The JSON table marshals via MarshalJSON. Wrong method names or signatures would fail. The receiver name is not observable, but the method shapes are.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The SQL-generation method of `InPlaylist` must return an `IN (…)` clause on `media_file.id` including only files in the playlist with the given `id`, exactly the SQL string `\"media_file.id IN (SELECT media_file_id FROM playlist_tracks pl LEFT JOIN playlist on pl.playlist_id = playlist.id WHERE (pl.playlist_id = ? AND playlist.public = ?))\"` with arguments `[\"<playlist-id>\", 1]` in that order. The string must match exactly, including whitespace, capitalization, the lowercase `on` in the JOIN clause and the parenthesized WHERE conditions.",
+   "original_text": "`InPlaylist.ToSql()` must return an `IN (…)` clause on `media_file.id` including only files in the playlist with the given `id`, exactly the SQL string `\"media_file.id IN (SELECT media_file_id FROM playlist_tracks pl LEFT JOIN playlist on pl.playlist_id = playlist.id WHERE (pl.playlist_id = ? AND playlist.public = ?))\"` with arguments `[\"<playlist-id>\", 1]` in that order. The string must match exactly, including whitespace, capitalization, the lowercase `on` in the JOIN clause and the parenthesized WHERE conditions.",
+   "identifiers": [
+    "InPlaylist",
+    "ToSql",
+    "media_file.id",
+    "media_file.id IN (SELECT media_file_id FROM playlist_tracks pl LEFT JOIN playlist on pl.playlist_id = playlist.id WHERE (pl.playlist_id = ? AND playlist.public = ?))",
+    "[\"<playlist-id>\", 1]"
+   ],
+   "own_identifiers": [
+    "media_file.id IN (SELECT media_file_id FROM playlist_tracks pl LEFT JOIN playlist on pl.playlist_id = playlist.id WHERE (pl.playlist_id = ? AND playlist.public = ?))",
+    "[\"<playlist-id>\", 1]",
+    "media_file.id"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Entry 'inPlaylist' expects the exact string \"media_file.id IN (SELECT media_file_id FROM playlist_tracks pl LEFT JOIN playlist on pl.playlist_id = playlist.id WHERE (pl.playlist_id = ? AND playlist.public = ?))\" with args \"deadbeef-dead-beef\", 1.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The SQL-generation method of `NotInPlaylist` must return a `NOT IN (…)` clause on `media_file.id` excluding files present in the specified playlist, exactly the SQL string `\"media_file.id NOT IN (SELECT media_file_id FROM playlist_tracks pl LEFT JOIN playlist on pl.playlist_id = playlist.id WHERE (pl.playlist_id = ? AND playlist.public = ?))\"` with arguments `[\"<playlist-id>\", 1]` in that order. The string must match exactly, including whitespace, the lowercase `on` in the JOIN clause and the parenthesized WHERE conditions.",
+   "original_text": "`NotInPlaylist.ToSql()` must return a `NOT IN (…)` clause on `media_file.id` excluding files present in the specified playlist, exactly the SQL string `\"media_file.id NOT IN (SELECT media_file_id FROM playlist_tracks pl LEFT JOIN playlist on pl.playlist_id = playlist.id WHERE (pl.playlist_id = ? AND playlist.public = ?))\"` with arguments `[\"<playlist-id>\", 1]` in that order. The string must match exactly, including whitespace, the lowercase `on` in the JOIN clause and the parenthesized WHERE conditions.",
+   "identifiers": [
+    "NotInPlaylist",
+    "ToSql",
+    "media_file.id",
+    "media_file.id NOT IN (SELECT media_file_id FROM playlist_tracks pl LEFT JOIN playlist on pl.playlist_id = playlist.id WHERE (pl.playlist_id = ? AND playlist.public = ?))",
+    "[\"<playlist-id>\", 1]"
+   ],
+   "own_identifiers": [
+    "media_file.id NOT IN (SELECT media_file_id FROM playlist_tracks pl LEFT JOIN playlist on pl.playlist_id = playlist.id WHERE (pl.playlist_id = ? AND playlist.public = ?))"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Entry 'notInPlaylist' expects the exact NOT IN SQL string with args \"deadbeef-dead-beef\", 1.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The `playlist.public = ?` condition, bound to the argument `1`, must restrict each subquery (for both operators) to public playlists (`playlist.public = 1`), so that a track in a non-public playlist is not matched.",
+   "identifiers": [
+    "playlist.public = ?",
+    "1",
+    "playlist.public = 1"
+   ],
+   "own_identifiers": [
+    "playlist.public = ?",
+    "playlist.public = 1"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expected SQL contains 'playlist.public = ?' and the expected args include 1 for both operator entries.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The JSON serialization of `InPlaylist` must produce the exact JSON string `{\"inPlaylist\":{\"id\":\"<value>\"}}`, preserving the indicated capitalization.",
+   "original_text": "`InPlaylist.MarshalJSON` must serialize to the exact JSON string `{\"inPlaylist\":{\"id\":\"<value>\"}}`, preserving the indicated capitalization.",
+   "identifiers": [
+    "InPlaylist",
+    "MarshalJSON",
+    "{\"inPlaylist\":{\"id\":\"<value>\"}}",
+    "inPlaylist"
+   ],
+   "own_identifiers": [
+    "{\"inPlaylist\":{\"id\":\"<value>\"}}",
+    "inPlaylist"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "JSON Marshaling entry 'inPlaylist' expects `{\"inPlaylist\":{\"id\":\"deadbeef-dead-beef\"}}`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The JSON serialization of `NotInPlaylist` must produce the exact JSON string `{\"notInPlaylist\":{\"id\":\"<value>\"}}`, preserving the indicated capitalization.",
+   "original_text": "`NotInPlaylist.MarshalJSON` must serialize to the exact JSON string `{\"notInPlaylist\":{\"id\":\"<value>\"}}`, preserving the indicated capitalization.",
+   "identifiers": [
+    "NotInPlaylist",
+    "MarshalJSON",
+    "{\"notInPlaylist\":{\"id\":\"<value>\"}}",
+    "notInPlaylist"
+   ],
+   "own_identifiers": [
+    "{\"notInPlaylist\":{\"id\":\"<value>\"}}",
+    "notInPlaylist"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "JSON Marshaling entry 'notInPlaylist' expects `{\"notInPlaylist\":{\"id\":\"deadbeef-dead-beef\"}}`.",
+   "visibility": "visible"
+  }
+ ]
+}

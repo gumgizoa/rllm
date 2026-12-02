@@ -11,8 +11,8 @@ condenser_max_tokens: 0   # condenser off: a run that overflows the model contex
 agent_budget_s: 14400
 finish_tool: neutral   # finish tool described as "whole workflow complete only; never for questions or approvals; the user may still reply" (runner.NEUTRAL_FINISH_DESCRIPTION)
 condition: c2
-intervention: "off"   # Gate Router workflow fallbacks and warnings (docs/design/router-redesign.md); for on, use a copy of this file with "on"
-judge_model: Qwen3.8-Flash-Next   # stage judge (docs/design/router-redesign.md 6): decides every turn's presentation; OpenAI-compatible endpoint
-judge_base_url: http://27.122.129.133:8007/v1   # judge on 8007; the agent shares 8007 and the local server through lb_proxy :18000
+intervention: "off"   # Gate Router workflow fallbacks and warnings (docs/gate-router.md); for on, use a copy of this file with "on"
+judge_model: Qwen3.8-Flash-Next   # stage judge (docs/gate-router.md 6): decides every turn's presentation; OpenAI-compatible endpoint
+judge_base_url: http://27.122.129.133:8007/v1   # OpenAI-compatible endpoint serving judge_model
 sim_model: anthropic/claude-sonnet-5-5
 sim_sampling: config/sim-claude-sonnet-5-5.yaml   # litellm.completion kwargs (effort, caching, fallback)

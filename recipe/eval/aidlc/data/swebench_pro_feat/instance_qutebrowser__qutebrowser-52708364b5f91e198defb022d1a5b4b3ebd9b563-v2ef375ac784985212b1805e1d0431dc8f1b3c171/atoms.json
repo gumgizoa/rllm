@@ -1,0 +1,104 @@
+{
+ "summary": {
+  "task": "instance_qutebrowser__qutebrowser-52708364b5f91e198defb022d1a5b4b3ebd9b563-v2ef375ac784985212b1805e1d0431dc8f1b3c171",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add support for custom text widgets in qutebrowser's statusbar (the `statusbar.widgets` setting), allowing them to be mixed with predefined widgets, so users can personalize the statusbar layout; currently only a limited set of predefined widgets is accepted.",
+   "identifiers": [
+    "statusbar.widgets"
+   ],
+   "own_identifiers": [
+    "statusbar.widgets"
+   ],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "The tests exercise only the configtypes.StatusbarWidget class. They never touch the statusbar.widgets setting or how the statusbar layout is wired up.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "A new config type class `StatusbarWidget` is added in `qutebrowser/config/configtypes.py` (referenced as `configtypes.StatusbarWidget`); it produces a config type instance for status bar widgets.",
+   "identifiers": [
+    "StatusbarWidget",
+    "configtypes.StatusbarWidget",
+    "qutebrowser/config/configtypes.py"
+   ],
+   "own_identifiers": [
+    "StatusbarWidget",
+    "configtypes.StatusbarWidget",
+    "qutebrowser/config/configtypes.py"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The TestStatusbarWidget klass fixture returns configtypes.StatusbarWidget, so the exact class name and its module location are required.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "StatusbarWidget accepts both predefined widget names from the valid values list and custom text widgets.",
+   "identifiers": [
+    "StatusbarWidget"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_valid_values[foo] and [text:bar] require both a predefined value and a custom text widget to be accepted.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Custom text widgets use the \"text:\" prefix format (`text:$CONTENT` syntax): when a value starts with \"text:\" followed by content, it is validated as a custom text widget and the entire string is accepted as valid.",
+   "identifiers": [
+    "text:",
+    "text:$CONTENT"
+   ],
+   "own_identifiers": [
+    "text:",
+    "text:$CONTENT"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_valid_values[text:bar] asserts that to_py('text:bar') == 'text:bar', so the whole prefixed string must be returned.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Predefined widget names matching the configured valid values are accepted as-is, without any prefix or special formatting; validation distinguishes the \"text:\" prefix pattern from standard predefined widget names.",
+   "identifiers": [
+    "text:"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_valid_values[foo] asserts that to_py('foo') == 'foo' with ValidValues('foo'), so the predefined name is accepted unchanged.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Invalid formats raise a ValidationError during validation: standalone \"text\" without a colon, unknown widget names, and malformed patterns like \"foo:bar\" where the prefix is not \"text\"; content must follow the \"text:\" prefix.",
+   "identifiers": [
+    "ValidationError",
+    "text",
+    "foo:bar",
+    "text:"
+   ],
+   "own_identifiers": [
+    "ValidationError"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_validate_invalid_values[text] and [foo:bar] expect configexc.ValidationError to be raised.",
+   "visibility": "visible"
+  }
+ ]
+}

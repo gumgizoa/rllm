@@ -1,7 +1,7 @@
 # AI-DLC SWE: changes from AI-DLC v1.0.1
 
 - Base: `awslabs/aidlc-workflows` tag `v1.0.1` (`aidlc-rules/`), copied verbatim and then edited.
-- Every change below is one of the refinements of the experiment design document (section 6), or a
+- Every change below is one of the refinements of the benchmark design (`docs/design.md` section 6), or a
   consequence of running the workflow in OpenHands SDK. The principles referred to are
   P1 (minimise simulator bias), P2 (interaction maps to atoms), P3 (automatic scoring),
   P4 (protect the budget).

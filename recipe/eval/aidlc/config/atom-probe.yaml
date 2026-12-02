@@ -1,4 +1,4 @@
-# Hidden-atom probe (build_atoms_v3.py): Claude Sonnet 5.5 explores the task repository read-only and answers
+# Hidden-atom probe (aidlc_exp.atoms.probe): Claude Sonnet 5.5 explores the task repository read-only and answers
 # questions about the candidate atoms. One turn, no workflow. Same SDK tools as C1.
 max_iterations: 150
 include_default_tools: [FinishTool]

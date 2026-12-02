@@ -1,49 +1,0 @@
-  Using materialised dataset at 
-/data/MMI/eungizoa/rllm-home/datasets/swebenchpro_v2_feat
-
-╭──────────────────────────────────────────────────────────────────────────────╮
-│   Benchmark       swebenchpro_v2_feat  (test, 17 examples)                   │
-│   Model           Qwen3.8-Flash-Next                                         │
-│   Agent           aidlc_exp.harness:AidlcOpenHandsHarness                    │
-│   Evaluator       per-task (135 tasks)                                       │
-│   Git history     hidden from the agent, restored for the verifier           │
-│   Network         off for the agent, on for the verifier                     │
-│   Sampling        {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20,           │
-│                   'min_p': 0.0, 'presence_penalty': 0.0,                     │
-│                   'repetition_penalty': 1.0, 'reasoning_effort': 'xhigh',    │
-│                   'chat_template_kwargs': {'enable_thinking': True}}         │
-│                   (gateway-enforced)                                         │
-╰──────────────────────────────────────────────────────────────────────────────╯
-
-Generating trajectories:   0%|          | 0/17 [00:00<?, ?it/s][32m[instance_ansible__ansible-106909db8b730480615f4a33de0eb5b710944e78-v0f01c69f1e2528b935359cfe578530722bca2c59:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2128s (setup=2s env_create=1s env_setup=0s env_install=0s agentflow=2075s [llm=1681s/112 steps] evaluator=42s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:   6%|▌         | 1/17 [35:28<9:27:30, 2128.18s/it][32m[instance_internetarchive__openlibrary-431442c92887a3aece3f8aa771dd029738a80eb1-v76304ecdb3a5954fcf13feb710e8c40fcf24b73c:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2576s (setup=2s env_create=1s env_setup=0s env_install=0s agentflow=2554s [llm=2157s/176 steps] evaluator=6s teardown=8s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  12%|█▏        | 2/17 [42:56<4:44:56, 1139.79s/it][32m[instance_flipt-io__flipt-5aef5a14890aa145c22d864a834694bae3a6f112:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2851s (setup=1s env_create=1s env_setup=0s env_install=0s agentflow=2832s [llm=2233s/141 steps] evaluator=7s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  18%|█▊        | 3/17 [47:31<2:53:48, 744.91s/it] [32m[instance_flipt-io__flipt-15b76cada1ef29cfa56b0fba36754be36243dded:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2449s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=2434s [llm=1741s/148 steps] evaluator=4s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  24%|██▎       | 4/17 [1:16:17<4:05:19, 1132.30s/it][32m[instance_flipt-io__flipt-a0cbc0cb65ae601270bdbe3f5313e2dfd49c80e4:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3097s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=3076s [llm=2435s/150 steps] evaluator=7s teardown=7s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  29%|██▉       | 5/17 [1:39:08<4:03:41, 1218.46s/it]WARNING:2026-11-15 07:31:51,862:[instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 160
-[33m[instance_flipt-io__flipt-507170da0f7f4da330f6732bffdf11c4df7fc192:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 4383s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=3754s [llm=3314s/160 steps] evaluator=616s teardown=7s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
-Generating trajectories:  35%|███▌      | 6/17 [1:55:59<3:30:26, 1147.87s/it][32m[instance_ansible__ansible-eea46a0d1b99a6dadedbb6a3502d599235fa7ec3-v390e508d27db7a51eece36bb6d9698b63a5b638a:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3823s (setup=4s env_create=0s env_setup=0s env_install=0s agentflow=3649s [llm=2032s/122 steps] evaluator=160s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  41%|████      | 7/17 [2:20:00<3:27:15, 1243.60s/it]WARNING:2026-11-15 08:12:33,329:[instance_internetarchive__openlibrary-7cbfb812ef0e1f9716e2d6e85d538a96fcb79d13-vfa6ff903cb27f336e17654595dd900fa943dcd91:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 194
-[33m[instance_internetarchive__openlibrary-7cbfb812ef0e1f9716e2d6e85d538a96fcb79d13-vfa6ff903cb27f336e17654595dd900fa943dcd91:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 2838s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=2820s [llm=2401s/194 steps] evaluator=3s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
-Generating trajectories:  47%|████▋     | 8/17 [2:26:26<2:25:37, 970.80s/it] [32m[instance_flipt-io__flipt-5c7037ececb0bead0a8eb56054e224bcd7ac5922:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 1854s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=1841s [llm=1378s/131 steps] evaluator=2s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  53%|█████▎    | 9/17 [2:26:53<1:30:06, 675.77s/it][32m[instance_flipt-io__flipt-2ce8a0331e8a8f63f2c1b555db8277ffe5aa2e63:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2153s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=2137s [llm=1568s/115 steps] evaluator=5s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  59%|█████▉    | 10/17 [3:02:47<2:12:03, 1131.96s/it][32m[instance_flipt-io__flipt-6fe76d024ee0c50ddb09c86f4ae0bd4c208fd65f:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2322s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=2310s [llm=1797s/123 steps] evaluator=3s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  65%|██████▍   | 11/17 [3:05:08<1:22:52, 828.83s/it] WARNING:2026-11-15 08:52:10,240:[instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 142
-[33m[instance_internetarchive__openlibrary-0dc5b20fa186f9714f8a838178597e69f549d026-v2d9a6c849c60ed19fd0858ce9e40b7cc8e097e59:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 2763s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=2748s [llm=2394s/142 steps] evaluator=3s teardown=5s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
-Generating trajectories:  71%|███████   | 12/17 [3:06:03<49:26, 593.21s/it]  [32m[instance_flipt-io__flipt-c6a7b1fd933e763b1675281b30077e161fa115a1:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 1902s (setup=1s env_create=1s env_setup=0s env_install=0s agentflow=1887s [llm=1358s/127 steps] evaluator=3s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  76%|███████▋  | 13/17 [3:34:28<1:02:01, 930.29s/it][32m[instance_internetarchive__openlibrary-7bf3238533070f2d24bafbb26eedf675d51941f6-v08d8e8889ec945ab821fb156c04c7d2e2810debb:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2151s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=2135s [llm=1766s/126 steps] evaluator=5s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  82%|████████▏ | 14/17 [3:40:59<38:21, 767.23s/it]  WARNING:2026-11-15 09:38:22,330:[instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 189
-[33m[instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 2776s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=2756s [llm=2316s/189 steps] evaluator=6s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
-Generating trajectories:  88%|████████▊ | 15/17 [3:52:18<24:41, 740.80s/it][32m[instance_flipt-io__flipt-2eac0df47b5ecc8bb05002d80383ceb08ab3620a:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 1877s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=1861s [llm=1287s/161 steps] evaluator=4s teardown=7s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  94%|█████████▍| 16/17 [4:12:16<14:38, 878.35s/it]WARNING:2026-11-15 10:08:30,441:[instance_gravitational__teleport-d6ffe82aaf2af1057b69c61bf9df777f5ab5635a-vee9b09fb20c43af7e520f57e9239bbcf46b7113d:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 175
-[33m[instance_gravitational__teleport-d6ffe82aaf2af1057b69c61bf9df777f5ab5635a-vee9b09fb20c43af7e520f57e9239bbcf46b7113d:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 3019s (setup=6s env_create=0s env_setup=0s env_install=0s agentflow=2852s [llm=2088s/175 steps] evaluator=146s teardown=7s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
-Generating trajectories: 100%|██████████| 17/17 [4:24:48<00:00, 840.18s/it]Generating trajectories: 100%|██████████| 17/17 [4:24:48<00:00, 934.60s/it]
-╭───────────── Results ──────────────╮
-│   Accuracy        70.6%  (12/17)   │
-│   Errors          0                │
-╰────────────────────────────────────╯
-
-  Saved to 
-/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10/rllm-c6-L2.jso
-n
-

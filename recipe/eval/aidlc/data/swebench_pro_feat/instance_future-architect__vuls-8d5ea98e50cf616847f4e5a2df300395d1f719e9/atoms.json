@@ -1,0 +1,94 @@
+{
+ "summary": {
+  "task": "instance_future-architect__vuls-8d5ea98e50cf616847f4e5a2df300395d1f719e9",
+  "condition": "c6",
+  "hidden": [
+   "D1"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1"
+   ],
+   "partial": [],
+   "derivable": []
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add support for ignoring inactive WordPress plugins or themes: when scanning WordPress installations, inactive components should be skippable to avoid unnecessary API calls and processing time. The WordPress scanning code needs a helper that takes a collection of WordPress packages and produces a new collection containing only components actually in use, dropping inactive ones (currently every package is retained).",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestRemoveInactive checks that inactive packages are dropped and active ones kept. A helper that retained every package would fail the third case and the all-inactive cases.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The helper is named `removeInactives`, lives in the WordPress scanning package, takes a `models.WordPressPackages` collection and returns a new `models.WordPressPackages` value. No new (exported) interfaces are introduced.",
+   "identifiers": [
+    "removeInactives",
+    "models.WordPressPackages"
+   ],
+   "own_identifiers": [
+    "removeInactives",
+    "models.WordPressPackages"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestRemoveInactive is in package wordpress and calls removeInactives(tt.in) with models.WordPressPackages, comparing the result against a models.WordPressPackages value.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "A package is excluded when its `Status` field equals the string `\"inactive\"`; every other package is retained.",
+   "identifiers": [
+    "Status",
+    "\"inactive\""
+   ],
+   "own_identifiers": [
+    "Status",
+    "\"inactive\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The fixtures use Status: \"inactive\" vs \"active\", and the expected outputs depend on this exclusion rule.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Packages that are not inactive must be retained in their original relative order.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The only case with a non-empty result has a single retained package, so relative order is never observed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When the input contains no non-inactive packages (e.g. every package is inactive), the new helper that filters out inactive WordPress packages must return a nil value of the WordPress package collection type rather than a non-nil empty slice; appending each retained package onto a `nil`-initialized result and returning it satisfies this.",
+   "original_text": "When the input contains no non-inactive packages (e.g. every package is inactive), `removeInactives` must return a nil `models.WordPressPackages` value rather than a non-nil empty slice; appending each retained package onto a `nil`-initialized result and returning it satisfies this.",
+   "identifiers": [
+    "removeInactives",
+    "models.WordPressPackages",
+    "nil"
+   ],
+   "own_identifiers": [
+    "nil"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The first two cases expect nil, and reflect.DeepEqual(actual, nil-typed WordPressPackages) fails for a non-nil empty slice.",
+   "visibility": "visible"
+  }
+ ]
+}

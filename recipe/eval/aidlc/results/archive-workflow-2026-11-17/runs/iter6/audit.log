@@ -1,9 +1,0 @@
-{
- "rule_checks": {
-  "sessions": 24,
-  "answers": 369,
-  "review_corrections": 10,
-  "forbidden_word_in_review": 1
- }
-}
-judge n=60: correct type 98.3%, unasked disclosure 0.0%, wrong content 1.7%

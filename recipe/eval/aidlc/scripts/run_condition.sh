@@ -3,25 +3,26 @@
 #
 #   recipe/eval/aidlc/scripts/run_condition.sh <c1|c2|c6|probe> <concurrency> <run-name> [extra rllm eval args...]
 #
-# Run from the rllm repo root. Logs of every rollout go to recipe/eval/aidlc/out/runs/<run-name>/<condition>/...,
-# rllm results to $RLLM_HOME/eval_results/. The Claude API key for the user-simulator is read from
-# recipe/eval/aidlc/.env. Extra args pass through, e.g. --task-indices 37.
+# Needs RLLM_HOME and recipe/eval/aidlc/.env (ANTHROPIC_API_KEY for the user-simulator). Rollout logs go to
+# $AIDLC_RUNS_ROOT/<run-name>/<label>/... (default recipe/eval/aidlc/out/runs), the rllm results to
+# $RLLM_HOME/eval_results/. Extra args pass through, e.g. --task-indices 3,7.
 #
-# The agent model is reached through archive/lb_proxy.py when several servers serve it (AIDLC_BASE_URL, default
-# http://127.0.0.1:18000/v1), which spreads requests over both vLLM ports so that conditions run side
-# by side see the same load. AIDLC_CONFIG overrides the agent-kwargs file (default config/aidlc-<cond>.yaml).
-# AIDLC_DATASET / AIDLC_SPLIT override the rLLM dataset (default swebenchpro_v2_feat / test).
-# AIDLC_SAMPLING overrides the sampling-params file (default recipe/eval/config/qwen3_8-flash-next.yaml),
-# AIDLC_ATTEMPTS the attempts per task (default 1), AIDLC_MODEL the model name (default Qwen3.8-Flash-Next). The hidden-atom probe (build_atoms_v3.py) runs
-# Claude through config/litellm-claude.yaml with these overrides, AIDLC_PROBE_DIR and AIDLC_RUNS_ROOT
-# (the directory of the run directories, default recipe/eval/aidlc/out/runs).
+# Environment (defaults in brackets):
+#   AIDLC_BASE_URL, AIDLC_MODEL   agent model endpoint and name [http://127.0.0.1:18000/v1, Qwen3.8-Flash-Next]
+#   AIDLC_SAMPLING                agent sampling-params file [recipe/eval/config/qwen3_8-flash-next.yaml]
+#   AIDLC_CONFIG                  agent-kwargs file [config/aidlc-<condition>.yaml]
+#   AIDLC_DATASET, AIDLC_SPLIT    rLLM dataset [swebenchpro_v2_feat, test]
+#   AIDLC_ATTEMPTS                attempts per task [1]
+#   AIDLC_LABEL                   name of the condition directory and rllm output [the condition]
+#   AIDLC_RUNS_ROOT               directory of the run directories [out/runs]
+# The hidden-atom probe (aidlc_exp.atoms.probe) sets these itself.
 set -euo pipefail
 cond=${1:?condition}; conc=${2:?concurrency}; name=${3:?run-name}; shift 3
 bench=$(cd "$(dirname "$0")/.." && pwd)  # recipe/eval/aidlc
 repo=$(cd "$bench/../../.." && pwd)
 cd "$repo"
 
-export RLLM_HOME=${RLLM_HOME:-/data/MMI/eungizoa/rllm-home}
+: "${RLLM_HOME:?set RLLM_HOME}"
 set -a; . "$bench/.env"; set +a
 runs=${AIDLC_RUNS_ROOT:-$bench/out/runs}
 export AIDLC_RUN_DIR="$runs/$name"

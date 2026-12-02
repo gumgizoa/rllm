@@ -1,8 +1,0 @@
-{
- "rule_checks": {
-  "sessions": 32,
-  "answers": 507,
-  "review_corrections": 20
- }
-}
-judge n=60: correct type 96.7%, unasked disclosure 0.0%, wrong content 0.0%

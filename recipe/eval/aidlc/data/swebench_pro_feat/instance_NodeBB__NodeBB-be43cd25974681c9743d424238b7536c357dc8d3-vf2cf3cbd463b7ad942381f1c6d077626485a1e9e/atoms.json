@@ -1,0 +1,309 @@
+{
+ "summary": {
+  "task": "instance_NodeBB__NodeBB-be43cd25974681c9743d424238b7536c357dc8d3-vf2cf3cbd463b7ad942381f1c6d077626485a1e9e",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D2",
+   "D3",
+   "F4",
+   "F6",
+   "F9",
+   "R3"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "D3",
+    "F9",
+    "R3"
+   ],
+   "partial": [
+    "D2",
+    "F6"
+   ],
+   "derivable": [
+    "F4"
+   ]
+  },
+  "dependencies": {
+   "D2": {
+    "D3": [
+     "backlink"
+    ]
+   }
+  }
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "When a post links to another topic, the referenced topic should get a built-in trace so readers of the referenced topic can discover that it was mentioned elsewhere, making related discussions easier to follow.",
+   "original_text": "When a post links to another topic, the referenced topic should get a built-in trace (a backlink) so readers of the referenced topic can discover that it was mentioned elsewhere, making related discussions easier to follow.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "General purpose statement. The concrete behaviour the tests observe is captured by more specific atoms (R2, D3, F6), so R1's wording itself is not checked by any test.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "New method `Topics.syncBacklinks` in `src/topics/posts.js`. Input: postData (Object with pid, uid, tid, content). Output: Promise<number>. It scans post content for topic links and updates the post's tracked references to other topics, returning the count of changes.",
+   "original_text": "New method `Topics.syncBacklinks` in `src/topics/posts.js`. Input: postData (Object with pid, uid, tid, content). Output: Promise<number>. It scans post content for topic links and updates backlink references, returning the count of changes.",
+   "identifiers": [
+    "Topics.syncBacklinks",
+    "syncBacklinks",
+    "src/topics/posts.js",
+    "postData",
+    "pid",
+    "uid",
+    "tid",
+    "content"
+   ],
+   "own_identifiers": [
+    "Topics.syncBacklinks",
+    "syncBacklinks",
+    "src/topics/posts.js",
+    "postData",
+    "pid",
+    "uid",
+    "tid",
+    "content"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "All .syncBacklinks() tests call topics.syncBacklinks(postData) with pid/content and assert on the numeric return value.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When a post's text references no other topic, the new reference-synchronization method must report 0 synchronized references.",
+   "original_text": "When a post's content references no other topic, `syncBacklinks` must report 0 synchronized references.",
+   "identifiers": [
+    "syncBacklinks"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should do nothing if the post does not contain a link to a topic' asserts strictEqual(backlinks, 0).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Calling the new reference-synchronization method without a valid post-data argument (e.g. invoked with no arguments or with a falsy value) must reject with an `Error` whose `message` is the exact string `[[error:invalid-data]]`.",
+   "original_text": "Calling `syncBacklinks` without a valid `postData` argument (e.g. invoked with no arguments or with a falsy value) must reject with an `Error` whose `message` is the exact string `[[error:invalid-data]]`.",
+   "identifiers": [
+    "syncBacklinks",
+    "postData",
+    "Error",
+    "message",
+    "[[error:invalid-data]]"
+   ],
+   "own_identifiers": [
+    "[[error:invalid-data]]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should error on invalid data' runs assert.rejects(topics.syncBacklinks(), {message: '[[error:invalid-data]]'}).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "A post-data object lacking pid/uid/tid is still valid; only a missing or falsy argument causes rejection.",
+   "original_text": "A postData object lacking pid/uid/tid is still valid; only a missing or falsy argument causes rejection.",
+   "identifiers": [
+    "postData",
+    "pid",
+    "uid",
+    "tid"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should do nothing...' calls syncBacklinks({content}) with no pid/uid/tid and expects a resolved 0, not a rejection.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "A post whose text points to another topic, written either as that topic's full forum URL or as a `/topic/` address optionally followed by a slug, must be recognized as referencing the topic identified by the number in that address.",
+   "original_text": "A post whose content points to another topic, written either as that topic's full forum URL or as a `/topic/` address optionally followed by a slug, must be recognized as referencing the topic identified by the number in that address.",
+   "identifiers": [
+    "/topic/"
+   ],
+   "own_identifiers": [
+    "/topic/"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use `${nconf.get('url')}/topic/1/abcdef` and `${nconf.get('url')}/topic/${tid1}` and expect the referenced topic to be detected.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "When a source post is identified by its `pid`, each topic it references must be tracked for that post in a per-post sorted set identified by the post's `pid` together with a `backlinks` suffix.",
+   "identifiers": [
+    "pid",
+    "backlinks"
+   ],
+   "own_identifiers": [
+    "backlinks"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call db.getSortedSetMembers('pid:2:backlinks') and assert it includes '1', and later that it is empty.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The new reference-synchronization method must report (return) how many new references it added to the post's per-post collection of referenced topics.",
+   "original_text": "`syncBacklinks` must report (return) how many new references it added to the post's backlink collection.",
+   "identifiers": [
+    "syncBacklinks"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should create a backlink...' asserts strictEqual(count, 1).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Detecting a reference on a post identified by its `pid` must record a topic event of the new cross-topic reference type on the referenced topic, and this must still happen even when the acting user (uid) or the originating topic (tid) are not supplied.",
+   "original_text": "Detecting a reference on a post identified by its `pid` must record a `backlink` event on the referenced topic, and this must still happen even when the acting user (uid) or the originating topic (tid) are not supplied.",
+   "identifiers": [
+    "pid",
+    "backlink"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "syncBacklinks({pid: 2, content}) is called without uid/tid; the test then asserts topics.events.get(1, 1) has length 1.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "A recorded backlink event must be of type `backlink`, must carry the acting user's `id` when one is available, and must link back to its source post through an `href` under `/post/`.",
+   "identifiers": [
+    "backlink",
+    "id",
+    "href",
+    "/post/"
+   ],
+   "own_identifiers": [
+    "backlink",
+    "href",
+    "/post/"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Integration test asserts events[0].type === 'backlink', uid === 1, and href === `/post/${topic.postData.pid}`.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Creating a topic or posting a reply whose text references another topic must produce a topic event of the new cross-topic reference type on the referenced topic.",
+   "original_text": "Creating a topic or posting a reply whose content references another topic must produce a `backlink` event on the referenced topic.",
+   "identifiers": [
+    "backlink"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should create a topic event in the referenced topic' creates a topic via topics.post and checks that the event appears on tid1.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "A reference that resolves to the same topic the post already belongs to must be treated as a self-reference and must not produce a topic event of the new cross-topic reference type.",
+   "original_text": "A reference that resolves to the same topic the post already belongs to must be treated as a self-reference and must not produce a `backlink` event.",
+   "identifiers": [
+    "backlink"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should not create a topic event if referenced topic is the same as current topic' replies in tid1 and asserts events.length is still 1.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "When a referenced topic is no longer mentioned on a later synchronization, its `id` must be removed from the post's per-post collection of referenced topics while any previously recorded cross-topic reference event remains in place, and that resync must report 0 new references.",
+   "original_text": "When a referenced topic is no longer mentioned on a later synchronization, its `id` must be removed from the post's backlink collection while any previously recorded `backlink` event remains in place, and that resync must report 0 new references.",
+   "identifiers": [
+    "id",
+    "backlink"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should remove the backlink (but keep the event)...' asserts count 0, events.length 1, and backlinks.length 0.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "There is a `topicBacklinks` setting that controls whether the cross-topic reference tracking feature is enabled.",
+   "original_text": "There is a `topicBacklinks` setting that controls whether topic backlinks are enabled.",
+   "identifiers": [
+    "topicBacklinks"
+   ],
+   "own_identifiers": [
+    "topicBacklinks"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should not show backlink events if the feature is disabled' (pass-to-pass) sets meta.config.topicBacklinks = 0.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "The cross-topic reference tracking feature must be enabled by default.",
+   "original_text": "Topic backlinks must be enabled by default.",
+   "identifiers": [
+    "topicBacklinks"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The integration tests expect backlink events to be created without setting topicBacklinks, so the feature must be enabled by default.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "While the setting that toggles the cross-topic reference tracking feature holds any value other than 1, reading a topic's event history must return no events of the new cross-topic reference type, including events that were recorded before the setting changed.",
+   "original_text": "While the `topicBacklinks` setting holds any value other than 1, reading a topic's event history must return no `backlink` event, including events that were recorded before the setting changed.",
+   "identifiers": [
+    "topicBacklinks",
+    "backlink",
+    "1"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The disabled-feature test sets topicBacklinks = 0 and asserts topics.events.get(tid1, 1) has length 0, even though tid1 already had an earlier backlink event.",
+   "visibility": "visible"
+  }
+ ]
+}

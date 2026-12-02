@@ -1,0 +1,111 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-c154dd1a3590954dfd3b901555fc6267f646a289",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D2"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "D2"
+   ],
+   "partial": [],
+   "derivable": []
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Flipt's configuration model should gain a metadata section holding application-level options, starting with a preference for whether the application should check for newer versions of Flipt (version updates) at startup, so that this preference can be represented in configuration.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "This is a high-level purpose statement. The exact shape the test checks (Meta: metaConfig{CheckForUpdates: true} in TestLoad) is covered by D1, D2 and F1.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Scope: the deliverable is the configuration model only (the metadata section on Config, its option, and its default value). Wiring an actual runtime version check, or reading a user-supplied value out of a config file, is not part of this task.",
+   "identifiers": [
+    "Config"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Scope exclusion only. No graded test observes whether a runtime check or file-reading is wired; the TestLoad fixture does not set a meta value.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The configuration package must continue to build, load, and validate without regression; existing sections such as log, ui, cors, cache, server, and database remain.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "General non-regression statement about existing sections. TestLoad and TestValidate already covered those sections before this change; nothing here is specific to this atom.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The metadata section is added to the top-level `Config` struct as a new field `Meta`, whose type is a new struct type `metaConfig` defined in the `config` package (following the package's existing lowercase configuration-type naming). No new interfaces are introduced.",
+   "identifiers": [
+    "Config",
+    "Meta",
+    "metaConfig",
+    "config"
+   ],
+   "own_identifiers": [
+    "Meta",
+    "metaConfig"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad's expected Config literal uses the field name `Meta` and the type name `metaConfig`. A different field or type name would fail to compile the config_test.go package, so TestLoad and TestValidate would both fail.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The new metadata configuration struct holds a single boolean field, `CheckForUpdates`, indicating whether the application should check for version updates at startup.",
+   "original_text": "`metaConfig` holds a single boolean field, `CheckForUpdates`, indicating whether the application should check for version updates at startup.",
+   "identifiers": [
+    "metaConfig",
+    "CheckForUpdates"
+   ],
+   "own_identifiers": [
+    "CheckForUpdates"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad builds `metaConfig{CheckForUpdates: true}`, so the exact boolean field name CheckForUpdates is required for the test to compile.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "`Config.Default()` enables the version-check preference by default: the update-check boolean field of the metadata configuration is true when no metadata section is configured, preserving backward-compatible behavior.",
+   "original_text": "`Config.Default()` enables the version-check preference by default: `CheckForUpdates` is true when no metadata section is configured, preserving backward-compatible behavior.",
+   "identifiers": [
+    "Config.Default()",
+    "CheckForUpdates"
+   ],
+   "own_identifiers": [
+    "Config.Default()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad expects Meta.CheckForUpdates == true in the loaded config even though no meta section is configured. That value can only come from Default() setting it to true; a false default would fail the deep-equal check.",
+   "visibility": "visible"
+  }
+ ]
+}

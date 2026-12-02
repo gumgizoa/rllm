@@ -1,0 +1,236 @@
+{
+ "summary": {
+  "task": "instance_NodeBB__NodeBB-a5afad27e52fd336163063ba40dcadc80233ae10-vd59a5728dfc977f44533186ace531248c2917516",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "D2",
+   "F4"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "D2"
+   ],
+   "partial": [],
+   "derivable": [
+    "F4"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Give accounts explicit control over who can start a chat with them: an account keeps an explicit allow list and deny list of senders, and these lists are honored when `Messaging.canMessageUser` decides whether a sender may start a chat with a recipient (currently controlling incoming chats relies on indirect settings and is hard to manage).",
+   "identifiers": [
+    "Messaging.canMessageUser"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "All three graded tests ('should respect allow/deny list...', 'deny precedence', 'regardless of identifier form') call Messaging.canMessageUser and expect it to honor the allow/deny lists.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The allow list is named `chatAllowList` and holds the identifiers of the accounts the recipient permits to start a chat with it.",
+   "identifiers": [
+    "chatAllowList"
+   ],
+   "own_identifiers": [
+    "chatAllowList"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call User.setSetting(uid1, 'chatAllowList', ...) and User.setSetting(recipient, 'chatAllowList', ...). A different setting name would be ignored and the expected rejections would not occur.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The deny list is named `chatDenyList` and holds the identifiers of the accounts blocked from starting a chat with the recipient.",
+   "identifiers": [
+    "chatDenyList"
+   ],
+   "own_identifiers": [
+    "chatDenyList"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests call User.setSetting(uid2, 'chatDenyList', ...) in the respect, precedence and identifier-form tests, using the exact key name.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When `Messaging.canMessageUser` is consulted and both the recipient's chat allow-list setting and chat deny-list setting are empty, the sender is allowed to start the chat with the recipient.",
+   "original_text": "When `Messaging.canMessageUser` is consulted and both `chatAllowList` and `chatDenyList` are empty, the sender is allowed to start the chat with the recipient.",
+   "identifiers": [
+    "Messaging.canMessageUser",
+    "chatAllowList",
+    "chatDenyList"
+   ],
+   "own_identifiers": [
+    "Messaging.canMessageUser"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should respect allow/deny list...' first does `await Messaging.canMessageUser(uid1, uid2)` with no lists set and expects no rejection.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "If the recipient keeps a non-empty chat allow-list setting and the sender is not among its identifiers, the attempt is refused with `[[error:chat-restricted]]`.",
+   "original_text": "If the recipient keeps a non-empty `chatAllowList` and the sender is not among its identifiers, the attempt is refused with `[[error:chat-restricted]]`.",
+   "identifiers": [
+    "chatAllowList",
+    "[[error:chat-restricted]]"
+   ],
+   "own_identifiers": [
+    "[[error:chat-restricted]]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should respect allow/deny list...': uid1's allow list is [uid3], and uid2 messaging uid1 must reject with message '[[error:chat-restricted]]'.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "If the sender is in the recipient's chat deny-list setting, the attempt is refused with `[[error:chat-restricted]]`; the denial takes precedence, so a sender listed on both lists ends up blocked.",
+   "original_text": "If the sender is in the recipient's `chatDenyList`, the attempt is refused with `[[error:chat-restricted]]`; the denial takes precedence, so a sender listed on both lists ends up blocked.",
+   "identifiers": [
+    "chatDenyList",
+    "[[error:chat-restricted]]"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should refuse a sender listed on both allow and deny lists (deny precedence)' puts the sender on both lists and expects rejection with '[[error:chat-restricted]]'. The respect test also checks a deny-only rejection.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Matching a sender against either list must work even when the stored identifier and the sender identifier are in different forms (e.g. numeric vs. string representation), so the same identifier is recognized consistently.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'should match allow and deny list entries regardless of identifier form' stores JSON.stringify([String(sender)]) in the deny list and expects rejection when the numeric sender uid messages.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Administrators and moderators are privileged senders that bypass the allow/deny restrictions entirely and can always start a chat with any recipient via `Messaging.canMessageUser`.",
+   "identifiers": [
+    "Messaging.canMessageUser"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The admin and moderator bypass tests ('should always allow administrators/moderators...') appear in the patch but are not among the graded tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "\"Moderator\" includes category moderators: a sender for whom `user.isModeratorOfAnyCategory(uid)` is true, as well as admins and global moderators via `user.isAdminOrGlobalMod`, must bypass the allow/deny lists.",
+   "identifiers": [
+    "user.isModeratorOfAnyCategory",
+    "user.isAdminOrGlobalMod"
+   ],
+   "own_identifiers": [
+    "user.isModeratorOfAnyCategory",
+    "user.isAdminOrGlobalMod"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Only the ungraded moderator bypass test exercises this; no graded test depends on isModeratorOfAnyCategory or isAdminOrGlobalMod.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "Both lists are user settings persisted in `user:<uid>:settings` as JSON-encoded arrays (e.g. `User.setSetting(uid, <allow-list setting key>, JSON.stringify([uid]))`) and are exposed by `user.getSettings` as arrays of string uids.",
+   "original_text": "Both lists are user settings persisted in `user:<uid>:settings` as JSON-encoded arrays (e.g. `User.setSetting(uid,'chatAllowList',JSON.stringify([uid]))`) and are exposed by `user.getSettings` as arrays of string uids.",
+   "identifiers": [
+    "user:<uid>:settings",
+    "User.setSetting",
+    "user.getSettings",
+    "chatAllowList"
+   ],
+   "own_identifiers": [
+    "user:<uid>:settings",
+    "User.setSetting",
+    "user.getSettings"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Graded tests persist the lists via User.setSetting(uid, 'chatAllowList'/'chatDenyList', JSON.stringify([...])). The implementation must read them as JSON-encoded arrays from the user settings, otherwise the rejections fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "Do not remove or rename any existing `en-GB` language key (for example `restrict-chat` in `user.json` and `chat-restricted` in `error.json`); only add keys.",
+   "identifiers": [
+    "en-GB",
+    "restrict-chat",
+    "user.json",
+    "chat-restricted",
+    "error.json"
+   ],
+   "own_identifiers": [
+    "en-GB",
+    "restrict-chat",
+    "user.json",
+    "chat-restricted",
+    "error.json"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The pass-to-pass i18n tests ('test/i18n.js | i18n ') compare other languages' keys against en-GB. Removing an en-GB key such as restrict-chat or chat-restricted would make other languages contain extraneous keys and fail.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "`user.saveSettings` / the `updateSettings` socket handler must tolerate a payload that omits the chat allow-list and chat deny-list settings (treating them as unchanged or empty) and must not throw.",
+   "original_text": "`user.saveSettings` / the `updateSettings` socket handler must tolerate a payload that omits `chatAllowList` and `chatDenyList` (treating them as unchanged or empty) and must not throw.",
+   "identifiers": [
+    "user.saveSettings",
+    "updateSettings",
+    "chatAllowList",
+    "chatDenyList"
+   ],
+   "own_identifiers": [
+    "user.saveSettings",
+    "updateSettings"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Pass-to-pass 'User socket methods should save user settings' and 'should properly escape homePageRoute' send settings payloads without chatAllowList/chatDenyList and must not throw.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "No new interfaces are introduced.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Meta statement; no test observes it.",
+   "visibility": "visible"
+  }
+ ]
+}

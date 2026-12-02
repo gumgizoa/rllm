@@ -1,0 +1,175 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-5c7037ececb0bead0a8eb56054e224bcd7ac5922",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Make the log output format configurable: an operator must be able to declare that logs use the human-readable \"console\" format or a structured \"json\" format, and the configuration loader must carry a typed representation of the chosen encoding so downstream code can select logger behavior type-safely (foundation for structured logs integrating with log aggregation pipelines, consistent across deployment environments). Currently the `log` section has no `encoding` setting.",
+   "identifiers": [
+    "console",
+    "json"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestLogEncoding asserts the encoding strings \"console\" and \"json\". TestLoad's advanced.yml fixture sets encoding \"json\", so the accepted format names are observed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The encoding is configurable via the `log.encoding` key in `config.yml` (YAML configuration file) or via the `FLIPT_LOG_ENCODING` environment variable; accepted values are \"console\" and \"json\".",
+   "identifiers": [
+    "log.encoding",
+    "config.yml",
+    "FLIPT_LOG_ENCODING",
+    "console",
+    "json"
+   ],
+   "own_identifiers": [
+    "log.encoding",
+    "FLIPT_LOG_ENCODING"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The advanced.yml fixture adds `log: encoding: \"json\"`, and TestLoad expects Encoding: LogEncodingJSON, so the `log.encoding` key name is required. The env var is not tested, but the YAML key is.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Define an exported `LogEncoding` type in the configuration package (`config/config.go`) that maps the valid encoding strings (\"console\" and \"json\") to internal constants.",
+   "identifiers": [
+    "LogEncoding",
+    "config/config.go"
+   ],
+   "own_identifiers": [
+    "LogEncoding",
+    "config/config.go"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLogEncoding declares the field `encoding LogEncoding` in package config, so the exported type name is required.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The package exposes exported constants `LogEncodingConsole` and `LogEncodingJSON` of type `LogEncoding`.",
+   "identifiers": [
+    "LogEncodingConsole",
+    "LogEncodingJSON",
+    "LogEncoding"
+   ],
+   "own_identifiers": [
+    "LogEncodingConsole",
+    "LogEncodingJSON"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLogEncoding and TestLoad reference LogEncodingConsole and LogEncodingJSON directly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Constant ordering: `LogEncodingConsole` precedes `LogEncodingJSON`, and the zero value is reserved so it is not assigned to either valid encoding.",
+   "identifiers": [
+    "LogEncodingConsole",
+    "LogEncodingJSON"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test checks numeric ordering or that the zero value is reserved. TestLoad compares against Default(), so this is consistent regardless of the zero value.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "`LogEncoding` has a method `config.LogEncoding.String` with receiver `e LogEncoding`, no input, returning `string`.",
+   "identifiers": [
+    "config.LogEncoding.String",
+    "String()",
+    "LogEncoding"
+   ],
+   "own_identifiers": [
+    "config.LogEncoding.String",
+    "String()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLogEncoding calls encoding.String() and compares the result to a string.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "`String()` returns exactly \"console\" for `LogEncodingConsole` and exactly \"json\" for `LogEncodingJSON`.",
+   "identifiers": [
+    "String()",
+    "LogEncodingConsole",
+    "LogEncodingJSON",
+    "console",
+    "json"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLogEncoding asserts String() returns \"console\" for LogEncodingConsole and \"json\" for LogEncodingJSON.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The `LogConfig` structure includes an exported `Encoding` field of type `LogEncoding` carrying the configured log encoding on the parsed configuration.",
+   "identifiers": [
+    "LogConfig",
+    "Encoding",
+    "LogEncoding"
+   ],
+   "own_identifiers": [
+    "Encoding"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad builds LogConfig{..., Encoding: LogEncodingJSON}, so the field name Encoding of type LogEncoding is required.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "The configuration loader reads `log.encoding` and, when present, maps its string value (\"console\" or \"json\") to the corresponding `LogEncoding` constant and stores it in `LogConfig.Encoding`; \"json\" resolves to `LogEncodingJSON`.",
+   "identifiers": [
+    "log.encoding",
+    "LogEncoding",
+    "LogConfig.Encoding",
+    "LogEncodingJSON"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad's advanced case loads encoding \"json\" from YAML and expects cfg.Log.Encoding == LogEncodingJSON.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When `log.encoding` is not provided through either the configuration file or the environment, the default configuration sets `LogConfig.Encoding` to `LogEncodingConsole`.",
+   "identifiers": [
+    "log.encoding",
+    "LogConfig.Encoding",
+    "LogEncodingConsole"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The default TestLoad cases compare the loaded config against Default() itself, and the advanced case overrides Log. The specific default value LogEncodingConsole is never asserted.",
+   "visibility": "visible"
+  }
+ ]
+}

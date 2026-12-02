@@ -1,33 +1,0 @@
-  Using materialised dataset at 
-/data/MMI/eungizoa/rllm-home/datasets/swebenchpro_v2_feat
-
-╭──────────────────────────────────────────────────────────────────────────────╮
-│   Benchmark       swebenchpro_v2_feat  (test, 6 examples)                    │
-│   Model           Qwen3.8-Flash-Next                                         │
-│   Agent           aidlc_exp.harness:AidlcOpenHandsHarness                    │
-│   Evaluator       per-task (135 tasks)                                       │
-│   Git history     hidden from the agent, restored for the verifier           │
-│   Network         off for the agent, on for the verifier                     │
-│   Sampling        {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20,           │
-│                   'min_p': 0.0, 'presence_penalty': 0.0,                     │
-│                   'repetition_penalty': 1.0, 'reasoning_effort': 'xhigh',    │
-│                   'chat_template_kwargs': {'enable_thinking': True}}         │
-│                   (gateway-enforced)                                         │
-╰──────────────────────────────────────────────────────────────────────────────╯
-
-Generating trajectories:   0%|          | 0/6 [00:00<?, ?it/s][32m[instance_gravitational__teleport-1330415d33a27594c948a36d9d7701f496229e9f:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3561s (setup=5s env_create=1s env_setup=0s env_install=0s agentflow=3541s [llm=2933s/134 steps] evaluator=5s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  17%|█▋        | 1/6 [59:20<4:56:44, 3560.86s/it][32m[instance_gravitational__teleport-bb562408da4adeae16e025be65e170959d1ec492-vee9b09fb20c43af7e520f57e9239bbcf46b7113d:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3637s (setup=9s env_create=1s env_setup=0s env_install=0s agentflow=3575s [llm=3021s/105 steps] evaluator=44s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  33%|███▎      | 2/6 [1:00:36<1:40:43, 1510.82s/it][33m[instance_gravitational__teleport-7744f72c6eb631791434b648ba41083b5f6d2278-vce94f93ad1030e3136852817f2423c1b3ac37bc4:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 4344s (setup=6s env_create=1s env_setup=0s env_install=0s agentflow=4316s [llm=3671s/185 steps] evaluator=8s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  50%|█████     | 3/6 [1:12:24<57:12, 1144.08s/it]  WARNING:2026-11-15 13:30:23,433:[instance_element-hq__element-web-1216285ed2e82e62f8780b6702aa0f9abdda0b34-vnan:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 210
-[33m[instance_element-hq__element-web-1216285ed2e82e62f8780b6702aa0f9abdda0b34-vnan:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 5551s (setup=2s env_create=0s env_setup=0s env_install=0s agentflow=5529s [llm=4308s/210 steps] evaluator=4s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
-Generating trajectories:  67%|██████▋   | 4/6 [1:32:31<38:57, 1168.97s/it][32m[instance_element-hq__element-web-6961c256035bed0b7640a6e5907652c806968478-vnan:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2699s (setup=2s env_create=0s env_setup=0s env_install=0s agentflow=2667s [llm=2070s/168 steps] evaluator=19s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  83%|████████▎ | 5/6 [1:44:20<16:43, 1003.03s/it][32m[instance_flipt-io__flipt-dae029cba7cdb98dfb1a6b416c00d324241e6063:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3254s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=3229s [llm=2454s/176 steps] evaluator=11s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories: 100%|██████████| 6/6 [1:54:50<00:00, 876.23s/it] Generating trajectories: 100%|██████████| 6/6 [1:54:50<00:00, 1148.39s/it]
-╭──────────── Results ─────────────╮
-│   Accuracy        66.7%  (4/6)   │
-│   Errors          0              │
-╰──────────────────────────────────╯
-
-  Saved to 
-/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter10c/rllm-c2.json
-

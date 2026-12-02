@@ -1,35 +1,0 @@
-  Using materialised dataset at 
-/data/MMI/eungizoa/rllm-home/datasets/swebenchpro_v2_feat
-
-╭──────────────────────────────────────────────────────────────────────────────╮
-│   Benchmark       swebenchpro_v2_feat  (test, 8 examples)                    │
-│   Model           Qwen3.8-Flash-Next                                         │
-│   Agent           aidlc_exp.harness:AidlcOpenHandsHarness                    │
-│   Evaluator       per-task (135 tasks)                                       │
-│   Git history     hidden from the agent, restored for the verifier           │
-│   Network         off for the agent, on for the verifier                     │
-│   Sampling        {'temperature': 1.0, 'top_p': 0.95, 'top_k': 20,           │
-│                   'min_p': 0.0, 'presence_penalty': 0.0,                     │
-│                   'repetition_penalty': 1.0, 'reasoning_effort': 'xhigh',    │
-│                   'chat_template_kwargs': {'enable_thinking': True}}         │
-│                   (gateway-enforced)                                         │
-╰──────────────────────────────────────────────────────────────────────────────╯
-
-Generating trajectories:   0%|          | 0/8 [00:00<?, ?it/s][32m[instance_internetarchive__openlibrary-8a5a63af6e0be406aa6c8c9b6d5f28b2f1b6af5a-v0f5aece3601a5b4419f7ccec1dbda2071be28ee4:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2650s (setup=2s env_create=1s env_setup=0s env_install=0s agentflow=2636s [llm=2291s/108 steps] evaluator=3s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  12%|█▎        | 1/8 [44:09<5:09:09, 2649.87s/it][32m[instance_ansible__ansible-949c503f2ef4b2c5d668af0492a5c0db1ab86140-v0f01c69f1e2528b935359cfe578530722bca2c59:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3110s (setup=3s env_create=1s env_setup=0s env_install=0s agentflow=3052s [llm=2556s/155 steps] evaluator=42s teardown=7s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  25%|██▌       | 2/8 [51:50<2:16:11, 1361.92s/it][32m[instance_element-hq__element-web-4fec436883b601a3cac2d4a58067e597f737b817-vnan:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 3535s (setup=3s env_create=1s env_setup=0s env_install=0s agentflow=3508s [llm=2871s/179 steps] evaluator=12s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  38%|███▊      | 3/8 [58:54<1:17:49, 933.91s/it] [32m[instance_flipt-io__flipt-dae029cba7cdb98dfb1a6b416c00d324241e6063:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2810s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=2787s [llm=2111s/164 steps] evaluator=10s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  50%|█████     | 4/8 [1:31:00<1:28:21, 1325.38s/it][32m[instance_protonmail__webclients-b9387af4cdf79c2cb2a221dea33d665ef789512e:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2943s (setup=11s env_create=0s env_setup=0s env_install=0s agentflow=2861s [llm=2157s/149 steps] evaluator=58s teardown=7s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  62%|██████▎   | 5/8 [1:40:53<53:03, 1061.31s/it]  WARNING:2026-11-13 21:51:17,538:[instance_future-architect__vuls-6eff6a9329a65cc412e79b8f82444dfa3d0f0b5a:0] dropping 1 failed call(s) [max_prompt_length_exceeded]; keeping 132
-[33m[instance_future-architect__vuls-6eff6a9329a65cc412e79b8f82444dfa3d0f0b5a:0] Rollout completed. Rewards: [openhands-sdk: 0.0] in 3306s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=3288s [llm=2892s/132 steps] evaluator=5s teardown=6s), Termination: TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED[0m
-Generating trajectories:  75%|███████▌  | 6/8 [1:54:00<32:16, 968.11s/it] [32m[instance_qutebrowser__qutebrowser-85b867fe8d4378c8e371f055c70452f546055854-v2ef375ac784985212b1805e1d0431dc8f1b3c171:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 1967s (setup=1s env_create=0s env_setup=0s env_install=0s agentflow=1939s [llm=1494s/138 steps] evaluator=16s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories:  88%|████████▊ | 7/8 [2:03:47<14:03, 843.45s/it][32m[instance_gravitational__teleport-a95b3ae0667f9e4b2404bf61f51113e6d83f01cd:0] Rollout completed. Rewards: [openhands-sdk: 1.0] in 2154s (setup=5s env_create=0s env_setup=0s env_install=0s agentflow=2113s [llm=1226s/138 steps] evaluator=26s teardown=6s), Termination: TerminationReason.ENV_DONE[0m
-Generating trajectories: 100%|██████████| 8/8 [2:16:47<00:00, 823.38s/it]Generating trajectories: 100%|██████████| 8/8 [2:16:47<00:00, 1025.97s/it]
-╭──────────── Results ─────────────╮
-│   Accuracy        87.5%  (7/8)   │
-│   Errors          0              │
-╰──────────────────────────────────╯
-
-  Saved to 
-/workspace/rllm/recipe/eval/swebench-pro-v2/aidlc/out/runs/iter4/rllm-c2.json
-

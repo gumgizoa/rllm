@@ -1,0 +1,321 @@
+{
+ "summary": {
+  "task": "instance_navidrome__navidrome-6bd4c0f6bfa653e9b8b27cfdc2955762d371d6e9",
+  "condition": "c6",
+  "hidden": [
+   "D1",
+   "F1",
+   "F5",
+   "F9"
+  ],
+  "by_kind": {
+   "hidden": [
+    "D1",
+    "F1",
+    "F5"
+   ],
+   "partial": [],
+   "derivable": [
+    "F9"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Users logging in to Navidrome behind a trusted reverse proxy (e.g., Vouch or Authelia) currently must log in twice. Navidrome should support disabling its internal login for such users and automatically log them in based on an HTTP header set by the trusted reverse proxy, so users authenticated by the proxy are not prompted for a second login.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestApp 'Login from HTTP headers' tests: serveIndex with Remote-User header from a whitelisted IP must yield auth data in the app config (parsed[\"id\"]==\"111\").",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "An administrator should be able to configure (a) which HTTP header contains the authenticated username and (b) the list of proxy IP addresses allowed to forward authentication information.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestApp sets conf.Server.ReverseProxyWhitelist to configure the allowed proxies; the header is configurable (the default Remote-User is used).",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "Only requests coming from whitelisted proxies should be able to bypass Navidrome's login screen. Security consideration: if improperly configured (e.g., whitelisting `0.0.0.0/0`), this feature could expose Navidrome to unauthorized access.",
+   "identifiers": [
+    "0.0.0.0/0"
+   ],
+   "own_identifiers": [
+    "0.0.0.0/0"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestApp 'sets no auth data if IPv4/IPv6 does not match whitelist' expects config[\"auth\"] to be nil for non-whitelisted RemoteAddr.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "The ability to set a default user for auto-login is requested.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test covers a default auto-login user.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The configuration keys are `ReverseProxyWhitelist` (the proxy IP whitelist) and `ReverseProxyUserHeader` (the header indicating the username).",
+   "identifiers": [
+    "ReverseProxyWhitelist",
+    "ReverseProxyUserHeader"
+   ],
+   "own_identifiers": [
+    "ReverseProxyWhitelist",
+    "ReverseProxyUserHeader"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestApp sets conf.Server.ReverseProxyWhitelist = \"192.168.0.0/16,2001:4860:4860::/48\"; a different field name would not compile.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The reverse proxy IP whitelist configuration option accepts comma-separated IP CIDR ranges, supporting both IPv4 and IPv6 (the whitelist may mix both); only requests whose source IP falls within one of these ranges are considered for reverse proxy authentication.",
+   "original_text": "`ReverseProxyWhitelist` accepts comma-separated IP CIDR ranges, supporting both IPv4 and IPv6 (the whitelist may mix both); only requests whose source IP falls within one of these ranges are considered for reverse proxy authentication.",
+   "identifiers": [
+    "ReverseProxyWhitelist"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Whitelist is a comma-separated mix of IPv4 and IPv6 CIDRs; tests assert matches for 192.168.0.42 and 2001:4860:4860:1234:... and non-matches for 8.8.8.8 and 5005:0:3003.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The source address checked against the whitelist may be supplied in `IP:port` form.",
+   "identifiers": [
+    "IP:port"
+   ],
+   "own_identifiers": [
+    "IP:port"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "req.RemoteAddr is \"192.168.0.42:25293\" and \"[2001:...]:25293\"; the port must be stripped before the CIDR check.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "If the reverse proxy IP whitelist configuration option is empty, reverse proxy authentication is disabled.",
+   "original_text": "If `ReverseProxyWhitelist` is empty, reverse proxy authentication is disabled.",
+   "identifiers": [
+    "ReverseProxyWhitelist"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test uses an empty whitelist.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The main IP whitelist validation logic is handled by the `validateIPAgainstList` function.",
+   "identifiers": [
+    "validateIPAgainstList"
+   ],
+   "own_identifiers": [
+    "validateIPAgainstList"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "validateIPAgainstList is not referenced in the tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "Reverse proxy authentication occurs only when the source IP matches a CIDR in the reverse proxy IP whitelist configuration option AND the user indicated in the configured header exists; otherwise no authentication data is returned.",
+   "original_text": "Reverse proxy authentication occurs only when the source IP matches a CIDR in `ReverseProxyWhitelist` AND the user indicated in the configured header exists; otherwise no authentication data is returned.",
+   "identifiers": [
+    "ReverseProxyWhitelist"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests require a whitelisted IP plus an existing user (usr.Put janedoe) to get auth data; a non-whitelisted IP yields nil auth.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "The default value of the configuration option naming the reverse proxy user header is `Remote-User`.",
+   "original_text": "The default value of `ReverseProxyUserHeader` is `Remote-User`.",
+   "identifiers": [
+    "ReverseProxyUserHeader",
+    "Remote-User"
+   ],
+   "own_identifiers": [
+    "Remote-User"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests add req.Header \"Remote-User\" without setting ReverseProxyUserHeader, so they rely on the default value.",
+   "visibility": "hidden",
+   "hidden_kind": "hidden"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "When reverse proxy authentication succeeds, a valid token is generated and the authentication payload contains `id`, `isAdmin`, `name`, `username`, `token`, `subsonicSalt`, and `subsonicToken`, reflecting the user's current state.",
+   "identifiers": [
+    "id",
+    "isAdmin",
+    "name",
+    "username",
+    "token",
+    "subsonicSalt",
+    "subsonicToken"
+   ],
+   "own_identifiers": [
+    "id",
+    "isAdmin",
+    "name",
+    "username",
+    "token",
+    "subsonicSalt",
+    "subsonicToken"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'sets auth data if user exists' asserts parsed id, isAdmin, name, username, token, subsonicSalt, subsonicToken.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The reverse proxy login logic is implemented in the `handleLoginFromHeaders` function.",
+   "identifiers": [
+    "handleLoginFromHeaders"
+   ],
+   "own_identifiers": [
+    "handleLoginFromHeaders"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "handleLoginFromHeaders is not referenced; the tests call serveIndex.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "If the source IP is not whitelisted, authentication is not performed and the `auth` field is omitted or set to null in the response, to avoid leaking credentials.",
+   "identifiers": [
+    "auth"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Expect(config[\"auth\"]).To(BeNil()) for non-whitelisted IPs.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "text": "Authentication data is included (as the `auth` object) in the frontend configuration payload only when reverse proxy authentication succeeds, allowing the UI to initialize the session; if not authenticated, the `auth` object is absent.",
+   "identifiers": [
+    "auth"
+   ],
+   "own_identifiers": [
+    "auth"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests read config[\"auth\"] from extractAppConfig on the serveIndex output.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R6",
+   "stage": "requirements",
+   "text": "Log redaction should be enhanced so that sensitive substrings (such as tokens and secrets) are also redacted inside map-type log field values, replacing matching substrings with `[REDACTED]`.",
+   "identifiers": [
+    "[REDACTED]"
+   ],
+   "own_identifiers": [
+    "[REDACTED]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEntryDataValues/map_value expects \"map[name:His name is [REDACTED]]\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "F8",
+   "stage": "functional_design",
+   "text": "For string log field values, the redaction regex is applied directly to the string.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestEntryDataValues/string_value (pass-to-pass) expects \"His name is [REDACTED]\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "F9",
+   "stage": "functional_design",
+   "text": "For map log field values, the entire map value is first rendered as its Go default string representation (i.e. `map[key1:value1 key2:value2]`, as produced by Go's default value formatting), the redaction regex is applied to that rendered string, and the resulting redacted string replaces the original map value in the log entry's data.",
+   "identifiers": [
+    "map[key1:value1 key2:value2]"
+   ],
+   "own_identifiers": [
+    "map[key1:value1 key2:value2]"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "map_value expects the map rendered via Go default formatting, redacted, and replaced with the string \"map[name:His name is [REDACTED]]\".",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F10",
+   "stage": "functional_design",
+   "text": "Non-string, non-map log field value types are handled the same way as maps: rendered to their default string form and then regex-substituted.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "No test covers other value types.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "The value redaction logic is handled in the `redactValue` function and related redaction functions; no new interfaces are introduced.",
+   "identifiers": [
+    "redactValue"
+   ],
+   "own_identifiers": [
+    "redactValue"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "redactValue is not referenced in the tests.",
+   "visibility": "visible"
+  }
+ ]
+}

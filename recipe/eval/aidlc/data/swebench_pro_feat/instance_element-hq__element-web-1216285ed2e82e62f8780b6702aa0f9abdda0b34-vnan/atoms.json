@@ -1,0 +1,205 @@
+{
+ "summary": {
+  "task": "instance_element-hq__element-web-1216285ed2e82e62f8780b6702aa0f9abdda0b34-vnan",
+  "condition": "c6",
+  "hidden": [
+   "D3",
+   "F2",
+   "F4"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "D3",
+    "F4"
+   ],
+   "derivable": [
+    "F2"
+   ]
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Introduce a single reusable component that renders external hyperlinks with consistent new-tab behavior, consistent security/privacy attributes, and a consistent decorative external-link icon, replacing ad hoc raw `<a>` tags with repeated `target`/`rel` attributes and per-site icon markup across Element Web.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "General motivation; replacing ad hoc anchors across Element Web is not observed by the ExternalLink tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The external-link component accepts native anchor attributes (such as `href`, `onClick`, and arbitrary `data-*` attributes) and forwards them unchanged to the rendered anchor element.",
+   "identifiers": [
+    "href",
+    "onClick",
+    "data-*"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Snapshots in 'renders link correctly' and 'renders plain text link correctly' include href=\"test.com\" and data-test-id=\"test\", which are forwarded from defaultProps.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The component accepts a custom class name that is appended to the component's base class rather than replacing it.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Snapshots expect class=\"mx_ExternalLink myCustomClass\", so the custom class is appended to the base class rather than replacing it.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "External links open in a new browser tab by default, with security/privacy rel attributes applied; callers can override the target and rel via props.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'defaults target and rel' checks the new-tab defaults, and 'renders link correctly' passes target '_self' and rel 'noopener' as overrides.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "text": "The component renders its children inside the anchor followed by a decorative external-link icon.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Snapshots show the children followed by an <i> icon element inside the anchor.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The component is `ExternalLink`, a default-exported React function component in `src/components/views/elements/ExternalLink.tsx`, taking props: AnchorHTMLAttributes<HTMLAnchorElement> (including children and an optional className) and returning JSX.Element.",
+   "identifiers": [
+    "ExternalLink",
+    "src/components/views/elements/ExternalLink.tsx",
+    "AnchorHTMLAttributes<HTMLAnchorElement>",
+    "JSX.Element",
+    "className"
+   ],
+   "own_identifiers": [
+    "ExternalLink",
+    "src/components/views/elements/ExternalLink.tsx",
+    "AnchorHTMLAttributes<HTMLAnchorElement>",
+    "JSX.Element",
+    "className"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The test does a default import of ExternalLink from src/components/views/elements/ExternalLink and passes a className prop.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "The base CSS class of the rendered anchor is `mx_ExternalLink`.",
+   "identifiers": [
+    "mx_ExternalLink"
+   ],
+   "own_identifiers": [
+    "mx_ExternalLink"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Snapshots contain class=\"mx_ExternalLink myCustomClass\".",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "The icon is an `<i>` element with the class `mx_ExternalLink_icon`.",
+   "identifiers": [
+    "mx_ExternalLink_icon"
+   ],
+   "own_identifiers": [
+    "mx_ExternalLink_icon"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Snapshots contain <i class=\"mx_ExternalLink_icon\" />.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "When a custom class name is supplied, the rendered anchor's `class` attribute lists the base class `mx_ExternalLink` first followed by the supplied class name, e.g. `mx_ExternalLink myCustomClass`.",
+   "identifiers": [
+    "mx_ExternalLink",
+    "myCustomClass"
+   ],
+   "own_identifiers": [
+    "myCustomClass"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Snapshot class string is exactly \"mx_ExternalLink myCustomClass\", with the base class first.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When `target` is not supplied the anchor carries `target=\"_blank\"`, and when `rel` is not supplied it carries `rel=\"noreferrer noopener\"`.",
+   "identifiers": [
+    "target",
+    "rel",
+    "_blank",
+    "noreferrer noopener"
+   ],
+   "own_identifiers": [
+    "_blank",
+    "noreferrer noopener"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "'defaults target and rel' asserts rel == 'noreferrer noopener' and target == '_blank'; the plain text snapshot shows the same values.",
+   "visibility": "hidden",
+   "hidden_kind": "derivable"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When `target` and/or `rel` are supplied as props, the supplied values replace the defaults on the rendered anchor.",
+   "identifiers": [
+    "target",
+    "rel"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The 'renders link correctly' snapshot expects rel=\"noopener\" and target=\"_self\" from the supplied props.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "The icon is placed after the children and is an empty `<i>` element whose only attribute is `class`, set to the component's icon CSS class; it must not carry `aria-hidden` or any other additional attribute, keeping its markup exactly as-is.",
+   "original_text": "The icon is placed after the children and is an empty `<i>` element whose only attribute is `class` with value `mx_ExternalLink_icon`; it must not carry `aria-hidden` or any other additional attribute, keeping its markup exactly as-is.",
+   "identifiers": [
+    "mx_ExternalLink_icon",
+    "aria-hidden"
+   ],
+   "own_identifiers": [
+    "aria-hidden"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Snapshots show <i class=\"mx_ExternalLink_icon\" /> with no other attributes, placed after the children; adding aria-hidden would break the snapshots.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  }
+ ]
+}

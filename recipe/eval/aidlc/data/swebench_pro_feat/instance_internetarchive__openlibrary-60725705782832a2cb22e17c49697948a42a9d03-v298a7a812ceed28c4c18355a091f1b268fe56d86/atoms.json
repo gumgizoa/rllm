@@ -1,0 +1,94 @@
+{
+ "summary": {
+  "task": "instance_internetarchive__openlibrary-60725705782832a2cb22e17c49697948a42a9d03-v298a7a812ceed28c4c18355a091f1b268fe56d86",
+  "condition": "c6",
+  "hidden": [
+   "D1"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "D1"
+   ],
+   "derivable": []
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Provide a reliable public way to read a user's Safe Mode (`safe_mode`) preference on the `User` model so callers can consistently determine whether Safe Mode is enabled, disabled, or unset, without missing values or stale values when toggling between states.",
+   "identifiers": [
+    "User",
+    "safe_mode"
+   ],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "test_user_settings constructs models.User and checks the safe_mode preference in its unset, enabled and disabled states, so this read capability is what the test exercises.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "The `User` class in `openlibrary/plugins/upstream/models.py` exposes a public method `get_safe_mode()` with signature taking only `self` and returning `str`.",
+   "identifiers": [
+    "User",
+    "openlibrary/plugins/upstream/models.py",
+    "get_safe_mode",
+    "User.get_safe_mode",
+    "self",
+    "str"
+   ],
+   "own_identifiers": [
+    "openlibrary/plugins/upstream/models.py",
+    "get_safe_mode",
+    "User.get_safe_mode"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_user_settings calls user.get_safe_mode() with no arguments on models.User (imported from openlibrary/plugins/upstream/models.py). A different method name or location would make the test fail.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The new preference getter for Safe Mode returns the Safe Mode preference as a lowercase string: \"yes\" when saved as \"yes\", \"no\" when saved as \"no\" (returning exactly those values), or \"\" (empty string) when the `safe_mode` preference is unset.",
+   "original_text": "`get_safe_mode()` returns the Safe Mode preference as a lowercase string: \"yes\" when saved as \"yes\", \"no\" when saved as \"no\" (returning exactly those values), or \"\" (empty string) when the `safe_mode` preference is unset.",
+   "identifiers": [
+    "get_safe_mode",
+    "safe_mode",
+    "yes",
+    "no"
+   ],
+   "own_identifiers": [
+    "yes",
+    "no"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_user_settings asserts get_safe_mode() == \"\" when the preference is unset, and asserts the exact values 'yes' and \"no\" after saving them.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The new preference getter for Safe Mode always reflects the most recent `safe_mode` value saved via `save_preferences`; after successive updates (e.g. \"yes\" → \"no\" → \"yes\") it returns the latest stored value.",
+   "original_text": "`get_safe_mode()` always reflects the most recent `safe_mode` value saved via `save_preferences`; after successive updates (e.g. \"yes\" → \"no\" → \"yes\") it returns the latest stored value.",
+   "identifiers": [
+    "get_safe_mode",
+    "safe_mode",
+    "save_preferences"
+   ],
+   "own_identifiers": [
+    "save_preferences"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "test_user_settings calls save_preferences with 'yes', then 'no', then 'yes', and asserts get_safe_mode() returns the latest value each time, so stale caching would fail.",
+   "visibility": "visible"
+  }
+ ]
+}

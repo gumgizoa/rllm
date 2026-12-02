@@ -9,7 +9,7 @@ so the agent image, gateway, sandbox, network and git-history settings are the s
   reply file between turns;
 - on the host, this harness snapshots the workspace each turn (a shadow git directory outside the
   repository), observes the turn (``router.py``), lets the workflow state machine (``workflow.py``,
-  ``docs/design/router-redesign.md``) decide what it means, and replies as the user: the user-simulator
+  ``docs/gate-router.md``) decide what it means, and replies as the user: the user-simulator
   for questions and approvals, fixed messages and (with ``intervention: on``) workflow fallbacks
   otherwise, the UAT runner after the final finish (C6). Every turn writes ``records/turn-N.json``;
 - before the verifier runs, ``aidlc-docs/`` is copied to the host and removed from the repository,
@@ -20,9 +20,9 @@ Conditions (``--agent-kwargs condition=...``):
   c2  original spec, AI-DLC SWE, user-simulator (every atom visible)
   c6  agent spec (hidden atoms removed), AI-DLC SWE, user-simulator, then the UAT runner after the
       final finish (``uat_level`` L0-L3, ``uat_rounds`` k). Round 0 of the UAT is the outcome without
-      UAT feedback (design doc condition C5) on the same trajectory (resolve@0). With ``uat=off``
-      the rollout ends at the final finish like c2 (GRPO training without UAT, 2026-12-01).
-  probe  hidden-atom probe (``build_atoms_v3.py``): one turn like c1 with the instruction
+      UAT feedback on the same trajectory (resolve@0). With ``uat=off``
+      the rollout ends at the final finish like c2 (an ablation, e.g. training without UAT).
+  probe  hidden-atom probe (``aidlc_exp.atoms.probe``): one turn like c1 with the instruction
       ``<probe_dir>/<instance_id>/instruction.md`` (a spec without the candidate atoms and questions
       about them). The agent explores the repository read-only and writes ``/tmp/atom_probe/answers.json``,
       which is saved as ``answers.json``; the repository is then reset to the base commit.
@@ -52,13 +52,12 @@ from rllm.types import AgentConfig, Episode, Task, Trajectory
 from rllm.workflows.workflow import TerminationReason
 
 from . import compliance, qfile, router, uat, workflow
-from .common import BENCH_DIR, DATA_DIR, RULES_DIR, RUNS_DIR
+from .common import ATOMS_DIR, BENCH_DIR, RULES_DIR, RUNS_DIR
 from .judge import make_judge
 from .simulator import UserSimulator, render_task_brief, require_litellm_patch
 
 logger = logging.getLogger(__name__)
 
-ATOMS_DIR = DATA_DIR / "atoms-v3"
 
 ORCH = "/opt/aidlc-orch"
 IPC = f"{ORCH}/ipc"
@@ -104,7 +103,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     uat_level: str = "L2"
     uat_rounds: int = 3
     condenser_max_tokens: int = 0  # 0 = no condenser; a context overflow ends the run and is scored as failed
-    # Gate Router (docs/design/router-redesign.md): workflow fallbacks and warnings on or off; review rounds
+    # Gate Router (docs/gate-router.md): workflow fallbacks and warnings on or off; review rounds
     # per stage before an automatic approval; turns without progress before the episode ends (stalled)
     intervention: str = "off"
     max_review_rounds: int = 3
@@ -117,10 +116,10 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     run_dir: str = ""
     # probe condition: directory with <instance_id>/instruction.md (or env AIDLC_PROBE_DIR)
     probe_dir: str = ""
-    # atoms of c2/c6 (atoms.json, agent_spec.md, original_spec.md per task), relative to the aidlc directory
-    # (or env AIDLC_ATOMS_DIR); default data/atoms-v3 (106 tasks), data/atoms-v2 = the final run of 2026-11-16
+    # atoms of c2/c6 (atoms.json, agent_spec.md, original_spec.md per task), relative to the benchmark root (or env
+    # AIDLC_ATOMS_DIR): data/swebench_pro_feat (default) or data/swe_feature_384
     atoms_dir: str = ""
-    # prompt experiments (2026-11-29): the rules directory (aws-aidlc-rules/ and aws-aidlc-rule-details/),
+    # prompt variants: the rules directory (aws-aidlc-rules/ and aws-aidlc-rule-details/),
     # relative to the aidlc directory, default rules; a file whose text replaces AIDLC_PREFIX at the
     # start of the task instruction; turns after which a workflow rollout ends (0 = no limit), termination
     # "turn_cap", to look at the first turns cheaply
@@ -130,9 +129,6 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
 
     def configure(self, overrides: dict) -> dict:
         kwargs = dict(overrides.get("agent_kwargs") or {})
-        retired = sorted({"sim_effort", "sim_base_url"} & set(kwargs))
-        if retired:
-            raise ValueError(f"{retired} were replaced by sim_sampling (a config/sim-*.yaml of litellm.completion kwargs) and a LiteLLM sim_model")
         mine = {}
         own_keys = (
             "condition", "sim_model", "sim_sampling", "judge_model", "judge_base_url", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
@@ -241,8 +237,7 @@ class Orchestrator:
         """Run an orchestrator command in the sandbox (every caller's command is safe to run again).
 
         docker-py can lose its place in the multiplexed exec stream when the docker daemon is loaded and
-        raises ``ValueError: <n> is not a valid stream``; 9 rollouts of the 2026-11-26 run ended on it
-        within 30 minutes. That is a read error on the host, so the command is retried.
+        raises ``ValueError: <n> is not a valid stream``. That is a read error on the host, so the command is retried.
         """
         for attempt in range(EXEC_ATTEMPTS):
             try:
@@ -454,7 +449,7 @@ class Orchestrator:
         return router.MSG["answered"].format(paths=", ".join(f"`{p}`" for p in written) or "the question file")
 
     def handle_review(self, plan: workflow.Plan, msg: str) -> str | None:
-        """Review the requested stage and, with scope B, the earlier unapproved artifacts (design doc 4.4)."""
+        """Review the requested stage and, with scope B, the earlier unapproved artifacts (gate-router.md 4.4)."""
         R = plan.stage
         gate = router.APPROVAL_GATE[R]
         docs = self.doc_files()
@@ -504,12 +499,19 @@ class Orchestrator:
 
     # --------------------------------------------------------- UAT
 
+    def task_image(self) -> str:
+        """The rollout's task image, resolved like ``rllm.eval._resolution._resolve_image`` (without building):
+        the image rLLM built from the task's Dockerfile, else the configured ``environment.docker_image``."""
+        if any((d / "environment" / "Dockerfile").is_file() for d in (self.task_dir, Path(self.task.dataset_dir))):
+            return uat.task_image(str(self.task.id))
+        return (self.task.metadata.get("environment") or {}).get("docker_image", "python:3.11-slim")
+
     def run_uat(self, label: str) -> dict:
         patch = self.code_patch()
         self.uat_tested = hashlib.sha256(patch.encode()).hexdigest()
         for attempt in range(2):
             r = uat.run_uat(
-                instance_id=self.iid,
+                image=self.task_image(),
                 tests=self.task_dir / "tests",
                 patch=patch,
                 workdir=self.workdir,
@@ -584,7 +586,7 @@ class Orchestrator:
     # --------------------------------------------------------- main loop
 
     def workflow_turn(self, n: int, turn: dict, changes: list[tuple[str, str]], new_binaries: set[str], audit_ok: bool | None) -> str | None:
-        """One turn of the workflow state machine (design doc 7.1); returns the reply, None to end."""
+        """One turn of the workflow state machine (gate-router.md 7.1); returns the reply, None to end."""
         if self.tracker.uat_k > 0:
             return self.uat_turn(n, turn, changes, new_binaries)
         msg = turn.get("message") or ""

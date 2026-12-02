@@ -142,7 +142,7 @@ def test_missing_named_file_reply(orch):
         assert o.tracker.records[-1]["reply"]["type"] == "missing_file"
 
 
-# ------------------------------------------------------------------ acceptance with a real shadow git (2026-11-29)
+# ------------------------------------------------------------------ acceptance with a real shadow git
 
 ACC1 = "aidlc-docs/construction/acceptance/acceptance-round-1.md"
 ACC2 = "aidlc-docs/construction/acceptance/acceptance-round-2.md"
@@ -253,7 +253,7 @@ def test_acceptance_pass_after_a_fix(local_orch):
 
 
 def test_prompt_experiment_options(tmp_path):
-    """rules_dir and instruction_prefix_file (2026-11-29 prompt experiments): defaults keep the shipped rules and prefix."""
+    """rules_dir and instruction_prefix_file: defaults keep the shipped rules and prefix."""
     from types import SimpleNamespace
 
     h = harness.AidlcOpenHandsHarness()
@@ -277,7 +277,7 @@ def test_prompt_experiment_options(tmp_path):
 
 
 def test_uat_option():
-    """uat (2026-12-01): on by default, off for training; anything else is rejected."""
+    """uat: on by default, off for training; anything else is rejected."""
     h = harness.AidlcOpenHandsHarness()
     h.configure({"agent_kwargs": {"condition": "c6"}})
     assert h.uat == "on"

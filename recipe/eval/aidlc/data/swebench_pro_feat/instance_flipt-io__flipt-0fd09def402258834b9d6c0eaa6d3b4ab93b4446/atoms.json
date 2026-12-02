@@ -1,0 +1,332 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-0fd09def402258834b9d6c0eaa6d3b4ab93b4446",
+  "condition": "c6",
+  "hidden": [
+   "F1"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "F1"
+   ],
+   "derivable": []
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Add Kubernetes authentication method configuration support: Flipt's authentication methods configuration must offer a way to enable Kubernetes authentication and to set its issuer URL, certificate authority path and service account token path. A configuration that enables it must carry those settings, and enabling it without them must leave usable default values in the loaded configuration.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad cases 'authentication kubernetes defaults when enabled' and 'advanced' assert the Kubernetes method config is loaded, with defaults and with explicit values.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "`AuthenticationMethods` must include a `Kubernetes` field of type `AuthenticationMethod[AuthenticationMethodKubernetesConfig]` alongside the existing `Token` and `OIDC` fields, serialized with `json:\"kubernetes,omitempty\"` and `mapstructure:\"kubernetes\"` tags.",
+   "identifiers": [
+    "AuthenticationMethods",
+    "Kubernetes",
+    "AuthenticationMethod[AuthenticationMethodKubernetesConfig]",
+    "Token",
+    "OIDC",
+    "json:\"kubernetes,omitempty\"",
+    "mapstructure:\"kubernetes\""
+   ],
+   "own_identifiers": [
+    "Kubernetes",
+    "AuthenticationMethod[AuthenticationMethodKubernetesConfig]",
+    "json:\"kubernetes,omitempty\"",
+    "mapstructure:\"kubernetes\""
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad builds AuthenticationMethods{Kubernetes: AuthenticationMethod[AuthenticationMethodKubernetesConfig]{...}}. The fixtures use the 'kubernetes' key, so the mapstructure tag matters.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "`AuthenticationMethodKubernetesConfig` must define three exported string fields: `IssuerURL`, `CAPath`, and `ServiceAccountTokenPath`, with mapstructure tags `\"issuer_url\"`, `\"ca_path\"`, and `\"service_account_token_path\"` respectively.",
+   "identifiers": [
+    "AuthenticationMethodKubernetesConfig",
+    "IssuerURL",
+    "CAPath",
+    "ServiceAccountTokenPath",
+    "issuer_url",
+    "ca_path",
+    "service_account_token_path"
+   ],
+   "own_identifiers": [
+    "AuthenticationMethodKubernetesConfig",
+    "IssuerURL",
+    "CAPath",
+    "ServiceAccountTokenPath",
+    "issuer_url",
+    "ca_path",
+    "service_account_token_path"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad sets the fields IssuerURL, CAPath and ServiceAccountTokenPath. The advanced.yml fixture keys issuer_url, ca_path and service_account_token_path must map to them.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "`METHOD_KUBERNETES` must be defined as a constant with integer value `3` in the authentication methods enumeration (Go name `auth.Method_METHOD_KUBERNETES`), and must be included in the protocol buffer name and value mappings so Kubernetes is a recognized authentication method.",
+   "identifiers": [
+    "METHOD_KUBERNETES",
+    "3",
+    "auth.Method_METHOD_KUBERNETES"
+   ],
+   "own_identifiers": [
+    "METHOD_KUBERNETES",
+    "3",
+    "auth.Method_METHOD_KUBERNETES"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Neither the Method_METHOD_KUBERNETES enum value nor its value 3 is referenced in the test patch.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "`AuthenticationMethodInfoProvider` must expose both an `info` method returning `AuthenticationMethodInfo` and a `setDefaults` method accepting a `map[string]any`; `AuthenticationMethodKubernetesConfig` implements a `setDefaults` method accepting a `map[string]any`.",
+   "identifiers": [
+    "AuthenticationMethodInfoProvider",
+    "info",
+    "AuthenticationMethodInfo",
+    "setDefaults",
+    "map[string]any",
+    "AuthenticationMethodKubernetesConfig"
+   ],
+   "own_identifiers": [
+    "AuthenticationMethodInfoProvider",
+    "info",
+    "setDefaults",
+    "map[string]any"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "Tests never call the info or setDefaults interface methods directly; only the resulting config values are observed.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "`AuthenticationMethodTokenConfig` and `AuthenticationMethodOIDCConfig` must implement empty `setDefaults` methods (accepting `map[string]any`) and rename their exported `Info` methods to unexported `info`.",
+   "identifiers": [
+    "AuthenticationMethodTokenConfig",
+    "AuthenticationMethodOIDCConfig",
+    "setDefaults",
+    "map[string]any",
+    "Info",
+    "info"
+   ],
+   "own_identifiers": [
+    "AuthenticationMethodTokenConfig",
+    "AuthenticationMethodOIDCConfig",
+    "Info"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The Token/OIDC setDefaults and the Info->info rename are internal and not referenced by tests.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The Kubernetes `setDefaults` method unconditionally populates the map with `\"issuer_url\"` = `\"https://kubernetes.default.svc\"`, `\"ca_path\"` = `\"/var/run/secrets/kubernetes.io/serviceaccount/ca.cert\"` (the file extension is intentionally `.cert`, not `.crt`), and `\"service_account_token_path\"` = `\"/var/run/secrets/kubernetes.io/serviceaccount/token\"`. So when the Kubernetes method is enabled and its settings are not given, the loaded configuration has `IssuerURL`, `CAPath` and `ServiceAccountTokenPath` equal to these values.",
+   "identifiers": [
+    "setDefaults",
+    "issuer_url",
+    "ca_path",
+    "service_account_token_path",
+    "https://kubernetes.default.svc",
+    "/var/run/secrets/kubernetes.io/serviceaccount/ca.cert",
+    ".cert",
+    ".crt",
+    "/var/run/secrets/kubernetes.io/serviceaccount/token",
+    "IssuerURL",
+    "CAPath",
+    "ServiceAccountTokenPath"
+   ],
+   "own_identifiers": [
+    "https://kubernetes.default.svc",
+    "/var/run/secrets/kubernetes.io/serviceaccount/ca.cert",
+    ".cert",
+    ".crt",
+    "/var/run/secrets/kubernetes.io/serviceaccount/token"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad 'authentication kubernetes defaults when enabled' expects IssuerURL 'https://kubernetes.default.svc', CAPath '/var/run/secrets/kubernetes.io/serviceaccount/ca.cert' and the token path '/var/run/secrets/kubernetes.io/serviceaccount/token'.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "When the Kubernetes authentication method is enabled without an explicit cleanup schedule, it receives the same default cleanup schedule that any other enabled authentication method receives: `Cleanup.Interval` equal to `1h` and `Cleanup.GracePeriod` equal to `30m`.",
+   "identifiers": [
+    "Cleanup.Interval",
+    "1h",
+    "Cleanup.GracePeriod",
+    "30m"
+   ],
+   "own_identifiers": [
+    "1h",
+    "30m"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The kubernetes defaults case expects Cleanup{Interval: time.Hour, GracePeriod: 30*time.Minute}.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When the Kubernetes authentication method is not enabled, the loaded configuration must keep it disabled, with empty settings and no cleanup schedule.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The other TestLoad cases compare against defaultConfig(), where Kubernetes is zero-valued. Applying defaults when the method is disabled would break them.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When the Kubernetes authentication method is enabled with its settings and cleanup schedule given explicitly, the loaded configuration must keep the provided values (the loader parses custom values into `Authentication.Methods.Kubernetes` with `Enabled`, `Method.IssuerURL`, `Method.CAPath`, `Method.ServiceAccountTokenPath`, `Cleanup.Interval`, `Cleanup.GracePeriod`).",
+   "identifiers": [
+    "Authentication.Methods.Kubernetes",
+    "Enabled",
+    "Method.IssuerURL",
+    "Method.CAPath",
+    "Method.ServiceAccountTokenPath",
+    "Cleanup.Interval",
+    "Cleanup.GracePeriod"
+   ],
+   "own_identifiers": [
+    "Authentication.Methods.Kubernetes",
+    "Enabled",
+    "Method.IssuerURL",
+    "Method.CAPath",
+    "Method.ServiceAccountTokenPath",
+    "Cleanup.Interval",
+    "Cleanup.GracePeriod"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The TestLoad 'advanced' case expects the explicit Kubernetes values and Cleanup 2h/48h to be kept.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "`AuthenticationMethodKubernetesConfig` must return `auth.Method_METHOD_KUBERNETES` from its `info` method and indicate that it is not session compatible.",
+   "identifiers": [
+    "AuthenticationMethodKubernetesConfig",
+    "auth.Method_METHOD_KUBERNETES",
+    "info"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The info return value and session compatibility are not asserted in the test patch.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "`AllMethods` must return a slice containing the `info` of all three methods: token, OIDC, and Kubernetes.",
+   "identifiers": [
+    "AllMethods",
+    "info"
+   ],
+   "own_identifiers": [
+    "AllMethods"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Defaults are applied by iterating AllMethods. Without Kubernetes in that list, the expected default IssuerURL and cleanup values in TestLoad would not be set.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "When an authentication method is enabled, the configuration setup logic must call `info.setDefaults(method)` before applying the default cleanup schedule, so that method-specific default values are set during initialization.",
+   "identifiers": [
+    "info.setDefaults(method)"
+   ],
+   "own_identifiers": [
+    "info.setDefaults(method)"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The exact call form and ordering are not observed; only the resulting default values (covered by F1) are.",
+   "visibility": "visible"
+  },
+  {
+   "id": "H1",
+   "stage": "harness",
+   "text": "A configuration fixture file `kubernetes.yml` must exist at `internal/config/testdata/authentication/kubernetes.yml` (the directory already holding `negative_interval.yml` and `zero_grace_period.yml`) that enables only the Kubernetes authentication method (`authentication.methods.kubernetes.enabled: true`) and sets none of `issuer_url`, `ca_path`, or `service_account_token_path`; loading it yields the defaults for settings and cleanup schedule.",
+   "identifiers": [
+    "kubernetes.yml",
+    "internal/config/testdata/authentication/kubernetes.yml",
+    "negative_interval.yml",
+    "zero_grace_period.yml",
+    "authentication.methods.kubernetes.enabled: true",
+    "issuer_url",
+    "ca_path",
+    "service_account_token_path"
+   ],
+   "own_identifiers": [
+    "kubernetes.yml",
+    "internal/config/testdata/authentication/kubernetes.yml",
+    "authentication.methods.kubernetes.enabled: true"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "TestLoad uses path './testdata/authentication/kubernetes.yml' and expects all defaults from it.",
+   "visibility": "visible"
+  },
+  {
+   "id": "H2",
+   "stage": "harness",
+   "text": "The existing advanced configuration fixture `internal/config/testdata/advanced.yml` (which already enables token and OIDC) must include a `kubernetes` entry under `authentication.methods` with exactly `enabled: true`, `issuer_url: \"https://some-other-k8s.namespace.svc\"`, `ca_path: \"/path/to/ca/certificate/ca.pem\"`, `service_account_token_path: \"/path/to/sa/token\"`, and a `cleanup` schedule with `interval: 2h` and `grace_period: 48h`; loading it yields those values in `Authentication.Methods.Kubernetes`.",
+   "identifiers": [
+    "advanced.yml",
+    "internal/config/testdata/advanced.yml",
+    "kubernetes",
+    "authentication.methods",
+    "https://some-other-k8s.namespace.svc",
+    "/path/to/ca/certificate/ca.pem",
+    "/path/to/sa/token",
+    "interval: 2h",
+    "grace_period: 48h",
+    "Authentication.Methods.Kubernetes"
+   ],
+   "own_identifiers": [
+    "internal/config/testdata/advanced.yml",
+    "https://some-other-k8s.namespace.svc",
+    "/path/to/ca/certificate/ca.pem",
+    "/path/to/sa/token",
+    "interval: 2h",
+    "grace_period: 48h"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The TestLoad 'advanced' case expects 'https://some-other-k8s.namespace.svc', '/path/to/ca/certificate/ca.pem', '/path/to/sa/token' and cleanup 2h/48h from advanced.yml.",
+   "visibility": "visible"
+  }
+ ]
+}

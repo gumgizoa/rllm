@@ -1,0 +1,320 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-2ca5dfb3513e4e786d2b037075617cccc286d5c3",
+  "condition": "c2",
+  "hidden": []
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Flipt currently exposes application metrics only through the Prometheus exporter provided by the OTel library, so administrators cannot configure or switch to alternative exporters (e.g., New Relic, Datadog via OpenTelemetry). The change makes the metrics exporter configurable, supporting both Prometheus and OpenTelemetry (OTLP), to allow vendor-free or multi-provider setups while keeping backward compatibility.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": true,
+   "test_coupled": false,
+   "coupling_evidence": "General motivation only; no test asserts this narrative content directly.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "The top-level configuration must expose a `metrics` section that deserializes from YAML into a dedicated, typed metrics configuration structure.",
+   "identifiers": [
+    "metrics"
+   ],
+   "own_identifiers": [
+    "metrics"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad cases 'metrics disabled' and 'metrics OTLP' load testdata/metrics/*.yml with a top-level `metrics:` key and compare against cfg.Metrics.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R3",
+   "stage": "requirements",
+   "text": "The metrics configuration must support a boolean `enabled` key that enables or disables metrics export, deserializing correctly from YAML.",
+   "identifiers": [
+    "enabled"
+   ],
+   "own_identifiers": [
+    "enabled"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad 'metrics disabled' loads `enabled: false` and expects cfg.Metrics.Enabled = false.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R4",
+   "stage": "requirements",
+   "text": "The metrics configuration must support a string `exporter` key (`metrics.exporter`) whose valid values are `prometheus` and `otlp`, deserializing correctly from YAML.",
+   "identifiers": [
+    "exporter",
+    "metrics.exporter",
+    "prometheus",
+    "otlp"
+   ],
+   "own_identifiers": [
+    "exporter",
+    "metrics.exporter",
+    "prometheus",
+    "otlp"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad 'metrics OTLP' loads `exporter: otlp` and expects cfg.Metrics.Exporter = MetricsOTLP; disabled.yml uses `exporter: prometheus`.",
+   "visibility": "visible"
+  },
+  {
+   "id": "R5",
+   "stage": "requirements",
+   "text": "The metrics configuration must support an `otlp` sub-section with a string `endpoint` key (`metrics.otlp.endpoint`) and a `headers` key (`metrics.otlp.headers` / `otlp.headers`), a string-to-string map of custom headers, both deserializing correctly from YAML.",
+   "identifiers": [
+    "otlp",
+    "endpoint",
+    "headers",
+    "metrics.otlp.endpoint",
+    "metrics.otlp.headers",
+    "otlp.headers"
+   ],
+   "own_identifiers": [
+    "endpoint",
+    "headers",
+    "metrics.otlp.endpoint",
+    "metrics.otlp.headers",
+    "otlp.headers"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "otlp.yml has `otlp: endpoint: http://localhost:9999, headers: api-key: test-key`; TestLoad expects cfg.Metrics.OTLP.Endpoint and Headers map.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "New exported function `GetExporter` in internal/metrics/metrics.go with signature `GetExporter(ctx context.Context, cfg *config.MetricsConfig) (sdkmetric.Reader, func(context.Context) error, error)`, returning the constructed metrics reader, a shutdown function, and an error; it is the single exporter-construction entry point.",
+   "identifiers": [
+    "GetExporter",
+    "internal/metrics/metrics.go",
+    "context.Context",
+    "*config.MetricsConfig",
+    "sdkmetric.Reader",
+    "func(context.Context) error"
+   ],
+   "own_identifiers": [
+    "GetExporter",
+    "internal/metrics/metrics.go",
+    "sdkmetric.Reader",
+    "func(context.Context) error"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetxporter calls `exp, expFunc, err := GetExporter(context.Background(), tt.cfg)` with *config.MetricsConfig, invokes expFunc(ctx) in cleanup.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D2",
+   "stage": "application_design",
+   "text": "New struct `MetricsConfig` in internal/config/metrics.go for the metrics section, with fields `Enabled` (bool), `Exporter` (MetricsExporter), and `OTLP` (OTLPMetricsConfig); consumed by GetExporter and the config loader.",
+   "identifiers": [
+    "MetricsConfig",
+    "internal/config/metrics.go",
+    "Enabled",
+    "Exporter",
+    "OTLP",
+    "MetricsExporter",
+    "OTLPMetricsConfig",
+    "GetExporter"
+   ],
+   "own_identifiers": [
+    "MetricsConfig",
+    "internal/config/metrics.go",
+    "Enabled",
+    "Exporter",
+    "OTLP"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests construct config.MetricsConfig{Exporter:..., OTLP:...} and set cfg.Metrics.Enabled/Exporter/OTLP in TestLoad.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D3",
+   "stage": "application_design",
+   "text": "New struct `OTLPMetricsConfig` in internal/config/metrics.go for the metrics OTLP sub-section, with fields `Endpoint` (string) and `Headers` (map[string]string), carried by MetricsConfig.",
+   "identifiers": [
+    "OTLPMetricsConfig",
+    "internal/config/metrics.go",
+    "Endpoint",
+    "Headers",
+    "map[string]string",
+    "MetricsConfig"
+   ],
+   "own_identifiers": [
+    "OTLPMetricsConfig",
+    "Endpoint",
+    "Headers"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests use config.OTLPMetricsConfig{Endpoint:..., Headers: map[string]string{...}}.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D4",
+   "stage": "application_design",
+   "text": "New string-based type `MetricsExporter` in internal/config/metrics.go enumerating the supported metrics exporters, with constants `MetricsPrometheus` (\"prometheus\") and `MetricsOTLP` (\"otlp\").",
+   "identifiers": [
+    "MetricsExporter",
+    "internal/config/metrics.go",
+    "MetricsPrometheus",
+    "MetricsOTLP",
+    "prometheus",
+    "otlp"
+   ],
+   "own_identifiers": [
+    "MetricsExporter",
+    "MetricsPrometheus",
+    "MetricsOTLP"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Tests reference config.MetricsPrometheus and config.MetricsOTLP / MetricsOTLP.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D5",
+   "stage": "application_design",
+   "text": "The construction function's one-time initialization is guarded by a package-level variable in the metrics package named `metricExpOnce` of type `sync.Once`.",
+   "identifiers": [
+    "metricExpOnce",
+    "sync.Once"
+   ],
+   "own_identifiers": [
+    "metricExpOnce",
+    "sync.Once"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetxporter assigns `metricExpOnce = sync.Once{}` in package metrics; must exist with that name and type.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "The default configuration must set metrics `enabled` to true and `exporter` to `prometheus`. When `metrics.exporter` is absent from configuration, the default is applied at the configuration-loading layer (default configuration / metrics config defaulter), resolving the loaded value to `prometheus` before the exporter-construction function is called, so existing deployments keep working unchanged.",
+   "identifiers": [
+    "enabled",
+    "exporter",
+    "prometheus",
+    "metrics.exporter"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad 'metrics disabled' expects Default() with only Enabled=false while yaml has exporter: prometheus, so Default must have Exporter=prometheus; default cases compare loaded config to Default().",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "The construction function must decide the exporter purely from the configuration's exporter value; it must not itself treat an empty exporter value as Prometheus.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetxporter 'Unsupported Exporter' passes empty MetricsConfig{} and expects an error, so empty must not be treated as Prometheus.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "When the configured exporter is `prometheus`, GetExporter constructs the Prometheus exporter and returns a non-nil Prometheus reader and a non-nil shutdown function with no error.",
+   "identifiers": [
+    "prometheus",
+    "GetExporter"
+   ],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetxporter 'Prometheus' case asserts NoError, NotNil(exp), NotNil(expFunc).",
+   "visibility": "visible"
+  },
+  {
+   "id": "F4",
+   "stage": "functional_design",
+   "text": "When the configured exporter is `otlp`, GetExporter parses `metrics.otlp.endpoint` and builds an OTLP exporter, returning a non-nil reader, a non-nil shutdown function and no error for endpoints written as `http://...`, `https://...`, `grpc://...`, or a plain `host:port` with no scheme; the configured `metrics.otlp.headers` must be passed to the exporter.",
+   "identifiers": [
+    "otlp",
+    "metrics.otlp.endpoint",
+    "metrics.otlp.headers",
+    "http://",
+    "https://",
+    "grpc://",
+    "host:port",
+    "GetExporter"
+   ],
+   "own_identifiers": [
+    "http://",
+    "https://",
+    "grpc://",
+    "host:port"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetxporter 'OTLP HTTP/HTTPS/GRPC/default' with endpoints http://, https://, grpc://, localhost:4317 assert NoError and non-nil returns.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F5",
+   "stage": "functional_design",
+   "text": "For any other exporter value, including the empty string, GetExporter returns an error whose message is exactly `unsupported metrics exporter: <value>` where `<value>` is the configured exporter value (empty when unset, producing `unsupported metrics exporter: ` with a trailing space and no value).",
+   "identifiers": [
+    "unsupported metrics exporter: <value>",
+    "unsupported metrics exporter: ",
+    "GetExporter"
+   ],
+   "own_identifiers": [
+    "unsupported metrics exporter: <value>",
+    "unsupported metrics exporter: "
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetxporter asserts EqualError(err, \"unsupported metrics exporter: \").",
+   "visibility": "visible"
+  },
+  {
+   "id": "F6",
+   "stage": "functional_design",
+   "text": "The exporter is built only once per process (guarded by metricExpOnce); assigning a fresh `sync.Once{}` to `metricExpOnce` allows a subsequent call to perform a new initialization and build a new exporter from a different configuration.",
+   "identifiers": [
+    "metricExpOnce",
+    "sync.Once{}"
+   ],
+   "own_identifiers": [
+    "sync.Once{}"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "Each subtest resets `metricExpOnce = sync.Once{}` and expects a new exporter built from the new config.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F7",
+   "stage": "functional_design",
+   "text": "The `metrics` package must not create a Prometheus exporter or register Prometheus collectors during package `init()`, since that would cause the construction function to fail with duplicate-registration errors when called with a Prometheus configuration; if an initial meter provider is needed at package load time, a no-op provider must be used instead.",
+   "identifiers": [
+    "init()"
+   ],
+   "own_identifiers": [
+    "init()"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestGetxporter 'Prometheus' case would fail with duplicate registration error if init() already registered a Prometheus exporter.",
+   "visibility": "visible"
+  }
+ ]
+}

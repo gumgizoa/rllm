@@ -1,0 +1,105 @@
+{
+ "summary": {
+  "task": "instance_flipt-io__flipt-a0cbc0cb65ae601270bdbe3f5313e2dfd49c80e4",
+  "condition": "c6",
+  "hidden": [
+   "F1"
+  ],
+  "by_kind": {
+   "hidden": [],
+   "partial": [
+    "F1"
+   ],
+   "derivable": []
+  },
+  "dependencies": {}
+ },
+ "atoms": [
+  {
+   "id": "R1",
+   "stage": "requirements",
+   "text": "Allow YAML configuration values to directly reference environment variables (substitution via an environment-variable placeholder syntax within the value), instead of requiring verbose derived environment variable keys like FLIPT_AUTHENTICATION_METHODS_OIDC_PROVIDERS_GITHUB_CLIENT_ID that mirror the YAML key path (e.g. authentication.methods.oidc.providers.github.client_id). Currently Flipt supports config via YAML or env vars, with env vars overriding config files and keys derived from YAML keys, which is verbose and error-prone. Affects major version v1.58.5.",
+   "original_text": "Allow YAML configuration values to directly reference environment variables (substitution via `${VARIABLE_NAME}` placeholders), instead of requiring verbose derived environment variable keys like FLIPT_AUTHENTICATION_METHODS_OIDC_PROVIDERS_GITHUB_CLIENT_ID that mirror the YAML key path (e.g. authentication.methods.oidc.providers.github.client_id). Currently Flipt supports config via YAML or env vars, with env vars overriding config files and keys derived from YAML keys, which is verbose and error-prone. Affects major version v1.58.5.",
+   "identifiers": [
+    "FLIPT_AUTHENTICATION_METHODS_OIDC_PROVIDERS_GITHUB_CLIENT_ID",
+    "authentication.methods.oidc.providers.github.client_id",
+    "v1.58.5"
+   ],
+   "own_identifiers": [
+    "FLIPT_AUTHENTICATION_METHODS_OIDC_PROVIDERS_GITHUB_CLIENT_ID",
+    "authentication.methods.oidc.providers.github.client_id",
+    "v1.58.5"
+   ],
+   "core_purpose": true,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad case 'environment variable substitution' loads testdata/envsubst.yml containing ${HTTP_PORT} and ${LOG_FORMAT}. It expects the substituted values in Config, so it directly exercises the core feature.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F1",
+   "stage": "functional_design",
+   "text": "Only YAML configuration values that exactly match the form `${VARIABLE_NAME}` are recognized for substitution, where `VARIABLE_NAME` starts with a letter or underscore and may contain letters, digits, and underscores.",
+   "identifiers": [
+    "${VARIABLE_NAME}",
+    "VARIABLE_NAME"
+   ],
+   "own_identifiers": [
+    "${VARIABLE_NAME}",
+    "VARIABLE_NAME"
+   ],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The fixture envsubst.yml uses the exact `${HTTP_PORT}` / `${LOG_FORMAT}` placeholder form. An implementation recognizing a different syntax would fail the TestLoad expectations.",
+   "visibility": "hidden",
+   "hidden_kind": "partial"
+  },
+  {
+   "id": "R2",
+   "stage": "requirements",
+   "text": "Support substitution for multiple environment variables in the same configuration file.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "The TestLoad envsubst case substitutes two different variables (HTTP_PORT, LOG_FORMAT) in the same file and asserts both values.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F2",
+   "stage": "functional_design",
+   "text": "Apply environment variable substitution during configuration parsing and before other decode hooks, so that substituted values can be correctly converted into their target types (e.g., integer ports).",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad expects cfg.Server.HTTPPort = 18080 (an int) from `http_port: ${HTTP_PORT}`. Substitution must happen before type conversion hooks, or decoding the string placeholder into an int fails.",
+   "visibility": "visible"
+  },
+  {
+   "id": "D1",
+   "stage": "application_design",
+   "text": "Implement the substitution as a Viper decoding hook integrated into the existing `DecodeHooks` slice; no new interfaces are introduced.",
+   "identifiers": [
+    "DecodeHooks"
+   ],
+   "own_identifiers": [
+    "DecodeHooks"
+   ],
+   "core_purpose": false,
+   "test_coupled": false,
+   "coupling_evidence": "The test only calls Load and checks the resulting Config. It does not reference DecodeHooks or the hook mechanism, so any internal integration approach would pass.",
+   "visibility": "visible"
+  },
+  {
+   "id": "F3",
+   "stage": "functional_design",
+   "text": "Configuration values (such as integer ports or string log formats) referencing an environment variable are overridden by the corresponding environment variable's value if present.",
+   "identifiers": [],
+   "own_identifiers": [],
+   "core_purpose": false,
+   "test_coupled": true,
+   "coupling_evidence": "TestLoad sets envOverrides HTTP_PORT=18080 and LOG_FORMAT=json. It asserts cfg.Log.Encoding == \"json\" and cfg.Server.HTTPPort == 18080, i.e. the referenced values are replaced by the environment values.",
+   "visibility": "visible"
+  }
+ ]
+}

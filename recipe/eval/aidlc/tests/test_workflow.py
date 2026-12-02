@@ -1,4 +1,4 @@
-"""Scenario tests of the Gate Router state machine (docs/design/router-redesign.md).
+"""Scenario tests of the Gate Router state machine (docs/gate-router.md).
 
 .venv/bin/python -m pytest recipe/eval/aidlc/tests -q   (after uv pip install -e recipe/eval/aidlc)
 """
@@ -159,7 +159,7 @@ def test_early_finish_on_skip_fallback_then_stall():
     assert sum(1 for f in r.t.finishes if not f["gate"]) == 4
 
 
-# 4. a stage presented after skipping stages (design doc 9)
+# 4. a stage presented after skipping stages (gate-router.md 9)
 def test_skip_on_recover_then_ignore():
     r = Run(True)
     r.advance("FD")
@@ -283,7 +283,7 @@ def test_interaction_interventions(on):
     assert reply == router.MSG["awaiting_user"] and r.rec()["compliance"]["turn_end_off_gate"] == "fail"
 
 
-# 11. after Build and Test approval; C6 acceptance rounds (construction/uat.md, 2026-11-29)
+# 11. after Build and Test approval; C6 acceptance rounds (construction/uat.md)
 @pytest.mark.parametrize("on", [False, True])
 def test_after_bt_and_uat(on):
     r = Run(on, condition="c6")
@@ -492,7 +492,7 @@ def test_structure_problems():
     ]
     # CG without any code change, BT without its summary
     assert compliance.structure("CG", {}.get, [], r.t)["code_changed"]
-    # the code summary was dropped (2026-11-27): Code Generation is checked for code changes only
+    # Code Generation is checked for code changes only
     assert set(compliance.structure("CG", {}.get, [], r.t)) == {"code_changed"} and router.STAGE_ARTIFACTS["CG"] == []
     assert compliance.structure_problems("BT", {}.get, [], r.t) == [
         "I can't find the build and test summary. Check the Build and Test rule file (`construction/build-and-test.md`) for its name and location, and write it there."
@@ -501,7 +501,7 @@ def test_structure_problems():
     for stage in ("RA", "AD", "FD", "CGP", "BT"):
         assert not any("aidlc-docs/" in p for p in compliance.structure_problems(stage, {}.get, [], r.t)), stage
     assert not any("aidlc-docs/" in p for p in router.check_reverse_engineering(None) + router.check_reverse_engineering("# x\n"))
-    # Reverse Engineering: five sections, no timestamp file (2026-11-27)
+    # Reverse Engineering: five sections
     assert list(router.RE_SECTIONS) == ["Related Packages", "Existing Files", "Interfaces and Data Models", "Conventions", "Build and Test"]
     items = compliance.stage_items("RE", {router.RE_ANALYSIS: "# x\n"}.get, [], r.t)
     assert items["re_sections"][0] == "fail" and "re_timestamp" not in items
@@ -550,7 +550,7 @@ def test_judge_decides_the_presentation():
         assert p.action == "review" and p.stage == "CG"
 
 
-# ------------------------------------------------------------------ question file rules (2026-11-26)
+# ------------------------------------------------------------------ question file rules
 
 CG_Q = "aidlc-docs/construction/plans/code-generation-questions.md"
 FD_CLAR = "aidlc-docs/construction/plans/functional-design-clarification-questions.md"
@@ -628,7 +628,7 @@ def test_question_file_of_an_earlier_stage(on):
 
 @pytest.mark.parametrize("on", [False, True])
 def test_code_generation_asks_no_questions(on):
-    """Code Generation stopped asking on 2026-11-29: its former question file is misplaced like any other."""
+    """Code Generation does not ask: a code-generation question file is misplaced like any other."""
     r = Run(on, condition="c6")
     r.advance("CGP")
     q = router.find_questions([CG_Q], "ready", {CG_Q: QTEXT}.get, [CG_Q], {})
@@ -671,7 +671,7 @@ def test_state_fallback_names_question_files_only_for_question_stages():
 
 
 def test_state_updated_checks_the_checklist():
-    """aidlc-state.md is updated once per approval (2026-11-27): the item compares its ticks with the approvals."""
+    """aidlc-state.md is updated once per approval: the item compares its ticks with the approvals."""
     from aidlc_exp import compliance
 
     r = Run(False)

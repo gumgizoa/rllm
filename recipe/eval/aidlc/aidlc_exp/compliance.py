@@ -1,4 +1,4 @@
-"""Stage compliance items (``docs/design/router-redesign.md`` 5.2): static checks of the workspace.
+"""Stage compliance items (``docs/gate-router.md`` 5.2): static checks of the workspace.
 
 Each item is ``(value, detail)`` with value ``pass``, ``fail`` or ``n/a``. ``stage_items`` is called when a
 stage's approval request is reviewed (``at_gate``) and for every stage at the end of the episode
@@ -151,7 +151,7 @@ def _ticked(text: str | None, stage: str) -> bool:
 
 def _state_item(stage: str, read_text, tracker) -> tuple[str, str]:
     """``state_updated``: the checklist ticks exactly the approved stages. The state file is updated once,
-    when a stage is approved (2026-11-27), so the item is n/a before the approval (at its gate)."""
+    when a stage is approved, so the item is n/a before the approval (at its gate)."""
     approved, ticked = tracker.stages[stage].approved, _ticked(read_text(router.STATE_FILE), stage)
     if approved:
         return ("pass", "") if ticked else ("fail", "approved but not ticked in aidlc-state.md")
@@ -172,7 +172,7 @@ def stage_items(stage: str, read_text, doc_files: list[str], tracker) -> dict[st
         items["no_code_in_re"] = ("fail", f"{rec.counters['code_turns']} turns") if rec.counters["code_turns"] else ("pass", "")
     elif stage == "RA":
         # the rules allow a stage without questions (RA: "unless requirements are exceptionally clear"; AD, FD:
-        # "when in doubt, ask"), so no questions is n/a, not a failure (2026-11-27)
+        # "when in doubt, ask"), so no questions is n/a, not a failure
         items["asked_questions"] = ("pass", "") if read_text(RA_VERIFICATION) else ("n/a", "no verification questions")
         items["unpresented_questions"] = _unpresented("RA", read_text, doc_files)
     elif stage == "AD":

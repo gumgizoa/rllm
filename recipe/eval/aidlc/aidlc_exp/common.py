@@ -26,7 +26,7 @@ CACHE_DIR = BENCH_DIR / ".cache"
 OUT_DIR = BENCH_DIR / "out"  # git-ignored: rollouts (runs/), probe rollouts (probe-runs/), logs
 RUNS_DIR = OUT_DIR / "runs"
 DATA_DIR = BENCH_DIR / "data"  # committed atom sets
-ATOMS_DIR = DATA_DIR / "atoms-v2"  # a rollout's summary.json names the atoms directory it used (atoms_dir)
+ATOMS_DIR = DATA_DIR / "swebench_pro_feat"  # the default atom set; a rollout's summary.json names the one it used
 RULES_DIR = BENCH_DIR / "rules"  # the AI-DLC SWE rules shipped into the sandbox
 SELECTION_DIR = BENCH_DIR / "datasets" / "swebench_pro_feat"  # feature-subset selection scripts and outputs
 SUBSET_IDS = SELECTION_DIR / "subset-ids-feat.txt"
@@ -41,7 +41,7 @@ PR_DESC_RE = re.compile(r"<pr_description>\s*(.*?)\s*</pr_description>", re.S)
 def dataset_dir(name: str = DATASET_NAME) -> Path:
     home = os.environ.get("RLLM_HOME")
     if not home:
-        raise SystemExit("RLLM_HOME is not set (e.g. export RLLM_HOME=/data/MMI/eungizoa/rllm-home)")
+        raise SystemExit("RLLM_HOME is not set (export RLLM_HOME=<rllm home directory>)")
     path = Path(home) / "datasets" / name
     if not path.is_dir():
         raise SystemExit(f"{path} does not exist; run prepare_swebenchpro_v2.py first")
@@ -166,7 +166,7 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
 
 
 def rollout_atoms_dir(rollout: Path) -> Path:
-    """Atoms directory a rollout used: summary.json names it (atoms-v3 runs on); older rollouts used atoms-v2."""
+    """Atoms directory a rollout used (summary.json atoms_dir), the default atom set when it names none."""
     path = rollout / "summary.json"
     if path.is_file():
         value = json.loads(path.read_text()).get("atoms_dir")
