@@ -7,20 +7,19 @@ name = "rllm-aidlc"
 version = "0.1.0"
 description = "AI-DLC workflow benchmark for rLLM: orchestrator harness, Gate Router, user-simulator, UAT runner"
 requires-python = ">=3.10"
-# rLLM itself is not listed: the package is installed into the rllm environment (the harness subclasses
-# rllm.harnesses.openhands_sdk), like recipe/sft.
+# Installed into the rllm environment (recipe/grpo/qwen3_5/README.md, `uv pip install -e ".[verl,harbor]"`),
+# which already provides litellm (pinned 1.83.0, patched by recipe/eval/scripts/apply_litellm_patches.sh), openai,
+# PyYAML and aiohttp; they are not repeated here. anthropic reaches that environment only through vllm
+# (anthropic>=0.71.0), while the atom and analysis scripts use the current SDK (output_config, server-side
+# fallbacks), so it is pinned to the version they run with.
 dependencies = [
-    "anthropic>=2.8",  # Claude calls of the atom and analysis scripts
-    "litellm",  # the user-simulator; the rllm environment pins 1.83.0 (patched: recipe/eval/scripts/apply_litellm_patches.sh)
-    "openai>=1.60",
-    "pyyaml",
+    "anthropic==2.14.0",
 ]
 
 [project.optional-dependencies]
-# datasets/swebench_pro_feat/feature_prefilter.py (task selection by new-component share of the gold patch)
-selection = ["tree-sitter>=0.25", "tree-sitter-language-pack>=0.9", "unidiff>=0.7"]
-# archive/lb_proxy.py
-proxy = ["aiohttp"]
+# datasets/swebench_pro_feat/feature_prefilter.py (task selection by new-component share of the gold patch);
+# these versions reproduce prefilter_report.jsonl
+selection = ["tree-sitter==0.27.0", "tree-sitter-language-pack==1.28.0", "unidiff==1.0.1"]
 
 # Install editable (uv pip install -e recipe/eval/aidlc): the package finds the benchmark's rules/, config/ and
 # data/ next to it (aidlc_exp.common.BENCH_DIR), which a non-editable install would not carry.

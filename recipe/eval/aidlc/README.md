@@ -47,7 +47,7 @@ spec의 정보 단위를 atom이라 하고, 저장소와 남은 spec으로 알�
 `aidlc_exp`는 rllm 환경에 editable로 설치한다. 패키지가 옆의 `rules/`, `config/`, `data/`를 경로로 찾으므로 editable이어야 한다. rLLM(`--agent aidlc_exp.harness:AidlcOpenHandsHarness`)과 학습 코드가 이 패키지를 import한다.
 
 ```bash
-uv pip install -e recipe/eval/aidlc                # selection extra: tree-sitter (태스크 선별), proxy extra: aiohttp (archive/lb_proxy.py)
+uv pip install -e recipe/eval/aidlc                # rllm 환경에 설치(recipe/grpo/qwen3_5 가이드); selection extra: tree-sitter (태스크 선별)
 bash recipe/eval/scripts/apply_litellm_patches.sh  # user-simulator on Claude 5.x (LiteLLM 1.83.0 patch, --check로 확인)
 ```
 
