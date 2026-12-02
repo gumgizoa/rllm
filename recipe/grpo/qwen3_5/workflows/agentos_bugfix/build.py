@@ -302,6 +302,12 @@ CUTS: dict[str, tuple[tuple, ...]] = {
         ("sub", "(it asserts the behavior the task asks to change). When you shorten", "(it asserts the behavior the task asks to change).\n- When you shorten", "S-1"),
         ("sub", "before you tick the task group's last sub-task. Make up to five attempts.", "before you tick the task group's last sub-task.\n- Make up to five attempts.", "S-1"),
         ("sub", "do not make a sixth attempt. A test you wrote is wrong only", "do not make a sixth attempt.\n- A test you wrote is wrong only", "S-1"),
+        # S-2 (2026-12-02): step 4 of "Implementation process" said to tick what is implemented, and T5's bullet said the last
+        # sub-task is ticked only after the tests pass. Step 4 now names that exception and points at the rule; it adds no rule.
+        ("sub", "by updating their checkbox to checked state: `- [x]`",
+         "by updating their checkbox to checked state: `- [x]`. The task group's last sub-task, the one that runs the tests, is the exception: "
+         "when it is ticked is said under \"Self-verify and test your work by\" below.",
+         "S-2: when the last sub-task is ticked is said in one place"),
     ),
     "impl-1": (
         ("sub", "Read `agent-os/specs/[this-spec]/tasks.md` to review the available task groups, then proceed with implementation of all task groups in tasks.md, in order:",

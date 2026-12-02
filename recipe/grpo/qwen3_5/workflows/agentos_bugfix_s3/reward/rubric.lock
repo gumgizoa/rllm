@@ -2,7 +2,7 @@
  "generator": "agentos_bugfix_s3.derive_rubric (no model)",
  "derived_from": {
   "path": "../agentos_bugfix/reward/rubric.yaml",
-  "sha256": "aa52b25655199d98cdf662ab989d8a9bde5c401b1e22168c4c130676b23cf6e4"
+  "sha256": "2f3755204c159039388984520c3eb183cf310d9bff3ec40096e60f6a5d08b47a"
  },
  "rubric_sha256": "069bdc2c75bd55912f6d366153b37b736d462b169d31bfadf98a41ce3fcd99e0",
  "sources": {

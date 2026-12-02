@@ -1242,6 +1242,21 @@ implement-tasks.md의 `## Self-verify and test your work by:` 아래 불릿 2개
   1595 passed, 17 skipped (upstream worktree를 두고 실행)
 - 재채점은 하지 않음. 채점 코드와 항목이 바뀌지 않아 저장 실행의 판정은 달라지지 않음. 문서를 바꾼 효과는 새 실행이 있어야 잴 수 있음
 
+## 마지막 하위 task를 체크하는 시점을 한 곳에서 말하게 (2026-12-02)
+
+implement-tasks.md 32행에 한 문장을 덧붙임 (S-2). 사용자 결정 2026-12-02.
+
+- 어긋나 있던 것: 32행(`Implementation process` 4번)은 구현한 task를 `- [x]` 로 체크하라고 하고, 42행(T5)은 테스트를 다시 돌린
+  뒤에 그룹의 마지막 하위 task를 체크하라고 함. 32행만 읽으면 테스트를 돌리는 하위 task도 구현 직후에 체크하게 됨
+- 바꾼 것: 32행 끝에 "The task group's last sub-task, the one that runs the tests, is the exception: when it is ticked is said
+  under "Self-verify and test your work by" below." 를 덧붙임. 있던 문장은 그대로이고, 새 규칙을 넣은 것이 아니라 42~43행을
+  가리키기만 함
+- 문서: 줄 수는 그대로(202줄). `build.py` 의 `wf/implement-tasks` 에 `sub` 한 개
+- rubric.yaml: 항목, 검사, 인용문, 줄 번호는 그대로. 문서 해시만 바뀜. 이 규칙은 이미 `ticked_passing`(T5)이 채점하고 있어 항목을
+  더하지 않음
+- 파생 워크플로: s3, s7의 문서와 rubric.yaml은 그대로. s3의 `rubric.lock` 은 이 rubric의 해시만 달라짐
+- 재채점은 하지 않음. 채점 코드와 항목이 바뀌지 않음
+
 ## 확인
 
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.check_rubric --check`

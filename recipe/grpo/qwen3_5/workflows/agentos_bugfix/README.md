@@ -105,8 +105,9 @@ python recipe/grpo/qwen3_5/scripts/rescore_compliance.py <episodes_dir> --workfl
 | 11-26 | 문서의 이모지 제거(T12). 한 가지 행동이 한 항목만 깎이게 수정 | 904행 |
 | 11-27 | rubric 검토 A~K 그룹 | 933행 ~ 1110행 |
 | 12-01 | 판정 오류 수정을 공용 동작으로. 11-27 검토를 이 wf에 적용 | 1121행, 1163행 |
-| 12-01 | rubric.yaml을 원본으로 고정. derive 삭제 | 끝에서 세 번째 절 |
-| 12-02 | implement-tasks PHASE 2의 테스트 불릿 2개를 6개로 나눔 (문장은 그대로) | 끝에서 두 번째 절 |
+| 12-01 | rubric.yaml을 원본으로 고정. derive 삭제 | 끝에서 네 번째 절 |
+| 12-02 | implement-tasks PHASE 2의 테스트 불릿 2개를 6개로 나눔 (문장은 그대로) | 끝에서 세 번째 절 |
+| 12-02 | 마지막 하위 task를 체크하는 시점을 한 곳에서 말하게 함 (32행에 한 문장) | 끝에서 두 번째 절 |
 
 ### 6.1 11-27 rubric 검토
 

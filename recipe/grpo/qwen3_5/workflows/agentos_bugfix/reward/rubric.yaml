@@ -250,7 +250,7 @@ sources:
 - id: IT
   path: docs/commands/implement-tasks/implement-tasks.md
   role: command
-  sha256: d804264df9bed499a4c1d0df8ac2101375ecaff659ca19f9ba601ae3e9b2c7de
+  sha256: f0549335e5a311e04346297599c4d286e9228b2b3705469df15213517f5fcc90
   container_path: /agent-os/commands/implement-tasks/implement-tasks.md
 - id: SS
   path: docs/commands/shape-spec/shape-spec.md

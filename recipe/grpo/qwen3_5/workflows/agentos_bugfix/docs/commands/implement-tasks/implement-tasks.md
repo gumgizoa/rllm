@@ -29,7 +29,7 @@ Implement all tasks assigned to you and ONLY those task(s) that have been assign
 1. Analyze the provided spec.md and requirements.md
 2. Analyze patterns in the codebase according to its built-in workflow
 3. Implement the assigned task group according to requirements and standards
-4. Update `/tmp/agent-os/specs/[this-spec]/tasks.md` to update the tasks you've implemented to mark that as done by updating their checkbox to checked state: `- [x]`
+4. Update `/tmp/agent-os/specs/[this-spec]/tasks.md` to update the tasks you've implemented to mark that as done by updating their checkbox to checked state: `- [x]`. The task group's last sub-task, the one that runs the tests, is the exception: when it is ticked is said under "Self-verify and test your work by" below.
 
 ## Guide your implementation using:
 - **The existing patterns** that you've found and analyzed in the codebase.
