@@ -173,7 +173,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.atoms_dir = str(AIDLC_DIR / self.atoms_dir)
         self.rules_dir = str(_aidlc_path(self.rules_dir) if self.rules_dir else RULES_DIR)
         if not (Path(self.rules_dir) / "aws-aidlc-rules" / "core-workflow.md").is_file():
-            raise ValueError(f"rules_dir {self.rules_dir} has no aws-aidlc-rules/core-workflow.md")
+            raise ValueError(f"rules_dir {self.rules_dir} has no aws-aidlc-rules/core-workflow.md (install aidlc_exp editable: uv pip install -e recipe/eval/aidlc)")
         if self.instruction_prefix_file:
             self.instruction_prefix_file = str(_aidlc_path(self.instruction_prefix_file))
             Path(self.instruction_prefix_file).read_text(encoding="utf-8")  # fail at configure, not per rollout

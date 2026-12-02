@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rllm-aidlc"
+version = "0.1.0"
+description = "AI-DLC workflow benchmark for rLLM: orchestrator harness, Gate Router, user-simulator, UAT runner"
+requires-python = ">=3.10"
+# rLLM itself is not listed: the package is installed into the rllm environment (the harness subclasses
+# rllm.harnesses.openhands_sdk), like recipe/sft.
+dependencies = [
+    "anthropic>=2.8",
+    "openai>=1.60",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+# datasets/swebench_pro_feat/feature_prefilter.py (task selection by new-component share of the gold patch)
+selection = ["tree-sitter>=0.25", "tree-sitter-language-pack>=0.9", "unidiff>=0.7"]
+# archive/lb_proxy.py
+proxy = ["aiohttp"]
+
+# Install editable (uv pip install -e recipe/eval/aidlc): the package finds the benchmark's rules/, config/ and
+# data/ next to it (aidlc_exp.common.BENCH_DIR), which a non-editable install would not carry.
+[tool.setuptools.packages.find]
+include = ["aidlc_exp*"]
+
+[tool.setuptools.package-data]
+aidlc_exp = ["prompts/*.md"]

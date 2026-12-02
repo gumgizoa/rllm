@@ -1,8 +1,4 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["anthropic>=2.8", "openai>=1.60"]
-# ///
+#!/usr/bin/env python3
 """Hidden atoms v3: hide only what an engineer cannot find out from the repository.
 
 The atoms-v2 audit (docs/results.md 2.6) showed that most hidden atoms could be derived from the
@@ -45,11 +41,11 @@ Run (from the rllm repo root; A=recipe/eval/aidlc):
     set -a; . $A/.env; set +a
     (cd $A && nohup /workspace/rllm/.venv/bin/litellm --config config/litellm-claude.yaml \
         --host 127.0.0.1 --port 18100 > out/logs/litellm.log 2>&1 &)
-    uv run --script $A/atoms/build_atoms_v3.py prepare --round 1      # prints the probe command for the round
+    python $A/atoms/build_atoms_v3.py prepare --round 1      # prints the probe command for the round
     <probe command>                                             # 2 samples per task, e.g. concurrency 16
-    uv run --script $A/atoms/build_atoms_v3.py grade --round 1
+    python $A/atoms/build_atoms_v3.py grade --round 1
     ... prepare / probe / grade --round 2, 3, ... until status shows every task done
-    uv run --script $A/atoms/build_atoms_v3.py finalize
+    python $A/atoms/build_atoms_v3.py finalize
 
 Every step is resumable per task. The 2026-11-18 run is documented in docs/results.md 2.8.
 """
@@ -66,7 +62,6 @@ import random
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the benchmark root: aidlc_exp
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling scripts
 
 import anthropic  # noqa: E402

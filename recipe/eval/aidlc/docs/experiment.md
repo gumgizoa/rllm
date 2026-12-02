@@ -41,8 +41,8 @@ export RLLM_HOME=/data/MMI/eungizoa/rllm-home
 A=recipe/eval/aidlc
 
 # 1) spec 불완전화 (Claude Opus 5.5 + 검증은 Qwen agent 모델)
-uv run --script $A/atoms/build_atoms.py --concurrency 24
-uv run --script $A/atoms/build_atoms.py --reconcile
+python $A/atoms/build_atoms.py --concurrency 24
+python $A/atoms/build_atoms.py --reconcile
 
 # 2) agent 모델 proxy (두 vLLM 포트)
 (cd $A && mkdir -p out/logs && nohup ../../../.venv/bin/python archive/lb_proxy.py --listen 0.0.0.0:18000 \
@@ -54,11 +54,11 @@ $A/scripts/run_full.sh final
 
 # 4) 집계와 사후 분석 (작업 디렉터리 $A)
 python3 analysis/analyze.py final --md out/runs/final/report.md
-PYTHONPATH=. /workspace/rllm/.venv/bin/python analysis/posthoc_overflow.py final   # overflow rollout 패치의 사후 UAT
-uv run --script analysis/triage_failures.py final
-uv run --script analysis/audit_simulator.py final --judge 60
+python analysis/posthoc_overflow.py final   # overflow rollout 패치의 사후 UAT
+python analysis/triage_failures.py final
+python analysis/audit_simulator.py final --judge 60
 python3 analysis/context_breakdown.py final
-uv run --script atoms/atom_audit.py final --all
+python atoms/atom_audit.py final --all
 ```
 
 - rollout마다 로그가 `out/runs/<run>/<label>/<instance_id>/attempt<k>-<시각>/`에 남는다: `events.jsonl`(턴, 라우팅, 답), `records/turn-<n>.json`(2026-11-22부터: 턴마다 관찰, 기대·실제 stage, 이탈, 전이, 준수 항목, 답, 전체 상태), `ledger.jsonl`(disclosure ledger), `simulator.jsonl`과 `simulator_transcript.json`, `aidlc-docs.tar.gz`, `final.patch`, `uat/`, `summary.json`.

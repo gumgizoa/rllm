@@ -1,11 +1,7 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["anthropic>=2.8"]
-# ///
+#!/usr/bin/env python3
 """Attribute each discordant failure of a run to a cause (setup defect vs natural model failure).
 
-    uv run --script recipe/eval/aidlc/analysis/triage_failures.py <run-name> [--no-judge]
+    python recipe/eval/aidlc/analysis/triage_failures.py <run-name> [--no-judge]
 
 A lower resolve rate under AI-DLC is a legitimate result; a lower rate caused by a defect of the setup is
 not. Discordant pairs (the same task, different verdicts):
@@ -27,11 +23,9 @@ import argparse
 import io
 import json
 import re
-import sys
 import tarfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the benchmark root: aidlc_exp
 from aidlc_exp.common import RUNS_DIR, condition_verdicts, load_env_file, read_jsonl, rollout_atoms_dir
 
 JUDGE_MODEL = "claude-opus-5-5"

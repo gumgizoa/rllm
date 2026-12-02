@@ -1,11 +1,7 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["anthropic>=2.8"]
-# ///
+#!/usr/bin/env python3
 """Audit the hidden atoms of the C6-L2 rollouts that ended within the context window.
 
-    uv run --script recipe/eval/aidlc/atoms/atom_audit.py <run-name> [--limit N] [--workers 8]
+    python recipe/eval/aidlc/atoms/atom_audit.py <run-name> [--limit N] [--workers 8]
 
 Question: a hidden atom is meant to be information the agent cannot have unless the simulator gives it.
 Rollouts that recovered few hidden atoms were still resolved, so for every hidden atom Claude Opus 5.5
@@ -27,11 +23,9 @@ import argparse
 import glob
 import gzip
 import json
-import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the benchmark root: aidlc_exp
 from aidlc_exp.common import RUNS_DIR, condition_verdicts, load_env_file, rollout_atoms_dir, task_dir
 
 JUDGE_MODEL = "claude-opus-5-5"

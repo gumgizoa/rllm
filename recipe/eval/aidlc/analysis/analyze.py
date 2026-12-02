@@ -31,12 +31,10 @@ import json
 import math
 import re
 import statistics as st
-import sys
 import tarfile
 from collections import Counter
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the benchmark root: aidlc_exp
 from aidlc_exp.common import ATOMS_DIR, RUNS_DIR, condition_verdicts, read_jsonl, rollout_atoms_dir
 
 GATES = ["G1", "G3", "G4", "G5", "G6", "G7", "G8", "G9"]

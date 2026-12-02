@@ -1,8 +1,4 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["anthropic>=2.8", "openai>=1.60"]
-# ///
+#!/usr/bin/env python3
 """Make the spec of each subset task incomplete in a controlled way (design doc section 5).
 
 For every task in ``subset-ids-feat.txt`` the pipeline writes
@@ -33,7 +29,7 @@ reported. Everything is resumable: a task whose ``atoms.json`` exists is skipped
 Usage (from the rllm repo root)::
 
     export RLLM_HOME=/data/MMI/eungizoa/rllm-home
-    uv run --script recipe/eval/aidlc/atoms/build_atoms.py [--limit N] [--ids FILE]
+    python recipe/eval/aidlc/atoms/build_atoms.py [--limit N] [--ids FILE]
 """
 
 from __future__ import annotations
@@ -53,7 +49,6 @@ from pathlib import Path
 import anthropic
 import openai
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the benchmark root: aidlc_exp
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling scripts
 from aidlc_exp.common import ATOMS_DIR, SUBSET_IDS, dataset_dir, load_env_file, load_tasks, read_ids  # noqa: E402
 

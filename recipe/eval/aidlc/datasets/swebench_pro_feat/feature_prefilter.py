@@ -1,8 +1,4 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["tree-sitter>=0.25", "tree-sitter-language-pack>=0.9", "unidiff>=0.7"]
-# ///
+#!/usr/bin/env python3
 """Stage 1: keep SWE-bench Pro V2 tasks whose gold patch is mostly new components.
 
 Same rule as ``swe-feat/data_collection/collect/feature_filter.py`` (FEA-Bench,
@@ -37,7 +33,7 @@ Two differences from swe-feat, both because V2 covers Go and JS/TS:
 Usage (from the rllm repo root)::
 
     export RLLM_HOME=/data/MMI/eungizoa/rllm-home
-    uv run --script recipe/eval/aidlc/datasets/swebench_pro_feat/feature_prefilter.py
+    python recipe/eval/aidlc/datasets/swebench_pro_feat/feature_prefilter.py
 
 Writes ``out/prefilter_report.jsonl`` (one decision per task, with the new
 components) and prints the keep counts by repo and by Scale's label group.
@@ -50,18 +46,14 @@ import argparse
 import os
 import re
 import subprocess
-import sys
 import tempfile
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
+from aidlc_exp.common import CACHE_DIR, load_tasks, read_ids, write_jsonl  # noqa: E402
 from tree_sitter_language_pack import get_parser
 from unidiff import PatchSet
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # the benchmark root: aidlc_exp
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling scripts
-from aidlc_exp.common import CACHE_DIR, load_tasks, read_ids, write_jsonl  # noqa: E402
 
 MIN_RATIO = 0.25
 

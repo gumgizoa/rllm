@@ -1,6 +1,6 @@
 """Scenario tests of the Gate Router state machine (docs/design/router-redesign.md).
 
-PYTHONPATH=recipe/eval/aidlc .venv/bin/python -m pytest recipe/eval/aidlc/tests -q
+.venv/bin/python -m pytest recipe/eval/aidlc/tests -q   (after uv pip install -e recipe/eval/aidlc)
 """
 
 from __future__ import annotations

@@ -1,11 +1,7 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["anthropic>=2.8"]
-# ///
+#!/usr/bin/env python3
 """Quality audit of the user-simulator (design doc section 8, "Quality assurance").
 
-    uv run --script recipe/eval/aidlc/analysis/audit_simulator.py <run-name> [--judge N]
+    python recipe/eval/aidlc/analysis/audit_simulator.py <run-name> [--judge N]
 
 1. Rule checks on every session, from the disclosure ledger and the review messages (no model):
    - contradicting answers: the same atom disclosed with different texts is fine, but the same
@@ -29,9 +25,7 @@ import random
 import re
 import sys
 from collections import Counter
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # the benchmark root: aidlc_exp
 from aidlc_exp.common import RUNS_DIR, load_env_file, rollout_atoms_dir
 
 FORBIDDEN = re.compile(r"\b(atoms?|hidden|visible|ground truth|tests?|simulator|experiment|evaluation)\b", re.I)

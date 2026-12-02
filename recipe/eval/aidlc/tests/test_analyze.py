@@ -6,7 +6,6 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analysis"))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analyze import clean_stages  # noqa: E402
 
 

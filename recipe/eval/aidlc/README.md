@@ -42,6 +42,14 @@ spec의 정보 단위를 atom이라 하고, 저장소와 남은 spec으로 알�
 | `out/` | git 제외: rollout(`runs/<run>/`), atom probe rollout(`probe-runs/<atom 세트>/`), 서비스 로그(`logs/`) |
 | `.env`, `.cache/` | git 제외: Claude API key, HF 메타데이터와 저장소 clone |
 
+## 설치
+
+`aidlc_exp`는 rllm 환경에 editable로 설치한다. 패키지가 옆의 `rules/`, `config/`, `data/`를 경로로 찾으므로 editable이어야 한다. rLLM(`--agent aidlc_exp.harness:AidlcOpenHandsHarness`)과 학습 코드가 이 패키지를 import한다.
+
+```bash
+uv pip install -e recipe/eval/aidlc                # selection extra: tree-sitter (태스크 선별), proxy extra: aiohttp (archive/lb_proxy.py)
+```
+
 ## 실행
 
 rllm 저장소 루트에서 실행한다. agent 모델은 OpenAI 호환 endpoint(`AIDLC_BASE_URL`, 여러 vLLM 서버를 하나로 묶으려면 `archive/lb_proxy.py`), judge는 `config/aidlc-*.yaml`의 `judge_base_url`, user-simulator는 `.env`의 `ANTHROPIC_API_KEY`를 쓴다.
@@ -59,7 +67,7 @@ recipe/eval/aidlc/scripts/run_384.sh my-384-run 8
 python recipe/eval/aidlc/analysis/analyze.py my-run
 
 # 테스트
-cd recipe/eval/aidlc && python -m pytest -q tests
+python -m pytest -q recipe/eval/aidlc/tests
 ```
 
 자세한 실행 방법과 환경 변수는 `docs/experiment.md` 2장과 각 스크립트의 머리말에 있다. 코드의 "design doc section N"은 `docs/design/experiment-design-v0.md`의 장이다.

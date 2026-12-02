@@ -1,8 +1,4 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.10"
-# dependencies = ["anthropic>=2.8"]
-# ///
+#!/usr/bin/env python3
 """Stage 2: classify the intent of SWE-bench Pro V2 tasks with Claude and pick the new features.
 
 Runs after ``feature_prefilter.py``. Three steps, each resumable:
@@ -30,7 +26,7 @@ Runs after ``feature_prefilter.py``. Three steps, each resumable:
 Usage (from the rllm repo root; the API key is read from ``aidlc/.env``)::
 
     export RLLM_HOME=/data/MMI/eungizoa/rllm-home
-    J="uv run --script recipe/eval/aidlc/datasets/swebench_pro_feat/feature_judge.py"
+    J="python recipe/eval/aidlc/datasets/swebench_pro_feat/feature_judge.py"
     $J judge --scope all       # or --scope prefilter (only the prefilter-kept tasks)
     $J rejudge
     $J finalize
@@ -54,7 +50,6 @@ from pathlib import Path
 
 import anthropic
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # the benchmark root: aidlc_exp
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling scripts
 from aidlc_exp.common import SUBSET_IDS, load_env_file, load_tasks, new_interfaces, read_jsonl, write_jsonl  # noqa: E402
 from judge_prompt import LABELS, OUTPUT_SCHEMA, PROMPT_VERSION, SYSTEM_PROMPT, build_user_message  # noqa: E402

@@ -11,13 +11,13 @@ export RLLM_HOME=/data/MMI/eungizoa/rllm-home   # swebenchpro_v2_full이 준비�
 # Claude API key: aidlc/.env의 ANTHROPIC_API_KEY (git에 올라가지 않는다)
 ```
 
-- 스크립트는 PEP 723 헤더로 의존성을 선언한다. `uv run --script`가 격리된 환경에 설치하므로 rllm 환경을 건드리지 않는다.
+- 스크립트는 rllm 환경에 editable로 설치한 `aidlc_exp` 패키지를 쓴다. 1단계의 tree-sitter 의존성은 `selection` extra다(`uv pip install -e "recipe/eval/aidlc[selection]"`).
 - 문제 설명, gold patch, test patch는 `$RLLM_HOME/datasets/swebenchpro_v2_full/`의 V2판을 쓴다. 태스크 폴더에 없는 `repo`, `base_commit`, Scale의 `issue_specificity`는 HF `ScaleAI/SWE-bench_Pro`(config `default`)에서 받아 `.cache/hf_meta.jsonl`에 둔다.
 
 ## 2. 1단계 사전필터: 새 컴포넌트 비율 (`feature_prefilter.py`)
 
 ```bash
-uv run --script recipe/eval/aidlc/datasets/swebench_pro_feat/feature_prefilter.py
+python recipe/eval/aidlc/datasets/swebench_pro_feat/feature_prefilter.py
 ```
 
 - swe-feat와 같은 FEA-Bench 규칙이다. gold patch를 `base_commit`에 적용하기 전과 후의 소스를 파싱해, 패치 후에만 있는 함수/클래스/타입을 새 컴포넌트로 본다.
@@ -34,7 +34,7 @@ uv run --script recipe/eval/aidlc/datasets/swebench_pro_feat/feature_prefilter.p
 ## 3. 2단계 LLM judge: 의도 분류 (`feature_judge.py`)
 
 ```bash
-J="uv run --script recipe/eval/aidlc/datasets/swebench_pro_feat/feature_judge.py"
+J="python recipe/eval/aidlc/datasets/swebench_pro_feat/feature_judge.py"
 $J judge --scope all   # Claude Sonnet 5.5로 분류
 $J rejudge             # 불확실한 건만 Claude Opus 5.5로 다시 분류
 $J finalize            # subset-ids-feat.txt, final_report.jsonl

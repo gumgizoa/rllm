@@ -23,7 +23,6 @@ cd "$repo"
 
 export RLLM_HOME=${RLLM_HOME:-/data/MMI/eungizoa/rllm-home}
 set -a; . "$bench/.env"; set +a
-export PYTHONPATH="$bench${PYTHONPATH:+:$PYTHONPATH}"
 runs=${AIDLC_RUNS_ROOT:-$bench/out/runs}
 export AIDLC_RUN_DIR="$runs/$name"
 mkdir -p "$AIDLC_RUN_DIR"
