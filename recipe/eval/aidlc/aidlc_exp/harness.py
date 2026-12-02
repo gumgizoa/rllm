@@ -110,8 +110,6 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     wall_factor: float = 3.0
     # description of the finish tool: "sdk" (openhands default) or "neutral" (runner.NEUTRAL_FINISH_DESCRIPTION)
     finish_tool: str = "sdk"
-    # past reasoning re-sent to the model: "all" (rLLM runner) or "since_last_user" (runner.reasoning_since_last_user)
-    reasoning_replay: str = "all"
     # agent wall-clock budget in seconds (simulator and UAT time excluded); 0 = the rLLM agent timeout
     agent_budget_s: float = 0.0
     run_dir: str = ""
@@ -133,7 +131,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         mine = {}
         own_keys = (
             "condition", "sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
-            "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir",
+            "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "probe_dir", "atoms_dir",
             "intervention", "max_stall_turns", "rules_dir", "instruction_prefix_file", "max_turns",
         )  # fmt: skip
         for key in own_keys:
@@ -145,7 +143,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.condition = str(mine["condition"]).lower()
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
-        str_keys = ("sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat_level", "run_dir", "finish_tool", "reasoning_replay", "probe_dir", "atoms_dir")
+        str_keys = ("sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat_level", "run_dir", "finish_tool", "probe_dir", "atoms_dir")
         for key in (*str_keys, "intervention", "uat", "rules_dir", "instruction_prefix_file"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
@@ -156,8 +154,6 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.wall_factor = float(mine["wall_factor"])
         if "agent_budget_s" in mine:
             self.agent_budget_s = float(mine["agent_budget_s"])
-        if self.reasoning_replay not in ("all", "since_last_user"):
-            raise ValueError("reasoning_replay must be all or since_last_user")
         self.intervention = {"true": "on", "false": "off"}.get(self.intervention.lower(), self.intervention.lower())
         if self.intervention not in ("on", "off"):
             raise ValueError("intervention must be on or off")
@@ -324,7 +320,6 @@ class Orchestrator:
         if h.strict_tool_calls:
             args.append("--strict-tool-calls")
         args.append(f"--finish-tool={h.finish_tool}")
-        args.append(f"--reasoning-replay={h.reasoning_replay}")
         exports = "; ".join(f"export {k}={shlex.quote(v)}" for k, v in env_vars.items() if v is not None)
         py = h._mount_python()
         inner = (

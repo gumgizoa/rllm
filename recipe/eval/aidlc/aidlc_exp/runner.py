@@ -62,29 +62,6 @@ def is_transient(error: str) -> bool:
     return any(t in error for t in TRANSIENT) and "ContextWindow" not in error and "BadRequest" not in error
 
 
-def reasoning_since_last_user(llm_cls):
-    """Send past reasoning only for the assistant turns after the last user message.
-
-    rLLM's runner re-sends the reasoning of every past assistant turn, and the Qwen3.8 template renders
-    all of it (measured: 47,636 of 257,574 prompt tokens at the end of an AI-DLC run). Qwen3 templates
-    themselves keep reasoning only after the last user query. With one user message (C1) nothing
-    changes; with gate replies the reasoning of earlier, closed turns is dropped. The turns of the
-    current user turn keep theirs, so the empty-``<think>`` problem the rLLM wrapper fixes does not return.
-    """
-
-    class SinceLastUser(llm_cls):
-        def _to_chat_dicts(self, messages):
-            dicts = super()._to_chat_dicts(messages)
-            last_user = max((i for i, d in enumerate(dicts) if d.get("role") == "user"), default=-1)
-            for d in dicts[:last_user]:
-                if d.get("role") == "assistant":
-                    d.pop("reasoning_content", None)
-                    d.pop("reasoning", None)
-            return dicts
-
-    return SinceLastUser
-
-
 def is_context_overflow(error: str) -> bool:
     """The conversation no longer fits the model context (no condenser): the run ends and counts as failed."""
     e = error.lower()
@@ -156,12 +133,6 @@ def main() -> int:
     parser.add_argument("--condenser-max-size", type=int, default=240)
     parser.add_argument("--strict-tool-calls", action="store_true")
     parser.add_argument("--finish-tool", choices=("sdk", "neutral"), default="sdk", help="description of the finish tool (same tool, same action)")
-    parser.add_argument(
-        "--reasoning-replay",
-        choices=("all", "since_last_user"),
-        default="all",
-        help="past reasoning sent back: every assistant turn (rLLM runner default) or only the turns after the last user message",
-    )
     args = parser.parse_args()
     protect_from_oom()
 
@@ -194,9 +165,9 @@ def main() -> int:
     os.chdir(workspace)
 
     model = os.environ["LLM_MODEL"]
+    # past turns' reasoning always goes back (rLLM runner, 5e923fb1); the server's chat template decides what to
+    # keep (sampling kwargs, e.g. chat_template_kwargs.preserve_thinking)
     llm_cls = base.reasoning_replay_llm(LLM)
-    if args.reasoning_replay == "since_last_user":
-        llm_cls = reasoning_since_last_user(llm_cls)
     # 900 s per request: under load a healthy request can take minutes; the SDK default (300 s) abandons and
     # re-sends it, which only adds load. Same value in every condition.
     llm = llm_cls(model=model, api_key=os.environ.get("LLM_API_KEY", "sk-rllm-gateway"), base_url=os.environ.get("LLM_BASE_URL"), usage_id="agent", timeout=900)

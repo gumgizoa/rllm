@@ -115,8 +115,8 @@ uv run --script atoms/atom_audit.py final --all
 - `--agent-kwargs finish_tool=neutral`(또는 config의 `finish_tool: neutral`)은 같은 도구(이름 `finish`, `FinishAction`)의 설명만 `runner.NEUTRAL_FINISH_DESCRIPTION`으로 바꾼다: "요청받은 일 전체가 끝났을 때만 호출(승인 단계가 있는 workflow라면 마지막 단계가 승인된 뒤), 질문·검토·승인 요청·답 기다리기에는 쓰지 말고 도구 없는 메시지를 보낼 것, 호출 뒤에도 사용자가 (예: 인수 피드백으로) 답할 수 있음". core-workflow의 Finish Rule과 같은 기준이다. 기본값 `sdk`는 원래 설명이다.
 - 쓰려면 C1을 포함한 모든 조건에 같이 적용한다(설계 6장의 ablation 후보). Gate Router의 `finish_at_gate` 처리는 그대로 남아 위반을 기록한다.
 
-## 7. 과거 reasoning 재전송 (선택 옵션)
+## 7. 과거 reasoning
 
-- rLLM runner(`openhands_sdk_runner.reasoning_replay_llm`)는 과거 모든 assistant 턴의 reasoning을 다시 보낸다(Qwen3.5에서 빈 `<think>`로 렌더링되는 문제를 막기 위해). Qwen3.8 template은 이를 모두 렌더링한다.
+- 과거 assistant 턴의 reasoning은 모델과 관계없이 항상 서버로 보낸다(rLLM runner의 `reasoning_replay_llm`, 커밋 `5e923fb1`: openhands-sdk는 원래 일부 모델에만 보냈고, Qwen 템플릿은 빠진 reasoning을 빈 `<think>`로 렌더링해 모델이 생각을 멈췄다). 남길지 버릴지는 서버의 chat template이 sampling kwargs로 정한다(예: `chat_template_kwargs.preserve_thinking`, `config/qwen3_8-flash-next-nopreserve.yaml`).
 - iteration 2의 C2 qutebrowser 마지막 prompt(vLLM `/tokenize`): 그대로 257,574 tokens, 과거 reasoning을 모두 빼면 209,938, 마지막 user message 이후 턴의 reasoning만 남기면 210,036.
-- `--agent-kwargs reasoning_replay=since_last_user`(config의 `reasoning_replay: since_last_user`)는 마지막 user message 이전 assistant 턴의 reasoning만 뺀다(Qwen3 공식 template의 동작). user message가 하나뿐인 C1에서는 지금과 같고, gate 답이 user message로 들어오는 AI-DLC 조건에서만 닫힌 턴의 reasoning이 빠진다. 기본값 `all`은 지금 동작이다.
+- 2026-11-14에 client 쪽에서 reasoning을 빼는 harness 옵션(`reasoning_replay: since_last_user`)을 만들었으나 서버 쪽 `preserve_thinking`으로 대신했고 실행에 쓴 적이 없어 2026-12-02에 지웠다.
