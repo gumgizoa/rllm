@@ -199,7 +199,8 @@ def pct(x: float) -> str:
 
 
 def report(name: str) -> str:
-    base = RUNS_DIR / name
+    # a run name under out/runs/, or the path of a run directory (e.g. a training run in recipe/grpo/aidlc/out/runs/)
+    base = Path(name) if Path(name).is_dir() else RUNS_DIR / name
     conds = {d.name: load_condition(d) for d in sorted(base.iterdir()) if d.is_dir() and re.fullmatch(r"c\d(-[\w-]+)?", d.name)}
     out = [f"# AI-DLC SWE experiment: run `{name}`", ""]
     out += ["## Resolve rate", "", "| condition | n | graded | resolved | rate | resolve@0 (UAT round 0) |", "| --- | --- | --- | --- | --- | --- |"]
@@ -340,7 +341,7 @@ def report(name: str) -> str:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("run")
+    p.add_argument("run", help="run name under out/runs/, or a run directory")
     p.add_argument("--md")
     a = p.parse_args()
     text = report(a.run)

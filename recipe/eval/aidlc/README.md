@@ -21,13 +21,13 @@ C2와 C6에는 `intervention: on/off`(Gate Router가 workflow 상태를 agent에
 
 ## 태스크 세트
 
-| 세트 | rLLM dataset | 태스크 | atom (`data/`) | 용도 |
-| --- | --- | --- | --- | --- |
-| SWE-bench Pro V2 Feature subset | `swebenchpro_v2_feat/test` (`../swebench-pro-v2/prepare_swebenchpro_v2.py`) | 135개 | `swebench_pro_feat/`: C6 106, C2 29 | 평가 |
-| swe-feature 384 | `swe_feature_384/train` (`pipeline swe_feature_384 register`) | feat-py 162, feat-go 109, bugfix 113 | `swe_feature_384/`: C6 206, C2 178 | 학습 |
+평가 세트는 SWE-bench Pro V2 Feature subset 135개다(`swebenchpro_v2_feat/test`, `docs/subset-selection.md`).
+태스크마다 `data/swebench_pro_feat/<task id>/`에 `atoms.json`, `original_spec.md`, `agent_spec.md`가 있다. hidden atom이
+있는 106개가 C6(`c6-indices.txt`)이고, 나머지 29개는 C2 파일만 있다(`c2-indices.txt`). 비교는 세 조건 모두 106개로
+한다.
 
-태스크마다 `data/<세트>/<task id>/`에 `atoms.json`, `original_spec.md`, `agent_spec.md`가 있고, 세트마다
-`c6-indices.txt`, `c2-indices.txt`(rLLM task index)가 있다. bugfix와 hidden atom이 남지 않은 feat 태스크는 C2다.
+학습 세트(swe-feature 384)와 학습용 rollout은 [`recipe/grpo/aidlc`](../../grpo/aidlc/README.md)에 있다. 같은 harness와
+atom 파이프라인을 쓴다.
 
 ## 디렉터리
 
@@ -38,9 +38,8 @@ C2와 C6에는 `intervention: on/off`(Gate Router가 workflow 상태를 agent에
 | `analysis/` | 집계(`analyze.py`) |
 | `selection/` | 평가 세트(SWE-bench Pro V2 Feature subset) 선정 스크립트와 판정 결과, 목록 `subset-ids-feat.txt` (`docs/subset-selection.md`) |
 | `rules/` | agent가 따르는 AI-DLC SWE 규칙 |
-| `config/` | 실행 입력: 조건별 agent kwargs(`aidlc-c1/c2/c6.yaml`), user-simulator 요청 설정(`sim-*.yaml`), instruction prefix |
-| `scripts/` | `run_condition.sh`(조건 하나), `run_pro_feat.sh`(평가: C1, C2, C6), `run_swe_feature_384.sh`(학습 세트: C2, C6) |
-| `data/` | 태스크별 atom과 spec |
+| `config/` | 실행 입력: 조건별 agent kwargs(`aidlc-c1/c2/c6.yaml`), user-simulator 요청 설정(`sim-*.yaml`) |
+| `data/swebench_pro_feat/` | 태스크별 atom과 spec, C6/C2 task index |
 | `tests/` | harness, Gate Router, simulator, UAT, 분석 테스트 |
 | `out/` | git 제외: rollout(`runs/<run>/`), atom 파이프라인 상태(`atoms/<세트>/`), probe rollout(`probe-runs/<세트>/`) |
 | `.env`, `.cache/` | git 제외: `ANTHROPIC_API_KEY`, HF 메타데이터와 저장소 clone |
@@ -63,26 +62,59 @@ LiteLLM을 1.83.0에 고정하므로 Claude 5.x 지원(adaptive thinking과 effo
 
 ## 실행
 
-rllm 저장소 루트에서 `RLLM_HOME`을 설정하고 실행한다. agent 모델은 OpenAI 호환 endpoint(`AIDLC_BASE_URL`,
-`AIDLC_MODEL`, `AIDLC_SAMPLING`), judge는 `config/aidlc-*.yaml`의 `judge_base_url`, user-simulator는 `.env`의
-`ANTHROPIC_API_KEY`를 쓴다. 환경 변수는 각 스크립트 머리말에 있다.
+rllm 저장소 루트에서 실행한다. 조건마다 `rllm eval` 하나를 띄운다.
+
+- **agent kwargs**: `config=config/aidlc-<조건>.yaml`(benchmark 기준 경로)이 기본값이고, 뒤에 쓴 key가 덮어쓴다.
+  `run`(run 이름), `label`(조건 디렉터리 이름, 기본은 조건)을 함께 준다. 자주 바꾸는 key:
+
+  | key | 값 | 기본 |
+  | --- | --- | --- |
+  | `uat` | `on`, `off` (C6) | `on` |
+  | `uat_level` | `L0`-`L3` (C6) | `L2` |
+  | `intervention` | `on`, `off` (C2, C6) | `off` |
+  | `instruction_prefix` | `plain`, `stage_by_stage` (C2, C6, `docs/design.md` 5절) | `plain` |
+  | `sim_model`, `sim_sampling` | user-simulator 모델과 요청 설정 파일 | Claude Sonnet 5.5, `config/sim-claude-sonnet-5-5.yaml` |
+  | `judge_model`, `judge_sampling` | stage judge 모델(LiteLLM 문자열)과 요청 설정 파일. Claude: `anthropic/claude-sonnet-5-5`, `config/judge-claude-sonnet-5-5.yaml` | vLLM의 Qwen3.8-Flash-Next, `config/judge-qwen3_8-flash-next.yaml` |
+
+- **agent 모델**: `--base-url`, `--model`, `--sampling-params`(예: `recipe/eval/config/qwen3_5.yaml`).
+- **user-simulator**: `ANTHROPIC_API_KEY`(환경 변수 또는 `recipe/eval/aidlc/.env`).
+- **결과**: rollout 로그는 `out/runs/<run>/<label>/`, 공식 판정은 rllm 로그에서 읽으므로 로그를
+  `out/runs/<run>/<label>.log`에 남긴다(`tee`).
+- **동시성**: AI-DLC 대화는 100-250K 토큰이라 동시 rollout의 context 합이 서버 KV cache를 넘으면 prefix cache가 서로를
+  밀어내 step마다 전체를 다시 prefill한다. 조건들의 합을 cache에 맞춘다(예: 770K 토큰 cache 서버 두 대면 합 8 정도).
+  조건을 함께 띄울 때는 rllm 결과 디렉터리(초 단위 이름)가 겹치지 않게 몇 초 간격을 둔다.
 
 ```bash
 export RLLM_HOME=<rllm home>
+export RLLM_ROLLOUT_TIMEOUT_S=60000   # agent 예산은 harness가 지킨다(config의 agent_budget_s); rollout 예산은 여유만 둔다
 A=recipe/eval/aidlc
+RUN=my-eval
+mkdir -p $A/out/runs/$RUN
+IDX=$(cat $A/data/swebench_pro_feat/c6-indices.txt)   # 106개: 세 조건 짝 비교
 
-# 조건 하나 (평가 세트 C6)
-AIDLC_BASE_URL=http://127.0.0.1:18001/v1 AIDLC_MODEL=qwen3_5-9b-base AIDLC_SAMPLING=recipe/eval/config/qwen3_5.yaml \
-  $A/scripts/run_condition.sh c6 8 my-run --task-indices "$(cat $A/data/swebench_pro_feat/c6-indices.txt)"
+aidlc_eval() {   # <label> <agent kwargs>: one condition in the background, its log in out/runs/$RUN/<label>.log
+  rllm eval swebenchpro_v2_feat --split test \
+      --agent aidlc_exp.harness:AidlcOpenHandsHarness --agent-image auto \
+      --agent-kwargs "$2,run=$RUN,label=$1" \
+      --base-url http://127.0.0.1:18001/v1 --model qwen3_5-9b-base \
+      --sampling-params @recipe/eval/config/qwen3_5.yaml \
+      --concurrency 3 --sandbox-concurrency 3 \
+      --hide-git-history --no-agent-network --verify-network --sandbox-backend docker --no-ui \
+      --task-indices "$IDX" --output $A/out/runs/$RUN/rllm-$1.json \
+      > $A/out/runs/$RUN/$1.log 2>&1 &
+}
+aidlc_eval c1 config=config/aidlc-c1.yaml; sleep 5
+aidlc_eval c2 config=config/aidlc-c2.yaml; sleep 5
+aidlc_eval c6-L2 config=config/aidlc-c6.yaml
 
-# 평가 세트 C1, C2, C6 (AIDLC_UAT, AIDLC_UAT_LEVEL, AIDLC_INTERVENTION)
-$A/scripts/run_pro_feat.sh my-eval
+# 변형 예: UAT 없이, 개입 켜고
+aidlc_eval c6-nouat-on config=config/aidlc-c6.yaml,uat=off,intervention=on
 
-# 학습 세트 C2, C6 (기본 UAT off; AIDLC_UAT=on으로 켬)
-$A/scripts/run_swe_feature_384.sh my-384 8
+# 집계 (resolve rate, McNemar, 정보 회수율, 준수, 비용)
+python -m aidlc_exp.analysis.analyze $RUN --md $A/out/runs/$RUN/report.md
 
-# 집계
-python -m aidlc_exp.analysis.analyze my-eval --md $A/out/runs/my-eval/report.md
+# rollout 이벤트 보기
+python -m aidlc_exp.show $A/out/runs/$RUN/c6-L2/<task id>
 
 # 테스트
 python -m pytest -q $A/tests
@@ -90,19 +122,14 @@ python -m pytest -q $A/tests
 
 ## Hidden atom 만들기
 
-`python -m aidlc_exp.atoms.pipeline <swebench_pro_feat | swe_feature_384> all`이 labels, probe 회차, finalize,
-검사를 차례로 돌리고 결과를 `data/<세트>/`에 쓴다. 단계마다 끝난 태스크는 건너뛰므로 중단해도 같은 명령으로
-이어서 돈다. probe는 태스크 컨테이너에서 Claude Sonnet을 LiteLLM proxy(:18100)로 부른다.
+`python -m aidlc_exp.atoms.pipeline all`이 평가 세트의 labels, probe 회차, finalize, 검사를 차례로 돌리고 결과를
+`data/swebench_pro_feat/`에 쓴다(방법은 `docs/design.md` 4절). 단계마다 끝난 태스크는 건너뛰므로 중단해도 같은
+명령으로 이어서 돈다. probe는 태스크 컨테이너에서 Claude Sonnet을 LiteLLM proxy(:18100, `atoms/config/`)로 부른다.
 
 ```bash
 (cd $A && set -a && . ./.env && set +a && \
   litellm --config atoms/config/probe-litellm.yaml --host 127.0.0.1 --port 18100 > out/litellm.log 2>&1 &)
-python -m aidlc_exp.atoms.pipeline swebench_pro_feat all
-
-# swe-feature 384: 데이터셋 사본 위치를 알려 주고 rLLM dataset을 등록한 뒤
-export AIDLC_384_DATASET=<local copy of the swe-feature 384 dataset>
-python -m aidlc_exp.atoms.pipeline swe_feature_384 register
-python -m aidlc_exp.atoms.pipeline swe_feature_384 all
+python -m aidlc_exp.atoms.pipeline all
 ```
 
 단계별 명령(`labels`, `rounds`, `prepare/probe/grade --round r`, `finalize`, `check`, `status`)은

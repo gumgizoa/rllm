@@ -1,7 +1,7 @@
 """rLLM harness for the AI-DLC SWE experiment: openhands-sdk + Gate Router + user-simulator + UAT.
 
-Use with ``rllm eval ... --agent aidlc_exp.harness:AidlcOpenHandsHarness`` and
-``PYTHONPATH=recipe/eval/aidlc``. It subclasses rLLM's native openhands-sdk harness,
+Use with ``rllm eval ... --agent aidlc_exp.harness:AidlcOpenHandsHarness --agent-kwargs config=config/aidlc-c6.yaml,...``
+(``aidlc_exp`` installed editable; README). It subclasses rLLM's native openhands-sdk harness,
 so the agent image, gateway, sandbox, network and git-history settings are the same as a plain
 ``--agent openhands-sdk`` run. What changes is ``run()``:
 
@@ -15,7 +15,11 @@ so the agent image, gateway, sandbox, network and git-history settings are the s
 - before the verifier runs, ``aidlc-docs/`` is copied to the host and removed from the repository,
   so the verifier grades code only.
 
-Conditions (``--agent-kwargs condition=...``):
+Agent kwargs: ``config`` names a YAML file of agent kwargs (``config/aidlc-<condition>.yaml``, relative to the
+benchmark root); the other kwargs override its values, e.g. ``config=config/aidlc-c6.yaml,uat=off,intervention=on``.
+The Claude API key of the user-simulator comes from the environment or the benchmark's ``.env``.
+
+Conditions (``condition``):
   c1  original spec, no workflow, no interaction (one turn, as plain openhands-sdk)
   c2  original spec, AI-DLC SWE, user-simulator (every atom visible)
   c6  agent spec (hidden atoms removed), AI-DLC SWE, user-simulator, then the UAT runner after the
@@ -27,7 +31,8 @@ Conditions (``--agent-kwargs condition=...``):
       about them). The agent explores the repository read-only and writes ``/tmp/atom_probe/answers.json``,
       which is saved as ``answers.json``; the repository is then reset to the base commit.
 
-Every rollout writes its logs to ``<run_dir>/<condition>/<instance_id>/<session>/``.
+Every rollout writes its logs to ``out/runs/<run>/<label>/<task id>/<session>/`` (``run``, ``label`` kwargs; label
+defaults to the condition; ``run_dir`` replaces ``out/runs/<run>``).
 """
 
 from __future__ import annotations
@@ -37,7 +42,6 @@ import hashlib
 import importlib.resources
 import json
 import logging
-import os
 import re
 import shlex
 import time
@@ -52,7 +56,7 @@ from rllm.types import AgentConfig, Episode, Task, Trajectory
 from rllm.workflows.workflow import TerminationReason
 
 from . import compliance, qfile, router, uat, workflow
-from .common import ATOMS_DIR, BENCH_DIR, RULES_DIR, RUNS_DIR
+from .common import ATOMS_DIR, BENCH_DIR, RULES_DIR, RUNS_DIR, load_env_file
 from .judge import make_judge
 from .simulator import UserSimulator, render_task_brief, require_litellm_patch
 
@@ -75,7 +79,22 @@ def _aidlc_path(p: str) -> Path:
     return Path(p) if Path(p).is_absolute() else BENCH_DIR / p
 
 
-AIDLC_PREFIX = "Using AI-DLC, implement the following change.\n\n"
+# the text before the task instruction in c2 and c6 (``instruction_prefix``): "plain" names the workflow only;
+# "stage_by_stage" also tells the agent to start with Workspace Detection and Reverse Engineering and not to touch the
+# repository before Code Generation, for models that otherwise write code in their first turn
+INSTRUCTION_PREFIXES = {
+    "plain": "Using AI-DLC, implement the following change.",
+    "stage_by_stage": """\
+Using AI-DLC, implement the following change.
+
+Follow the AI-DLC workflow in your system prompt exactly; it overrides your usual way of working. Do not
+modify any repository file until the Code Generation stage. Start now with Workspace Detection and
+Reverse Engineering only: read their rule files under `/opt/aidlc-swe/aws-aidlc-rule-details/inception/`,
+write the documents those rules require under `aidlc-docs/`, and end your turn with the Reverse
+Engineering completion message.
+
+The change request:""",
+}
 
 
 # The runner is alive when its process exists and is not a zombie: sandboxes run ``sleep infinity`` as PID 1,
@@ -96,8 +115,9 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     # with config/sim-qwen3_8-flash-next.yaml
     sim_model: str = "anthropic/claude-sonnet-5-5"
     sim_sampling: str = "config/sim-claude-sonnet-5-5.yaml"
-    judge_model: str = "Qwen3.8-Flash-Next"
-    judge_base_url: str = "http://27.122.129.133:8007/v1"
+    # stage judge (docs/gate-router.md 6): a LiteLLM model string and the file of its litellm.completion kwargs
+    judge_model: str = "hosted_vllm/Qwen3.8-Flash-Next"
+    judge_sampling: str = "config/judge-qwen3_8-flash-next.yaml"
     # C6 acceptance after the final finish: "on", or "off" to end at the finish like C2 (training without UAT)
     uat: str = "on"
     uat_level: str = "L2"
@@ -113,27 +133,33 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     finish_tool: str = "sdk"
     # agent wall-clock budget in seconds (simulator and UAT time excluded); 0 = the rLLM agent timeout
     agent_budget_s: float = 0.0
+    # rollout logs: out/runs/<run>/<label>/ (label defaults to the condition); run_dir replaces out/runs/<run>
+    run_name: str = "default"  # agent kwarg "run"
+    label: str = ""
     run_dir: str = ""
-    # probe condition: directory with <instance_id>/instruction.md (or env AIDLC_PROBE_DIR)
+    # probe condition: directory with <task id>/instruction.md
     probe_dir: str = ""
-    # atoms of c2/c6 (atoms.json, agent_spec.md, original_spec.md per task), relative to the benchmark root (or env
-    # AIDLC_ATOMS_DIR): data/swebench_pro_feat (default) or data/swe_feature_384
+    # atoms of c2/c6 (atoms.json, agent_spec.md, original_spec.md per task), relative to the benchmark root or absolute
     atoms_dir: str = ""
-    # prompt variants: the rules directory (aws-aidlc-rules/ and aws-aidlc-rule-details/),
-    # relative to the aidlc directory, default rules; a file whose text replaces AIDLC_PREFIX at the
-    # start of the task instruction; turns after which a workflow rollout ends (0 = no limit), termination
-    # "turn_cap", to look at the first turns cheaply
+    # prompt variants: the rules directory (aws-aidlc-rules/ and aws-aidlc-rule-details/, relative to the benchmark
+    # root); the text before the task instruction (INSTRUCTION_PREFIXES); turns after which a workflow rollout ends
+    # (0 = no limit), termination "turn_cap", to look at the first turns cheaply
     rules_dir: str = ""
-    instruction_prefix_file: str = ""
+    instruction_prefix: str = "plain"
     max_turns: int = 0
 
     def configure(self, overrides: dict) -> dict:
         kwargs = dict(overrides.get("agent_kwargs") or {})
+        if "config" in kwargs:
+            # the config file's values first, the other kwargs on top
+            base = yaml.safe_load(_aidlc_path(str(kwargs.pop("config"))).read_text(encoding="utf-8")) or {}
+            kwargs = {**base, **kwargs}
+        load_env_file()  # the user-simulator's API key, unless already in the environment
         mine = {}
         own_keys = (
-            "condition", "sim_model", "sim_sampling", "judge_model", "judge_base_url", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
-            "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "probe_dir", "atoms_dir",
-            "intervention", "max_stall_turns", "rules_dir", "instruction_prefix_file", "max_turns",
+            "condition", "sim_model", "sim_sampling", "judge_model", "judge_sampling", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
+            "max_review_rounds", "wall_factor", "run", "label", "run_dir", "agent_budget_s", "finish_tool", "probe_dir", "atoms_dir",
+            "intervention", "max_stall_turns", "rules_dir", "instruction_prefix", "max_turns",
         )  # fmt: skip
         for key in own_keys:
             if key in kwargs:
@@ -144,8 +170,8 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.condition = str(mine["condition"]).lower()
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
-        str_keys = ("sim_model", "sim_sampling", "judge_model", "judge_base_url", "uat_level", "run_dir", "finish_tool", "probe_dir", "atoms_dir")
-        for key in (*str_keys, "intervention", "uat", "rules_dir", "instruction_prefix_file"):
+        str_keys = ("sim_model", "sim_sampling", "judge_model", "judge_sampling", "uat_level", "label", "run_dir", "finish_tool", "probe_dir", "atoms_dir")
+        for key in (*str_keys, "intervention", "uat", "rules_dir", "instruction_prefix"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
         for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds", "max_stall_turns", "max_turns"):
@@ -165,25 +191,28 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             raise ValueError("finish_tool must be sdk or neutral")
         if self.uat_level not in uat.LEVELS:
             raise ValueError(f"uat_level must be one of {uat.LEVELS}")
-        if not self.run_dir:
-            self.run_dir = os.environ.get("AIDLC_RUN_DIR", str(RUNS_DIR))
-        if not self.probe_dir:
-            self.probe_dir = os.environ.get("AIDLC_PROBE_DIR", "")
-        self.atoms_dir = self.atoms_dir or os.environ.get("AIDLC_ATOMS_DIR", "") or str(ATOMS_DIR)
-        if not Path(self.atoms_dir).is_absolute():
-            self.atoms_dir = str(BENCH_DIR / self.atoms_dir)
+        if self.instruction_prefix not in INSTRUCTION_PREFIXES:
+            raise ValueError(f"instruction_prefix must be one of {sorted(INSTRUCTION_PREFIXES)}")
+        if "run" in mine:
+            self.run_name = str(mine["run"])
+        self.run_dir = str(_aidlc_path(self.run_dir) if self.run_dir else RUNS_DIR / self.run_name)
+        self.label = self.label or self.condition
+        self.atoms_dir = str(_aidlc_path(self.atoms_dir) if self.atoms_dir else ATOMS_DIR)
         self.rules_dir = str(_aidlc_path(self.rules_dir) if self.rules_dir else RULES_DIR)
         if not (Path(self.rules_dir) / "aws-aidlc-rules" / "core-workflow.md").is_file():
             raise ValueError(f"rules_dir {self.rules_dir} has no aws-aidlc-rules/core-workflow.md (install aidlc_exp editable: uv pip install -e recipe/eval/aidlc)")
-        self.sim_settings()  # the simulator's sampling file must load (fail at configure, not per rollout)
+        self.sim_settings()  # the simulator's and the judge's sampling files must load (fail at configure, not per rollout)
+        self.judge_settings()
         if self.condition in ("c2", "c6"):
             require_litellm_patch(self.sim_model)
-        if self.instruction_prefix_file:
-            self.instruction_prefix_file = str(_aidlc_path(self.instruction_prefix_file))
-            Path(self.instruction_prefix_file).read_text(encoding="utf-8")  # fail at configure, not per rollout
+            require_litellm_patch(self.judge_model)
         if self.condition == "probe" and not self.probe_dir:
-            raise ValueError("condition probe needs probe_dir (or AIDLC_PROBE_DIR)")
+            raise ValueError("condition probe needs probe_dir")
         return leftovers
+
+    def judge_settings(self) -> dict:
+        """litellm.completion kwargs of the stage judge, from the judge_sampling file."""
+        return yaml.safe_load(_aidlc_path(self.judge_sampling).read_text(encoding="utf-8")) or {}
 
     def sim_settings(self) -> dict:
         """litellm.completion kwargs of the user-simulator, from the sim_sampling file."""
@@ -207,14 +236,13 @@ class Orchestrator:
         # session uid ends with ":<attempt>"; keep the attempt index, plus a timestamp against reruns
         attempt = (config.session_uid or "").rsplit(":", 1)[-1] if config.session_uid and ":" in config.session_uid else "0"
         session = f"attempt{attempt}-{time.strftime('%m%d%H%M%S')}"
-        # AIDLC_LABEL names the condition directory, e.g. c6-L1 for one C6 feedback level
-        self.log_dir = Path(h.run_dir) / (os.environ.get("AIDLC_LABEL") or self.cond) / self.iid / session
+        self.log_dir = Path(h.run_dir) / h.label / self.iid / session
         self.log_dir.mkdir(parents=True, exist_ok=True)
         self.tracker = workflow.Tracker(
             condition=self.cond, intervention=h.intervention == "on", max_review_rounds=h.max_review_rounds, max_stall_turns=h.max_stall_turns, uat_rounds=h.uat_rounds, uat=h.uat == "on"
         )
         self.answers_written: dict[str, dict[int, str]] = {}  # question file -> {number: answer} written by the orchestrator
-        self.judge = make_judge(h.judge_model, h.judge_base_url, log=self.event)
+        self.judge = make_judge(h.judge_model, h.judge_settings(), log=self.event)
         self.audit_overwrites = 0
         self.events_path = self.log_dir / "events.jsonl"
         self.agent_seconds = 0.0
@@ -289,8 +317,7 @@ class Orchestrator:
             base = instruction_with_spec(base, spec)
         if not self.workflow:
             return base
-        prefix = Path(self.h.instruction_prefix_file).read_text(encoding="utf-8").strip() + "\n\n" if self.h.instruction_prefix_file else AIDLC_PREFIX
-        return prefix + base
+        return INSTRUCTION_PREFIXES[self.h.instruction_prefix] + "\n\n" + base
 
     def setup(self) -> dict:
         h = self.h

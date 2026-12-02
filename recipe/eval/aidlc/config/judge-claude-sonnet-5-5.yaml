@@ -1,0 +1,13 @@
+# litellm.completion kwargs of the stage judge on Claude Sonnet 5.5 (harness judge_model: anthropic/claude-sonnet-5-5).
+# Needs recipe/eval/patches/litellm-1.83.0-claude-5.patch. Adaptive thinking with effort low (one short
+# classification per turn), prompt caching of the fixed system prompt, server-side fallback.
+max_tokens: 8000
+timeout: 300
+reasoning_effort: low
+cache_control_injection_points:
+  - location: message
+    role: system
+extra_body:
+  fallbacks: default
+extra_headers:
+  anthropic-beta: server-side-fallback-2026-07-01

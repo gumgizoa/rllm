@@ -160,8 +160,8 @@ flash-attn = [
 
 [tool.ruff]
 line-length = 200  # slightly conservative value, turn this on later.
-# recipe/eval/aidlc/data: task specs and atoms (markdown code blocks must stay verbatim)
-extend-exclude = ["recipe/eval/aidlc/data"]
+# recipe/eval/aidlc/data, recipe/grpo/aidlc/data: task specs and atoms (markdown code blocks must stay verbatim)
+extend-exclude = ["recipe/eval/aidlc/data", "recipe/grpo/aidlc/data"]
 
 [tool.ruff.lint]
 isort = {known-first-party = ["rllm"], known-third-party = ["verl"]}

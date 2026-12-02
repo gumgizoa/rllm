@@ -252,28 +252,40 @@ def test_acceptance_pass_after_a_fix(local_orch):
     assert [u["passed"] for u in o.uat_rounds] == [False, True]
 
 
-def test_prompt_experiment_options(tmp_path):
-    """rules_dir and instruction_prefix_file: defaults keep the shipped rules and prefix."""
+def test_prompt_options(tmp_path):
+    """rules_dir and instruction_prefix: defaults keep the shipped rules and the plain prefix."""
     from types import SimpleNamespace
 
     h = harness.AidlcOpenHandsHarness()
     h.configure({"agent_kwargs": {"condition": "c2"}})
-    assert h.rules_dir == str(harness.RULES_DIR) and h.max_turns == 0
+    assert h.rules_dir == str(harness.RULES_DIR) and h.max_turns == 0 and h.instruction_prefix == "plain"
     o = object.__new__(harness.Orchestrator)
     o.h, o.cond, o.workflow, o.task = h, "c2", True, SimpleNamespace(instruction="Do X.")
-    assert o.instruction() == harness.AIDLC_PREFIX + "Do X."
+    assert o.instruction() == harness.INSTRUCTION_PREFIXES["plain"] + "\n\nDo X."
 
-    prefix = tmp_path / "prefix.md"
-    prefix.write_text("Follow the workflow.\n")
     h2 = harness.AidlcOpenHandsHarness()
-    h2.configure({"agent_kwargs": {"condition": "c2", "instruction_prefix_file": str(prefix), "max_turns": 1}})
+    h2.configure({"agent_kwargs": {"condition": "c2", "instruction_prefix": "stage_by_stage", "max_turns": 1}})
     o.h = h2
-    assert o.instruction() == "Follow the workflow.\n\nDo X." and h2.max_turns == 1
+    assert o.instruction().startswith(harness.INSTRUCTION_PREFIXES["stage_by_stage"]) and "Reverse Engineering" in o.instruction()
+    assert o.instruction().endswith("\n\nDo X.") and h2.max_turns == 1
     o.workflow, o.cond = False, "c1"
     assert o.instruction() == "Do X."
 
+    with pytest.raises(ValueError, match="instruction_prefix"):
+        harness.AidlcOpenHandsHarness().configure({"agent_kwargs": {"condition": "c2", "instruction_prefix": "other"}})
     with pytest.raises(ValueError, match="core-workflow.md"):
         harness.AidlcOpenHandsHarness().configure({"agent_kwargs": {"condition": "c2", "rules_dir": str(tmp_path)}})
+
+
+def test_config_file_and_run_dir(tmp_path):
+    """config: the file's kwargs, overridden by the others; logs under out/runs/<run>/<label>."""
+    h = harness.AidlcOpenHandsHarness()
+    h.configure({"agent_kwargs": {"config": "config/aidlc-c6.yaml", "uat": "off", "run": "r1"}})
+    assert h.condition == "c6" and h.uat == "off" and h.uat_level == "L2" and h.finish_tool == "neutral"
+    assert h.run_dir == str(harness.RUNS_DIR / "r1") and h.label == "c6"
+    h = harness.AidlcOpenHandsHarness()
+    h.configure({"agent_kwargs": {"config": "config/aidlc-c1.yaml", "run_dir": str(tmp_path), "label": "c1-x"}})
+    assert h.condition == "c1" and h.run_dir == str(tmp_path) and h.label == "c1-x"
 
 
 def test_uat_option():

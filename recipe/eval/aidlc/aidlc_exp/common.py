@@ -22,6 +22,7 @@ import urllib.request
 from pathlib import Path
 
 BENCH_DIR = Path(__file__).resolve().parents[1]
+REPO_DIR = BENCH_DIR.parents[2]  # the rllm repository (rllm eval runs from here)
 CACHE_DIR = BENCH_DIR / ".cache"
 OUT_DIR = BENCH_DIR / "out"  # git-ignored: rollouts (runs/), probe rollouts (probe-runs/), logs
 RUNS_DIR = OUT_DIR / "runs"
@@ -192,7 +193,8 @@ def task_dir(instance_id: str) -> Path:
     return dataset_dir() / instance_id
 
 
-ROLLOUT_RE = re.compile(r"\[(instance_[^:\]]+):\d+\] Rollout completed\. Rewards: \[[^:\]]+: ([0-9.]+)\]")
+# rLLM task name (instance_<id> or <set>/<id>), attempt and reward of a finished rollout
+ROLLOUT_RE = re.compile(r"\[([^\]\s:]+):\d+\] Rollout completed\. Rewards: \[[^:\]]+: ([0-9.]+)\]")
 
 
 def condition_verdicts(run_dir: Path, label: str) -> dict[str, bool]:
@@ -205,4 +207,4 @@ def condition_verdicts(run_dir: Path, label: str) -> dict[str, bool]:
     if not log.is_file():
         return {}
     text = re.sub(r"\x1b\[[0-9;]*m", "", log.read_text(encoding="utf-8", errors="replace"))
-    return {iid: float(reward) >= 1.0 for iid, reward in ROLLOUT_RE.findall(text)}
+    return {name.rsplit("/", 1)[-1]: float(reward) >= 1.0 for name, reward in ROLLOUT_RE.findall(text)}

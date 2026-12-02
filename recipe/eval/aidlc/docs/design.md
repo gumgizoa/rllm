@@ -29,17 +29,16 @@ AI-DLC 같은 개발 절차를 따르게 하면 coding agent의 해결률이 얼
 
 ## 2. 태스크 세트
 
-| 세트 | rLLM dataset | 태스크 | 용도 |
-| --- | --- | --- | --- |
-| SWE-bench Pro V2 Feature subset | `swebenchpro_v2_feat/test` | 135개(새 기능 개발 태스크, `subset-selection.md`). C6는 hidden atom이 있는 106개 | 평가 |
-| swe-feature 384 | `swe_feature_384/train` | feat-py 162, feat-go 109, bugfix 113 | 학습 |
+평가 세트는 SWE-bench Pro V2 Feature subset이다: rLLM dataset `swebenchpro_v2_feat/test`, 새 기능 개발 태스크
+135개(`subset-selection.md`), 그중 hidden atom이 있는 106개가 C6, 나머지 29개는 C2 파일만 있다.
 
-- 두 세트 모두 harbor 형식의 태스크 디렉터리(`instruction.md`, `task.toml`, `environment/Dockerfile`, `tests/`)이고
-  verifier는 `/logs/verifier/reward.txt`에 0 또는 1을 쓴다. 테스트별 결과 파일은 세트마다 다르다(9절).
-- 384 세트의 bugfix는 GitHub issue라 requirements나 interface 절이 없다. hidden atom을 만들지 않고(atom은
-  simulator용으로만 만든다) C2로 쓴다. hidden atom이 남지 않은 feat 태스크도 C2로 쓴다.
-- 태스크별 atom 파일은 `data/<세트>/<task id>/`에 있다: `atoms.json`, `original_spec.md`, `agent_spec.md`. 세트마다
-  `c6-indices.txt`, `c2-indices.txt`(rLLM task index)가 있다.
+- 태스크는 harbor 형식의 디렉터리(`instruction.md`, `task.toml`, `environment/Dockerfile`, `tests/`)이고 verifier는
+  `/logs/verifier/reward.txt`에 0 또는 1을 쓴다.
+- 태스크별 atom 파일은 `data/swebench_pro_feat/<task id>/`에 있다: `atoms.json`, `original_spec.md`, `agent_spec.md`.
+  `c6-indices.txt`, `c2-indices.txt`는 rLLM task index 목록이다.
+- 학습 세트(swe-feature 384: feat-py, feat-go, bugfix)는 `recipe/grpo/aidlc`에 있고, 같은 harness와 atom 파이프라인을
+  쓴다. bugfix는 GitHub issue라 hidden atom을 만들지 않고 C2로 쓴다. UAT runner는 두 세트의 verifier 형식을 모두
+  읽는다(9절).
 
 ## 3. 조건
 
@@ -117,8 +116,9 @@ atom을 정확히(`exact`) 그리고 근거로 뒷받침되게(`supported`) 맞�
 - FinishTool 설명: openhands-sdk 원래 설명은 "정보가 부족하면 finish하고 질문을 finish 메시지에 넣어라"라서 gate와
   충돌한다. C2와 C6는 같은 도구의 설명만 "요청받은 일 전체가 끝났을 때만 호출"로 바꾼다(`finish_tool: neutral`,
   `runner.NEUTRAL_FINISH_DESCRIPTION`). C1은 원래 설명(`sdk`)이다.
-- 지시문 앞에 붙일 문장(`instruction_prefix_file`): 첫 turn에 바로 코드를 쓰는 모델에 Workspace Detection과
-  Reverse Engineering부터 시작하라고 알린다(`config/instruction-prefix-start-re.md`).
+- 지시문 앞에 붙는 문장(`instruction_prefix`, `harness.INSTRUCTION_PREFIXES`): 기본 `plain`은 "Using AI-DLC,
+  implement the following change." 한 줄이다. `stage_by_stage`는 Code Generation 전에는 저장소를 고치지 말고
+  Workspace Detection과 Reverse Engineering부터 하라고 덧붙인다(첫 turn에 바로 코드를 쓰는 모델용).
 - 과거 assistant 턴의 reasoning은 항상 서버로 보낸다. 남길지는 서버의 chat template이 sampling kwargs로 정한다
   (예: `chat_template_kwargs.preserve_thinking`).
 
@@ -191,8 +191,8 @@ role=user로 간다(전용 도구를 쓰면 회신이 role=tool로 가서 실제
 | 형식 | `tests/` | 실패한 테스트 |
 | --- | --- | --- |
 | SWE-bench Pro | `config.json`(fail_to_pass, pass_to_pass) | `output.json`의 테스트별 상태 |
-| swe-feature feat | `instance.json` | `reward.json`의 `f2p_failed`, `p2p_broken_tests`, 테스트별 실패 출력 |
-| swe-feature bugfix | `run_tests.sh` | `run_tests.log`에 없는 `pass_evidence_required.ere`의 통과 줄(fail/pass-to-pass 구분 없음) |
+| swe-feature feat (학습 세트) | `instance.json` | `reward.json`의 `f2p_failed`, `p2p_broken_tests`, 테스트별 실패 출력 |
+| swe-feature bugfix (학습 세트) | `run_tests.sh` | `run_tests.log`에 없는 `pass_evidence_required.ere`의 통과 줄(fail/pass-to-pass 구분 없음) |
 
 | level | agent가 받는 것 |
 | --- | --- |

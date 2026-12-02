@@ -356,8 +356,9 @@ simulator는 atom과의 모순만 지적하므로, 산출물이 아예 없거나
   이때 `awaiting_user`는 판정하지 않습니다. 질문 파일은 정적 탐지(4.6절)가 그대로 우선입니다.
 - `completion_message_format`은 형식 준수 항목이라 정적 heading으로 판정합니다. judge가 제시로 봤지만 표준
   heading과 다르면 `headingless`로 기록합니다.
-- 모델: `judge_model`, `judge_base_url`(OpenAI 호환 API). JSON schema 구조화 출력, temperature 0, 실패 시 1회
-  재시도, thinking 끔(켜도 판단은 거의 같고 지연만 커집니다).
+- 모델: `judge_model`(LiteLLM 모델 문자열)과 `judge_sampling`(요청 설정 파일), user-simulator처럼 `litellm.completion`으로
+  부른다. JSON schema 구조화 출력, temperature 0(vLLM) 또는 effort low(Claude), 실패 시 1회
+  재시도. vLLM 모델은 thinking을 끈다(켜도 판단은 거의 같고 지연만 커진다).
 
 입력:
 

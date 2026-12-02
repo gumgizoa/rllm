@@ -8,12 +8,17 @@ it ran and a state summary; never document content. It returns what it observed;
 (deviations, transitions) are made by the tracker's rules. The static signals (completion heading, chat
 question heuristic) are recorded next to it and used only when the call fails.
 
-The judge is a model served behind an OpenAI-compatible endpoint (structured output with a JSON schema).
+The judge model is called like the user-simulator: ``litellm.completion`` with a LiteLLM model string (``judge_model``,
+e.g. ``hosted_vllm/Qwen3.8-Flash-Next`` or ``anthropic/claude-sonnet-5-5``) and the request settings of a sampling file
+(``judge_sampling``: api_base, temperature, thinking or effort), with a JSON-schema structured output.
 """
 
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
+
+import litellm
 
 from .router import STAGE_NAMES
 from .workflow import APPROVAL_STAGES, JudgeOutput
@@ -94,23 +99,18 @@ def render(payload: dict) -> str:
     )
 
 
-def make_judge(model: str, base_url: str, log=None, client=None, attempts: int = 2, thinking: bool = False):
+def make_judge(model: str, sampling: dict, log=None, completion: Callable = litellm.completion, attempts: int = 2):
     """A judge function for ``Tracker.begin``; returns ``None`` when the call fails."""
 
     def judge(payload: dict) -> JudgeOutput | None:
         err = None
         for _ in range(attempts):
             try:
-                from openai import OpenAI
-
-                c = client or OpenAI(base_url=base_url, api_key="EMPTY", timeout=300.0, max_retries=3)
-                resp = c.chat.completions.create(
+                resp = completion(
                     model=model,
                     messages=[{"role": "system", "content": PROMPT}, {"role": "user", "content": render(payload)}],
-                    temperature=0.0,
-                    max_tokens=8000,
                     response_format={"type": "json_schema", "json_schema": {"name": "stage_judge", "schema": SCHEMA, "strict": True}},
-                    extra_body={"chat_template_kwargs": {"enable_thinking": thinking}},
+                    **sampling,
                 )
                 ans = json.loads(resp.choices[0].message.content or "")
                 break

@@ -1,8 +1,9 @@
 """Hidden-atom pipeline: labels, probe rounds, finalize, for one task set.
 
-    python -m aidlc_exp.atoms.pipeline <set> <command> [options]
+    python -m aidlc_exp.atoms.pipeline <command> [options]     (the evaluation set, swebench_pro_feat)
 
-set       swebench_pro_feat | swe_feature_384 (aidlc_exp.atoms.tasks)
+Other task sets call ``main(their_task_set)`` from their own script (recipe/grpo/aidlc/swe_feature_384.py).
+
 command   all        labels, rounds, finalize, check (every step resumes: finished tasks are skipped)
           labels     stage 1 (aidlc_exp.atoms.labels)
           rounds     stage 2 (aidlc_exp.atoms.probe): prepare, probe, grade per round until every task is done
@@ -10,13 +11,12 @@ command   all        labels, rounds, finalize, check (every step resumes: finish
           finalize   stage 3 (aidlc_exp.atoms.finalize) and the c6/c2 index files
           check      consistency of the final files
           status     per task: candidates, derivable, hidden, rounds
-          register   swe_feature_384 only: register the rLLM dataset and write dataset-index.json
 
-Working state goes to out/atoms/<set>/, probe rollouts to out/probe-runs/<set>/<run>/, final atoms to data/<set>/.
-Needs ANTHROPIC_API_KEY (.env), the task images, and for the probe LiteLLM on :18100:
+Final atoms go to <root>/data/<set>/, working state to <root>/out/atoms/<set>/, probe rollouts to
+<root>/out/probe-runs/<set>/<run>/ (root: recipe/eval/aidlc for the evaluation set). Needs RLLM_HOME, ANTHROPIC_API_KEY
+(.env), the task images, and for the probe LiteLLM on :18100 (from recipe/eval/aidlc):
 
-    (cd recipe/eval/aidlc && set -a && . ./.env && set +a && \\
-     litellm --config atoms/config/probe-litellm.yaml --host 127.0.0.1 --port 18100 > out/litellm.log 2>&1 &)
+    set -a && . ./.env && set +a && litellm --config atoms/config/probe-litellm.yaml --host 127.0.0.1 --port 18100
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ import urllib.request
 
 import anthropic
 from aidlc_exp.atoms import finalize, labels, probe
-from aidlc_exp.atoms.tasks import SETS, AtomTask, SweFeature384, TaskSet
+from aidlc_exp.atoms.tasks import AtomTask, SwebenchProFeat, TaskSet
 from aidlc_exp.common import load_env_file
 
 
@@ -142,30 +142,31 @@ class Pipeline:
         return self.check()
 
 
-def main() -> None:
-    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__.split("\n\n", 1)[1])
-    p.add_argument("set", choices=sorted(SETS))
-    p.add_argument("command", choices=["all", "labels", "rounds", "prepare", "probe", "grade", "finalize", "check", "status", "register"])
+COMMANDS = ("all", "labels", "rounds", "prepare", "probe", "grade", "finalize", "check", "status")
+
+
+def parser(description: str = __doc__) -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description=description.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter, epilog=description.split("\n\n", 1)[1])
+    p.add_argument("command", choices=COMMANDS)
     p.add_argument("--round", type=int, default=1, help="prepare/probe/grade: the round; rounds: the first round")
     p.add_argument("--run", default="probe", help="run name of the probe rollouts")
     p.add_argument("--only", help="comma-separated task ids")
     p.add_argument("--concurrency", type=int, default=16, help="concurrent tasks of the Claude steps")
     p.add_argument("--probe-concurrency", type=int, default=16, help="concurrent probe rollouts")
-    a = p.parse_args()
-    ts = SETS[a.set]
-    if a.command == "register":
-        if not isinstance(ts, SweFeature384):
-            sys.exit("register: only swe_feature_384 (swebench_pro_feat comes from ../swebench-pro-v2/prepare_swebenchpro_v2.py)")
-        ts.register()
-        return
+    return p
+
+
+def run(ts: TaskSet, a: argparse.Namespace) -> int:
     load_env_file()
     pl = Pipeline(ts, a)
     if a.command in ("check", "status"):
-        code = pl.check() if a.command == "check" else pl.status()
-    else:
-        step = getattr(pl, a.command)
-        code = asyncio.run(step(a.round) if a.command in ("prepare", "probe", "grade") else step())
-    sys.exit(1 if code else 0)
+        return pl.check() if a.command == "check" else (pl.status() or 0)
+    step = getattr(pl, a.command)
+    return asyncio.run(step(a.round) if a.command in ("prepare", "probe", "grade") else step())
+
+
+def main(ts: TaskSet | None = None, argv: list[str] | None = None) -> None:
+    sys.exit(1 if run(ts or SwebenchProFeat(), parser().parse_args(argv)) else 0)
 
 
 if __name__ == "__main__":

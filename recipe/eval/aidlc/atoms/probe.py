@@ -11,8 +11,8 @@ Per round r, per task (state in <work dir>/<task id>/state.json):
   prepare   round 1: one question per candidate (Claude Opus); every round: the probe spec without the atoms still
             hidden (minimal-edit rewrite, own-identifier leak check). Writes <work dir>/round<r>/<task id>/
             probe_spec.md and instruction.md (the probe condition's instruction).
-  probe     run_condition.sh probe with AIDLC_PROBE_DIR=<work dir>/round<r>, SAMPLES rollouts per task; every
-            rollout saves answers.json under <probe runs dir>/<run>/probe-r<r>/<task id>/attempt*/.
+  probe     rllm eval with condition probe (atoms/config/probe-agent.yaml, probe_dir <work dir>/round<r>), SAMPLES
+            rollouts per task; every rollout saves answers.json under <probe runs dir>/<run>/probe-r<r>/<task id>/.
   grade     every sample's answers against the atoms (Claude Opus): exact / partial / none, supported or not.
 """
 
@@ -22,13 +22,14 @@ import asyncio
 import json
 import os
 import shlex
+import sys
 from pathlib import Path
 
 from aidlc_exp.atoms.labels import atoms_for_prompt, load_labels
 from aidlc_exp.atoms.llm import Logger, claude_json
 from aidlc_exp.atoms.prompts import GRADE_SCHEMA, GRADE_SYSTEM, PROBE_INSTRUCTION, QUESTION_SCHEMA, QUESTION_SYSTEM, REWRITE_SCHEMA, REWRITE_SYSTEM
 from aidlc_exp.atoms.tasks import TaskSet
-from aidlc_exp.common import BENCH_DIR
+from aidlc_exp.common import BENCH_DIR, REPO_DIR
 
 CONFIG_DIR = BENCH_DIR / "atoms" / "config"  # probe-agent.yaml (agent kwargs), probe-sampling.yaml, probe-litellm.yaml (proxy)
 MAX_ROUNDS = 5
@@ -147,32 +148,33 @@ def needs_probe(ts: TaskSet, task_id: str, rnd: int) -> bool:
     return bool(state) and not state.get("done") and (round_dir(ts, rnd) / task_id / "instruction.md").is_file() and not any(r["round"] == rnd for r in state["rounds"])
 
 
-def probe_command(ts: TaskSet, rnd: int, run: str, task_ids: list[str], concurrency: int) -> list[str]:
-    """The run_condition.sh call that probes ``task_ids`` in round ``rnd`` (env assignments through ``env``)."""
+def probe_command(ts: TaskSet, rnd: int, run: str, task_ids: list[str], concurrency: int) -> tuple[list[str], dict[str, str]]:
+    """The ``rllm eval`` call (and its extra environment) that probes ``task_ids`` in round ``rnd``."""
     idx = ts.index()
     indices = ",".join(str(idx[i]) for i in sorted(task_ids, key=idx.__getitem__))
-    env = {
-        "AIDLC_DATASET": ts.rllm_dataset,
-        "AIDLC_SPLIT": ts.rllm_split,
-        "RLLM_SKIP_BUILD_IF_EXISTS": "1",  # task images restored from a registry have no build cache: use them as they are
-        "AIDLC_CONFIG": str(CONFIG_DIR / "probe-agent.yaml"),
-        "AIDLC_SAMPLING": str(CONFIG_DIR / "probe-sampling.yaml"),
-        "AIDLC_BASE_URL": PROBE_BASE_URL,
-        "AIDLC_MODEL": PROBE_MODEL,
-        "AIDLC_PROBE_DIR": str(round_dir(ts, rnd)),
-        "AIDLC_LABEL": f"probe-r{rnd}",
-        "AIDLC_ATTEMPTS": str(SAMPLES),
-        "AIDLC_RUNS_ROOT": str(ts.probe_runs_dir),
-    }
-    return ["env", *(f"{k}={v}" for k, v in env.items()), str(BENCH_DIR / "scripts" / "run_condition.sh"), "probe", str(concurrency), run, "--task-indices", indices]
+    kwargs = f"config={CONFIG_DIR / 'probe-agent.yaml'},probe_dir={round_dir(ts, rnd)},run_dir={ts.probe_runs_dir / run},label=probe-r{rnd}"
+    cmd = [
+        str(Path(sys.executable).with_name("rllm")), "eval", ts.rllm_dataset, "--split", ts.rllm_split,
+        "--agent", "aidlc_exp.harness:AidlcOpenHandsHarness", "--agent-image", "auto", "--agent-kwargs", kwargs,
+        "--sampling-params", f"@{CONFIG_DIR / 'probe-sampling.yaml'}", "--attempts", str(SAMPLES),
+        "--concurrency", str(concurrency), "--sandbox-concurrency", str(concurrency),
+        "--hide-git-history", "--no-agent-network", "--verify-network", "--sandbox-backend", "docker", "--no-ui",
+        "--base-url", PROBE_BASE_URL, "--model", PROBE_MODEL,
+        "--output", str(ts.probe_runs_dir / run / f"rllm-probe-r{rnd}.json"), "--task-indices", indices,
+    ]  # fmt: skip
+    env = {"RLLM_ROLLOUT_TIMEOUT_S": "60000"}  # the harness enforces the agent budget (probe-agent.yaml) itself
+    if ts.restored_images:
+        env["RLLM_SKIP_BUILD_IF_EXISTS"] = "1"  # images restored from a registry have no build cache: use them as they are
+    return cmd, env
 
 
 async def run_probe(ts: TaskSet, rnd: int, run: str, task_ids: list[str], concurrency: int, log: Path) -> int:
-    cmd = probe_command(ts, rnd, run, task_ids, min(concurrency, len(task_ids)))
+    cmd, env = probe_command(ts, rnd, run, task_ids, min(concurrency, len(task_ids)))
     log.parent.mkdir(parents=True, exist_ok=True)
-    print(f"round {rnd}: probing {len(task_ids)} tasks, log {log}\n  {shlex.join(cmd)}", flush=True)
+    (ts.probe_runs_dir / run).mkdir(parents=True, exist_ok=True)
+    print(f"round {rnd}: probing {len(task_ids)} tasks, log {log}\n  {' '.join(f'{k}={v}' for k, v in env.items())} {shlex.join(cmd)}", flush=True)
     with log.open("w") as f:
-        proc = await asyncio.create_subprocess_exec(*cmd, stdout=f, stderr=asyncio.subprocess.STDOUT, cwd=BENCH_DIR)
+        proc = await asyncio.create_subprocess_exec(*cmd, stdout=f, stderr=asyncio.subprocess.STDOUT, cwd=REPO_DIR, env={**os.environ, **env})
         return await proc.wait()
 
 

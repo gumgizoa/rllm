@@ -12,7 +12,8 @@ agent_budget_s: 14400
 finish_tool: neutral   # finish tool described as "whole workflow complete only; never for questions or approvals; the user may still reply" (runner.NEUTRAL_FINISH_DESCRIPTION)
 condition: c2
 intervention: "off"   # Gate Router workflow fallbacks and warnings (docs/gate-router.md); for on, use a copy of this file with "on"
-judge_model: Qwen3.8-Flash-Next   # stage judge (docs/gate-router.md 6): decides every turn's presentation; OpenAI-compatible endpoint
-judge_base_url: http://27.122.129.133:8007/v1   # OpenAI-compatible endpoint serving judge_model
+judge_model: hosted_vllm/Qwen3.8-Flash-Next   # stage judge (docs/gate-router.md 6): decides every turn's presentation
+judge_sampling: config/judge-qwen3_8-flash-next.yaml   # litellm.completion kwargs (api_base, temperature 0, thinking off)
+# Claude as judge: judge_model=anthropic/claude-sonnet-5-5,judge_sampling=config/judge-claude-sonnet-5-5.yaml
 sim_model: anthropic/claude-sonnet-5-5
 sim_sampling: config/sim-claude-sonnet-5-5.yaml   # litellm.completion kwargs (effort, caching, fallback)
