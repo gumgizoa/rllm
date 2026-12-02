@@ -93,7 +93,8 @@ def test_the_documents_differ_from_agentos_bugfix_s3_in_seven_places():
     import difflib
 
     changed = {}
-    for path in sorted(p for p in PKG.rglob("*") if p.is_file() and p.suffix in (".md", ".j2")):
+    # What a run is given: the documents, the instruction and the system prompt (not the notes kept next to them).
+    for path in [*sorted((PKG / "docs").rglob("*.md")), PKG / "instruction.md", PKG / "system-prompt.j2"]:
         rel = path.relative_to(PKG).as_posix()
         a = (RECIPE / "workflows" / BASE / rel).read_text(encoding="utf-8").splitlines()
         b = path.read_text(encoding="utf-8").splitlines()
