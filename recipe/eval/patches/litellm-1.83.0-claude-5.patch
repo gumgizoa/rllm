@@ -1,0 +1,189 @@
+LiteLLM 1.83.0: Claude 5.x on the Anthropic chat path (rLLM pins litellm==1.83.0; the later releases
+carry fixes 1-4 under other names, 5 is not upstream for chat completions).
+
+1. Claude 5.x keeps the 4.6 request surface: reasoning_effort -> adaptive thinking + output_config.effort
+   (budget_tokens is a 400), no effort beta header (AnthropicModelInfo._is_claude_5_model)
+2. response_format -> output_config.format on Claude 5.x (a forced tool_choice is a 400)
+3. effort xhigh/max on Claude 5.x
+4. extra_body is merged into the request body (1.83.0 sent an "extra_body" key, a 400), e.g. server-side fallbacks
+5. a response with thinking interleaved with other blocks keeps its blocks in
+   provider_specific_fields.anthropic_content_blocks and anthropic_messages_pt replays them verbatim
+   (upstream issue BerriAI/litellm#54855, the Responses-API fix is PR #54861)
+
+diff --git a/litellm/litellm_core_utils/prompt_templates/factory.py b/litellm/litellm_core_utils/prompt_templates/factory.py
+index d29ca16..5d6bf7f 100644
+--- a/litellm/litellm_core_utils/prompt_templates/factory.py
++++ b/litellm/litellm_core_utils/prompt_templates/factory.py
+@@ -2544,6 +2544,29 @@ def anthropic_messages_pt(  # noqa: PLR0915
+         while msg_i < len(messages) and messages[msg_i]["role"] == "assistant":
+             assistant_content_block: ChatCompletionAssistantMessage = messages[msg_i]  # type: ignore
+ 
++            # [rllm patch] An Anthropic response whose thinking was interleaved with other blocks keeps its
++            # original blocks (AnthropicConfig._build_provider_specific_fields): replay them verbatim, since
++            # Claude 5.x binds each thinking block to the exact blocks before it.
++            _ordered_raw = assistant_content_block.get("provider_specific_fields")
++            _ordered_blocks = (
++                _ordered_raw.get("anthropic_content_blocks")
++                if isinstance(_ordered_raw, dict)
++                else None
++            )
++            if isinstance(_ordered_blocks, list) and _ordered_blocks:
++                for _block in _ordered_blocks:
++                    if isinstance(_block, dict) and _block.get("type") == "tool_use":
++                        _block_id = _block.get("id")
++                        if _block_id in unique_tool_ids:
++                            continue
++                        if _block_id:
++                            unique_tool_ids.add(_block_id)
++                    assistant_content.append(
++                        cast(AnthropicMessagesAssistantMessageValues, _block)
++                    )
++                msg_i += 1
++                continue
++
+             # Extract compaction_blocks from provider_specific_fields and add them first
+             _provider_specific_fields_raw = assistant_content_block.get(
+                 "provider_specific_fields"
+diff --git a/litellm/llms/anthropic/chat/transformation.py b/litellm/llms/anthropic/chat/transformation.py
+index 9a99f9e..95d557a 100644
+--- a/litellm/llms/anthropic/chat/transformation.py
++++ b/litellm/llms/anthropic/chat/transformation.py
+@@ -85,6 +85,19 @@ else:
+     LoggingClass = Any
+ 
+ 
++def _has_interleaved_thinking(blocks: List[Any]) -> bool:
++    """[rllm patch] True when a thinking block follows a non-thinking block."""
++    seen_other = False
++    for block in blocks:
++        btype = block.get("type") if isinstance(block, dict) else None
++        if btype in ("thinking", "redacted_thinking"):
++            if seen_other:
++                return True
++        else:
++            seen_other = True
++    return False
++
++
+ class AnthropicConfig(AnthropicModelInfo, BaseConfig):
+     """
+     Reference: https://docs.anthropic.com/claude/reference/messages_post
+@@ -986,7 +999,18 @@ class AnthropicConfig(AnthropicModelInfo, BaseConfig):
+             elif param == "top_p":
+                 optional_params["top_p"] = value
+             elif param == "response_format" and isinstance(value, dict):
+-                if any(
++                if AnthropicConfig._is_claude_5_model(model):
++                    # [rllm patch] Claude 5.x: native structured outputs in output_config.format (a forced
++                    # tool_choice is a 400 there, and output_format is the deprecated spelling)
++                    _output_format = (
++                        self.map_response_format_to_anthropic_output_format(value)
++                    )
++                    if _output_format is not None:
++                        optional_params["output_config"] = {
++                            **(optional_params.get("output_config") or {}),
++                            "format": _output_format,
++                        }
++                elif any(
+                     substring in model
+                     for substring in {
+                         "sonnet-4.5",
+@@ -1046,10 +1070,15 @@ class AnthropicConfig(AnthropicModelInfo, BaseConfig):
+                         "minimal": "low",
+                         "medium": "medium",
+                         "high": "high",
++                        "xhigh": "xhigh",  # [rllm patch] Claude 5.x
+                         "max": "max",
+                     }
+                     mapped_effort = effort_map.get(value, value)
+-                    optional_params["output_config"] = {"effort": mapped_effort}
++                    # [rllm patch] merge: keep output_config.format from response_format
++                    optional_params["output_config"] = {
++                        **(optional_params.get("output_config") or {}),
++                        "effort": mapped_effort,
++                    }
+             elif param == "web_search_options" and isinstance(value, dict):
+                 hosted_web_search_tool = self.map_web_search_tool(
+                     cast(OpenAIWebSearchOptions, value)
+@@ -1433,23 +1462,34 @@ class AnthropicConfig(AnthropicModelInfo, BaseConfig):
+ 
+         # Remove internal LiteLLM parameters that should not be sent to Anthropic API
+         optional_params.pop("is_vertex_request", None)
++        # [rllm patch] extra_body holds provider fields litellm does not map (e.g. server-side
++        # "fallbacks"): merge them into the body, as the generic HTTP handler does, instead of sending
++        # an "extra_body" key the API rejects
++        _extra_body = optional_params.pop("extra_body", None)
+ 
+         data = {
+             "model": model,
+             "messages": anthropic_messages,
+             **optional_params,
+         }
++        if isinstance(_extra_body, dict):
++            data.update(_extra_body)
+ 
+         ## Handle output_config (Anthropic-specific parameter)
+         if "output_config" in optional_params:
+             output_config = optional_params.get("output_config")
+             if output_config and isinstance(output_config, dict):
+                 effort = output_config.get("effort")
+-                if effort and effort not in ["high", "medium", "low", "max"]:
++                if effort and effort not in ["high", "medium", "low", "max", "xhigh"]:
+                     raise ValueError(
+-                        f"Invalid effort value: {effort}. Must be one of: 'high', 'medium', 'low', 'max'"
++                        f"Invalid effort value: {effort}. Must be one of: 'high', 'medium', 'low', 'xhigh', 'max'"
+                     )
+-                if effort == "max" and not self._is_opus_4_6_model(model):
++                # [rllm patch] Claude 5.x takes xhigh and max
++                if effort == "xhigh" and not self._is_claude_5_model(model):
++                    raise ValueError(
++                        f"effort='xhigh' is only supported by Claude 5.x models. Got model: {model}"
++                    )
++                if effort == "max" and not (self._is_opus_4_6_model(model) or self._is_claude_5_model(model)):
+                     raise ValueError(
+                         f"effort='max' is only supported by Claude Opus 4.6. Got model: {model}"
+                     )
+@@ -1784,6 +1824,14 @@ class AnthropicConfig(AnthropicModelInfo, BaseConfig):
+         if compaction_blocks is not None:
+             provider_specific_fields["compaction_blocks"] = compaction_blocks
+ 
++        # [rllm patch] A thinking block after a non-thinking block (e.g. [thinking, tool_use, thinking,
++        # tool_use]) cannot be rebuilt from thinking_blocks + content + tool_calls, and Claude 5.x rejects
++        # a replay whose block order differs from the response (each signature binds the blocks before it).
++        # Keep the original blocks; anthropic_messages_pt replays them verbatim.
++        _blocks = completion_response.get("content")
++        if isinstance(_blocks, list) and _has_interleaved_thinking(_blocks):
++            provider_specific_fields["anthropic_content_blocks"] = _blocks
++
+         return provider_specific_fields
+ 
+     def transform_parsed_response(
+diff --git a/litellm/llms/anthropic/common_utils.py b/litellm/llms/anthropic/common_utils.py
+index 7d2d0a7..ccb54a9 100644
+--- a/litellm/llms/anthropic/common_utils.py
++++ b/litellm/llms/anthropic/common_utils.py
+@@ -238,10 +238,23 @@ class AnthropicModelInfo(BaseLLMModelInfo):
+ 
+         return False
+ 
++    @staticmethod
++    def _is_claude_5_model(model: str) -> bool:
++        """[rllm patch] Claude 5.x generation: Opus/Sonnet/Haiku 5.x, Fable 5.x, Mythos 5.x.
++
++        Adaptive thinking only (budget_tokens is a 400), effort and structured outputs through
++        output_config, effort levels up to xhigh/max, no effort beta header.
++        """
++        model_lower = model.lower().replace("_", "-").replace(".", "-")
++        return any(f"{family}-5" in model_lower for family in ("opus", "sonnet", "haiku", "fable", "mythos"))
++
+     @staticmethod
+     def _is_claude_4_6_model(model: str) -> bool:
+-        """Check if the model is a Claude 4.6 model (Opus 4.6 or Sonnet 4.6)."""
++        """Check if the model is a Claude 4.6 model (Opus 4.6 or Sonnet 4.6), or [rllm patch] a later
++        generation (Claude 5.x), which keeps the 4.6 request surface (adaptive thinking, output_config)."""
+         model_lower = model.lower()
++        if AnthropicModelInfo._is_claude_5_model(model):
++            return True
+         return any(
+             v in model_lower
+             for v in (

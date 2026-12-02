@@ -16,7 +16,7 @@ uat_level: L2   # feedback level L0-L3 (override with --agent-kwargs uat_level=L
 uat_rounds: 3   # k: UAT feedback rounds after the first acceptance run
 judge_model: Qwen3.8-Flash-Next   # stage judge (docs/design/router-redesign.md 6): decides every turn's presentation; OpenAI-compatible endpoint
 judge_base_url: http://27.122.129.133:8007/v1   # judge on 8007; the agent shares 8007 and the local server through lb_proxy :18000
-sim_model: claude-sonnet-5-5
-sim_effort: high
+sim_model: anthropic/claude-sonnet-5-5
+sim_sampling: config/sim-claude-sonnet-5-5.yaml   # litellm.completion kwargs (effort, caching, fallback)
 # atoms: the harness default data/atoms-v3 (run on its 106 tasks, data/atoms-v3/c6-task-indices.txt);
 # atoms_dir: data/atoms-v2 reproduces the atoms-v2 runs up to 2026-11-17

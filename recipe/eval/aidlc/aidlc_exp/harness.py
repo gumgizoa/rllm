@@ -42,6 +42,8 @@ import shlex
 import time
 from pathlib import Path
 
+import yaml
+
 from rllm.harnesses.openhands_sdk import _RUNNER_SOURCE, OpenHandsSdkHarness
 from rllm.sandbox.protocol import Sandbox
 from rllm.timeouts import agent_timeout_for
@@ -50,7 +52,7 @@ from rllm.workflows.workflow import TerminationReason
 
 from . import compliance, qfile, router, uat, workflow
 from .judge import make_judge
-from .simulator import UserSimulator, render_task_brief
+from .simulator import UserSimulator, render_task_brief, require_litellm_patch
 
 logger = logging.getLogger(__name__)
 
@@ -91,12 +93,13 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     name = "openhands-sdk"
 
     condition: str = "c1"
-    sim_model: str = "claude-sonnet-5-5"
-    # empty: the Anthropic API; otherwise an OpenAI-compatible server for the simulator (sim_model = its served name)
-    sim_base_url: str = ""
+    # user-simulator: a LiteLLM model string and the file of its litellm.completion kwargs (effort, prompt caching,
+    # server-side fallback, api_base, sampling; relative to the benchmark root), e.g. hosted_vllm/Qwen3.8-Flash-Next
+    # with config/sim-qwen3_8-flash-next.yaml
+    sim_model: str = "anthropic/claude-sonnet-5-5"
+    sim_sampling: str = "config/sim-claude-sonnet-5-5.yaml"
     judge_model: str = "Qwen3.8-Flash-Next"
     judge_base_url: str = "http://27.122.129.133:8007/v1"
-    sim_effort: str = "high"
     # C6 acceptance after the final finish: "on", or "off" to end at the finish like C2 (training without UAT)
     uat: str = "on"
     uat_level: str = "L2"
@@ -128,9 +131,12 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
 
     def configure(self, overrides: dict) -> dict:
         kwargs = dict(overrides.get("agent_kwargs") or {})
+        retired = sorted({"sim_effort", "sim_base_url"} & set(kwargs))
+        if retired:
+            raise ValueError(f"{retired} were replaced by sim_sampling (a config/sim-*.yaml of litellm.completion kwargs) and a LiteLLM sim_model")
         mine = {}
         own_keys = (
-            "condition", "sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
+            "condition", "sim_model", "sim_sampling", "judge_model", "judge_base_url", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
             "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "probe_dir", "atoms_dir",
             "intervention", "max_stall_turns", "rules_dir", "instruction_prefix_file", "max_turns",
         )  # fmt: skip
@@ -143,7 +149,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             self.condition = str(mine["condition"]).lower()
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
-        str_keys = ("sim_model", "sim_base_url", "judge_model", "judge_base_url", "sim_effort", "uat_level", "run_dir", "finish_tool", "probe_dir", "atoms_dir")
+        str_keys = ("sim_model", "sim_sampling", "judge_model", "judge_base_url", "uat_level", "run_dir", "finish_tool", "probe_dir", "atoms_dir")
         for key in (*str_keys, "intervention", "uat", "rules_dir", "instruction_prefix_file"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
@@ -174,12 +180,19 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         self.rules_dir = str(_aidlc_path(self.rules_dir) if self.rules_dir else RULES_DIR)
         if not (Path(self.rules_dir) / "aws-aidlc-rules" / "core-workflow.md").is_file():
             raise ValueError(f"rules_dir {self.rules_dir} has no aws-aidlc-rules/core-workflow.md (install aidlc_exp editable: uv pip install -e recipe/eval/aidlc)")
+        self.sim_settings()  # the simulator's sampling file must load (fail at configure, not per rollout)
+        if self.condition in ("c2", "c6"):
+            require_litellm_patch(self.sim_model)
         if self.instruction_prefix_file:
             self.instruction_prefix_file = str(_aidlc_path(self.instruction_prefix_file))
             Path(self.instruction_prefix_file).read_text(encoding="utf-8")  # fail at configure, not per rollout
         if self.condition == "probe" and not self.probe_dir:
             raise ValueError("condition probe needs probe_dir (or AIDLC_PROBE_DIR)")
         return leftovers
+
+    def sim_settings(self) -> dict:
+        """litellm.completion kwargs of the user-simulator, from the sim_sampling file."""
+        return yaml.safe_load(_aidlc_path(self.sim_sampling).read_text(encoding="utf-8")) or {}
 
     # ------------------------------------------------------------------ run
 
@@ -413,8 +426,7 @@ class Orchestrator:
                 repo_root=self.workdir,
                 readable_roots=(self.workdir, REVIEW_DIR),
                 log_dir=self.log_dir,
-                effort=self.h.sim_effort,
-                base_url=self.h.sim_base_url,
+                sampling=self.h.sim_settings(),
             )
         return self.sim
 

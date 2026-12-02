@@ -14,7 +14,7 @@
 | `aidlc_exp/runner.py` | sandbox 안에서 대화를 턴 단위로 돌리는 runner. 턴이 끝날 때마다 host의 답을 기다린다 |
 | `aidlc_exp/router.py`, `workflow.py`, `compliance.py`, `judge.py` | Gate Router(2026-11-22부터 `docs/design/router-redesign.md`): 턴의 정적 관찰, stage 상태 기계(기대·실제 stage, 이탈, 개입), stage별 준수 항목, stage judge. 그 전에는 설계 7장 규칙 1~7(`router.py` 하나) |
 | `aidlc_exp/qfile.py` | question file 파싱, 형식 검사, 답 쓰기 |
-| `aidlc_exp/simulator.py`, `aidlc_exp/prompts/usersim_system_prompt.md` | user-simulator(설계 8장) |
+| `aidlc_exp/simulator.py`, `aidlc_exp/prompts/usersim_system_prompt.md` | user-simulator(설계 8장). 2026-12-02부터 `litellm.completion`(OpenAI 형식)으로 부르고, 모델은 `sim_model`, 요청 설정은 `sim_sampling`(`config/sim-*.yaml`). Claude 5.x는 `recipe/eval/patches/litellm-1.83.0-claude-5.patch`가 필요하다. 그 전에는 Anthropic SDK를 직접 썼고, vLLM simulator는 `sim_openai.py`로 변환했다 |
 | `aidlc_exp/uat.py` | UAT runner(설계 9장), 피드백 L0~L3 |
 | `archive/lb_proxy.py` | agent 모델의 두 포트에 요청을 나누는 proxy (대화 단위 session affinity, in-flight 차이 3 이상이면 대화를 옮김) |
 | `aidlc_exp/show.py` | rollout 이벤트 로그 보기 |

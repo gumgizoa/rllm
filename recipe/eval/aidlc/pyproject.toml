@@ -10,7 +10,8 @@ requires-python = ">=3.10"
 # rLLM itself is not listed: the package is installed into the rllm environment (the harness subclasses
 # rllm.harnesses.openhands_sdk), like recipe/sft.
 dependencies = [
-    "anthropic>=2.8",
+    "anthropic>=2.8",  # Claude calls of the atom and analysis scripts
+    "litellm",  # the user-simulator; the rllm environment pins 1.83.0 (patched: recipe/eval/scripts/apply_litellm_patches.sh)
     "openai>=1.60",
     "pyyaml",
 ]

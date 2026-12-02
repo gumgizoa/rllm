@@ -26,9 +26,9 @@ spec의 정보 단위를 atom이라 하고, 저장소와 남은 spec으로 알�
 
 | 경로 | 내용 |
 | --- | --- |
-| `aidlc_exp/` | rLLM harness(`harness.py`), sandbox runner, Gate Router(`router.py`, `workflow.py`, `judge.py`, `qfile.py`, `compliance.py`), user-simulator(`simulator.py`, `sim_openai.py`), UAT runner, 모델 proxy, 공용 경로(`common.py`) |
+| `aidlc_exp/` | rLLM harness(`harness.py`), sandbox runner, Gate Router(`router.py`, `workflow.py`, `judge.py`, `qfile.py`, `compliance.py`), user-simulator(`simulator.py`, LiteLLM), UAT runner, 모델 proxy, 공용 경로(`common.py`) |
 | `rules/` | agent가 따르는 AI-DLC SWE 규칙. 바꾼 점은 `rules/CHANGES-FROM-V1.md` |
-| `config/` | 조건별 agent kwargs(`aidlc-c1/c2/c6.yaml`), instruction prefix, atom probe, Claude용 LiteLLM proxy와 sampling |
+| `config/` | 조건별 agent kwargs(`aidlc-c1/c2/c6.yaml`), user-simulator의 LiteLLM 호출 설정(`sim-*.yaml`), instruction prefix, atom probe, Claude용 LiteLLM proxy와 sampling |
 | `scripts/` | `run_condition.sh`(조건 하나), `run_full.sh`(Feature subset C1/C2/C6), `run_384.sh`(384 세트 C2/C6) |
 | `datasets/swebench_pro_feat/` | subset 선정 스크립트(`feature_prefilter.py`, `feature_judge.py`, `judge_prompt.py`), 판정 결과, `subset-ids-feat.txt` |
 | `datasets/swe_feature_384/` | 384 세트의 C6/C2 task index 목록 |
@@ -48,7 +48,10 @@ spec의 정보 단위를 atom이라 하고, 저장소와 남은 spec으로 알�
 
 ```bash
 uv pip install -e recipe/eval/aidlc                # selection extra: tree-sitter (태스크 선별), proxy extra: aiohttp (archive/lb_proxy.py)
+bash recipe/eval/scripts/apply_litellm_patches.sh  # user-simulator on Claude 5.x (LiteLLM 1.83.0 patch, --check로 확인)
 ```
+
+user-simulator는 rLLM처럼 `litellm.completion`으로 모델을 부른다. 모델은 harness의 `sim_model`(LiteLLM 모델 문자열, 기본 `anthropic/claude-sonnet-5-5`, vLLM이면 `hosted_vllm/<served name>`), 요청 설정은 `sim_sampling` 파일(`config/sim-claude-sonnet-5-5.yaml`: effort, prompt caching, server-side fallback; `config/sim-qwen3_8-flash-next.yaml`: api_base, sampling)이다. rLLM은 LiteLLM을 1.83.0에 고정하므로 Claude 5.x 지원(adaptive thinking과 effort, structured output, `extra_body`, thinking 블록 순서 보존)은 `recipe/eval/patches/litellm-1.83.0-claude-5.patch`로 넣는다. 설치나 `uv sync`로 LiteLLM을 다시 깔면 patch가 빠지므로 다시 적용한다(simulator는 patch가 없으면 시작하지 않는다).
 
 ## 실행
 

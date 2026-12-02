@@ -61,6 +61,12 @@ apt-get update && apt-get install -y docker.io docker-compose-v2
 # docker is included in [project].dependencies -> no need to install
 ```
 
+**Claude 5.x through LiteLLM.** rLLM pins `litellm==1.83.0`, which predates Claude 5.x: `reasoning_effort` becomes a `budget_tokens` thinking budget and `response_format` a forced tool call (both rejected by Claude 5.x), `extra_body` is sent as a literal key, and a response whose thinking is interleaved with tool calls is replayed in another order. `patches/litellm-1.83.0-claude-5.patch` fixes these for Claude 5.x models only (older models' requests are unchanged); the AI-DLC user-simulator (`aidlc/`) needs it, and the eval proxy benefits when it serves Claude 5.x agents. Reinstalling litellm drops it.
+
+```bash
+bash recipe/eval/scripts/apply_litellm_patches.sh            # --check to inspect, --revert to undo
+```
+
 ### 0.3 Storage location
 
 rLLM keeps datasets and evaluation results under `$RLLM_HOME` (default `~/.rllm`). In this setup, where rLLM runs dood-style inside a container rather than on the host, point it at **a large volume mounted at the same path as on the host** (`/raid/rllm-work` in the example above). Hundreds of task directories and episode JSONs pile up there, and anything under the container root disappears with the container.

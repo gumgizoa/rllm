@@ -1,8 +1,9 @@
-"""User-simulator: one Claude session per task that answers question files and reviews gates.
+"""User-simulator: one model session per task that answers question files and reviews gates.
 
-Design doc section 8 and ``docs/design/user-simulator-prompt-v0.md``. Implemented with the Claude Messages API
-and a client-side tool loop instead of a headless Claude Code process: the message history is the
-session (one per task, kept for every gate), and the tools are executed by this module:
+Design doc section 8 and ``docs/design/user-simulator-prompt-v0.md``. Implemented with ``litellm.completion``
+(OpenAI chat format, as rLLM calls models) and a client-side tool loop instead of a headless Claude Code
+process: the message history is the session (one per task, kept for every gate), and the tools are executed
+by this module:
 
 - read_file / grep / glob read the agent's workspace inside the sandbox (the agent is paused while
   the simulator runs; the commands only read).
@@ -10,6 +11,12 @@ session (one per task, kept for every gate), and the tools are executed by this 
   answers into the question file after the session turn, and composes the review message.
 
 Every disclosure is written to the ledger (``ledger.jsonl``) with its gate, question and atoms.
+
+The model is a LiteLLM model string (``anthropic/claude-sonnet-5-5``, ``hosted_vllm/<served name>``) and its
+request settings come from a sampling file (``config/sim-*.yaml``: effort, prompt caching, server-side
+fallback, api_base, sampling parameters), like the agent model's sampling kwargs in rLLM. Claude 5.x needs
+``recipe/eval/patches/litellm-1.83.0-claude-5.patch`` (adaptive thinking and effort, structured outputs,
+extra_body, replay of interleaved thinking blocks); ``require_litellm_patch`` checks it.
 """
 
 from __future__ import annotations
@@ -22,11 +29,9 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-import anthropic
+import litellm
 
 from . import qfile
-from .sim_openai import RETRYABLE as OPENAI_RETRYABLE
-from .sim_openai import OpenAIMessages
 
 PROMPT_DIR = Path(__file__).parent / "prompts"
 SYSTEM_PROMPT = (PROMPT_DIR / "usersim_system_prompt.md").read_text(encoding="utf-8")
@@ -120,6 +125,39 @@ TOOLS = [
 ]
 
 
+# the tools in the OpenAI function format litellm takes
+LLM_TOOLS = [{"type": "function", "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]}} for t in TOOLS]
+
+# transport errors retried with backoff (litellm maps every provider's errors to these)
+RETRYABLE = (litellm.RateLimitError, litellm.InternalServerError, litellm.ServiceUnavailableError, litellm.APIConnectionError, litellm.Timeout)
+
+
+def require_litellm_patch(model: str) -> None:
+    """Claude through LiteLLM 1.83.0 needs the eval recipe's patch; fail before the first rollout, not inside it."""
+    if not model.startswith("anthropic/"):
+        return
+    from litellm.llms.anthropic.common_utils import AnthropicModelInfo
+
+    if not hasattr(AnthropicModelInfo, "_is_claude_5_model"):
+        raise RuntimeError(f"{model}: the installed litellm lacks recipe/eval/patches/litellm-1.83.0-claude-5.patch; run: bash recipe/eval/scripts/apply_litellm_patches.sh")
+
+
+def usage_counts(usage) -> dict[str, int]:
+    """LiteLLM usage -> the simulator's counters: input_tokens are the uncached prompt tokens (prompt_tokens
+    includes the cache reads and writes on Anthropic)."""
+    get = (lambda k: (usage.get(k) if isinstance(usage, dict) else getattr(usage, k, 0)) or 0) if usage else (lambda k: 0)
+    read, write = get("cache_read_input_tokens"), get("cache_creation_input_tokens")
+    return {"input_tokens": max(0, get("prompt_tokens") - read - write), "output_tokens": get("completion_tokens"), "cache_read_input_tokens": read, "cache_creation_input_tokens": write}
+
+
+def assistant_message(msg) -> dict:
+    """A response message as the next request's history entry: content, tool calls, thinking blocks and the
+    provider fields (the original block order of interleaved thinking) go back as they came."""
+    d = msg.model_dump(exclude_none=True) if hasattr(msg, "model_dump") else dict(msg)
+    d["role"] = "assistant"
+    return {k: v for k, v in d.items() if k in ("role", "content", "tool_calls", "thinking_blocks", "reasoning_content", "provider_specific_fields")}
+
+
 class ToolError(Exception):
     pass
 
@@ -181,20 +219,22 @@ NOT_SPECIFIED_CHECK_SCHEMA = {
 }
 
 
-def check_not_specified(client: anthropic.Anthropic, model: str, atoms: dict[str, dict], question: str, effort: str = "high") -> dict:
+def check_not_specified(model: str, sampling: dict, atoms: dict[str, dict], question: str, completion: Callable = litellm.completion) -> dict:
     """Atoms that settle ``question`` or rule out some of its options, by a stateless model call."""
     lines = [f"- {a['id']} ({a['visibility']}): {a['text']}" for a in atoms.values()]
-    resp = client.messages.create(
+    kwargs = {**sampling, "max_tokens": min(int(sampling.get("max_tokens", 16000)), 16000)}
+    resp = completion(
         model=model,
-        max_tokens=16000,
-        system=NOT_SPECIFIED_CHECK_PROMPT,
-        messages=[{"role": "user", "content": "<atoms>\n" + "\n".join(lines) + "\n</atoms>\n\n<question>\n" + question + "\n</question>"}],
-        thinking={"type": "adaptive"},
-        output_config={"effort": effort, "format": {"type": "json_schema", "schema": NOT_SPECIFIED_CHECK_SCHEMA}},
+        messages=[
+            {"role": "system", "content": NOT_SPECIFIED_CHECK_PROMPT},
+            {"role": "user", "content": "<atoms>\n" + "\n".join(lines) + "\n</atoms>\n\n<question>\n" + question + "\n</question>"},
+        ],
+        response_format={"type": "json_schema", "json_schema": {"name": "not_specified_check", "schema": NOT_SPECIFIED_CHECK_SCHEMA, "strict": True}},
+        **kwargs,
     )
-    out = json.loads(next(b.text for b in resp.content if b.type == "text"))
+    out = json.loads(resp.choices[0].message.content)
     out["atom_ids"] = [x for x in out["atom_ids"] if x in atoms]
-    out["usage"] = {k: getattr(resp.usage, k, 0) or 0 for k in ("input_tokens", "output_tokens")}
+    out["usage"] = usage_counts(resp.usage)
     return out
 
 
@@ -220,21 +260,22 @@ class UserSimulator:
         repo_root: str,
         readable_roots: tuple[str, ...],
         log_dir: Path,
-        effort: str = "high",
-        client: anthropic.Anthropic | None = None,
-        base_url: str = "",
+        sampling: dict | None = None,
+        completion: Callable | None = None,
     ):
+        """``model``: a LiteLLM model string; ``sampling``: its litellm.completion kwargs (a config/sim-*.yaml);
+        ``completion``: the call (litellm.completion; tests pass a stub)."""
+        require_litellm_patch(model)
         self.model = model
+        self.sampling = dict(sampling or {})
+        self.completion = completion or litellm.completion
         self.atoms = {a["id"]: a for a in atoms}
         self.task_brief = task_brief
         self.exec_fn = exec_fn
         self.repo_root = repo_root.rstrip("/")
         self.readable_roots = readable_roots
         self.log_dir = log_dir
-        self.effort = effort
-        # base_url: an OpenAI-compatible server (e.g. a local vLLM) instead of the Anthropic API (sim_openai.py)
-        self.client = client or (OpenAIMessages(base_url) if base_url else anthropic.Anthropic(max_retries=6, timeout=900.0))
-        self.messages: list[dict] = []
+        self.messages: list[dict] = [{"role": "system", "content": SYSTEM_PROMPT}]
         self.usage = {"input_tokens": 0, "output_tokens": 0, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0, "calls": 0, "seconds": 0.0}
         self.answered: set[tuple[str, int]] = set()
         self.ns_checks: dict[tuple[str, int], dict] = {}  # (file, number) -> not_specified check result
@@ -295,59 +336,53 @@ class UserSimulator:
     # ------------------------------------------------------------------ session turn
 
     def _turn(self, text: str) -> None:
-        if not self.messages:
+        if len(self.messages) == 1:
             text = self.task_brief + "\n\n" + text
-        self.messages.append({"role": "user", "content": [{"type": "text", "text": text}]})
+        self.messages.append({"role": "user", "content": text})
         for _ in range(MAX_TOOL_ROUNDS):
             resp = self._call()
-            self.messages.append({"role": "assistant", "content": [b.model_dump(exclude_none=True) for b in resp.content]})
-            tool_uses = [b for b in resp.content if b.type == "tool_use"]
-            if not tool_uses:
-                self._gate["result"].closing_text = "".join(b.text for b in resp.content if b.type == "text")
-                self._log({"event": "closing", "gate": self._gate.get("gate"), "text": self._gate["result"].closing_text, "stop_reason": resp.stop_reason})
+            choice = resp.choices[0]
+            msg = choice.message
+            self.messages.append(assistant_message(msg))
+            tool_calls = list(msg.tool_calls or [])
+            if not tool_calls:
+                self._gate["result"].closing_text = msg.content or ""
+                self._log({"event": "closing", "gate": self._gate.get("gate"), "text": self._gate["result"].closing_text, "stop_reason": choice.finish_reason})
                 return
-            results = []
-            for tu in tool_uses:
+            for tc in tool_calls:
+                name, raw = tc.function.name, tc.function.arguments or "{}"
+                error, args = False, None
                 try:
-                    out = self._run_tool(tu.name, dict(tu.input))
-                    results.append({"type": "tool_result", "tool_use_id": tu.id, "content": out})
+                    args = json.loads(raw)
+                    if not isinstance(args, dict):
+                        raise TypeError(f"arguments must be a JSON object, got {type(args).__name__}")
+                    out = self._run_tool(name, args)
                 except ToolError as e:
-                    results.append({"type": "tool_result", "tool_use_id": tu.id, "content": f"Error: {e}", "is_error": True})
+                    out, error = f"Error: {e}", True
                 except (KeyError, TypeError, ValueError) as e:
                     # missing or malformed tool arguments (e.g. arguments that were not a JSON object): the
                     # model's error, reported back like a ToolError
-                    results.append({"type": "tool_result", "tool_use_id": tu.id, "content": f"Error: invalid arguments for {tu.name}: {type(e).__name__}: {e}", "is_error": True})
-                last = results[-1]
-                self._log({"event": "tool", "gate": self._gate.get("gate"), "name": tu.name, "input": tu.input, "error": last.get("is_error", False), "output": str(last["content"])[:2000]})
-            self.messages.append({"role": "user", "content": results})
+                    out, error = f"Error: invalid arguments for {name}: {type(e).__name__}: {e}", True
+                self.messages.append({"role": "tool", "tool_call_id": tc.id, "content": out})
+                self._log({"event": "tool", "gate": self._gate.get("gate"), "name": name, "input": args if isinstance(args, dict) else raw[:4000], "error": error, "output": str(out)[:2000]})
         self._gate["result"].problems.append("tool loop limit reached")
 
     def _call(self):
         start = time.time()
         for attempt in range(6):
             try:
-                resp = self.client.messages.create(
-                    model=self.model,
-                    max_tokens=32000,
-                    system=[{"type": "text", "text": SYSTEM_PROMPT}],
-                    tools=TOOLS,
-                    messages=self.messages,
-                    thinking={"type": "adaptive"},
-                    output_config={"effort": self.effort},
-                    cache_control={"type": "ephemeral"},
-                )
+                resp = self.completion(model=self.model, messages=self.messages, tools=LLM_TOOLS, **self.sampling)
                 break
-            except (anthropic.RateLimitError, anthropic.InternalServerError, anthropic.APIConnectionError, *OPENAI_RETRYABLE) as e:
+            except RETRYABLE as e:
                 if attempt == 5:
                     raise
                 time.sleep(min(120, 10 * 2**attempt))
                 self._log({"event": "api_retry", "error": f"{type(e).__name__}: {str(e)[:200]}"})
-        u = resp.usage
         self.usage["calls"] += 1
         self.usage["seconds"] += time.time() - start
-        for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"):
-            self.usage[k] += getattr(u, k, 0) or 0
-        if resp.stop_reason == "refusal":
+        for k, v in usage_counts(resp.usage).items():
+            self.usage[k] += v
+        if resp.choices[0].finish_reason == "content_filter":  # an Anthropic refusal (after any server-side fallback)
             self._log({"event": "refusal"})
         return resp
 
@@ -444,7 +479,7 @@ class UserSimulator:
         key = (path, n)
         if rtype == "not_specified" and key not in self.ns_checks:
             try:
-                chk = check_not_specified(self.client, self.model, self.atoms, q.text, self.effort)
+                chk = check_not_specified(self.model, self.sampling, self.atoms, q.text, self.completion)
             except Exception as e:  # noqa: BLE001 - a failed check never blocks the answer
                 chk = {"atom_ids": [], "reason": "", "error": f"{type(e).__name__}: {str(e)[:200]}"}
             self.usage["calls"] += 1

@@ -27,7 +27,7 @@ echo "harbor root: ${HARBOR_ROOT}"
 python -c "import importlib.metadata as m; print('harbor version:', m.version('harbor'))"
 
 shopt -s nullglob
-for patch_file in "${PATCH_DIR}"/*.patch; do
+for patch_file in "${PATCH_DIR}"/harbor-*.patch; do
     name="$(basename "${patch_file}")"
     applied=0
     patch -p1 -R --dry-run --force -s -i "${patch_file}" -d "${HARBOR_ROOT}" >/dev/null 2>&1 && applied=1
