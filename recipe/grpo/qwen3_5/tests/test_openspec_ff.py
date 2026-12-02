@@ -229,7 +229,7 @@ def test_hand_written_text_is_its_own():
     ours = set().union(*(_sentences(t) for t in _hand_written(SPEC)))
     assert ours
     for other, spec in workflows.WORKFLOWS.items():
-        if other == NAME:
+        if other == NAME or other.startswith(NAME + "_"):  # its variants are cut from it on purpose (openspec_ff_variants/build.py)
             continue
         shared = ours & set().union(*(_sentences(t) for t in _hand_written(spec)))
         assert not shared, (other, sorted(shared)[:3])

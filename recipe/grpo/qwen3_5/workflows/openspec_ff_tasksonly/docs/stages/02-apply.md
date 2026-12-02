@@ -1,0 +1,159 @@
+Implement tasks from an OpenSpec change.
+
+**Input**: Optionally specify a change name (here: `issue`). If omitted, check if it can be inferred from conversation context.
+
+**Steps**
+
+1. **Select the change**
+
+   If a name is provided, use it. Otherwise:
+   - Infer from conversation context if the user mentioned a change
+   - Auto-select if only one active change exists
+
+   Always announce: "Using change: issue".
+
+2. **Check status to understand the schema**
+   ```bash
+   openspec status --change "issue" --json
+   ```
+   Parse the JSON to understand:
+   - `schemaName`: The workflow being used (e.g., "spec-driven")
+   - `planningHome`, `changeRoot`, and `actionContext`: planning scope and edit constraints
+   - Which artifact contains the tasks (typically "tasks" for spec-driven, check status for others)
+
+3. **Get apply instructions**
+
+   ```bash
+   openspec instructions apply --change "issue" --json
+   ```
+
+   This returns:
+   - `contextFiles`: artifact ID -> array of concrete file paths (varies by schema - could be proposal/specs/design/tasks or spec/tests/implementation/docs)
+   - Progress (total, complete, remaining)
+   - Task list with status, source path, and source line
+   - Dynamic instruction based on current state
+   - Optional `context`: current required project instruction input from the selected root
+   - Optional `operationGuidance`: current advisory guidance for apply
+   - `missingArtifacts` (when present): required artifact ids with no output
+
+   **Handle states:**
+   - If `state: "blocked"`: show the message and pause implementation.
+     - If `missingArtifacts` is non-empty: go back to the ff stage document (`/opsx/stages/01-ff.md`), create the missing artifacts, then resume this stage.
+     - Otherwise, follow the CLI instruction to create or repair the schema-configured tracking file from existing planning artifacts. Do not assume another artifact is ready or start implementation while blocked.
+   - If `state: "all_done"`: all tracked tasks are complete; open the verify stage document (`/opsx/stages/03-verify.md`) and continue
+   - Otherwise: proceed to implementation
+
+   Treat `context` as a required prompt-level input. Read and consider it, and
+   apply relevant project facts, conventions, and constraints while implementing.
+   Treat `operationGuidance` as optional additive advice. Read and consider every
+   entry, and follow entries that are applicable and compatible with the built-in
+   workflow.
+
+   Keep both fields separate from CLI-returned state, missing artifacts, tasks,
+   progress, `contextFiles`, and the built-in `instruction`. They are not
+   evidence of task completion, do not replace the built-in instruction, and do
+   not permit bypassing a blocked state. If context conflicts with the built-in
+   instruction, an explicit user choice, or a CLI-controlled value, report the
+   conflict and preserve the controlling value. If guidance is inapplicable or
+   conflicts with those controlling inputs, do not follow it and explain why.
+   These are prompt-level behavior contracts, not enforceable checks.
+
+4. **Read context files**
+
+   Read every file path listed under `contextFiles` from the apply instructions output.
+   The files depend on the schema being used:
+   - **this session's schema**: tasks
+   - Other schemas: follow the contextFiles from CLI output
+
+   Do not copy `context` or `operationGuidance` verbatim into implementation
+   files or planning artifacts unless the user separately asks for that content.
+
+5. **Show current progress**
+
+   Display:
+   - Schema being used
+   - Progress: "N/M tasks complete"
+   - Remaining tasks overview
+   - Dynamic instruction from CLI
+
+6. **Implement tasks (loop until done or blocked)**
+
+   For each pending task:
+   - Show which task is being worked on
+   - Make the code changes required
+   - Keep changes minimal and focused
+   - Before editing, confirm the checkbox at the returned `sourcePath` and `line` still matches the task description; if it does not, rerun the apply instructions and use the refreshed location
+   - Mark the task complete at its returned `sourcePath` and `line`: `- [ ]` → `- [x]`
+   - Rerun the apply instructions and confirm that task is now done and progress changed
+   - Continue to next task
+
+   **When a task does not go as planned** (nobody will answer; decide, record, continue):
+   - Task is unclear → implement the most plausible reading against the issue, and note that reading under the task in `tasks.md` as a plain line (not a checkbox)
+   - Implementation reveals that the plan was wrong → update `tasks.md` yourself, record what changed and why under the task, and continue
+   - A task needs work beyond what the tasks describe → add that work as tasks in `tasks.md`, then do it; never drop, narrow, defer, or accept exceptions to behavior the issue asks for to make it fit
+   - Error or blocker encountered → try to resolve it; if a task stays impossible, leave it unchecked with a one-line reason under it and continue with the rest
+
+7. **On completion, show status**
+
+   Completion: every task is checked, or the only unchecked ones carry their one-line reason.
+
+   Display:
+   - Tasks completed this session
+   - Overall progress: "N/M tasks complete"
+   - Then open the verify stage document (`/opsx/stages/03-verify.md`) and continue
+
+**Output During Implementation**
+
+```
+## Implementing: issue (schema: <schema-name>)
+
+Working on task 3/7: <task description>
+[...implementation happening...]
+✓ Task complete
+
+Working on task 4/7: <task description>
+[...implementation happening...]
+✓ Task complete
+```
+
+**Output On Completion**
+
+```
+## Implementation Complete
+
+**Change:** issue
+**Schema:** <schema-name>
+**Progress:** 7/7 tasks complete ✓
+
+### Completed This Session
+- [x] Task 1
+- [x] Task 2
+...
+
+All tracked tasks are complete. Next: the verify stage.
+```
+
+**Guardrails**
+- Keep going through tasks until done or blocked
+- Always read context files before starting (from the apply instructions output)
+- If task is ambiguous, implement the most plausible reading and note it under the task in `tasks.md`
+- If implementation reveals issues, update the affected artifacts yourself and record what changed and why
+- Keep code changes minimal and scoped to each task
+- Update task checkbox immediately after completing each task
+- On errors or blockers, try to resolve them; a task that stays impossible is left unchecked with a one-line reason. On unclear requirements, take the most plausible reading and record it
+- When a task needs work beyond what the tasks describe, add it as tasks in `tasks.md` and do it - never silently narrow, defer, or simplify away behavior the issue asks for
+- Only mark a task `- [x]` when its specified behavior is fully implemented, not when it is partially done or deferred
+- Use contextFiles from CLI output, don't assume specific file names
+- Use each task's sourcePath and line to update its exact checkbox
+- Do not use context or operation guidance as proof that a task is complete
+- Apply relevant project context; report conflicts with controlling workflow inputs
+- Consider every guidance entry; explain any inapplicable or conflicting advice
+- Do not copy runtime context or operation guidance into implementation files or planning artifacts
+- Preserve CLI-controlled blocked/ready/all-done behavior and completion criteria
+
+**Fluid Workflow Integration**
+
+This skill supports the "actions on a change" model:
+
+- **Can be invoked anytime**: Before all artifacts are done (if tasks exist), after partial implementation, interleaved with other actions
+- **Allows artifact updates**: If implementation reveals that the plan was wrong, update `tasks.md` yourself - not phase-locked, work fluidly

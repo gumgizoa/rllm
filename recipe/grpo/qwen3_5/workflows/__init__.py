@@ -27,6 +27,7 @@ import hashlib
 from collections.abc import Sequence
 
 from . import agentos_bugfix, agentos_v2, aidlc_v4, aidlc_v4_gen, aidlc_v4_eval, aidlc_v5, openspec_ff, speckit_bug, speckit_sdd
+from . import openspec_ff_baseline, openspec_ff_baseline_record, openspec_ff_baseline_record_gate, openspec_ff_baseline_gate, openspec_ff_baseline_result, openspec_ff_codefirst, openspec_ff_noplan, openspec_ff_slim, openspec_ff_tasksonly  # written by openspec_ff_variants/build.py
 from .spec import WorkflowSpec
 
 # The plain harness as a member of a mix: nothing uploaded, the task text untouched.
@@ -41,6 +42,15 @@ WORKFLOWS: dict[str, WorkflowSpec] = {
     "aidlc_v5": aidlc_v5.SPEC,
     "speckit_bug": speckit_bug.SPEC,
     "openspec_ff": openspec_ff.SPEC,
+    "openspec_ff_slim": openspec_ff_slim.SPEC,  # openspec_ff without three blocks of text that cannot apply here
+    "openspec_ff_noplan": openspec_ff_noplan.SPEC,  # slim without ff: explore -> apply -> verify
+    "openspec_ff_codefirst": openspec_ff_codefirst.SPEC,  # slim with the fix made first
+    "openspec_ff_tasksonly": openspec_ff_tasksonly.SPEC,  # slim with ff writing tasks.md alone
+    "openspec_ff_baseline": openspec_ff_baseline.SPEC,  # slim with the baseline sentence reworded (run first, record second)
+    "openspec_ff_baseline_result": openspec_ff_baseline_result.SPEC,  # slim with a Baseline entry that needs the run's result line
+    "openspec_ff_baseline_gate": openspec_ff_baseline_gate.SPEC,  # the same, and apply checks the section before the first edit
+    "openspec_ff_baseline_record": openspec_ff_baseline_record.SPEC,  # slim with a Baseline entry that is a record of a run (result line, or Not run)
+    "openspec_ff_baseline_record_gate": openspec_ff_baseline_record_gate.SPEC,  # the same, and apply checks the section before the first edit
     "speckit_sdd": speckit_sdd.SPEC,
     "agentos_v2": agentos_v2.SPEC,
     "agentos_bugfix": agentos_bugfix.SPEC,  # agentos_v2 without the steps a fix does not need
