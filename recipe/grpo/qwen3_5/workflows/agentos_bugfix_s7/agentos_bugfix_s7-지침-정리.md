@@ -3,7 +3,7 @@
 Agentic Intelligence Lab  
 2 12월, 2026
 
-- 대상: `recipe/grpo/qwen3_5/workflows/agentos_bugfix_s7/` 의 지침 문서 (커밋 4eec766f)
+- 대상: `recipe/grpo/qwen3_5/workflows/agentos_bugfix_s7/` 의 지침 문서 (커밋 996fffa8)
 - 출처 표기: `문서:줄`. 문서 약어는 IN instruction.md, SP system-prompt.j2, CW overview.md, CT create-tasks.md, IT implement-tasks.md
 - 문서 원문은 영어임. 여기서는 내용만 옮김
 - agentos_bugfix에서 shape-spec, write-spec을 빼고, tasks.md에 코드 변경을 적지 않게 한 wf임. 문서는 `../agentos_bugfix_variants/build.py` 가 agentos_bugfix의 문서에서 만듦 (변형 이름 `agentos_bugfix_s7noplan`)

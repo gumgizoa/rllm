@@ -6,7 +6,7 @@ Agentic Intelligence Lab
 agentos_bugfix의 지침 문서와 rubric을 이어서 작업할 사람을 위한 문서.
 
 - 변경 이력과 근거 수치는 [CHANGES.md](CHANGES.md)에 날짜순으로 있음. 여기에는 어디를 고치고 무엇으로 확인하는지만 적음
-- 기준: 커밋 71c30fdc + rubric 고정(12-01, 커밋 전)
+- 기준: 커밋 45115a5d
 
 ## 1 개요
 
