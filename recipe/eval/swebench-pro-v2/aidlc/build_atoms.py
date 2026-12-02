@@ -57,7 +57,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import HERE, OUT_DIR, dataset_dir, load_env_file, load_tasks, read_ids  # noqa: E402
 
 EXTRACT_MODEL = "claude-opus-5-5"
-JUDGE_BASE_URLS = ("http://27.122.129.133:8007/v1", "http://27.122.129.133:8008/v1")
+# comma-separated override, e.g. AIDLC_JUDGE_URLS=http://27.122.129.133:8007/v1 when one endpoint is down
+JUDGE_BASE_URLS = tuple(os.environ.get("AIDLC_JUDGE_URLS", "http://27.122.129.133:8007/v1,http://27.122.129.133:8008/v1").split(","))
 JUDGE_MODEL = "Qwen3.8-Flash-Next"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 PIPELINE_VERSION = "atoms-v2"
@@ -473,17 +474,22 @@ def instruction_with_spec(instruction: str, spec: str) -> str:
 # ---------------------------------------------------------------------------- pipeline
 
 
-async def build_one(task: dict, client, judges, sem: asyncio.Semaphore) -> dict:
+async def build_one(task: dict, client, judges, sem: asyncio.Semaphore, out_root: Path = ATOMS_DIR) -> dict:
+    """atoms-v2 of one task. ``task`` has instance_id, description (the spec), test_patch and, for datasets
+    other than SWE-bench Pro V2, f2p / p2p (graded test names; read from tests/config.json otherwise)."""
     iid = task["instance_id"]
-    out = ATOMS_DIR / iid
+    out = out_root / iid
     if (out / "atoms.json").is_file():
         return json.loads((out / "atoms.json").read_text())["summary"]
     async with sem:
         logger = Logger(out / "log.jsonl")
         spec = original_spec(task["description"])
         (out / "original_spec.md").write_text(spec, encoding="utf-8")
-        cfg = json.loads((dataset_dir() / iid / "tests" / "config.json").read_text())
-        f2p, p2p = parse_list(cfg.get("fail_to_pass")), parse_list(cfg.get("pass_to_pass"))
+        if "f2p" in task:
+            f2p, p2p = task["f2p"], task.get("p2p", [])
+        else:
+            cfg = json.loads((dataset_dir() / iid / "tests" / "config.json").read_text())
+            f2p, p2p = parse_list(cfg.get("fail_to_pass")), parse_list(cfg.get("pass_to_pass"))
 
         # 1. extract
         ext = await claude_json(client, EXTRACT_SYSTEM, f"<spec>\n{spec}\n</spec>", EXTRACT_SCHEMA, "extract", logger)
