@@ -33,7 +33,7 @@ Two differences from swe-feat, both because V2 covers Go and JS/TS:
 Usage (from the rllm repo root)::
 
     export RLLM_HOME=/data/MMI/eungizoa/rllm-home
-    python recipe/eval/aidlc/datasets/swebench_pro_feat/feature_prefilter.py
+    python -m aidlc_exp.datasets.swebench_pro_feat.feature_prefilter
 
 Writes ``out/prefilter_report.jsonl`` (one decision per task, with the new
 components) and prints the keep counts by repo and by Scale's label group.
@@ -51,7 +51,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
-from aidlc_exp.common import CACHE_DIR, load_tasks, read_ids, write_jsonl  # noqa: E402
+from aidlc_exp.common import CACHE_DIR, SELECTION_DIR, load_tasks, read_ids, write_jsonl  # noqa: E402
 from tree_sitter_language_pack import get_parser
 from unidiff import PatchSet
 
@@ -355,7 +355,7 @@ def main() -> None:
     parser.add_argument("--min-ratio", type=float, default=MIN_RATIO, help="Keep when new-component lines / edited lines exceeds this (default 0.25)")
     parser.add_argument("--ids", help="Only these instance ids (one per line)")
     parser.add_argument("--max-workers", type=int, default=16)
-    parser.add_argument("--out", default=str(Path(__file__).resolve().parent / "prefilter_report.jsonl"))
+    parser.add_argument("--out", default=str(SELECTION_DIR / "prefilter_report.jsonl"))
     args = parser.parse_args()
 
     tasks = load_tasks(read_ids(args.ids) if args.ids else None)

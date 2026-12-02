@@ -29,7 +29,7 @@ reported. Everything is resumable: a task whose ``atoms.json`` exists is skipped
 Usage (from the rllm repo root)::
 
     export RLLM_HOME=/data/MMI/eungizoa/rllm-home
-    python recipe/eval/aidlc/atoms/build_atoms.py [--limit N] [--ids FILE]
+    python -m aidlc_exp.atoms.build_atoms [--limit N] [--ids FILE]
 """
 
 from __future__ import annotations
@@ -42,14 +42,11 @@ import math
 import os
 import random
 import re
-import sys
 import time
 from pathlib import Path
 
 import anthropic
 import openai
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling scripts
 from aidlc_exp.common import ATOMS_DIR, SUBSET_IDS, dataset_dir, load_env_file, load_tasks, read_ids  # noqa: E402
 
 EXTRACT_MODEL = "claude-opus-5-5"

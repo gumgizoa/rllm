@@ -27,7 +27,9 @@ OUT_DIR = BENCH_DIR / "out"  # git-ignored: rollouts (runs/), probe rollouts (pr
 RUNS_DIR = OUT_DIR / "runs"
 DATA_DIR = BENCH_DIR / "data"  # committed atom sets
 ATOMS_DIR = DATA_DIR / "atoms-v2"  # a rollout's summary.json names the atoms directory it used (atoms_dir)
-SUBSET_IDS = BENCH_DIR / "datasets" / "swebench_pro_feat" / "subset-ids-feat.txt"
+RULES_DIR = BENCH_DIR / "rules"  # the AI-DLC SWE rules shipped into the sandbox
+SELECTION_DIR = BENCH_DIR / "datasets" / "swebench_pro_feat"  # feature-subset selection scripts and outputs
+SUBSET_IDS = SELECTION_DIR / "subset-ids-feat.txt"
 DATASET_NAME = "swebenchpro_v2_full"
 
 HF_ROWS_URL = "https://datasets-server.huggingface.co/rows?dataset=ScaleAI/SWE-bench_Pro&config=default&split=test&offset={offset}&length=100"

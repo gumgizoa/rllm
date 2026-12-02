@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import importlib.resources
 import json
 import logging
 import os
@@ -51,15 +52,13 @@ from rllm.types import AgentConfig, Episode, Task, Trajectory
 from rllm.workflows.workflow import TerminationReason
 
 from . import compliance, qfile, router, uat, workflow
+from .common import BENCH_DIR, DATA_DIR, RULES_DIR, RUNS_DIR
 from .judge import make_judge
 from .simulator import UserSimulator, render_task_brief, require_litellm_patch
 
 logger = logging.getLogger(__name__)
 
-HERE = Path(__file__).resolve().parent
-AIDLC_DIR = HERE.parent
-RULES_DIR = AIDLC_DIR / "rules"
-ATOMS_DIR = AIDLC_DIR / "data" / "atoms-v3"
+ATOMS_DIR = DATA_DIR / "atoms-v3"
 
 ORCH = "/opt/aidlc-orch"
 IPC = f"{ORCH}/ipc"
@@ -74,7 +73,7 @@ PROBE_ANSWERS = "/tmp/atom_probe/answers.json"
 
 
 def _aidlc_path(p: str) -> Path:
-    return Path(p) if Path(p).is_absolute() else AIDLC_DIR / p
+    return Path(p) if Path(p).is_absolute() else BENCH_DIR / p
 
 
 AIDLC_PREFIX = "Using AI-DLC, implement the following change.\n\n"
@@ -171,12 +170,12 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         if self.uat_level not in uat.LEVELS:
             raise ValueError(f"uat_level must be one of {uat.LEVELS}")
         if not self.run_dir:
-            self.run_dir = os.environ.get("AIDLC_RUN_DIR", str(AIDLC_DIR / "out" / "runs"))
+            self.run_dir = os.environ.get("AIDLC_RUN_DIR", str(RUNS_DIR))
         if not self.probe_dir:
             self.probe_dir = os.environ.get("AIDLC_PROBE_DIR", "")
         self.atoms_dir = self.atoms_dir or os.environ.get("AIDLC_ATOMS_DIR", "") or str(ATOMS_DIR)
         if not Path(self.atoms_dir).is_absolute():
-            self.atoms_dir = str(AIDLC_DIR / self.atoms_dir)
+            self.atoms_dir = str(BENCH_DIR / self.atoms_dir)
         self.rules_dir = str(_aidlc_path(self.rules_dir) if self.rules_dir else RULES_DIR)
         if not (Path(self.rules_dir) / "aws-aidlc-rules" / "core-workflow.md").is_file():
             raise ValueError(f"rules_dir {self.rules_dir} has no aws-aidlc-rules/core-workflow.md (install aidlc_exp editable: uv pip install -e recipe/eval/aidlc)")
@@ -304,7 +303,8 @@ class Orchestrator:
         h.write_configs(self.sb, self.task, self.config, env_vars)  # ships rLLM's runner, probes the SDK
         self.sh(f"rm -rf {ORCH} && mkdir -p {IPC} {REVIEW_DIR}")
         self.sb.upload_file(str(_RUNNER_SOURCE), f"{ORCH}/openhands_sdk_runner.py")
-        self.sb.upload_file(str(HERE / "runner.py"), f"{ORCH}/aidlc_runner.py")
+        with importlib.resources.as_file(importlib.resources.files("aidlc_exp") / "runner.py") as runner_py:
+            self.sb.upload_file(str(runner_py), f"{ORCH}/aidlc_runner.py")
         self.put(f"{ORCH}/instruction.md", self.instruction())
         if self.workflow:
             self.sh(f"rm -rf {RULES_TARGET} && mkdir -p {RULES_TARGET}")

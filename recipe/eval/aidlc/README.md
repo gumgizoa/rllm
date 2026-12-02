@@ -67,7 +67,7 @@ AIDLC_BASE_URL=http://127.0.0.1:18001/v1 AIDLC_MODEL=qwen3_5-9b-base \
 recipe/eval/aidlc/scripts/run_384.sh my-384-run 8
 
 # 집계
-python recipe/eval/aidlc/analysis/analyze.py my-run
+python -m aidlc_exp.analysis.analyze my-run
 
 # 테스트
 python -m pytest -q recipe/eval/aidlc/tests

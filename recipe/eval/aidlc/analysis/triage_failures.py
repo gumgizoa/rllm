@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Attribute each discordant failure of a run to a cause (setup defect vs natural model failure).
 
-    python recipe/eval/aidlc/analysis/triage_failures.py <run-name> [--no-judge]
+    python -m aidlc_exp.analysis.triage_failures <run-name> [--no-judge]
 
 A lower resolve rate under AI-DLC is a legitimate result; a lower rate caused by a defect of the setup is
 not. Discordant pairs (the same task, different verdicts):

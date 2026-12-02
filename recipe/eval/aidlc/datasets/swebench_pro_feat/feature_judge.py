@@ -26,7 +26,7 @@ Runs after ``feature_prefilter.py``. Three steps, each resumable:
 Usage (from the rllm repo root; the API key is read from ``aidlc/.env``)::
 
     export RLLM_HOME=/data/MMI/eungizoa/rllm-home
-    J="python recipe/eval/aidlc/datasets/swebench_pro_feat/feature_judge.py"
+    J="python -m aidlc_exp.datasets.swebench_pro_feat.feature_judge"
     $J judge --scope all       # or --scope prefilter (only the prefilter-kept tasks)
     $J rejudge
     $J finalize
@@ -42,27 +42,21 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import os
-import sys
 import time
 from collections import Counter, defaultdict
-from pathlib import Path
 
 import anthropic
-
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling scripts
-from aidlc_exp.common import SUBSET_IDS, load_env_file, load_tasks, new_interfaces, read_jsonl, write_jsonl  # noqa: E402
-from judge_prompt import LABELS, OUTPUT_SCHEMA, PROMPT_VERSION, SYSTEM_PROMPT, build_user_message  # noqa: E402
+from aidlc_exp.common import SELECTION_DIR, SUBSET_IDS, load_env_file, load_tasks, new_interfaces, read_jsonl, write_jsonl  # noqa: E402
+from aidlc_exp.datasets.swebench_pro_feat.judge_prompt import LABELS, OUTPUT_SCHEMA, PROMPT_VERSION, SYSTEM_PROMPT, build_user_message  # noqa: E402
 
 JUDGE_MODEL = "claude-sonnet-5-5"
 REJUDGE_MODEL = "claude-opus-5-5"
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 MAX_ATTEMPTS = 4
 
-HERE = Path(__file__).resolve().parent  # selection outputs live next to this script
-CACHE_PATH = HERE / "judge_cache.jsonl"
-PREFILTER_PATH = HERE / "prefilter_report.jsonl"
-FINAL_PATH = HERE / "final_report.jsonl"
+CACHE_PATH = SELECTION_DIR / "judge_cache.jsonl"
+PREFILTER_PATH = SELECTION_DIR / "prefilter_report.jsonl"
+FINAL_PATH = SELECTION_DIR / "final_report.jsonl"
 SUBSET_PATH = SUBSET_IDS
 
 

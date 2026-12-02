@@ -17,7 +17,7 @@ export RLLM_HOME=/data/MMI/eungizoa/rllm-home   # swebenchpro_v2_full이 준비�
 ## 2. 1단계 사전필터: 새 컴포넌트 비율 (`feature_prefilter.py`)
 
 ```bash
-python recipe/eval/aidlc/datasets/swebench_pro_feat/feature_prefilter.py
+python -m aidlc_exp.datasets.swebench_pro_feat.feature_prefilter
 ```
 
 - swe-feat와 같은 FEA-Bench 규칙이다. gold patch를 `base_commit`에 적용하기 전과 후의 소스를 파싱해, 패치 후에만 있는 함수/클래스/타입을 새 컴포넌트로 본다.
@@ -34,7 +34,7 @@ python recipe/eval/aidlc/datasets/swebench_pro_feat/feature_prefilter.py
 ## 3. 2단계 LLM judge: 의도 분류 (`feature_judge.py`)
 
 ```bash
-J="python recipe/eval/aidlc/datasets/swebench_pro_feat/feature_judge.py"
+J="python -m aidlc_exp.datasets.swebench_pro_feat.feature_judge"
 $J judge --scope all   # Claude Sonnet 5.5로 분류
 $J rejudge             # 불확실한 건만 Claude Opus 5.5로 다시 분류
 $J finalize            # subset-ids-feat.txt, final_report.jsonl

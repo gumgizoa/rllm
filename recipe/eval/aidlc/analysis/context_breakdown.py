@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What fills the agent's context: token breakdown of saved conversations (``conversation.jsonl.gz``).
 
-    python3 recipe/eval/aidlc/analysis/context_breakdown.py <run-name> [--only-overflow]
+    python -m aidlc_exp.analysis.context_breakdown <run-name> [--only-overflow]
         [--tokenize-url http://127.0.0.1:18000/tokenize] [--model Qwen3.8-Flash-Next]
 
 Each rollout directory of the run that holds a conversation dump (runner ``dump_conversation``) is split
@@ -30,7 +30,8 @@ import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
-RUNS = Path(__file__).resolve().parents[1] / "out" / "runs"
+from aidlc_exp.common import RUNS_DIR as RUNS
+
 TEST_RE = re.compile(r"\b(pytest|go test|npm (run )?test|jest|yarn test|mocha|tox|unittest|make test)\b")
 
 

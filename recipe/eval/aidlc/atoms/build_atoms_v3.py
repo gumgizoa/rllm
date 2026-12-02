@@ -41,11 +41,11 @@ Run (from the rllm repo root; A=recipe/eval/aidlc):
     set -a; . $A/.env; set +a
     (cd $A && nohup /workspace/rllm/.venv/bin/litellm --config config/litellm-claude.yaml \
         --host 127.0.0.1 --port 18100 > out/logs/litellm.log 2>&1 &)
-    python $A/atoms/build_atoms_v3.py prepare --round 1      # prints the probe command for the round
+    python -m aidlc_exp.atoms.build_atoms_v3 prepare --round 1      # prints the probe command for the round
     <probe command>                                             # 2 samples per task, e.g. concurrency 16
-    python $A/atoms/build_atoms_v3.py grade --round 1
+    python -m aidlc_exp.atoms.build_atoms_v3 grade --round 1
     ... prepare / probe / grade --round 2, 3, ... until status shows every task done
-    python $A/atoms/build_atoms_v3.py finalize
+    python -m aidlc_exp.atoms.build_atoms_v3 finalize
 
 Every step is resumable per task. The 2026-11-18 run is documented in docs/results.md 2.8.
 """
@@ -59,14 +59,11 @@ import json
 import math
 import os
 import random
-import sys
 from pathlib import Path
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # sibling scripts
-
 import anthropic  # noqa: E402
+from aidlc_exp.atoms.build_atoms import COMMON_DEFS, COMMON_WORDS, REWRITE_SCHEMA, REWRITE_SYSTEM, Logger, atoms_for_prompt, claude_json  # noqa: E402
 from aidlc_exp.common import ATOMS_DIR, DATA_DIR, OUT_DIR, SUBSET_IDS, load_env_file, read_ids  # noqa: E402
-from build_atoms import COMMON_DEFS, COMMON_WORDS, REWRITE_SCHEMA, REWRITE_SYSTEM, Logger, atoms_for_prompt, claude_json  # noqa: E402
 
 # Other datasets (build_atoms_384.py) point these at their own directories: AIDLC_ATOMS_V2_DIR (atoms-v2 output),
 # AIDLC_ATOMS_V3_DIR (state, rounds, probe runs, final atoms), AIDLC_DATASET_INDEX (JSON {task id: rLLM task index}),

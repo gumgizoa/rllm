@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Aggregate the AI-DLC SWE experiment (design doc section 10).
 
-    python3 recipe/eval/aidlc/analysis/analyze.py <run-name> [--md out.md]
+    python -m aidlc_exp.analysis.analyze <run-name> [--md out.md]
 
 Reads ``out/runs/<run-name>/<condition>/<instance_id>/<attempt-dir>/`` (written by the harness) and the
 official verdicts from each condition's rLLM log ``out/runs/<run-name>/<condition>.log`` (the verifier

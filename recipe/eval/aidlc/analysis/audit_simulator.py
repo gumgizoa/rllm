@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Quality audit of the user-simulator (design doc section 8, "Quality assurance").
 
-    python recipe/eval/aidlc/analysis/audit_simulator.py <run-name> [--judge N]
+    python -m aidlc_exp.analysis.audit_simulator <run-name> [--judge N]
 
 1. Rule checks on every session, from the disclosure ledger and the review messages (no model):
    - contradicting answers: the same atom disclosed with different texts is fine, but the same

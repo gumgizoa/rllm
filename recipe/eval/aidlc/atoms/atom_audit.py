@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit the hidden atoms of the C6-L2 rollouts that ended within the context window.
 
-    python recipe/eval/aidlc/atoms/atom_audit.py <run-name> [--limit N] [--workers 8]
+    python -m aidlc_exp.atoms.atom_audit <run-name> [--limit N] [--workers 8]
 
 Question: a hidden atom is meant to be information the agent cannot have unless the simulator gives it.
 Rollouts that recovered few hidden atoms were still resolved, so for every hidden atom Claude Opus 5.5
