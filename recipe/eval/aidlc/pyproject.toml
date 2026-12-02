@@ -25,6 +25,3 @@ selection = ["tree-sitter==0.27.0", "tree-sitter-language-pack==1.28.0", "unidif
 # data/ next to it (aidlc_exp.common.BENCH_DIR), which a non-editable install would not carry.
 [tool.setuptools.packages.find]
 include = ["aidlc_exp*"]
-
-[tool.setuptools.package-data]
-aidlc_exp = ["prompts/*.md"]
