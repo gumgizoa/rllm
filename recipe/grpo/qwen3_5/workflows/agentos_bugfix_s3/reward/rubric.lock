@@ -2,7 +2,7 @@
  "generator": "agentos_bugfix_s3.derive_rubric (no model)",
  "derived_from": {
   "path": "../agentos_bugfix/reward/rubric.yaml",
-  "sha256": "38140024e5f57420a72e57a787caa87c807057df9428b43cefe29b2da42e422f"
+  "sha256": "aa52b25655199d98cdf662ab989d8a9bde5c401b1e22168c4c130676b23cf6e4"
  },
  "rubric_sha256": "069bdc2c75bd55912f6d366153b37b736d462b169d31bfadf98a41ce3fcd99e0",
  "sources": {
@@ -126,13 +126,13 @@
   ],
   "dropped_appendix": 41,
   "evidence_lines": {
-   "rewritten": 35,
-   "unchanged": 83,
+   "rewritten": 104,
+   "unchanged": 14,
    "by": {
     "line of the origin a quote names": 2,
     "quote": 51,
-    "line, in the item's sources": 62,
-    "like, in the item's sources": 3
+    "line, in the item's sources": 60,
+    "like, in the item's sources": 5
    },
    "elsewhere": [
     "agentos_bugfix_s3.create_tasks.run.doc_read.ct: WS:88",

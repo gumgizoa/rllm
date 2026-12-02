@@ -88,7 +88,7 @@ def test_the_cut_steps_are_gone_and_the_rest_is_agentos_v2():
     assert "go back to PHASE 2 once, fix the change, then carry out PHASE 3 again from Step 1" in impl
     assert "`git stash -q && <the test command>; git stash pop -q`" in impl and "Any other failure: DO NOT attempt to fix it." in impl
     # T5: a failing test is fixed before the tick, marked after at most five attempts
-    assert "Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with `- [!]` instead of ticking it, and go on; do not make a sixth attempt. A test you wrote is wrong only when" in impl
+    assert "Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with `- [!]` instead of ticking it, and go on; do not make a sixth attempt.\n- A test you wrote is wrong only when" in impl  # S-1: one rule per bullet
     assert "After two attempts" not in impl
     assert "before you tick the task group's last sub-task" in impl and "or with `- [!]` where a test could not be made to pass" in impl
     # T3: a task the tasks miss is added to tasks.md, then implemented; the one file a later command adds to

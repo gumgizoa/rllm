@@ -41,11 +41,13 @@ def _item(params: dict, ref: str = "tasks", state: str = "final", iid: str = "x"
 
 
 def test_implement_tasks_says_a_test_you_wrote_is_corrected_not_loosened():
-    line = next(ln for ln in IT_DOC.splitlines() if "instead of ticking it, and go on; do not make a sixth attempt." in ln)
-    assert line.endswith("A test you wrote is wrong only when it checks something the task does not ask for: then correct what it checks. "
-                         "Never make a failing test pass by loosening or removing what it checks.")
-    # the T5 quotes of the derived items are still found in that line
-    assert T5_FIX in line and T5_WARN in line
+    # S-1 (2026-12-02): the Self-verify bullets hold one rule each, so the three sentences are three consecutive bullets
+    lines = IT_DOC.splitlines()
+    i = next(n for n, ln in enumerate(lines) if "instead of ticking it, and go on; do not make a sixth attempt." in ln)
+    assert lines[i + 1] == ("- A test you wrote is wrong only when it checks something the task does not ask for: then correct what it checks. "
+                            "Never make a failing test pass by loosening or removing what it checks.")
+    # the T5 quotes of the derived items are still found, in the bullet before and in this one
+    assert T5_FIX in lines[i - 1] and T5_WARN in lines[i]
 
 
 # ---- C-2: an item that reads the task's reference fix never costs a solved rollout ---------------------------------------

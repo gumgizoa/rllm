@@ -1219,6 +1219,29 @@ rubric을 agentos_v2 rubric에서 매번 유도하지 않고 `reward/rubric.yaml
   보고서를 읽던 두 곳은 rubric.yaml을 읽게 하거나 뺌 (`test_agentos_bugfix_s7.py`)
 - 더는 맞춰 주지 않는 것: `modality_evidence` 안의 줄 번호 (채점에 쓰이지 않음)
 
+## implement-tasks PHASE 2의 테스트 불릿을 규칙 하나에 하나로 (2026-12-02)
+
+implement-tasks.md의 `## Self-verify and test your work by:` 아래 불릿 2개(39행, 40행)를 6개로 나눔 (S-1). 사용자 결정 2026-12-02.
+
+- 이유: agentos_v2에서는 불릿 하나에 한 문장이었는데 T1, T5, T8, T9, T11, A-3, G-1이 두 불릿에 차례로 덧붙어 불릿 하나에 규칙이
+  세 개씩 들어 있었음
+- 바꾼 것: 문장 사이의 공백 네 곳을 줄바꿈과 `- ` 로 바꿈. **문장은 한 글자도 고치지 않았고 소제목과 Step 구성도 그대로임**
+  - 39행 → 39행(테스트 실행), 40행(예상된 실패), 41행(`| tail`)
+  - 40행 → 42행(고친 뒤 체크), 43행(다섯 번, `- [!]`), 44행(자기 테스트를 느슨하게 고치지 않음)
+- 하지 않은 것: PHASE 2를 Step으로 다시 짜는 안은 agentos_v2와 뼈대가 달라져서 접음. 체크 시점이 32행과 42행에 다르게 적힌
+  것은 그대로 남음
+- 문서: 198줄 → 202줄. `build.py` 의 `wf/implement-tasks` 에 `sub` 네 개
+- rubric.yaml: 항목, 검사, 인용문은 그대로. 인용문 165개가 모두 그대로 찾아짐. `check_rubric.py` 가 줄 번호(102곳)와 문서 해시를
+  맞춤. `modality_evidence` 와 메모 안의 `IT:줄` 69곳은 따로 옮김 (41행 이후는 +4, 39행과 40행은 그 항목의 출처가 있는 줄로)
+  - `check_rubric.py` 는 이 줄 번호를 맞춰 주지 않는데, 파생 워크플로의 derive가 이 번호를 자기 문서의 줄로 옮기므로 어긋나면
+    "(line of an earlier document)" 표시가 붙고 `test_agentos_bugfix_s7.py` 의 두 테스트가 실패함. **문서의 줄 수가 바뀌는
+    변경에서는 이 번호도 같이 옮겨야 함**
+- 파생 워크플로: s3, s7의 문서와 rubric.yaml은 그대로. s3의 `rubric.lock` 만 이 rubric의 해시와 근거 줄 집계가 달라짐
+- 테스트: 한 줄에 세 문장이 이어진다고 단언하던 두 곳을 연이은 불릿으로 고침 (`test_agentos_bugfix.py`, `test_review_fixes_ac.py`)
+- 확인: `build --check`, `check_rubric --check`, s3·s7의 `derive_rubric --check` 모두 0. `pytest recipe/grpo/qwen3_5/tests`
+  1595 passed, 17 skipped (upstream worktree를 두고 실행)
+- 재채점은 하지 않음. 채점 코드와 항목이 바뀌지 않아 저장 실행의 판정은 달라지지 않음. 문서를 바꾼 효과는 새 실행이 있어야 잴 수 있음
+
 ## 확인
 
 - `python -m recipe.grpo.qwen3_5.workflows.agentos_bugfix.check_rubric --check`

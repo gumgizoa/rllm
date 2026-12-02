@@ -296,6 +296,12 @@ CUTS: dict[str, tuple[tuple, ...]] = {
          "(it asserts the behavior the task asks to change). When you shorten a test run's output, keep its end (`| tail -n 30`, not `| head`): "
          "the summary line with the numbers of passing and failing tests has to be in what you see.\n- IF a test fails",
          "G-1 (rubric review 2026-11-27): a cut summary line left 18% of the saved runs' test calls unreadable"),
+        # S-1 (2026-12-02): the two bullets under "Self-verify" had grown to three rules each (T1, T5, T8, T9, T11, A-3, G-1 were
+        # appended to them one after another). One rule per bullet; no sentence is reworded and no heading changes.
+        ("sub", "and ensuring they pass. An existing test that asserts", "and ensuring they pass.\n- An existing test that asserts", "S-1: one rule per bullet"),
+        ("sub", "(it asserts the behavior the task asks to change). When you shorten", "(it asserts the behavior the task asks to change).\n- When you shorten", "S-1"),
+        ("sub", "before you tick the task group's last sub-task. Make up to five attempts.", "before you tick the task group's last sub-task.\n- Make up to five attempts.", "S-1"),
+        ("sub", "do not make a sixth attempt. A test you wrote is wrong only", "do not make a sixth attempt.\n- A test you wrote is wrong only", "S-1"),
     ),
     "impl-1": (
         ("sub", "Read `agent-os/specs/[this-spec]/tasks.md` to review the available task groups, then proceed with implementation of all task groups in tasks.md, in order:",

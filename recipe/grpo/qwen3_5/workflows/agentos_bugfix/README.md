@@ -64,7 +64,7 @@ agentos_bugfix의 지침 문서와 rubric을 이어서 작업할 사람을 위�
 주의할 것
 
 - 문서 문장을 바꾸면 그 문장을 인용하던 항목이 "quote not found"로 나옴. 인용문을 새 문장에 맞게 고치거나 출처를 뺌
-- `modality_evidence` 안의 줄 번호는 맞춰 주지 않음. 채점에 쓰이지 않는 필드임
+- `modality_evidence` 안의 줄 번호는 맞춰 주지 않음. 채점에는 쓰이지 않지만, 유도되는 wf의 derive가 이 번호를 읽음. 문서의 줄 수가 바뀌면 손으로 옮겨야 그쪽 테스트가 통과함 (CHANGES.md 12-02 절)
 - 판정이 wf와 무관하게 틀린 것은 공용 검사의 기본 동작으로 고침. 문서 문장에 근거한 것은 항목의 파라미터로 둠
 - 이 rubric에서 유도되는 wf가 있음. rubric이나 감점 코드를 바꾸면 그쪽 derive를 다시 돌리고 `tests/` 전체를 확인
 - agentos_v2 rubric이 바뀌어도 자동으로 따라오지 않음. 필요한 변경은 손으로 옮김
@@ -105,7 +105,8 @@ python recipe/grpo/qwen3_5/scripts/rescore_compliance.py <episodes_dir> --workfl
 | 11-26 | 문서의 이모지 제거(T12). 한 가지 행동이 한 항목만 깎이게 수정 | 904행 |
 | 11-27 | rubric 검토 A~K 그룹 | 933행 ~ 1110행 |
 | 12-01 | 판정 오류 수정을 공용 동작으로. 11-27 검토를 이 wf에 적용 | 1121행, 1163행 |
-| 12-01 | rubric.yaml을 원본으로 고정. derive 삭제 | 끝에서 두 번째 절 |
+| 12-01 | rubric.yaml을 원본으로 고정. derive 삭제 | 끝에서 세 번째 절 |
+| 12-02 | implement-tasks PHASE 2의 테스트 불릿 2개를 6개로 나눔 (문장은 그대로) | 끝에서 두 번째 절 |
 
 ### 6.1 11-27 rubric 검토
 

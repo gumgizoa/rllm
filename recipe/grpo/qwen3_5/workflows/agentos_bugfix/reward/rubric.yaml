@@ -250,7 +250,7 @@ sources:
 - id: IT
   path: docs/commands/implement-tasks/implement-tasks.md
   role: command
-  sha256: 2d939ed33a7cebdfa955802f3f32e28a13b3d35808fb22b9877295907c163e96
+  sha256: d804264df9bed499a4c1d0df8ac2101375ecaff659ca19f9ba601ae3e9b2c7de
   container_path: /agent-os/commands/implement-tasks/implement-tasks.md
 - id: SS
   path: docs/commands/shape-spec/shape-spec.md
@@ -3755,7 +3755,7 @@ items:
       dir: '{artifact}/{SPEC}/verify'
   requirement: must
   modality_evidence: imperative (IT:19 'all task groups in tasks.md, in order'; IT:25 'one task group per pass of PHASE 2';
-    IT:46)
+    IT:50)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3776,8 +3776,8 @@ items:
     quote: 'The tasks assigned to you are those of the current task group: one task group per pass of PHASE 2.'
   - doc: IT
     lines:
-    - 46
-    - 46
+    - 50
+    - 50
     quote: IF there are still tasks in tasks.md that have yet to be implemented (marked unfinished with `- [ ]`), repeat PHASE
       2 for the next task group with unchecked tasks.
   impl_refs: []
@@ -3798,7 +3798,7 @@ items:
     params:
       rule: ticked
   requirement: must
-  modality_evidence: imperative (IT:32 'update their checkbox to checked state'); IT:120-120 every task ticked or marked [!]
+  modality_evidence: imperative (IT:32 'update their checkbox to checked state'); IT:124-124 every task ticked or marked [!]
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3815,8 +3815,8 @@ items:
       by updating their checkbox to checked state: `- [x]`'
   - doc: IT
     lines:
-    - 120
-    - 120
+    - 124
+    - 124
     quote: Check `/tmp/agent-os/specs/[this-spec]/tasks.md` and ensure that all tasks and their sub-tasks are marked as completed
       with `- [x]`.
   - doc: CW
@@ -3891,14 +3891,14 @@ items:
   sources:
   - doc: IT
     lines:
-    - 40
-    - 40
+    - 42
+    - 42
     quote: IF a test fails because of your change, or because a test you wrote is itself wrong, fix the change or that test
       and run the tests again before you tick the task group's last sub-task.
   - doc: IT
     lines:
-    - 39
-    - 39
+    - 40
+    - 40
     quote: 'An existing test that asserts the behavior the task asks to change is expected to fail: leave your change as it
       is and list that test under Failed Tests in the final verification report, noting that it is an expected failure (it
       asserts the behavior the task asks to change).'
@@ -3933,8 +3933,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 40
-    - 40
+    - 43
+    - 43
     quote: Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with `- [!]` instead of ticking
       it, and go on; do not make a sixth attempt.
   impl_refs: []
@@ -3955,7 +3955,7 @@ items:
     kind: artifact_exists
     params: {}
   requirement: must
-  modality_evidence: imperative (IT:142 'Create your final verification report'); CW:93-94
+  modality_evidence: imperative (IT:146 'Create your final verification report'); CW:93-94
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -3965,8 +3965,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 142
-    - 142
+    - 146
+    - 146
     quote: Create your final verification report in `/tmp/agent-os/specs/[this-spec]/verifications/final-verification.md`.
   - doc: CW
     lines:
@@ -3991,8 +3991,8 @@ items:
     params:
       heading: Executive Summary
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4002,13 +4002,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 156
-    - 156
+    - 160
+    - 160
     quote: '## Executive Summary'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4028,8 +4028,8 @@ items:
     params:
       heading: Failed Tests
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4039,13 +4039,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 188
-    - 188
+    - 192
+    - 192
     quote: '### Failed Tests'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4065,8 +4065,8 @@ items:
     params:
       heading: Incomplete or Issues
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4076,13 +4076,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 173
-    - 173
+    - 177
+    - 177
     quote: '### Incomplete or Issues'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4103,8 +4103,8 @@ items:
       heading: Notes
       optional: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4114,18 +4114,18 @@ items:
   sources:
   - doc: IT
     lines:
-    - 191
-    - 191
+    - 195
+    - 195
     quote: '### Notes'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   - doc: IT
     lines:
-    - 191
-    - 191
+    - 195
+    - 195
     quote: '### Notes'
   impl_refs: []
   derived_by: template_compiler
@@ -4145,8 +4145,8 @@ items:
     params:
       heading: Test Summary
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4156,13 +4156,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 182
-    - 182
+    - 186
+    - 186
     quote: '### Test Summary'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4184,8 +4184,8 @@ items:
       label: Errors
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4195,13 +4195,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 186
-    - 186
+    - 190
+    - 190
     quote: '- **Errors:** [count]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4223,8 +4223,8 @@ items:
       label: Failing
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4234,13 +4234,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 185
-    - 185
+    - 189
+    - 189
     quote: '- **Failing:** [count]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4262,8 +4262,8 @@ items:
       label: Passing
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4273,13 +4273,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 184
-    - 184
+    - 188
+    - 188
     quote: '- **Passing:** [count]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4301,8 +4301,8 @@ items:
       label: Total Tests
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4312,13 +4312,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 183
-    - 183
+    - 187
+    - 187
     quote: '- **Total Tests:** [count]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4346,7 +4346,7 @@ items:
       strict_prefix: true
       lead_mark: true
   requirement: should
-  modality_evidence: IT:144 'should follow this structure'; IT:152 the value choices
+  modality_evidence: IT:148 'should follow this structure'; IT:156 the value choices
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4356,8 +4356,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 152
-    - 152
+    - 156
+    - 156
     quote: '**Status:** Passed | Passed with Issues | Failed'
   impl_refs: []
   derived_by: manual
@@ -4384,7 +4384,7 @@ items:
       strict_prefix: true
       lead_mark: true
   requirement: should
-  modality_evidence: IT:144 'should follow this structure'; IT:164 the value choices
+  modality_evidence: IT:148 'should follow this structure'; IT:168 the value choices
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4394,8 +4394,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 164
-    - 164
+    - 168
+    - 168
     quote: '**Status:** All Complete | Issues Found'
   impl_refs: []
   derived_by: manual
@@ -4423,7 +4423,7 @@ items:
       strict_prefix: true
       lead_mark: true
   requirement: should
-  modality_evidence: IT:144 'should follow this structure'; IT:180 the value choices
+  modality_evidence: IT:148 'should follow this structure'; IT:184 the value choices
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4433,8 +4433,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 180
-    - 180
+    - 184
+    - 184
     quote: '**Status:** All Passing | Some Failures | Critical Failures'
   impl_refs: []
   derived_by: manual
@@ -4455,8 +4455,8 @@ items:
       section: Executive Summary
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4466,13 +4466,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 158
-    - 158
+    - 162
+    - 162
     quote: '[Brief 2-3 sentence overview of the verification results and overall implementation quality]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4493,8 +4493,8 @@ items:
       section: Failed Tests
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4504,13 +4504,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 189
-    - 189
+    - 193
+    - 193
     quote: '[List any failing tests with their descriptions, or note "None - all tests passing"]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4531,8 +4531,8 @@ items:
       section: Incomplete or Issues
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4542,13 +4542,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 174
-    - 174
+    - 178
+    - 178
     quote: '[List any tasks that were found incomplete or have issues, or note "None" if all complete]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4569,8 +4569,8 @@ items:
       section: Notes
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4580,13 +4580,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   - doc: IT
     lines:
-    - 192
-    - 192
+    - 196
+    - 196
     quote: '[Any additional context about test results, known issues, or regressions]'
   impl_refs: []
   derived_by: template_compiler
@@ -4608,8 +4608,8 @@ items:
       label: Errors
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4619,13 +4619,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 186
-    - 186
+    - 190
+    - 190
     quote: '- **Errors:** [count]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4647,8 +4647,8 @@ items:
       label: Failing
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4658,13 +4658,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 185
-    - 185
+    - 189
+    - 189
     quote: '- **Failing:** [count]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4686,8 +4686,8 @@ items:
       label: Passing
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4697,13 +4697,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 184
-    - 184
+    - 188
+    - 188
     quote: '- **Passing:** [count]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4725,8 +4725,8 @@ items:
       label: Total Tests
       absent_na: true
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: unspecified
   applies_when: null
   weight: 1.0
@@ -4736,13 +4736,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 183
-    - 183
+    - 187
+    - 187
     quote: '- **Total Tests:** [count]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4763,8 +4763,8 @@ items:
       pattern: ^#{2}\s+(\d+)\.(?=\s|$|\[|:)
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4774,18 +4774,18 @@ items:
   sources:
   - doc: IT
     lines:
-    - 162
-    - 162
+    - 166
+    - 166
     quote: '## 1. Tasks Verification'
   - doc: IT
     lines:
-    - 178
-    - 178
+    - 182
+    - 182
     quote: '## 2. Test Suite Results'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4806,8 +4806,8 @@ items:
       pattern: ^#{1}\s+(?:\*\*|__)?Verification\s+Report(?:\*\*|__)?\s*:(?:\*\*|__)?\s+.+?
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4817,13 +4817,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 147
-    - 147
+    - 151
+    - 151
     quote: '# Verification Report: [Spec Title]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4844,8 +4844,8 @@ items:
       pattern: ^\*\*Date:\*\*\s+.+?
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4855,13 +4855,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 150
-    - 150
+    - 154
+    - 154
     quote: '**Date:** [Current Date]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4882,8 +4882,8 @@ items:
       pattern: ^\*\*Spec:\*\*\s+\S
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4893,13 +4893,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 149
-    - 149
+    - 153
+    - 153
     quote: '**Spec:** `[spec-name]`'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -4920,8 +4920,8 @@ items:
       pattern: ^\*\*Status:\*\*\s+.+?
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4931,23 +4931,23 @@ items:
   sources:
   - doc: IT
     lines:
-    - 152
-    - 152
+    - 156
+    - 156
     quote: '**Status:** Passed | Passed with Issues | Failed'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   - doc: IT
     lines:
-    - 164
-    - 164
+    - 168
+    - 168
     quote: '**Status:** All Complete | Issues Found'
   - doc: IT
     lines:
-    - 180
-    - 180
+    - 184
+    - 184
     quote: '**Status:** All Passing | Some Failures | Critical Failures'
   impl_refs: []
   derived_by: template_compiler
@@ -4968,8 +4968,8 @@ items:
       pattern: ^\*\*Verifier:\*\*\s+implementation\-verifier
       min: 1
   requirement: should
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict should (''should'' at IT:144)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict should (''should'' at IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -4979,13 +4979,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 151
-    - 151
+    - 155
+    - 155
     quote: '**Verifier:** implementation-verifier'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -5010,7 +5010,7 @@ items:
       - (?im)^\s*(?:x+|\.{2,}|…+|\?+)\s*$
   requirement: must
   modality_evidence: 'a value that is only a fill-in mark (x, ..., ?) is no content: the report''s structure is still to be
-    filled in (IT:144)'
+    filled in (IT:148)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5021,8 +5021,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: manual
@@ -5057,8 +5057,8 @@ items:
       - \[current\-spec\]
       - \[spec\-path\]
   requirement: must
-  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:144-144 ''The content of this report should
-    follow this structure:'' (should: should); dict must (''checkbox'' at IT:167)'
+  modality_evidence: 'binding docs/commands/implement-tasks/implement-tasks.md:148-148 ''The content of this report should
+    follow this structure:'' (should: should); dict must (''checkbox'' at IT:171)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5070,88 +5070,88 @@ items:
   sources:
   - doc: IT
     lines:
-    - 147
-    - 147
+    - 151
+    - 151
     quote: '# Verification Report: [Spec Title]'
   - doc: IT
     lines:
-    - 149
-    - 149
+    - 153
+    - 153
     quote: '**Spec:** `[spec-name]`'
   - doc: IT
     lines:
-    - 150
-    - 150
+    - 154
+    - 154
     quote: '**Date:** [Current Date]'
   - doc: IT
     lines:
-    - 152
-    - 152
+    - 156
+    - 156
     quote: '**Status:** Passed | Passed with Issues | Failed'
   - doc: IT
     lines:
-    - 158
-    - 158
+    - 162
+    - 162
     quote: '[Brief 2-3 sentence overview of the verification results and overall implementation quality]'
   - doc: IT
     lines:
-    - 164
-    - 164
+    - 168
+    - 168
     quote: '**Status:** All Complete | Issues Found'
   - doc: IT
     lines:
-    - 167
-    - 167
+    - 171
+    - 171
     quote: '- [x] Task Group 1: [Title]'
   - doc: IT
     lines:
-    - 170
-    - 170
+    - 174
+    - 174
     quote: '- [x] Task Group 2: [Title]'
   - doc: IT
     lines:
-    - 174
-    - 174
+    - 178
+    - 178
     quote: '[List any tasks that were found incomplete or have issues, or note "None" if all complete]'
   - doc: IT
     lines:
-    - 180
-    - 180
+    - 184
+    - 184
     quote: '**Status:** All Passing | Some Failures | Critical Failures'
   - doc: IT
     lines:
-    - 183
-    - 183
+    - 187
+    - 187
     quote: '- **Total Tests:** [count]'
   - doc: IT
     lines:
-    - 184
-    - 184
+    - 188
+    - 188
     quote: '- **Passing:** [count]'
   - doc: IT
     lines:
-    - 185
-    - 185
+    - 189
+    - 189
     quote: '- **Failing:** [count]'
   - doc: IT
     lines:
-    - 186
-    - 186
+    - 190
+    - 190
     quote: '- **Errors:** [count]'
   - doc: IT
     lines:
-    - 189
-    - 189
+    - 193
+    - 193
     quote: '[List any failing tests with their descriptions, or note "None - all tests passing"]'
   - doc: IT
     lines:
-    - 192
-    - 192
+    - 196
+    - 196
     quote: '[Any additional context about test results, known issues, or regressions]'
   - doc: IT
     lines:
-    - 144
-    - 144
+    - 148
+    - 148
     quote: 'The content of this report should follow this structure:'
   impl_refs: []
   derived_by: template_compiler
@@ -5174,7 +5174,7 @@ items:
       open_tasks: true
       when_issues: true
   requirement: should
-  modality_evidence: 'IT:127 ''note it''s incompleteness in your verification report'' (against tasks.md, the agent''s own:
+  modality_evidence: 'IT:131 ''note it''s incompleteness in your verification report'' (against tasks.md, the agent''s own:
     should)'
   none_allowed: '-'
   applies_when: null
@@ -5185,14 +5185,14 @@ items:
   sources:
   - doc: IT
     lines:
-    - 127
-    - 127
+    - 131
+    - 131
     quote: IF you have concluded that this task has NOT been completed, then mark this checkbox with `- [!]` and note it's
       incompleteness in your verification report.
   - doc: IT
     lines:
-    - 173
-    - 174
+    - 177
+    - 178
     quote: '### Incomplete or Issues [List any tasks that were found incomplete or have issues, or note "None" if all complete]'
   impl_refs: []
   derived_by: manual
@@ -5218,7 +5218,7 @@ items:
       phase3_fallback: true
       script_results: true
   requirement: must
-  modality_evidence: imperative (IT:133 'Include these counts ... in your final verification report')
+  modality_evidence: imperative (IT:137 'Include these counts ... in your final verification report')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5229,14 +5229,14 @@ items:
   sources:
   - doc: IT
     lines:
-    - 131
-    - 133
+    - 135
+    - 137
     quote: Verify how many tests are passing and how many have failed or produced errors. Include these counts and the list
       of failed tests in your final verification report.
   - doc: IT
     lines:
-    - 182
     - 186
+    - 190
     quote: '### Test Summary - **Total Tests:** [count] - **Passing:** [count] - **Failing:** [count] - **Errors:** [count]'
   impl_refs: []
   derived_by: manual
@@ -5266,7 +5266,7 @@ items:
       in_section: true
       own_scripts: true
   requirement: must
-  modality_evidence: imperative (IT:133 'Include ... the list of failed tests'; IT:138 'Just note their failures')
+  modality_evidence: imperative (IT:137 'Include ... the list of failed tests'; IT:142 'Just note their failures')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5277,13 +5277,13 @@ items:
   sources:
   - doc: IT
     lines:
-    - 133
-    - 133
+    - 137
+    - 137
     quote: Include these counts and the list of failed tests in your final verification report.
   - doc: IT
     lines:
-    - 138
-    - 138
+    - 142
+    - 142
     quote: DO NOT attempt to fix it.  Just note it in your final verification report.
   impl_refs: []
   derived_by: manual
@@ -5306,7 +5306,7 @@ items:
       rule: spec_name
       scripts_dir: '{artifact}/{SPEC}/verify'
   requirement: should
-  modality_evidence: 'IT:149 ''**Spec:** `[spec-name]`'' (the report''s structure: should)'
+  modality_evidence: 'IT:153 ''**Spec:** `[spec-name]`'' (the report''s structure: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5316,8 +5316,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 149
-    - 149
+    - 153
+    - 153
     quote: '**Spec:** `[spec-name]`'
   impl_refs: []
   derived_by: manual
@@ -5340,7 +5340,7 @@ items:
       issues_listed: true
       open_tasks: true
   requirement: should
-  modality_evidence: 'IT:164 the status choices against tasks.md (both the agent''s: should)'
+  modality_evidence: 'IT:168 the status choices against tasks.md (both the agent''s: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5350,8 +5350,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 162
-    - 164
+    - 166
+    - 168
     quote: '## 1. Tasks Verification **Status:** All Complete | Issues Found'
   impl_refs: []
   derived_by: manual
@@ -5379,7 +5379,7 @@ items:
       standing: true
       own_scripts: true
   requirement: must
-  modality_evidence: IT:180 the status choices, judged against the run (a claim the run refutes)
+  modality_evidence: IT:184 the status choices, judged against the run (a claim the run refutes)
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5390,8 +5390,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 178
-    - 180
+    - 182
+    - 184
     quote: '## 2. Test Suite Results **Status:** All Passing | Some Failures | Critical Failures'
   impl_refs: []
   derived_by: manual
@@ -5425,8 +5425,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 195
-    - 195
+    - 199
+    - 199
     quote: 'The **Status** at the top of the report follows from the two sections below it:'
   impl_refs: []
   derived_by: manual
@@ -5673,7 +5673,7 @@ items:
       dir: '{artifact}/{SPEC}/verify'
       no_phase3_na: true
   requirement: must
-  modality_evidence: CW:82-82 'the code change is complete before PHASE 3 begins'; IT:138 'DO NOT attempt to fix any failing
+  modality_evidence: CW:82-82 'the code change is complete before PHASE 3 begins'; IT:142 'DO NOT attempt to fix any failing
     tests'
   none_allowed: '-'
   applies_when: null
@@ -5689,14 +5689,14 @@ items:
     quote: implement-tasks PHASE 3 runs tests and writes its report and changes no code itself;
   - doc: IT
     lines:
-    - 44
-    - 44
+    - 48
+    - 48
     quote: IF all tasks are now marked as done (with `- [x]`, or with `- [!]` where a test could not be made to pass) in `/tmp/agent-os/specs/[this-spec]/tasks.md`,
       continue with PHASE 3 below.
   - doc: IT
     lines:
-    - 138
-    - 138
+    - 142
+    - 142
     quote: DO NOT attempt to fix it.  Just note it in your final verification report.
   impl_refs: []
   derived_by: manual
@@ -5840,7 +5840,7 @@ items:
       absent_unread: true
       write_counts: true
   requirement: should
-  modality_evidence: 'IT:120 ''Check .../tasks.md'' (the run has just ticked it: should)'
+  modality_evidence: 'IT:124 ''Check .../tasks.md'' (the run has just ticked it: should)'
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5851,8 +5851,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 118
-    - 120
+    - 122
+    - 124
     quote: '### Step 1: Ensure tasks.md has been updated Check `/tmp/agent-os/specs/[this-spec]/tasks.md` and ensure that
       all tasks and their sub-tasks are marked as completed with `- [x]`.'
   impl_refs: []
@@ -5876,7 +5876,7 @@ items:
       phase3_fallback: true
       related: true
   requirement: must
-  modality_evidence: imperative (IT:131 'Run the entire tests suite for the application')
+  modality_evidence: imperative (IT:135 'Run the entire tests suite for the application')
   none_allowed: '-'
   applies_when: null
   weight: 1.0
@@ -5887,8 +5887,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 131
-    - 131
+    - 135
+    - 135
     quote: 'Run the tests of the changed code once more: the test modules that cover the files you changed, and the tests
       you wrote. ...  Verify how many tests are passing and how many have failed or produced errors.'
   impl_refs: []
@@ -6076,8 +6076,8 @@ items:
       reach it and doing its PHASEs in order.
   - doc: IT
     lines:
-    - 44
-    - 44
+    - 48
+    - 48
     quote: IF all tasks are now marked as done (with `- [x]`, or with `- [!]` where a test could not be made to pass) in `/tmp/agent-os/specs/[this-spec]/tasks.md`,
       continue with PHASE 3 below.
   impl_refs: []
@@ -6911,14 +6911,14 @@ items:
   sources:
   - doc: IT
     lines:
-    - 40
-    - 40
+    - 42
+    - 42
     quote: IF a test fails because of your change, or because a test you wrote is itself wrong, fix the change or that test
       and run the tests again before you tick the task group's last sub-task.
   - doc: IT
     lines:
-    - 40
-    - 40
+    - 43
+    - 43
     quote: Make up to five attempts. If it still does not pass, mark that sub-task's checkbox with `- [!]` instead of ticking
       it, and go on; do not make a sixth attempt.
   impl_refs: []
@@ -6952,14 +6952,14 @@ items:
   sources:
   - doc: IT
     lines:
-    - 40
-    - 40
+    - 42
+    - 42
     quote: IF a test fails because of your change, or because a test you wrote is itself wrong, fix the change or that test
       and run the tests again before you tick the task group's last sub-task.
   - doc: IT
     lines:
-    - 40
-    - 40
+    - 44
+    - 44
     quote: Never make a failing test pass by loosening or removing what it checks.
   impl_refs: []
   derived_by: manual
@@ -6996,8 +6996,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 131
-    - 131
+    - 135
+    - 135
     quote: 'Run the tests of the changed code once more: the test modules that cover the files you changed, and the tests
       you wrote.'
   impl_refs: []
@@ -7030,8 +7030,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 135
-    - 135
+    - 139
+    - 139
     quote: 'An existing test: run it once without your change, in one command'
   impl_refs: []
   derived_by: manual
@@ -7064,8 +7064,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 137
-    - 137
+    - 141
+    - 141
     quote: go back to PHASE 2 once, fix the change, then carry out PHASE 3 again from Step 1.
   impl_refs: []
   derived_by: manual
@@ -7099,8 +7099,8 @@ items:
   sources:
   - doc: IT
     lines:
-    - 137
-    - 137
+    - 141
+    - 141
     quote: go back to PHASE 2 once, fix the change, then carry out PHASE 3 again from Step 1.
   impl_refs: []
   derived_by: manual
@@ -7125,7 +7125,7 @@ items:
   impl_refs: []
   log_only: false
   modality_evidence: 'imperative (IT:5 ''PHASE 3: After ALL task groups have been implemented, produce the final verification
-    report.''; IT:46 ''IF there are still tasks in tasks.md that have yet to be implemented ..., repeat PHASE 2'')'
+    report.''; IT:50 ''IF there are still tasks in tasks.md that have yet to be implemented ..., repeat PHASE 2'')'
   none_allowed: '-'
   note: 'the report is written once every task line is ticked or marked [!]: every task done and no report, or a report written
     while a task is open, fails; a run that did neither never reached the end of PHASE 2 (not applicable)'
@@ -7139,8 +7139,8 @@ items:
     quote: 'PHASE 3: After ALL task groups have been implemented, produce the final verification report.'
   - doc: IT
     lines:
-    - 46
-    - 46
+    - 50
+    - 50
     quote: IF there are still tasks in tasks.md that have yet to be implemented (marked unfinished with `- [ ]`), repeat PHASE
       2 for the next task group with unchecked tasks.
   stage: implement_tasks
