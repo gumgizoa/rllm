@@ -1,0 +1,15 @@
+# Qwen3.8-Flash-Next sampling with preserve_thinking: false: identical to
+# recipe/eval/config/qwen3_8-flash-next.yaml except that the chat template drops the reasoning of
+# assistant turns before the last user message (reasoning after it, i.e. within the current stage's tool
+# loop, is kept). Used by the 2026-11-24 full run (C2/C6-L2, intervention on).
+# Run with: AIDLC_SAMPLING=recipe/eval/aidlc/config/qwen3_8-flash-next-nopreserve.yaml
+temperature: 1.0
+top_p: 0.95
+top_k: 20
+min_p: 0.0
+presence_penalty: 0.0
+repetition_penalty: 1.0
+reasoning_effort: xhigh
+chat_template_kwargs:
+  enable_thinking: true
+  preserve_thinking: false

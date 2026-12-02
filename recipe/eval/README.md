@@ -2,6 +2,8 @@
 
 A guide to evaluating SWE-bench Verified, SWE-bench Pro and SWE-bench Pro V2 with `rllm eval`.
 
+The AI-DLC workflow benchmark (agent under the AI-DLC workflow with a user-simulator, on a SWE-bench Pro V2 feature subset and the swe-feature training set) has its own guide: [`aidlc/README.md`](aidlc/README.md).
+
 **Evaluate with the rLLM native path.** rLLM starts the sandbox itself, runs an rLLM harness (`--agent openhands-sdk` and others) in it, and grades with the task's `tests/test.sh`. Furthermore, rLLM itself supports the agent network block, the hidden git history and the detailed timeouts functions.
 
 | Path | `--agent` | Status |

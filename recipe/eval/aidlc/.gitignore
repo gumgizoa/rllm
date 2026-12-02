@@ -1,0 +1,10 @@
+.env
+.cache/
+__pycache__/
+# working area, kept on disk only: rollouts (out/runs/<run>/), atom-probe rollouts (out/probe-runs/<atom set>/),
+# service logs (out/logs/). Results worth keeping go to results/ (reports, per-condition verdict logs).
+out/
+# raw model calls of the atom pipelines (state.json and atoms.json keep the questions, answers, grades and atoms)
+data/*/*/log*.jsonl
+# raw probe rollouts of the runs before 2026-12-02, which kept them next to the atoms (only their *.log is tracked)
+data/*/runs/*/*/
