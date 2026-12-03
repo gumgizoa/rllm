@@ -1,3 +1,4 @@
 __pycache__/
-# a site-specific task set (local dataset paths); not part of the recipe
+# site-specific task sets and their atoms (internal dataset paths); kept local, not part of the recipe
 swe_feature_384.py
+data/swe_feature_384/
