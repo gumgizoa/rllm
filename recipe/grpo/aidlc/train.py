@@ -1,8 +1,8 @@
 """GRPO under the AI-DLC workflow: recipe/grpo/qwen3_5 with aidlc_exp's harness.
 
 Everything but the agent flow is qwen3_5's: the trainer setup, dataset loading and SWE-Master's budget reward
-scaling come from ``recipe/grpo/qwen3_5/train.py``, the config groups from its ``config/`` (``config/config.yaml``
-here layers this recipe's keys on them). The agent flow is ``aidlc_exp.harness.AidlcOpenHandsHarness``: the agent
+scaling come from ``recipe/grpo/qwen3_5/train.py`` (imported, unchanged), and ``config/config.yaml`` uses qwen3_5's
+``rllm_grpo`` and ``verl_trainer`` config groups with a copy of its ``recipe.*`` block. The agent flow is ``aidlc_exp.harness.AidlcOpenHandsHarness``: the agent
 follows the AI-DLC workflow inside the task sandbox and the host replies as the user (Gate Router, user-simulator,
 stage judge); the gateway records every agent call, so a rollout is one cumulative trajectory as for qwen3_5.
 

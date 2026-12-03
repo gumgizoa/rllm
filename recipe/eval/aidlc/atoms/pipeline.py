@@ -2,7 +2,7 @@
 
     python -m aidlc_exp.atoms.pipeline <command> [options]     (the evaluation set, swebench_pro_feat)
 
-Other task sets call ``main(their_task_set)`` from their own script (recipe/grpo/aidlc/swe_feature_384.py).
+Other task sets call ``parser`` and ``run`` with their own TaskSet (recipe/grpo/aidlc/prepare_dataset.py).
 
 command   all        labels, rounds, finalize, check (every step resumes: finished tasks are skipped)
           labels     stage 1 (aidlc_exp.atoms.labels)

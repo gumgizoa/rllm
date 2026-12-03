@@ -78,11 +78,13 @@ vllm serve Qwen/Qwen3.5-9B --port 8000 --served-model-name Qwen/Qwen3.5-9B --max
 
 | key | 값 | 기본 |
 | --- | --- | --- |
+| `condition` | `c1`, `c2`, `c6`, `auto`. `auto`는 학습용으로, 태스크마다 `atoms.json`의 조건(hidden atom이 있으면 `c6`, 없으면 `c2`)을 따른다 | config 파일의 값 |
 | `run_dir` | 조건 디렉터리. `--episodes-dir`과 같은 경로를 주며, harness 기록은 그 아래 `rollouts/`에 저장된다 | `$RLLM_HOME/eval_results/aidlc/default/<조건>` |
 | `uat` | `on`, `off` (C6) | `on` |
 | `uat_level` | `L0`-`L3` (C6) | `L2` |
 | `intervention` | `on`, `off` (C2, C6) | `off` |
 | `instruction_prefix` | `plain`, `stage_by_stage` (C2, C6, `docs/design.md` 5절) | `plain` |
+| `context_overflow` | `fail`(context를 넘긴 rollout을 base로 되돌려 실패 처리), `grade`(그 시점의 저장소를 채점, 학습용) | `fail` |
 | `sim_model`, `sim_sampling` | user-simulator 모델과 request 설정 파일 | `anthropic/claude-sonnet-5-5`, `config/sim-claude-sonnet-5-5.yaml` |
 | `judge_model`, `judge_sampling` | stage judge 모델과 request 설정 파일. Claude는 `anthropic/claude-sonnet-5-5`, `config/judge-claude-sonnet-5-5.yaml` | `hosted_vllm/Qwen3.8-Flash-Next`, `config/judge-qwen3_8-flash-next.yaml` |
 

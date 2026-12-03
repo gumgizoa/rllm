@@ -4,7 +4,7 @@ A task set names its rLLM dataset and gives, per task, the spec the agent reads 
 the test patch and the graded tests (``AtomTask``). ``SwebenchProFeat`` is the benchmark's evaluation set (the SWE-bench
 Pro V2 feature subset, selection/subset-ids-feat.txt, rLLM dataset swebenchpro_v2_feat/test from
 ../swebench-pro-v2/prepare_swebenchpro_v2.py). Other sets subclass ``TaskSet`` next to their data (the training set:
-recipe/grpo/aidlc/swe_feature_384.py) and run the same pipeline (``aidlc_exp.atoms.pipeline.main``).
+recipe/grpo/aidlc/prepare_dataset.py) and run the same pipeline (``aidlc_exp.atoms.pipeline.run``).
 
 A task id is the last part of the rLLM task name, the id the harness uses for the atom directory.
 """

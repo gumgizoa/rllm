@@ -8,8 +8,7 @@
 # This script only sets up the environment and launches; every training knob
 # lives in config/ so that one decision is not split across two files:
 #
-#   config/config.yaml     Hydra entry
-#   config/recipe_defaults.yaml  recipe.* (datasets, harness, turn budget, sandbox)
+#   config/config.yaml     Hydra entry + recipe.* (datasets, harness, turn budget, sandbox)
 #   config/rllm_grpo.yaml  rLLM side  (data lengths, sampling, timeouts, gateway, GRPO)
 #   config/verl_trainer.yaml  verl side  (model, FSDP2 actor/ref + Ulysses SP, vLLM rollout)
 #
@@ -18,7 +17,7 @@
 #   source .venv/bin/activate
 #   uv pip install flash-linear-attention==0.5.2
 #   bash recipe/grpo/qwen3_5/scripts/apply_verl_patches.sh
-#   register the datasets config/recipe_defaults.yaml names (swe_mix_train, swebenchpro_v2_strat50)
+#   register the datasets config/config.yaml names (swe_mix_train, swebenchpro_v2_strat50)
 #
 # Env:
 #   ENV_FILE          dotenv to source         (default: <recipe>/.env)
@@ -27,7 +26,6 @@
 #   SANDBOX_BACKEND   docker|modal|daytona     (default: docker)
 #   RLLM_AGENT_IMAGE  auto|skip|repo:tag       (default: auto)
 #   TRAIN_LOG         transcript destination
-#   TRAIN_SCRIPT      entry point              (default: <recipe>/train.py)
 #   HF_HUB_OFFLINE    set 0 to consult the hub
 #   WANDB_API_KEY     rllm.trainer.logger includes wandb
 #
@@ -86,5 +84,4 @@ echo "Transcript: ${TRAIN_LOG}"
 
 # No `exec`, so the pipeline survives; `set -o pipefail` above keeps python's
 # exit status rather than tee's.
-# TRAIN_SCRIPT: another recipe's entry point on the same setup (recipe/grpo/aidlc/train_verl.sh sets it)
-python "${TRAIN_SCRIPT:-${RECIPE_DIR}/train.py}" "$@" 2>&1 | tee -a "${TRAIN_LOG}"
+python "${RECIPE_DIR}/train.py" "$@" 2>&1 | tee -a "${TRAIN_LOG}"

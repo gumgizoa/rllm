@@ -2,46 +2,96 @@
 # RLOO, cumulative token mode with preserve_thinking, the same data budget, sampling, timeouts and reward shaping),
 # with the agent run by aidlc_exp's harness: the AI-DLC workflow, the Gate Router and the user-simulator.
 #
-# The qwen3_5 config groups are found through the searchpath below, relative to the rllm repository root
-# (train_verl.sh runs from there). Only what differs from qwen3_5 is set here.
+# rllm_grpo and verl_trainer are qwen3_5's files, found through the searchpath below (relative to the rllm repository
+# root; train_verl.sh runs from there) and overridden under `rllm:` here. recipe.* is qwen3_5's config.yaml block,
+# copied, with the changes marked "aidlc" and the harness settings under recipe.aidlc.
 defaults:
   - rllm: base
   - rllm/backend: verl
-  - recipe_defaults  # recipe/grpo/qwen3_5/config: recipe.* (turn budget, sandbox, reward shaping)
-  - rllm_grpo        # recipe/grpo/qwen3_5/config: rllm.* (data, sampling, timeouts, gateway, RLOO, filtering)
-  - verl_trainer     # recipe/grpo/qwen3_5/config: verl (model, FSDP2, vLLM rollout)
+  - rllm_grpo      # recipe/grpo/qwen3_5/config: the `rllm.*` tree (data, sampling, timeouts, gateway, RLOO, filtering)
+  - verl_trainer   # recipe/grpo/qwen3_5/config: verl-native (model, FSDP2 actor/ref, vLLM rollout engine)
   - _self_
 
+# Recipe-level knobs read by train.py (not part of rLLM's schema).
 recipe:
-  # A dataset registered with task_path rows (rLLM DatasetRegistry) whose tasks have hidden atoms built by the
-  # atom pipeline (README "데이터 준비"); atoms_dir below is that set's atom directory.
+  # aidlc: a dataset registered with task_path rows whose tasks have hidden atoms (README "데이터 준비");
+  # recipe.aidlc.atoms_dir below is that set's atom directory
   train_dataset: <YOUR_DATASET>
   train_split: train
-  # no validation: rllm.trainer.val_before_train and test_freq below
+  train_limit: -1          # <=0 keeps the whole registered split
+  # aidlc: no validation (rllm.trainer.val_before_train and test_freq below)
   val_dataset: null
-  sandbox_concurrency: 8   # = rllm.workflow.n_parallel_tasks
+  val_split: test
+  val_limit: -1
+  sandbox_backend: docker  # SANDBOX_BACKEND env var wins
+  sandbox_concurrency: 8     # aidlc: 8 (qwen3_5: 48). Caps live sandboxes AND the warm-queue prefetch depth; = rllm.workflow.n_parallel_tasks
+  # aidlc: no `harness` key; the agent flow is the aidlc harness (recipe.aidlc below)
+  # Turn budget per rollout: mini-swe-agent agent.step_limit, openhands-sdk
+  # max_iteration_per_run. Either way one LLM call per turn, and the engine
+  # stamps MAX_TURNS_EXCEEDED when the trace count reaches it.
+  # Not cross-checked against the context window: nothing bounds tokens-per-turn
+  # tightly enough for the arithmetic to mean much (measured median 542, worst
+  # 1151), so a turn that overruns max_model_len is handled at rollout time
+  # rather than predicted here.
+  # 250, up from 150: at 150 about 9% of this policy's swe_feat rollouts ran out of turns.
+  agent_step_limit: 250
+  # openhands-sdk only. SDK built-in tools to include, same as `rllm eval
+  # --agent-kwargs` include_default_tools (recipe/eval/config/openhands-sdk.yaml):
+  # FinishTool lets the agent end the run; ThinkTool is left out because a model
+  # with reasoning on already thinks every turn and it would only spend steps.
+  openhands_default_tools: [FinishTool]
+  # openhands-sdk only, `--agent-kwargs` strict_tool_calls: run tool calls as the model
+  # wrote them. Off, the SDK repairs wrong ones silently (str_replace -> file_editor and
+  # more; rllm/harnesses/tools/openhands_sdk_runner.py), so the policy is rewarded for
+  # them: 24% of the file edits in the first 9B run were `str_replace` calls.
+  openhands_strict_tool_calls: true
+  agent_image: auto        # auto | skip | repo:tag  (RLLM_AGENT_IMAGE env var wins)
+  # Keep each task workdir's .git out of the sandbox while the agent runs and
+  # put it back for the verifier (rllm/sandbox/git_history.py). SWE task images
+  # ship commits past the base commit, fix included (SWE-smith: `git show HEAD`
+  # prints the answer), so a policy can learn to copy the fix from history.
+  # Docker backend only.
+  # On: the pass counts that picked the training tasks were measured with the history
+  # hidden (rllm eval --hide-git-history); train the same way.
+  hide_git_history: true
+  # Docker sandboxes are kept off the internet: with it, agents fetched the
+  # task's own upstream release or repository and copied the fix.
+  # agent_network: internet while the agent runs (and so for the verifier too).
+  # verify_network: internet for the verifier only, for tests that download
+  # datasets, models or build backends. Docker backend only.
+  agent_network: false
+  verify_network: true
+  # SWE-Master reward shaping (arXiv 2602.03411, sec. 3.4.2, eq. 4): a rollout
+  # that ran out of budget -- turns, context window, or agent wall clock -- is
+  # still graded, and its reward is multiplied by this. The paper's code uses
+  # 0.5. 1.0 disables the shaping; 0.0 is the DeepSWE "zero it" variant that
+  # sec. 6.3 reports collapsed training. Which reasons count is
+  # BUDGET_EXHAUSTED in train.py; which reasons are dropped outright is
+  # rllm.compact_filtering in rllm_grpo.yaml.
+  budget_reward_scale: 0.5
 
-  # aidlc_exp harness (recipe/eval/aidlc). Any harness agent kwarg can be added here; the keys below override the
-  # agent-kwargs file `config` names. max_iterations, include_default_tools and strict_tool_calls come from
-  # recipe.agent_step_limit, openhands_default_tools and openhands_strict_tool_calls, as for qwen3_5.
+  # aidlc: the agent flow is aidlc_exp.harness.AidlcOpenHandsHarness (recipe/eval/aidlc), an openhands-sdk harness.
+  # agent_step_limit, openhands_default_tools and openhands_strict_tool_calls above become its
+  # max_iterations, include_default_tools and strict_tool_calls; the keys below are its agent kwargs (README "학습").
   aidlc:
-    config: config/aidlc-c6.yaml   # relative to recipe/eval/aidlc: SDK setup, finish tool, simulator, judge
-    condition: auto                # per task: c6 with hidden atoms, c2 without (atoms.json)
+    config: config/aidlc-c6.yaml   # agent-kwargs file, relative to recipe/eval/aidlc: finish tool, simulator, judge
+    condition: auto                # per task from its atoms.json: c6 with hidden atoms, c2 without
     atoms_dir: <YOUR_ATOMS_DIR>    # data/<set>/ of the atom pipeline; relative to the rllm repository root, or absolute
     uat: "off"
     intervention: "on"
     instruction_prefix: stage_by_stage
     # a context overflow is graded as the agent left it, so budget_reward_scale applies (MAX_PROMPT_LENGTH_EXCEEDED)
     context_overflow: grade
-    # rollout logs of the harness (turn records, simulator, ledger, aidlc-docs), next to the episode logs
+    # the harness's rollout logs (turn records, simulator, ledger, aidlc-docs), next to the episode logs
     run_dir: ${rllm.episode_logging.episode_log_dir}/aidlc
-    # simulator and judge (the agent-kwargs file's defaults otherwise), e.g.
+    # simulator and judge: the agent-kwargs file's unless set here, e.g.
     # judge_model: anthropic/claude-sonnet-5-5
     # judge_sampling: config/judge-claude-sonnet-5-5.yaml
 
+# aidlc: overrides of qwen3_5's rllm_grpo.yaml
 rllm:
   workflow:
-    n_parallel_tasks: 8
+    n_parallel_tasks: 8   # = recipe.sandbox_concurrency
   trainer:
     project_name: aidlc
     experiment_name: <YOUR_EXPERIMENT_NAME>
