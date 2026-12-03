@@ -1,0 +1,6 @@
+# --agent-kwargs for recipe.grpo.qwen3_5.workflow_harness:OpenHandsSdkWorkflow
+workflow: openspec_ff_tasksonly
+step_limit: 250
+enable_thinking: true
+include_default_tools: [FinishTool]
+strict_tool_calls: true
