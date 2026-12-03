@@ -2,13 +2,11 @@
 # Same SDK setup in every condition, from recipe/eval/config/openhands-sdk.yaml: 250 steps,
 # FinishTool only (no ThinkTool), SDK tool-call repair on (strict_tool_calls: false).
 # No condenser (context overflow = failure, see harness context_exceeded).
-# Budget: the 250 steps bind; the 4 h of agent wall-clock time (simulator and UAT time excluded) only
-# stops runaways, so outcomes do not depend on how loaded the shared model servers are.
+# Budget: the 250 steps; time limits are rLLM's (task.toml / RLLM_ROLLOUT_TIMEOUT_S in eval, rllm.timeouts in training).
 max_iterations: 250                  # = recipe/eval/config/openhands-sdk.yaml
 include_default_tools: [FinishTool]
 strict_tool_calls: false
 condenser_max_tokens: 0   # condenser off: a run that overflows the model context ends and is scored as failed
-agent_budget_s: 14400
 finish_tool: neutral   # finish tool described as "whole workflow complete only; never for questions or approvals; the user may still reply" (runner.NEUTRAL_FINISH_DESCRIPTION)
 condition: c6
 intervention: "off"   # Gate Router workflow fallbacks and warnings (docs/gate-router.md); for on, use a copy of this file with "on"

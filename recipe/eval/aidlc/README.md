@@ -90,15 +90,22 @@ Claude를 사용하는 경우 `ANTHROPIC_API_KEY`가 필요하다(환경 변수 
 
 ### timeout
 
-| 상한 | 값 | 출처 |
-| --- | --- | --- |
-| agent | `agent_budget_s` 14400초(4시간). simulator, judge, UAT 시간은 제외한다. 실제 구속 조건은 250 step이고, 이 값은 폭주 방지용이다 | `config/aidlc-*.yaml` |
-| rollout wall clock | `agent_budget_s × wall_factor(3) + 600`초(C1은 `agent_budget_s + 600`초). simulator, judge, UAT 시간을 포함한다 | harness |
-| verifier | 1000초 | 태스크 `task.toml` (`../swebench-pro-v2` 1장의 `--verifier-timeout`) |
+rLLM의 timeout 계층(`rllm/timeouts.py`, `../README.md` 1.3)을 그대로 따른다. 각 상한은 아래 순서에서 처음 설정된 값을
+사용한다.
 
-SWE-bench Pro V2 평가와 달리 `task.toml`의 agent timeout과 `RLLM_ROLLOUT_TIMEOUT_S`는 사용하지 않는다. 이 harness는 agent의
-실행 시간을 직접 관리하며(simulator와 UAT 대기 시간을 agent 시간에서 제외), `RLLM_ROLLOUT_TIMEOUT_S`를 설정하면 simulator와
-UAT를 포함해 길어진 rollout 뒤에 verifier 시간이 줄어든다. 따라서 `RLLM_ROLLOUT_TIMEOUT_S`는 설정하지 않는다.
+| 상한 | 범위 | eval (`rllm eval`) | train | 기본 |
+| --- | --- | --- | --- | --- |
+| rollout | agent + verifier | `RLLM_ROLLOUT_TIMEOUT_S` | `rllm.timeouts.rollout` → env | 없음 |
+| agent | harness 실행 전체 | `task.toml [agent].timeout_sec` → `RLLM_HARNESS_RUN_TIMEOUT_S` | `rllm.timeouts.agent` → task.toml → env | 1800초 |
+| verifier | `tests/test.sh` | `task.toml [verifier].timeout_sec` → `RLLM_VERIFIER_TIMEOUT_S` | `rllm.timeouts.verifier` → task.toml → env | 600초 |
+
+- agent 상한은 `min(agent, rollout - verifier)`이고, harness는 이 값을 agent turn, user-simulator, judge, UAT를 모두 포함한
+  실행 전체의 상한으로 사용한다. 넘기면 `AGENT_TIMEOUT`으로 끝나고, verifier가 그 시점의 저장소를 채점한다.
+- 평가 세트 사본(`swebenchpro_v2_feat`)의 `task.toml`에는 다른 SWE-bench 평가와 같은 agent 3600초, verifier 1000초가
+  있다(`../swebench-pro-v2/prepare_swebenchpro_v2.py --agent-timeout 3600 --verifier-timeout 1000`). 여기에
+  `RLLM_ROLLOUT_TIMEOUT_S=4800`을 주면 agent는 `min(3600, 4800 - 1000) = 3600`초, verifier는 1000초를 받는다. 학습
+  레시피(`recipe/grpo/qwen3_5`의 `rllm.timeouts`: 4800 / 3600 / 1000)와 같은 값이다.
+- step 상한(250)은 harness 설정(`max_iterations`)이다.
 
 ### 결과와 동시성
 
@@ -119,6 +126,9 @@ $RLLM_HOME/eval_results/aidlc/<run>/<condition>/
 
 ```bash
 export RLLM_HOME=<rllm home>
+export RLLM_ROLLOUT_TIMEOUT_S=4800
+# task.toml에 timeout이 없는 태스크에만 쓰인다(평가 세트 사본에는 항상 있다)
+export RLLM_HARNESS_RUN_TIMEOUT_S=3600 RLLM_VERIFIER_TIMEOUT_S=1000
 A=recipe/eval/aidlc
 RUN=$RLLM_HOME/eval_results/aidlc/my-eval
 IDX=$(cat $A/data/swebench_pro_feat/c6-indices.txt)   # 106개: 세 조건 짝 비교

@@ -4,6 +4,5 @@ max_iterations: 150
 include_default_tools: [FinishTool]
 strict_tool_calls: false
 condenser_max_tokens: 0
-agent_budget_s: 5400
 finish_tool: sdk
 condition: probe

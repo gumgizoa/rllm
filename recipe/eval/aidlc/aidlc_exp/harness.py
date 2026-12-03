@@ -128,11 +128,8 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     intervention: str = "off"
     max_review_rounds: int = 3
     max_stall_turns: int = 3
-    wall_factor: float = 3.0
     # description of the finish tool: "sdk" (openhands default) or "neutral" (runner.NEUTRAL_FINISH_DESCRIPTION)
     finish_tool: str = "sdk"
-    # agent wall-clock budget in seconds (simulator and UAT time excluded); 0 = the rLLM agent timeout
-    agent_budget_s: float = 0.0
     # condition directory (also rllm eval --episodes-dir): rollouts go to <run_dir>/rollouts/
     run_dir: str = ""
     # probe condition: directory with <task id>/instruction.md
@@ -156,7 +153,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         mine = {}
         own_keys = (
             "condition", "sim_model", "sim_sampling", "judge_model", "judge_sampling", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
-            "max_review_rounds", "wall_factor", "run_dir", "agent_budget_s", "finish_tool", "probe_dir", "atoms_dir",
+            "max_review_rounds", "run_dir", "finish_tool", "probe_dir", "atoms_dir",
             "intervention", "max_stall_turns", "rules_dir", "instruction_prefix", "max_turns",
         )  # fmt: skip
         for key in own_keys:
@@ -175,10 +172,6 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds", "max_stall_turns", "max_turns"):
             if key in mine:
                 setattr(self, key, int(mine[key]))
-        if "wall_factor" in mine:
-            self.wall_factor = float(mine["wall_factor"])
-        if "agent_budget_s" in mine:
-            self.agent_budget_s = float(mine["agent_budget_s"])
         self.intervention = {"true": "on", "false": "off"}.get(self.intervention.lower(), self.intervention.lower())
         if self.intervention not in ("on", "off"):
             raise ValueError("intervention must be on or off")
@@ -654,8 +647,10 @@ class Orchestrator:
 
     def run(self) -> Episode | None:
         t0 = time.time()
-        budget = self.h.agent_budget_s or agent_timeout_for(self.task, self.config)
-        wall_deadline = t0 + budget * (self.h.wall_factor if self.workflow else 1.0) + 600
+        # rLLM's agent limit (train config -> task.toml -> env, capped by the rollout budget less the verifier's share,
+        # rllm/timeouts.py) bounds the whole agent flow: agent turns, simulator, judge and UAT
+        budget = agent_timeout_for(self.task, self.config)
+        deadline = t0 + budget
         termination = None
         try:
             env_vars = self.setup()
@@ -665,11 +660,10 @@ class Orchestrator:
             while True:
                 n += 1
                 turn_start = time.time()
-                remaining_agent = budget - self.agent_seconds
-                turn = self.wait_turn(n, min(turn_start + remaining_agent, wall_deadline))
+                turn = self.wait_turn(n, deadline)
                 self.agent_seconds += time.time() - turn_start
                 if turn is None:
-                    termination = "agent_timeout" if self.agent_seconds >= budget else "wall_timeout"
+                    termination = "agent_timeout"
                     self.event(kind="timeout", which=termination, agent_seconds=self.agent_seconds)
                     self.sh(f"kill -TERM -$(cat {ORCH}/runner.pid) 2>/dev/null; pkill -f '[a]idlc_runner.py'; true")
                     if self.workflow:
@@ -725,7 +719,7 @@ class Orchestrator:
                 pass
         finally:
             self.finish(termination, t0)
-        if termination in ("agent_timeout", "wall_timeout"):
+        if termination == "agent_timeout":
             return Episode(task=self.task.metadata, trajectories=[Trajectory(name=self.h.name, steps=[])], termination_reason=TerminationReason.AGENT_TIMEOUT)
         return None
 

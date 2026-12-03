@@ -40,8 +40,21 @@ python recipe/grpo/aidlc/swe_feature_384.py --help   # 단계별 명령
 
 C2와 C6를 각각 `rllm eval`로 실행한다. 학습 기본값은 UAT 없음(`uat=off`), 개입 켬(`intervention=on`)이다. 첫 turn에 바로
 코드를 작성하는 모델(예: Qwen3.5-9B)에는 `instruction_prefix=stage_by_stage`를 지정한다. UAT는 ablation으로
-`uat=on`(피드백 `uat_level`)을 지정해 켠다. agent kwargs, `--model`, timeout은 `recipe/eval/aidlc/README.md`의 "실행"과
+`uat=on`(피드백 `uat_level`)을 지정해 켠다. agent kwargs와 `--model`은 `recipe/eval/aidlc/README.md`의 "실행"과
 같고, 결과도 같은 위치(`$RLLM_HOME/eval_results/aidlc/<run>/<condition>/`)에 저장된다.
+
+timeout은 rLLM의 계층(`recipe/eval/aidlc/README.md`의 "timeout")을 따른다. 이 세트의 `task.toml`은 split마다 값이 다르다.
+
+| split | agent | verifier |
+| --- | --- | --- |
+| feat-py | 3000초 | 1200초 |
+| feat-go | 1800초 | 3600초 |
+| bugfix | 1800초 | 5400초 |
+
+- 학습은 `rllm.timeouts`(rollout, agent, verifier)가 `task.toml`보다 우선하므로 학습 설정에서 한 번에 정한다(예:
+  `recipe/grpo/qwen3_5`의 4800 / 3600 / 1000).
+- `rllm eval`로 rollout을 만들 때는 `task.toml` 값이 그대로 적용된다. `RLLM_ROLLOUT_TIMEOUT_S`는 verifier 상한보다 커야
+  하므로(bugfix 5400초), 설정한다면 그보다 큰 값을 준다.
 
 ```bash
 export RLLM_HOME=<rllm home> RLLM_SKIP_BUILD_IF_EXISTS=1

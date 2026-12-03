@@ -110,9 +110,10 @@ atom을 정확히(`exact`) 그리고 근거로 뒷받침되게(`supported`) 맞�
 - orchestrator는 저장소 밖(`/opt/aidlc-orch/shadow.git`)의 shadow git으로 turn마다 workspace를 snapshot하고 diff를
   낸다. 저장소의 `.git`은 건드리지 않는다.
 - 끝나면 `aidlc-docs/`를 host로 복사하고 저장소에서 지운다. 그다음 rLLM verifier가 코드만 채점한다.
-- 예산(모든 조건, `config/aidlc-*.yaml`): 250 step(구속 조건), agent 시간 4시간(simulator와 UAT 시간 제외, 폭주
-  방지용), condenser 없음. 모델 context를 넘기면 그 시점에 끝내고 저장소를 base로 되돌려 실패로 채점한다
-  (`context_exceeded`). 요약이 workflow 규칙과 이전 답을 지워 결과를 흐리기 때문이다.
+- 예산(모든 조건): 250 step(`max_iterations`), 시간은 rLLM의 timeout 계층(eval: `task.toml`과 `RLLM_ROLLOUT_TIMEOUT_S`,
+  train: `rllm.timeouts`)을 따른다. agent 상한은 agent turn, simulator, judge, UAT를 포함한 harness 실행 전체에 걸린다.
+  condenser는 없다. 모델 context를 넘기면 그 시점에 끝내고 저장소를 base로 되돌려 실패로 채점한다(`context_exceeded`).
+  요약이 workflow 규칙과 이전 답을 지워 결과를 흐리기 때문이다.
 - FinishTool 설명: openhands-sdk 원래 설명은 "정보가 부족하면 finish하고 질문을 finish 메시지에 넣어라"라서 gate와
   충돌한다. C2와 C6는 같은 도구의 설명만 "요청받은 일 전체가 끝났을 때만 호출"로 바꾼다(`finish_tool: neutral`,
   `runner.NEUTRAL_FINISH_DESCRIPTION`). C1은 원래 설명(`sdk`)이다.
