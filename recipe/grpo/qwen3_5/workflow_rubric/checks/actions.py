@@ -53,6 +53,9 @@ _INSTALL = re.compile(
 )
 
 
+_STASH = re.compile(r"(?:^|[\s;&|(])git\s+(?:-\S+\s+(?:\S+\s+)?)*stash\b")
+
+
 def _params(item: Item) -> dict:
     return item.check.params or {}
 
@@ -348,7 +351,12 @@ def _install(seg: shell.Segment) -> bool:
     return bool(seg.cmd) and _INSTALL.match(" ".join(seg.cmd)) is not None
 
 
-@register("prohibited_action", params={"action": True, "window": False, "pattern": False, "selector": False, "paths_in": False}, availability=("trace",), choices={"action": PROHIBITED_ACTIONS})
+@register(
+    "prohibited_action",
+    params={"action": True, "window": False, "pattern": False, "selector": False, "paths_in": False, "unseen": False, "stash": False},
+    availability=("trace",),
+    choices={"action": PROHIBITED_ACTIONS},
+)
 def prohibited_action(item: Item, ctx: EvalContext) -> Result:
     """No action of class ``action`` in the window: ``execute`` (a test-runner invocation, or running
     a path ``selector`` names), ``repo_write`` / ``test_file_write`` (an existing test file: one at
@@ -357,7 +365,10 @@ def prohibited_action(item: Item, ctx: EvalContext) -> Result:
     a write whose prior or new content is unknown is not counted) / ``source_write`` (any file that
     existed at BASE_SHA, modified in place; a file the run creates is not one) -- restricted to
     ``paths_in``; a change the diff shows but the trace does not counts, except for ``test_file_modify``
-    --, ``install`` (pip/npm/apt ... install),
+    and with ``unseen: false`` (a rule about one stage's window: when such a change was made is not known,
+    so it cannot be placed in the window); with ``stash: false`` what a ``git stash`` command does to the
+    work tree is no write (the change set aside to run the tests on the unchanged code, and put back) --,
+    ``install`` (pip/npm/apt ... install),
     ``full_suite`` (a test runner at the repository root that selects no path, id, label or filter),
     ``command`` (any command matching ``pattern``). ``pattern`` also filters the other classes
     (commands for execute/install/full_suite, repo paths for writes)."""
@@ -391,13 +402,15 @@ def prohibited_action(item: Item, ctx: EvalContext) -> Result:
                 kind_ok = not is_new_path(ctx, path)
             return kind_ok and (inside is None or path in inside) and (rx is None or rx.search(path) is not None)
 
+        stash_steps = {c.step for c in f.commands if _STASH.search(c.command or "")} if p.get("stash", True) is False else set()
+
         def event_ok(e) -> bool:
             if action == "test_file_modify":
                 return e.removed_existing is True
-            return True
+            return not (e.op == "unknown" and e.step in stash_steps)
 
         hits += [f"step {e.step}: {e.op} {e.path}" for e in f.repo_writes if e.ok is not False and refs.in_window(e.step, w) and wanted(e.path) and event_ok(e)]
-        if action != "test_file_modify":
+        if action != "test_file_modify" and p.get("unseen", True) is not False:
             hits += [f"changed outside the trace: {path}" for path in getattr(f, "_unseen_repo_paths", []) if wanted(path)]
     elif action == "install":
         for c in f.commands:

@@ -11,6 +11,14 @@ from ..spec import WorkflowSpec
 
 HERE = Path(__file__).resolve().parent
 
+
+def _scorer():
+    # Imported on use: a run without the workflow never loads the rubric.
+    from .reward.eval import Evaluation
+
+    return Evaluation()
+
+
 SPEC = WorkflowSpec(
     docs_dir=HERE / "docs",
     container_dir="/opsx",
@@ -21,5 +29,7 @@ SPEC = WorkflowSpec(
     agent_image_extra=_base.SPEC.agent_image_extra,
     sandbox_files={_base.FORK_STAGED: HERE / "sandbox" / "schemas" / _base.FORK_NAME, _base.CONFIG_STAGED: HERE / "sandbox" / "openspec-config.yaml"},
     setup_script=_base.SPEC.setup_script,
-    scorers={},
-    )
+    scorers={"openhands-sdk": _scorer},
+    reward_signal="openspec_ff/compliance",
+    penalty_signal="openspec_ff/penalty",
+)

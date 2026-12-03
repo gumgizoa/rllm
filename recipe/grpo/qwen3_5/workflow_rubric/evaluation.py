@@ -132,8 +132,14 @@ def _task_workdir(task) -> str | None:
 
 def _episode_diff(episode) -> dict[str, str] | None:
     """The repository diff a saved episode recorded as its patch (``episode.artifacts["patch"]``), as path -> status
-    (``A`` added, ``D`` deleted, ``M`` changed), so an offline replay knows the final change as the live run did;
-    None when the episode recorded no patch."""
+    (``?`` new, ``D`` deleted, ``M`` changed), so an offline replay knows the final change as the live run did;
+    None when the episode recorded no patch.
+
+    A new file is ``?`` (untracked), not ``A``: the patch is taken with ``git add -A`` on a scratch index
+    (``run_artifacts.collect_command``), so it shows every new file as added, while the live collector
+    (``collect.git_script``) diffs the work tree and lists the same file as untracked -- the agent rarely stages
+    anything. With ``A`` a file a test or build run left behind (``_build/html/.buildinfo``, ``plot.png``) counted
+    offline as a repository edit the trace does not show (``facts._counts_as_edit``), which it never did live."""
     art = getattr(episode, "artifacts", None)
     patch = art.get("patch") if isinstance(art, dict) else None
     if not isinstance(patch, str):
@@ -147,7 +153,7 @@ def _episode_diff(episode) -> dict[str, str] | None:
             if cur is not None:
                 out.setdefault(cur, "M")
         elif cur is not None and line.startswith("new file mode"):
-            out[cur] = "A"
+            out[cur] = "?"
         elif cur is not None and line.startswith("deleted file mode"):
             out[cur] = "D"
     return out

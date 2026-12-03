@@ -19,11 +19,13 @@ edits below and nothing else. An anchor that is not found is an error.
 ``openspec_ff_tasksonly``  slim with ff writing ``tasks.md`` alone: the schema fork keeps the tasks artifact only (no
                            proposal, specs or design; ``openspec new change`` then sets ``skip_specs`` itself and
                            archive passes), the issue takes the place of the specs in verify. Added 2026-11-30.
+                           Scored by a rubric of its own, ``reward/rubric.yaml``, written by ``tasksonly_rubric.py``
+                           (four gates and fourteen items; added 2026-12-02).
 
 ``openspec_ff_baseline``   slim with one sentence of the tasks instruction reworded so that it asks to run the baseline
                            tests first and to record them second (noplan's apply wording). Scored by openspec_ff's rubric.
 
-noplan, codefirst and tasksonly have no compliance scorer (the rubric's order rules do not hold for them): resolve rate only.
+noplan and codefirst have no compliance scorer (the rubric's order rules do not hold for them): resolve rate only.
 """
 
 from __future__ import annotations
@@ -31,6 +33,8 @@ from __future__ import annotations
 import re
 import shutil
 from pathlib import Path
+
+from . import tasksonly_rubric
 
 HERE = Path(__file__).resolve().parent
 WF = HERE.parent
@@ -659,7 +663,8 @@ def build_tasksonly(slim: Path) -> Path:
     for f in sorted((out / "docs").rglob("*.md")):
         left = [m.group(0) for m in re.finditer(r"[^.\n]*\b(proposal\.md|design\.md|delta spec|spec\.md)\b[^.\n]*", f.read_text(encoding="utf-8"))]
         assert not left, (f.name, left)
-    _init(out, "openspec_ff_tasksonly", scorer=False, own_sandbox=True)
+    _init(out, "openspec_ff_tasksonly", scorer="own", own_sandbox=True)
+    tasksonly_rubric.write(out)  # reward/: the variant's own rubric, quoting the documents written above
     return out
 
 
@@ -767,8 +772,18 @@ def _fresh(out: Path) -> None:
     (out / "docs" / "stages").mkdir(parents=True)
 
 
-def _init(out: Path, name: str, *, scorer: bool, own_sandbox: bool = False) -> None:
-    scorers = '{"openhands-sdk": _base._scorer}' if scorer else "{}"
+def _init(out: Path, name: str, *, scorer: bool | str, own_sandbox: bool = False) -> None:
+    """``scorer``: True -- openspec_ff's rubric; ``"own"`` -- the ``reward/`` of the variant's own package; False -- none."""
+    scorers = '{"openhands-sdk": _scorer}' if scorer == "own" else '{"openhands-sdk": _base._scorer}' if scorer else "{}"
+    own = '''
+
+def _scorer():
+    # Imported on use: a run without the workflow never loads the rubric.
+    from .reward.eval import Evaluation
+
+    return Evaluation()
+
+''' if scorer == "own" else ""
     sandbox = ('{_base.FORK_STAGED: HERE / "sandbox" / "schemas" / _base.FORK_NAME, _base.CONFIG_STAGED: HERE / "sandbox" / "openspec-config.yaml"}'
                if own_sandbox else "dict(_base.SPEC.sandbox_files)")
     signals = 'reward_signal="openspec_ff/compliance",\n    penalty_signal="openspec_ff/penalty",\n' if scorer else ""
@@ -784,7 +799,7 @@ from .. import openspec_ff as _base
 from ..spec import WorkflowSpec
 
 HERE = Path(__file__).resolve().parent
-
+{own}
 SPEC = WorkflowSpec(
     docs_dir=HERE / "docs",
     container_dir="/opsx",

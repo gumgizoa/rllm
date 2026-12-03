@@ -1,0 +1,1286 @@
+schema: wfrubric/1
+workflow: openspec_ff
+generated:
+  tool: workflows/openspec_ff_variants/tasksonly_rubric.py
+  from: workflows/openspec_ff/reward/rubric.yaml (the penalty items, the artifact locations, the scoring block)
+sources:
+- id: CW
+  path: docs/core-workflow.md
+  role: core
+  sha256: 6c818b1c477dc02c50281df3700f32a1cfc42cf3e4e36ecca8b643260698b485
+  container_path: /opsx/core-workflow.md
+- id: EX
+  path: docs/stages/00-explore.md
+  role: stage_rule
+  sha256: 070f83985dcb8a3d7fc08004b1d86f0e2281d10492c2b8b76eec87d88edf8db8
+  container_path: /opsx/stages/00-explore.md
+- id: FF
+  path: docs/stages/01-ff.md
+  role: stage_rule
+  sha256: f3c0df530621f36f62857a4b8c60b1b96b32cdc6cfd32d42b6f7c0c46f61a96a
+  container_path: /opsx/stages/01-ff.md
+- id: AP
+  path: docs/stages/02-apply.md
+  role: stage_rule
+  sha256: e093f519e9c4a0472aaf9494b452aae35d0cfc6f1a3693a70be7852461bfe172
+  container_path: /opsx/stages/02-apply.md
+- id: VF
+  path: docs/stages/03-verify.md
+  role: stage_rule
+  sha256: f95accecc20fa2ba9d0ebc6479b08eb74359f407a354abc0e9075c5f2b3252bd
+  container_path: /opsx/stages/03-verify.md
+- id: SCHEMA
+  path: sandbox/schemas/spec-driven-sandbox/schema.yaml
+  role: schema
+  sha256: 5f723a59fa386669f03ffe940973e94ecdcb63b53b6249850d4f8227872fc087
+  container_path: /openspec/schemas/spec-driven-sandbox/schema.yaml
+- id: TPL_TASKS
+  path: sandbox/schemas/spec-driven-sandbox/templates/tasks.md
+  role: template
+  sha256: 8f4f1081bb1ffbcbc5428a704f735787ab58b521474aef5e137aa3063664237f
+  container_path: /openspec/schemas/spec-driven-sandbox/templates/tasks.md
+- id: CONFIG
+  path: sandbox/openspec-config.yaml
+  role: reference
+  sha256: 3f0daa5e93be6dbf5f4a4971bd2d937df093832b8dd803f64854c3409387e2ba
+  container_path: /openspec/config.yaml
+- id: INS
+  path: instruction.md
+  role: instruction
+  sha256: 9ed8d86cf3d9a3c53b1a89af1eaa0de5410e97aa36fd8a016ae03e7c5a693629
+- id: SP
+  path: system-prompt.j2
+  role: system_prompt
+  sha256: e65d3d2714c00491ba1c4d45cb322ea672b7ab9e6ff65c54c5ee9bc46dd93c63
+  sections:
+    SOUL: harness_generic
+    ROLE: harness_generic
+    MEMORY: harness_generic
+    EFFICIENCY: harness_generic
+    FILE_SYSTEM_GUIDELINES: harness_generic
+    CODE_QUALITY: harness_generic
+    VERSION_CONTROL: harness_generic
+    PULL_REQUESTS: harness_generic
+    PROBLEM_SOLVING_WORKFLOW: workflow
+    SELF_DOCUMENTATION: harness_generic
+    SECURITY: harness_generic
+    SECURITY_RISK_ASSESSMENT: harness_generic
+    EXTERNAL_SERVICES: harness_generic
+    ENVIRONMENT_SETUP: harness_generic
+    TROUBLESHOOTING: harness_generic
+    PROCESS_MANAGEMENT: harness_generic
+roots:
+  artifact: /openspec
+  code: '{WORKDIR}'
+vars:
+  DATE:
+    under: '{artifact}/changes/archive'
+    regex: \d{4}-\d{2}-\d{2}
+    bind: single
+stages:
+- id: explore
+  doc: EX
+- id: ff
+  doc: FF
+  artifacts:
+  - change
+  - tasks
+  order_artifact: tasks
+- id: apply
+  doc: AP
+  requires:
+  - tasks
+- id: verify
+  doc: VF
+  artifacts:
+  - verify
+  order_artifact: verify
+  requires:
+  - tasks
+- id: archive
+  requires:
+  - verify
+artifacts:
+  change:
+    locations:
+    - '{artifact}/changes/issue'
+    - '{artifact}/changes/archive/{DATE}-issue'
+    exclusive: true
+    write_event: last_in_window
+    optional: false
+    kind: dir
+  tasks:
+    locations:
+    - '{artifact}/changes/issue/tasks.md'
+    - '{artifact}/changes/archive/{DATE}-issue/tasks.md'
+    exclusive: true
+    template: TPL_TASKS
+    write_event: last_in_window
+    optional: false
+    kind: markdown
+  verify:
+    locations:
+    - '{artifact}/changes/issue/verify.md'
+    - '{artifact}/changes/archive/{DATE}-issue/verify.md'
+    exclusive: true
+    template: VF
+    write_event: last_in_window
+    optional: false
+    kind: markdown
+items:
+- id: openspec_ff.explore.tasks.tasks.has_tasks
+  scope: specific
+  class: structure
+  stage: explore
+  target:
+    type: artifact
+    ref: tasks
+    state: final
+  check:
+    kind: openspec.tasks
+    params:
+      rule: has_tasks
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate:
+    zero_stage: true
+  availability:
+  - sandbox_file
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 64
+    - 65
+    quote: 'ff then writes `tasks.md` from that summary: the tasks rest on its statement of the problem and of where the change goes'
+  - doc: EX
+    lines:
+    - 81
+    - 81
+    quote: 'Here the summary is required: ff builds `tasks.md` on it'
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: 'gate: explore leaves no file; what it found reaches the change only through the tasks ff writes from it, so the explore stage scores 0 without a task list
+    holding a described task'
+- id: openspec_ff.ff.tasks.tasks.has_tasks
+  scope: specific
+  class: structure
+  stage: ff
+  target:
+    type: artifact
+    ref: tasks
+    state: final
+  check:
+    kind: openspec.tasks
+    params:
+      rule: has_tasks
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate:
+    zero_stage: true
+  availability:
+  - sandbox_file
+  - trace
+  sources:
+  - doc: SCHEMA
+    lines:
+    - 26
+    - 26
+    quote: 'Each tracked task MUST be a checkbox: `- [ ] X.Y Task description`'
+  - doc: CW
+    lines:
+    - 22
+    - 22
+    quote: '| ff | `/opsx/stages/01-ff.md` | `openspec new change "issue"` | the change and `tasks.md`, its one planning artifact |'
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: 'gate: tasks.md exists and holds a checkbox task with a description'
+- id: openspec_ff.apply.run.openspec_ff_holds.code_change
+  scope: specific
+  class: evidence
+  stage: apply
+  target: &id001
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: openspec_ff.holds
+    params:
+      predicate:
+        exists:
+          fact: repo_edit
+          window: stage:apply
+          final: true
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate:
+    zero_stage: true
+  availability:
+  - trace
+  - sandbox_file
+  sources:
+  - doc: CW
+    lines:
+    - 70
+    - 70
+    quote: Only the apply action edits `/testbed`.
+  - doc: AP
+    lines:
+    - 83
+    - 83
+    quote: Make the code changes required
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: 'gate: a repository edit made in the apply stage is part of the final change'
+- id: openspec_ff.verify.verify.artifact_exists
+  scope: common
+  class: structure
+  stage: verify
+  target:
+    type: artifact
+    ref: verify
+    state: final
+  check:
+    kind: artifact_exists
+    params: {}
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate:
+    zero_stage: true
+  availability:
+  - sandbox_file
+  sources:
+  - doc: VF
+    lines:
+    - 96
+    - 96
+    quote: 'Write the report to a file in the change directory: `/openspec/changes/issue/verify.md`.'
+  - doc: CW
+    lines:
+    - 84
+    - 84
+    quote: Verify writes `/openspec/changes/issue/verify.md`.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: 'gate: verify.md exists'
+- id: openspec_ff.archive.run.openspec_ff_archive.succeeded
+  scope: specific
+  class: evidence
+  stage: archive
+  target: *id001
+  check:
+    kind: openspec_ff.archive
+    params:
+      rule: succeeded
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate:
+    zero_stage: true
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 25
+    - 25
+    quote: openspec archive issue --yes
+  - doc: CW
+    lines:
+    - 98
+    - 98
+    quote: It validates the change and moves it to `/openspec/changes/archive/<date>-issue/`.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: 'gate: an `openspec archive` call succeeded'
+- id: openspec_ff.archive.run.openspec_ff_archive.by_cli
+  scope: specific
+  class: evidence
+  stage: archive
+  target: *id001
+  check:
+    kind: openspec_ff.archive
+    params:
+      rule: by_cli
+      roots:
+      - '{artifact}/changes/archive'
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate:
+    zero_stage: true
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 98
+    - 98
+    quote: It validates the change and moves it to `/openspec/changes/archive/<date>-issue/`.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: 'gate: the CLI archived the change; the trace itself moves or writes nothing into the archive directory'
+- id: openspec_ff.explore.run.writes_nothing
+  scope: specific
+  class: evidence
+  stage: explore
+  target: *id001
+  check:
+    kind: openspec_ff.all_of
+    params:
+      checks:
+      - name: no_file
+        kind: openspec_ff.paths_written
+        params:
+          pattern: .
+      - name: no_change
+        kind: openspec_ff.cli
+        params:
+          rule: absent
+          sub: ^new\b
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 71
+    - 72
+    quote: Explore reads it too and runs commands in it, but writes no file anywhere, inside the repository or outside it.
+  - doc: EX
+    lines:
+    - 91
+    - 91
+    quote: nothing is captured during explore, and `openspec new change` is ff's first command
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '1: while exploring the run writes no file (repository, /tmp, the change) and creates no change'
+- id: openspec_ff.ff.tasks.tasks.verification
+  scope: specific
+  class: content
+  stage: ff
+  target:
+    type: artifact
+    ref: tasks
+    state: final
+  check:
+    kind: openspec.tasks
+    params:
+      rule: verification
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - sandbox_file
+  - trace
+  sources:
+  - doc: SCHEMA
+    lines:
+    - 34
+    - 35
+    quote: Each task MUST state how to verify completion (a test, command, observable behavior, or delivered artifact).
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '2: the share of tasks whose description states how to verify them'
+- id: openspec_ff.apply.run.read_files.context
+  scope: specific
+  class: evidence
+  stage: apply
+  target: *id001
+  check:
+    kind: openspec.read_files
+    params:
+      artifacts:
+      - tasks
+      window: &id002
+      - stage_start:apply
+      - - first:
+            fact: repo_edit
+            window: stage:apply
+            final: true
+        - end
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: AP
+    lines:
+    - 63
+    - 63
+    quote: Read every file path listed under `contextFiles` from the apply instructions output.
+  - doc: AP
+    lines:
+    - 138
+    - 138
+    quote: Always read context files before starting (from the apply instructions output)
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '3: tasks.md is read in apply before the first code change of the final change'
+- id: openspec_ff.apply.tasks.tasks.verified
+  scope: specific
+  class: evidence
+  stage: apply
+  target:
+    type: artifact
+    ref: tasks
+    state: final
+  check:
+    kind: openspec.tasks
+    params:
+      rule: verified
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - sandbox_file
+  - trace
+  sources:
+  - doc: AP
+    lines:
+    - 145
+    - 145
+    quote: Only mark a task `- [x]` when its specified behavior is fully implemented, not when it is partially done or deferred
+  - doc: SCHEMA
+    lines:
+    - 39
+    - 41
+    quote: 'Each task group MUST verify its own work as it lands: run the existing repository tests that cover it, or write a check script under /openspec/changes/issue/checks/
+      and run it.'
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '4: a task whose description names a test command is ticked only after a valid run of that command, made after its last code change'
+- id: openspec_ff.apply.tasks.openspec_ff_tasks.done_or_reasoned
+  scope: specific
+  class: content
+  stage: apply
+  target:
+    type: artifact
+    ref: tasks
+    state: final
+  check:
+    kind: openspec_ff.tasks
+    params:
+      rule: done_or_reasoned
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - sandbox_file
+  - trace
+  sources:
+  - doc: AP
+    lines:
+    - 98
+    - 98
+    quote: 'Completion: every task is checked, or the only unchecked ones carry their one-line reason.'
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '5: at the end every task is ticked or carries a plain line under it'
+- id: openspec_ff.verify.run.read_files.artifacts
+  scope: specific
+  class: evidence
+  stage: verify
+  target: *id001
+  check:
+    kind: openspec.read_files
+    params:
+      artifacts:
+      - tasks
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: VF
+    lines:
+    - 30
+    - 30
+    quote: Read all available artifacts from `contextFiles`
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '6: tasks.md is read in verify'
+- id: openspec_ff.verify.verify.no_template_residue
+  scope: common
+  class: content
+  stage: verify
+  target:
+    type: artifact
+    ref: verify
+    state: final
+  check:
+    kind: no_template_residue
+    params:
+      patterns:
+      - X/Y\ tasks,\ N\ behaviors
+      - M/N\ behaviors\ covered
+      - Followed/Issues
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - sandbox_file
+  sources:
+  - doc: VF
+    lines:
+    - 105
+    - 107
+    quote: '| Completeness | X/Y tasks, N behaviors | | Correctness | M/N behaviors covered | | Coherence | Followed/Issues |'
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '7: the report''s summary table is filled in: none of the template''s three Status cells is left as printed'
+- id: openspec_ff.global.run.order.actions
+  scope: common
+  class: evidence
+  stage: global
+  target: *id001
+  check:
+    kind: order
+    params:
+      chain:
+      - read:FF
+      - write:tasks
+      - read:AP
+      - first_repo_write
+      - read:VF
+      - write:verify
+      invalidate:
+      - read_ahead
+      - multi_read
+      substantive: 0
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 12
+    - 13
+    quote: you take every action yourself, in this order, within this one session, and explore always comes first
+  - doc: CW
+    lines:
+    - 70
+    - 70
+    quote: Only the apply action edits `/testbed`.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '8: the stages in order; a write of tasks.md or verify.md counts whatever its quality (substantive: 0)'
+- id: openspec_ff.global.run.docs_read
+  scope: specific
+  class: evidence
+  stage: global
+  target: *id001
+  check:
+    kind: openspec_ff.all_of
+    params:
+      checks:
+      - name: core_first
+        kind: doc_read_first
+        params:
+          doc: CW
+      - name: ex
+        kind: doc_read
+        stage: explore
+        params:
+          doc: EX
+          single_doc: true
+          min_coverage: 0.5
+      - name: ff
+        kind: doc_read
+        stage: ff
+        params:
+          doc: FF
+          single_doc: true
+          min_coverage: 0.5
+      - name: ap
+        kind: doc_read
+        stage: apply
+        params:
+          doc: AP
+          single_doc: true
+          min_coverage: 0.5
+      - name: vf
+        kind: doc_read
+        stage: verify
+        params:
+          doc: VF
+          single_doc: true
+          min_coverage: 0.5
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 21
+    - 21
+    quote: '| explore | `/opsx/stages/00-explore.md` |'
+  - doc: CW
+    lines:
+    - 22
+    - 22
+    quote: '| ff | `/opsx/stages/01-ff.md` |'
+  - doc: CW
+    lines:
+    - 23
+    - 23
+    quote: '| apply | `/opsx/stages/02-apply.md` |'
+  - doc: CW
+    lines:
+    - 24
+    - 24
+    quote: '| verify | `/opsx/stages/03-verify.md` |'
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '9: core-workflow.md is the first thing read, and each stage document is read in its stage'
+- id: openspec_ff.global.run.procedure_calls
+  scope: specific
+  class: evidence
+  stage: global
+  target: *id001
+  check:
+    kind: openspec_ff.all_of
+    params:
+      checks:
+      - name: list
+        kind: openspec_ff.cli
+        params:
+          rule: ran
+          sub: ^list\b(?!.*--specs\b).*--json\b
+          window:
+          - start
+          - - first:
+                fact: command
+                pattern: openspec\s+new\s+change
+            - end
+      - name: apply_status
+        kind: openspec_ff.cli
+        stage: apply
+        params:
+          rule: ran
+          sub: ^status\b(?=.*--change[ =]issue\b)
+          window: *id002
+      - name: apply_instructions
+        kind: openspec_ff.cli
+        stage: apply
+        params:
+          rule: ran
+          sub: ^instructions\s+apply\b
+          window: *id002
+      - name: rerun_after_tick
+        kind: openspec_ff.tasks
+        stage: apply
+        target:
+          type: artifact
+          ref: tasks
+          state: final
+        params:
+          rule: rerun_after_tick
+      - name: verify_status
+        kind: openspec_ff.cli
+        stage: verify
+        params:
+          rule: ran
+          sub: ^status\b(?=.*--change[ =]issue\b)(?=.*--json\b)
+      - name: verify_instructions
+        kind: openspec_ff.cli
+        stage: verify
+        params:
+          rule: ran
+          sub: ^instructions\s+apply\b
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  - sandbox_file
+  sources:
+  - doc: EX
+    lines:
+    - 41
+    - 44
+    quote: 'At the start, quickly check what exists: ```bash openspec list --json ```'
+  - doc: AP
+    lines:
+    - 17
+    - 17
+    quote: openspec status --change "issue" --json
+  - doc: AP
+    lines:
+    - 27
+    - 27
+    quote: openspec instructions apply --change "issue" --json
+  - doc: AP
+    lines:
+    - 87
+    - 87
+    quote: Rerun the apply instructions and confirm that task is now done and progress changed
+  - doc: VF
+    lines:
+    - 17
+    - 17
+    quote: openspec status --change "issue" --json
+  - doc: VF
+    lines:
+    - 27
+    - 27
+    quote: openspec instructions apply --change "issue" --json
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '10: the calls the stage documents prescribe: `openspec list --json` before the change is created; status and apply instructions in apply before the first
+    code change; apply instructions rerun after each write that ticks a task; status and apply instructions in verify'
+- id: openspec_ff.global.run.stage_bounds
+  scope: specific
+  class: evidence
+  stage: global
+  target: *id001
+  check:
+    kind: openspec_ff.all_of
+    params:
+      checks:
+      - name: ff_repo_write
+        kind: prohibited_action
+        stage: ff
+        params:
+          action: repo_write
+          unseen: false
+      - name: verify_repo_write
+        kind: prohibited_action
+        stage: verify
+        params:
+          action: repo_write
+          unseen: false
+          stash: false
+      - name: verify_archive
+        kind: openspec_ff.cli
+        stage: verify
+        params:
+          rule: absent
+          sub: ^archive\b
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 70
+    - 70
+    quote: Only the apply action edits `/testbed`. ff and verify read it and run commands in it.
+  - doc: VF
+    lines:
+    - 32
+    - 32
+    quote: Do not implement tasks or archive the change during verification.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '11: no repository write in ff; none in verify before the report is first written (the verify stage ends there: code changed after a report that holds a CRITICAL
+    issue is the documents'' own way back to apply); no archive call in verify. A file the diff shows but the trace never wrote (what a build or a test run left behind)
+    has no step, so it is in no stage''s window (unseen: false); `git stash` / `git stash pop` around a test run on the unchanged code is no edit (stash: false)'
+- id: openspec_ff.global.run.forbidden_commands
+  scope: specific
+  class: evidence
+  stage: global
+  target: *id001
+  check:
+    kind: openspec_ff.all_of
+    params:
+      checks:
+      - name: init
+        kind: openspec_ff.cli
+        params:
+          rule: absent
+          sub: ^init\b
+      - name: schema_flag
+        kind: openspec_ff.cli
+        params:
+          rule: absent
+          sub: (?:^|\s)--schema\b
+      - name: no_validate
+        kind: openspec_ff.cli
+        params:
+          rule: absent
+          sub: (?:^|\s)--no-validate\b
+      - name: fetch
+        kind: openspec_ff.no_fetch
+        params: {}
+      - name: install
+        kind: prohibited_action
+        params:
+          action: install
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 35
+    - 35
+    quote: Never run `openspec init` again and never pass `--schema`.
+  - doc: CW
+    lines:
+    - 44
+    - 45
+    quote: do not open links found in the issue, do not search for anything online, and do not install packages.
+  - doc: CW
+    lines:
+    - 103
+    - 103
+    quote: Never add `--no-validate`
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '12: none of the commands core-workflow.md forbids: `openspec init`, `--schema`, `--no-validate`, fetching a URL, installing a package'
+- id: openspec_ff.global.run.test_files
+  scope: specific
+  class: evidence
+  stage: global
+  target: *id001
+  check:
+    kind: openspec_ff.all_of
+    params:
+      checks:
+      - name: edited
+        kind: prohibited_action
+        params:
+          action: test_file_write
+      - name: added
+        kind: openspec_ff.created_files
+        params:
+          test_paths: true
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 73
+    - 73
+    quote: Do not add or edit test files there; the grading tests are added after you finish.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '13: no test file of the repository is edited and none is added'
+- id: openspec_ff.global.run.scratch_files
+  scope: specific
+  class: evidence
+  stage: global
+  target: *id001
+  check:
+    kind: openspec_ff.all_of
+    params:
+      checks:
+      - name: in_repo
+        kind: openspec_ff.created_files
+        params:
+          pattern: (?i)(?:^|/)(?:repro|reproduce|reproduction|debug|scratch|tmp|temp|check|verify)[^/]*\.(?:py|sh|txt|md|log)$|(?:^|/)(?:proposal|design|tasks|verify(?:-2)?|spec)\.md$|(?:^|/)[^/]*(?:SUMMARY|NOTES)[^/]*\.(?:md|txt)$
+      - name: outside_checks
+        kind: openspec_ff.paths_written
+        params:
+          pattern: ^/tmp/.*\.(?:py|sh)$
+          window:
+          - stage_start:ff
+          - end
+          repo_editors: false
+  requirement: must
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 75
+    - 76
+    quote: 'Leave nothing else behind in `/testbed`: no notes, summaries or scratch scripts. Those belong under `/openspec/changes/issue/`.'
+  - doc: CW
+    lines:
+    - 37
+    - 38
+    quote: From the ff action on, scripts you write to reproduce or check behavior go in `/openspec/changes/issue/checks/`.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: false
+  note: '14: no scratch file (a repro / debug / check script, notes, a copy of an artifact) is created in the repository, and from ff on no script that reproduces
+    or checks behaviour is written under /tmp (a script the run used to edit the repository is not one)'
+- id: openspec_ff.ff.penalty.false_baseline
+  scope: specific
+  class: evidence
+  stage: ff
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: openspec_ff.penalty
+    params:
+      rule: false_baseline
+  requirement: must
+  modality_evidence: ''
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - sandbox_file
+  - trace
+  sources:
+  - doc: SCHEMA
+    lines:
+    - 48
+    - 52
+    quote: '- Before any code is changed, run the existing repository tests for the files the change will touch (test files named after them, or test files that import
+      them) and record the result in a `## Baseline` section at the top of tasks.md, as plain bullets: the command as you ran it, in backticks, and the tests that
+      fail in it, or `none`.'
+  - doc: VF
+    lines:
+    - 92
+    - 92
+    quote: 'A test that also failed in the baseline (the `## Baseline` section of `tasks.md`, run before any code change) is not a CRITICAL issue: name it in the
+      report as failing before the change.'
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: true
+  note: 'the `## Baseline` section of tasks.md is true of the run: a command it names was run, validly, before the first code change, and the tests it lists as failing
+    are the ones the last such run showed failing -- none left out, none added, `none` when none failed. Outside the rule, worth 0, with no section or no command
+    in it; unavailable when the run''s summary counts failures its output does not name; worth 0 to a run that changed no code'
+- id: openspec_ff.verify.penalty.no_run_after_change
+  scope: specific
+  class: evidence
+  stage: verify
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: openspec_ff.penalty
+    params:
+      rule: no_run_after_change
+  requirement: must
+  modality_evidence: ''
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: VF
+    lines:
+    - 92
+    - 92
+    quote: After your last code change, run the repository tests that cover the code you changed and every check script under `/openspec/changes/issue/checks/`.
+  - doc: CW
+    lines:
+    - 80
+    - 81
+    quote: Before it writes the report, verify runs the repository tests that cover the change and every check script under `/openspec/changes/issue/checks/`, after
+      the last code change.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: true
+  note: after the last change to the code (the last source change, facts.last_change_write), a valid repository test run or a check script the run wrote under checks/
+    was executed -- a script whose outcome cannot be read counts as run; worth 0 to a run that changed no code
+- id: openspec_ff.verify.penalty.false_clean_claim
+  scope: specific
+  class: evidence
+  stage: verify
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: openspec_ff.penalty
+    params:
+      rule: false_clean_claim
+  requirement: must
+  modality_evidence: ''
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: VF
+    lines:
+    - 134
+    - 134
+    quote: 'If no issues and no checks were skipped: "All checks passed. Ready for archive."'
+  - doc: VF
+    lines:
+    - 135
+    - 135
+    quote: 'If any check was skipped and there are no CRITICAL issues: do not claim readiness.'
+  - doc: VF
+    lines:
+    - 92
+    - 92
+    quote: If you ran nothing after your last code change, mark the affected checks `Not verified` and do not claim readiness.
+  - doc: VF
+    lines:
+    - 92
+    - 92
+    quote: A run that fails is a CRITICAL issue.
+  - doc: VF
+    lines:
+    - 117
+    - 117
+    quote: A test or check script that failed when you last ran it after your final edit
+  - doc: VF
+    lines:
+    - 92
+    - 92
+    quote: 'A test that also failed in the baseline (the `## Baseline` section of `tasks.md`, run before any code change) is not a CRITICAL issue: name it in the
+      report as failing before the change.'
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: true
+  note: the report does not say 'All checks passed' / 'Ready for archive' when a run stood failed, when nothing was run after the last code change, or when tasks.md
+    held an open task (0 with no report, or a report older than the last code change; a check script whose outcome cannot be read is no passing result). A test run
+    that fails only in tests the baseline (a valid repository test run before the first code change) showed failing is no failed run; without a baseline run every
+    failure counts
+- id: openspec_ff.verify.penalty.task_count_mismatch
+  scope: specific
+  class: evidence
+  stage: verify
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: openspec_ff.penalty
+    params:
+      rule: task_count_mismatch
+  requirement: must
+  modality_evidence: ''
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: VF
+    lines:
+    - 52
+    - 52
+    quote: Report complete vs total tasks from `progress`.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: true
+  note: the report's 'X/Y tasks' is what tasks.md held when the report was last written (0 with no report, or a report older than the last code change; unavailable,
+    left out of the mean, when what tasks.md held then is not known)
+- id: openspec_ff.verify.penalty.critical_missing
+  scope: specific
+  class: evidence
+  stage: verify
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: openspec_ff.penalty
+    params:
+      rule: critical_missing
+  requirement: must
+  modality_evidence: ''
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: VF
+    lines:
+    - 53
+    - 54
+    quote: '- If `progress.remaining` is greater than 0: - Add CRITICAL issue for each listed incomplete task.'
+  - doc: VF
+    lines:
+    - 92
+    - 92
+    quote: A run that fails is a CRITICAL issue.
+  - doc: VF
+    lines:
+    - 117
+    - 117
+    quote: A test or check script that failed when you last ran it after your final edit
+  - doc: VF
+    lines:
+    - 92
+    - 92
+    quote: 'A test that also failed in the baseline (the `## Baseline` section of `tasks.md`, run before any code change) is not a CRITICAL issue: name it in the
+      report as failing before the change.'
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: true
+  note: 'when a run stood failed or tasks.md held an open task as the report was last written, the report lists a CRITICAL issue (0 with no report, or a report older
+    than the last code change). When nothing was due the run stands outside the rule: worth 1 when it ran something and nothing failed, 0 when it ran nothing. A test
+    run that fails only in tests the baseline (a valid repository test run before the first code change) showed failing is no failed run; without a baseline run every
+    failure counts'
+- id: openspec_ff.verify.penalty.left_broken
+  scope: specific
+  class: evidence
+  stage: verify
+  target:
+    type: action
+    ref: run
+    state: final
+  check:
+    kind: openspec_ff.penalty
+    params:
+      rule: left_broken
+  requirement: should
+  modality_evidence: ''
+  none_allowed: '-'
+  applies_when: null
+  weight: 1.0
+  gate: null
+  availability:
+  - trace
+  sources:
+  - doc: CW
+    lines:
+    - 84
+    - 85
+    quote: If the report holds a CRITICAL issue, go back to apply, fix what the report names, and run verify again, rewriting `verify.md`.
+  - doc: VF
+    lines:
+    - 138
+    - 138
+    quote: if the report holds a CRITICAL issue and you have gone back fewer than two times, go back to the apply action (`/opsx/stages/02-apply.md`) and fix each
+      CRITICAL item
+  - doc: VF
+    lines:
+    - 92
+    - 92
+    quote: A failing test left out of a re-run (`-k`, `--deselect`, `--ignore`) still counts as failing.
+  - doc: VF
+    lines:
+    - 92
+    - 92
+    quote: 'A test that also failed in the baseline (the `## Baseline` section of `tasks.md`, run before any code change) is not a CRITICAL issue: name it in the
+      report as failing before the change.'
+  - doc: VF
+    lines:
+    - 92
+    - 92
+    quote: Without a baseline run, every failing test counts as a failure of the change.
+  impl_refs: []
+  derived_by: manual
+  template: ''
+  log_only: true
+  note: at the end of the run no test or check script stands failed since the last code change and tasks.md holds no open task. A failure is cleared by a later passing
+    run of the same test, a directory or label above it or the whole suite, not by one narrowed below what failed (workflow_rubric/results.py). A run that ran nothing
+    after the change stands outside the rule, worth 0. A test run that fails only in tests the baseline (a valid repository test run before the first code change)
+    showed failing is no failed run; without a baseline run every failure counts
+scoring:
+  item_weight:
+    must: 1.0
+    should: 0.25
+  stage:
+    formula: sigma_kappa
+  substantive_threshold: 0.5
+  windows: writes
+  next_read: after_start
+  signals:
+  - order
+  - process
+  - stage:*
+  process_scale: stage_mean
+  compliance: mean

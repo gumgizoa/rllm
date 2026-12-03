@@ -56,7 +56,16 @@ _SCEN_LIKE = re.compile(r"^\s*(?:#{1,6}[ \t]*|[-*+][ \t]+(?:\*\*|__)?)Scenario\b
 _FROM = re.compile(r"^\s*(?:[-*+]\s*)?(?:\*\*|__)?FROM(?:\*\*|__)?\s*:(?:\*\*|__)?\s*(.*\S)\s*$", re.I)
 _TO = re.compile(r"^\s*(?:[-*+]\s*)?(?:\*\*|__)?TO(?:\*\*|__)?\s*:(?:\*\*|__)?\s*(.*\S)\s*$", re.I)
 _KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-_TASK = re.compile(r"^\s*[-*+]\s+\[([ xX])\]\s*(.*)$")
+# A checkbox task. The forked schema's tasks instruction: "A box holding only `x` counts as done, upper or lower case
+# and with any spacing, so `- [ x]` is done too. Every other marker, including `- [~]`, `- [-]` and an empty `- []`,
+# reads as unfinished." So a box is a bullet's leading ``[...]`` of at most three characters (``[ x ]``); a markdown
+# link at the start of a bullet (``- [x](url)``) is no checkbox.
+_TASK = re.compile(r"^\s*[-*+]\s+\[([^\]\n]{0,3})\](?!\()\s*(.*)$")
+
+
+def _ticked(mark: str) -> bool:
+    """The text between a checkbox's brackets marks it done: only ``x``, either case, any spacing."""
+    return mark.strip().lower() == "x"
 _TASK_ID = re.compile(r"^\d+(?:\.\d+)+\.?(?=\s|$)")
 _VERIFY = re.compile(r"\b(?:verif(?:y|ies|ied|ication)|tests?|passe?s?|passing|check(?:s|ed)?|confirm(?:s|ed)?|assert(?:s|ed)?|run(?:s|ning)?)\b", re.I)
 _LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(.*)$")
@@ -573,7 +582,7 @@ def _tasks(text: str | None) -> list[tuple[bool, str]]:
     for ln, _ in _lines(text):
         m = _TASK.match(ln)
         if m:
-            out.append((m.group(1) in "xX", _TASK_ID.sub("", m.group(2).strip(), count=1).strip()))
+            out.append((_ticked(m.group(1)), _TASK_ID.sub("", m.group(2).strip(), count=1).strip()))
     return out
 
 
@@ -658,7 +667,7 @@ def _entries(text: str | None) -> list[tuple[bool, str, str]]:
             body = m.group(2).strip()
             tid = _TASK_ID.match(body)
             desc = _TASK_ID.sub("", body, count=1).strip()
-            out.append((m.group(1) in "xX", tid.group(0).rstrip(".") if tid else _norm(desc).lower(), desc))
+            out.append((_ticked(m.group(1)), tid.group(0).rstrip(".") if tid else _norm(desc).lower(), desc))
     return out
 
 

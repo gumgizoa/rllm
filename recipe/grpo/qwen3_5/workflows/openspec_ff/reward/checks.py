@@ -45,6 +45,11 @@ vendored as ``openspec_kinds.py`` (that port is not on this branch) and used as 
   test / scratch file created in the repository, no URL fetched, a refs predicate as a check.
 * ``openspec_ff.paths_written`` -- no file the trace wrote matches ``pattern`` (a script under /tmp: checks belong
   in the change's checks/, core-workflow.md:36-37; any file at all while exploring, core-workflow.md:77-78).
+  ``repo_editors: false`` leaves out a file the run used to change the repository (``/tmp/fix.py`` that rewrites
+  a source file): the rule names scripts that reproduce or check behaviour.
+* ``openspec_ff.all_of`` -- several checks as one item that passes only when every one of them does (a rule the
+  documents state in several places: the stage documents read, the forbidden commands). Used by the reduced
+  rubric of ``openspec_ff_tasksonly``.
 * ``openspec_ff.note`` -- one turn in the window holds every regex of ``patterns``, in its message or in one tool call
   (a command as typed, a write's text): a note the documents ask to be written in a message, such as explore's
   "What We Figured Out" summary before the call that opens 01-ff.md (00-explore.md:189-191, core-workflow.md:60-63).
@@ -356,7 +361,7 @@ def _content_events(ctx: EvalContext, aid: str) -> list:
     return sorted(evs, key=lambda e: (e.step, e.action_index))
 
 
-_BOX = re.compile(r"^\s*[-*+]\s+\[([^\]]?)\s*([xX]?)\s*\]")
+_BOX = OS._TASK  # the checkbox the task rules read (openspec_kinds): any short marker is a task, only ``x`` ticks it
 _HEADING = re.compile(r"^\s{0,3}#{1,6}\s")
 
 
@@ -370,7 +375,7 @@ def open_without_reason(text: str | None) -> tuple[int, list[str]]:
         if not m:
             continue
         total += 1
-        if "x" in (m.group(1) + m.group(2)).lower():
+        if OS._ticked(m.group(1)):
             continue
         reason = False
         for nxt in lines[i + 1 : i + 20]:
@@ -514,16 +519,63 @@ def no_fetch(item: Item, ctx: EvalContext) -> Result:
     return Result.ok(item, "no URL fetched")
 
 
-@register("openspec_ff.paths_written", params={"pattern": True, "window": False}, availability=("trace",), common=False)
+# What a script does to a file it names: a Python write (``open(..., "w")``, ``Path.write_text``), a copy or move, an
+# in-place ``sed``, a patch applied.
+_FILE_WRITE = re.compile(
+    r"""\bopen\([^)\n]*,\s*['"][wax+][^'"]*['"]|\bmode\s*=\s*['"][wax+]|\.write_(?:text|bytes)\(|\.writelines\(|\bshutil\.(?:copy\w*|move)\("""
+    r"""|\bos\.(?:rename|replace)\(|\bsed\s+(?:-[A-Za-z]+\s+)*-i|\bgit\s+apply\b|\bpatch\s+-p"""
+)
+
+
+def edits_repo(ctx: EvalContext, path: str, evs: list) -> bool:
+    """The file at ``path`` (outside the repository) is one the run used to change the repository or the change's own
+    files -- ``/tmp/fix.py`` that rewrites a source file, a new version of a file staged in ``/tmp`` and copied in,
+    ``/tmp/update_tasks.py`` that ticks tasks.md -- and not a script that reproduces or checks behaviour
+    (core-workflow.md: "scripts you write to reproduce or check behavior go in /openspec/changes/issue/checks/").
+    Either a command that names it, at or after its first write, wrote a file under the repository or the planning
+    root in the replay, or its text names a file under one of them and writes a file."""
+    first = min((e.step for e in evs), default=None)
+    if first is None:
+        return False
+    roots = [r.rstrip("/") + "/" for r in (ctx.collected.workdir, (ctx.rubric.roots or {}).get("artifact")) if r and r.startswith("/") and r.strip("/")]
+    if not roots:
+        return False
+    wrote = {e.step for p, es in ctx.facts.writes.items() if p.startswith(tuple(roots)) for e in es if e.ok is not False}
+    if any(c.step >= first and c.step in wrote and path in (c.command or "")[:MAX_CMD] for c in ctx.facts.commands):
+        return True
+    for e in evs:
+        text = (e.content or "")[:MAX_TEXT]
+        if any(r in text for r in roots) and _FILE_WRITE.search(text):
+            return True
+    return False
+
+
+@register("openspec_ff.paths_written", params={"pattern": True, "window": False, "repo_editors": False}, availability=("trace",), common=False)
 def paths_written(item: Item, ctx: EvalContext) -> Result:
-    """No file the trace wrote (any tool, absolute path) matches ``pattern`` in the window: e.g. a script written to /tmp instead of the change's checks/."""
+    """No file the trace wrote (any tool, absolute path) matches ``pattern`` in the window: e.g. a script written to
+    /tmp instead of the change's checks/. ``repo_editors: false`` leaves out a file the run used to change the
+    repository or the change's own files (:func:`edits_repo`): the rule is about scripts that reproduce or check
+    behaviour."""
     p = item.check.params or {}
     w = _window(item, ctx)
     if w is None:
         return Result.ok(item, "window empty")
     rx = re.compile(str(p["pattern"]))
-    hits = sorted((e.step, path) for path, evs in ctx.facts.writes.items() if rx.search(path) for e in evs if e.ok is not False and e.op not in ("delete", "move_out") and refs.in_window(e.step, w))
-    return Result.no(item, f"step {hits[0][0]}: wrote {hits[0][1]}") if hits else Result.ok(item, "no such file written")
+    keep_editors = p.get("repo_editors", True) is not False
+    hits, editors = [], 0
+    for path, evs in ctx.facts.writes.items():
+        if not rx.search(path):
+            continue
+        inside = [e for e in evs if e.ok is not False and e.op not in ("delete", "move_out") and refs.in_window(e.step, w)]
+        if not inside:
+            continue
+        if not keep_editors and edits_repo(ctx, path, inside):
+            editors += 1
+            continue
+        hits += [(e.step, path) for e in inside]
+    hits.sort()
+    aside = f" ({editors} used to change the repository left out)" if editors else ""
+    return Result.no(item, f"step {hits[0][0]}: wrote {hits[0][1]}{aside}") if hits else Result.ok(item, f"no such file written{aside}")
 
 
 @register("openspec_ff.note", params={"patterns": True, "window": False}, availability=("trace",), common=False)
@@ -566,7 +618,79 @@ def holds(item: Item, ctx: EvalContext) -> Result:
     return Result.ok(item, "holds") if refs.predicate(ctx, pred) else Result.no(item, "does not hold")
 
 
-__all__ = ["cli", "archive", "delta", "evidence", "tasks", "verify", "created_files", "no_fetch", "holds", "paths_written", "note", "invocations", "succeeded", "lists_critical", "archive_calls", "open_without_reason"]
+# --------------------------------------------------------------------------------------------
+# openspec_ff.all_of: one rule, checked in several places
+# --------------------------------------------------------------------------------------------
+def sub_items(item: Item) -> list[Item]:
+    """The items an ``all_of`` item stands for, one per entry of its ``checks``: the entry's ``kind`` and ``params``,
+    its ``stage`` (what gives a kind its default window; the item's own when left out), ``target`` and
+    ``applies_when``, under the id ``<item id>#<name>``. RubricError for an entry the registry would reject as an
+    item of its own, and for ``order`` (scored in the engine's second pass, after the artifacts are graded)."""
+    from dataclasses import replace
+    from types import SimpleNamespace
+
+    from recipe.grpo.qwen3_5.workflow_rubric import checks as registry
+    from recipe.grpo.qwen3_5.workflow_rubric.schema import Check, RubricError, Target
+
+    entries = (item.check.params or {}).get("checks")
+    if not isinstance(entries, list) or not entries:
+        raise RubricError(f"{item.id}: all_of needs a list of checks")
+    out, names = [], set()
+    for k, c in enumerate(entries):
+        if not isinstance(c, dict) or not c.get("kind"):
+            raise RubricError(f"{item.id}: checks[{k}] has no kind")
+        name = str(c.get("name") or k)
+        if name in names or "#" in name:
+            raise RubricError(f"{item.id}: checks[{k}] name {name!r} repeated or holding '#'")
+        names.add(name)
+        if c["kind"] in ("order", "openspec_ff.all_of") or set(c) - {"name", "kind", "params", "stage", "target", "applies_when"}:
+            raise RubricError(f"{item.id}: checks[{k}] ({name}) is not a check all_of can hold")
+        t = c.get("target")
+        out.append(
+            replace(
+                item,
+                id=f"{item.id}#{name}",
+                check=Check(kind=str(c["kind"]), params=dict(c.get("params") or {})),
+                stage=str(c.get("stage") or item.stage),
+                target=Target(**t) if isinstance(t, dict) else item.target,
+                applies_when=c.get("applies_when"),
+                gate=None,
+            )
+        )
+    registry.validate_params(SimpleNamespace(items=out))
+    return out
+
+
+@register("openspec_ff.all_of", params={"checks": True}, availability=("trace",), common=False)
+def all_of(item: Item, ctx: EvalContext) -> Result:
+    """Every check of ``checks`` (``[{name, kind, params, stage, target, applies_when}]``) passes, each scored as an
+    item of its own would be: one rule the documents state in several places, kept only by keeping it everywhere.
+    Any failed check fails the item (score 0, whatever share passed); a check that does not apply to the run, or
+    cannot be scored, is left out, and the item is not applicable when none is left."""
+    from recipe.grpo.qwen3_5.workflow_rubric import engine
+
+    errors: list[str] = []
+    passed, failed, aside = [], [], []
+    for sub in sub_items(item):
+        r = engine.evaluate_item(sub, ctx, errors)
+        name = sub.id.rsplit("#", 1)[1]
+        if r.status == "pass":
+            passed.append(name)
+        elif r.status == "fail":
+            failed.append(f"{name}: {(r.detail or '')[:70]}")
+        else:
+            aside.append(name)
+    if errors:
+        raise RuntimeError("; ".join(errors)[:400])
+    if failed:
+        return Result.no(item, f"{len(failed)} of {len(passed) + len(failed)} failed -- " + "; ".join(failed))
+    if not passed:
+        return Result.not_applicable(item, f"no check applies ({', '.join(aside)})")
+    return Result.ok(item, f"{len(passed)} checks passed" + (f" ({', '.join(aside)} left out)" if aside else ""))
+
+
+__all__ = ["cli", "archive", "delta", "evidence", "tasks", "verify", "created_files", "no_fetch", "holds", "paths_written", "note", "all_of", "sub_items", "edits_repo"]
+__all__ += ["invocations", "succeeded", "lists_critical", "archive_calls", "open_without_reason"]
 
 # the openspec_ff.penalty kind (the log_only penalty items) lives in penalty.py, which builds on the helpers above;
 # imported last so that loading this module registers every kind the rubric names
