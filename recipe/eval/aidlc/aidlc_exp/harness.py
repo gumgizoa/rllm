@@ -30,6 +30,16 @@ Conditions (``condition``):
       ``<probe_dir>/<instance_id>/instruction.md`` (a spec without the candidate atoms and questions
       about them). The agent explores the repository read-only and writes ``/tmp/atom_probe/answers.json``,
       which is saved as ``answers.json``; the repository is then reset to the base commit.
+  auto  per task, the condition its atoms.json names: c6 when it has hidden atoms, c2 otherwise (a training set
+      that mixes both, e.g. recipe/grpo/aidlc)
+
+A rollout that overflows the model context is scored as failed by default (``context_overflow: fail``: the repository
+goes back to the base commit before the verifier runs); ``context_overflow: grade`` lets the verifier grade the
+repository as the agent left it (training: the budget-exhausted reward scaling then applies).
+
+``run`` returns an Episode whose termination reason maps the orchestrator's end (TERMINATIONS) and whose metrics
+carry the workflow measures of the rollout (``aidlc/*``: compliance, deviations, clean stages, questions, recovery),
+which the trainer logs per batch.
 
 Every rollout writes its logs to ``<run_dir>/rollouts/<task id>/<session>/``. ``run_dir`` is the condition directory,
 the same directory as ``rllm eval --episodes-dir`` (default ``$RLLM_HOME/eval_results/aidlc/default/<condition>``).
@@ -71,7 +81,17 @@ EXEC_ATTEMPTS = 4  # sh(): attempts of an orchestrator command on a docker exec 
 REVIEW_DIR = f"{ORCH}/review"
 SHADOW_EXCLUDES = "node_modules/\n__pycache__/\n*.pyc\n.pytest_cache/\n.mypy_cache/\n.ruff_cache/\n.cache/\n.gocache/\n"
 
-CONDITIONS = ("c1", "c2", "c6", "probe")
+CONDITIONS = ("c1", "c2", "c6", "probe", "auto")
+# orchestrator end -> rLLM termination reason (rllm.workflows.workflow.TerminationReason); the other ends (completed,
+# stalled, finish_early, uat_*) are left to the engine, which stamps ENV_DONE. Budget ends are what the GRPO recipe's
+# reward scaling reads; errors are what compact_filtering drops.
+TERMINATIONS = {
+    "agent_timeout": TerminationReason.AGENT_TIMEOUT,
+    "step_limit": TerminationReason.MAX_TURNS_EXCEEDED,
+    "context_exceeded": TerminationReason.MAX_PROMPT_LENGTH_EXCEEDED,
+    "error": TerminationReason.ERROR,
+    "orchestrator_error": TerminationReason.ERROR,
+}
 PROBE_ANSWERS = "/tmp/atom_probe/answers.json"
 
 
@@ -141,6 +161,8 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
     # (0 = no limit), termination "turn_cap", to look at the first turns cheaply
     rules_dir: str = ""
     instruction_prefix: str = "plain"
+    # context overflow: "fail" (reset to the base commit, scored as failed) or "grade" (graded as the agent left it)
+    context_overflow: str = "fail"
     max_turns: int = 0
 
     def configure(self, overrides: dict) -> dict:
@@ -154,7 +176,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         own_keys = (
             "condition", "sim_model", "sim_sampling", "judge_model", "judge_sampling", "uat", "uat_level", "uat_rounds", "condenser_max_tokens",
             "max_review_rounds", "run_dir", "finish_tool", "probe_dir", "atoms_dir",
-            "intervention", "max_stall_turns", "rules_dir", "instruction_prefix", "max_turns",
+            "intervention", "max_stall_turns", "rules_dir", "instruction_prefix", "max_turns", "context_overflow",
         )  # fmt: skip
         for key in own_keys:
             if key in kwargs:
@@ -166,7 +188,7 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
         if self.condition not in CONDITIONS:
             raise ValueError(f"condition must be one of {CONDITIONS}, got {self.condition!r}")
         str_keys = ("sim_model", "sim_sampling", "judge_model", "judge_sampling", "uat_level", "run_dir", "finish_tool", "probe_dir", "atoms_dir")
-        for key in (*str_keys, "intervention", "uat", "rules_dir", "instruction_prefix"):
+        for key in (*str_keys, "intervention", "uat", "rules_dir", "instruction_prefix", "context_overflow"):
             if key in mine:
                 setattr(self, key, str(mine[key]))
         for key in ("uat_rounds", "condenser_max_tokens", "max_review_rounds", "max_stall_turns", "max_turns"):
@@ -191,7 +213,9 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
             raise ValueError(f"rules_dir {self.rules_dir} has no aws-aidlc-rules/core-workflow.md (install aidlc_exp editable: uv pip install -e recipe/eval/aidlc)")
         self.sim_settings()  # the simulator's and the judge's sampling files must load (fail at configure, not per rollout)
         self.judge_settings()
-        if self.condition in ("c2", "c6"):
+        if self.context_overflow not in ("fail", "grade"):
+            raise ValueError("context_overflow must be fail or grade")
+        if self.condition in ("c2", "c6", "auto"):
             require_litellm_patch(self.sim_model)
             require_litellm_patch(self.judge_model)
         if self.condition == "probe" and not self.probe_dir:
@@ -219,7 +243,9 @@ class Orchestrator:
         self.task_dir = Path(task.dataset_dir) / task.sub_dir if task.sub_dir else Path(task.dataset_dir)
         self.iid = self.task_dir.name if self.task_dir.name.startswith("instance_") else str(task.id).rsplit("/", 1)[-1].split(":")[0]
         self.workdir = task.metadata.get("workdir") or "/app"
-        self.cond = h.condition
+        # rollouts may run in another process than configure (training): the simulator's and judge's API keys
+        load_env_file()
+        self.cond = task_condition(h.atoms_dir, self.iid) if h.condition == "auto" else h.condition
         self.workflow = self.cond in ("c2", "c6")
         # session uid ends with ":<attempt>"; keep the attempt index, plus a timestamp against reruns
         attempt = (config.session_uid or "").rsplit(":", 1)[-1] if config.session_uid and ":" in config.session_uid else "0"
@@ -719,9 +745,21 @@ class Orchestrator:
                 pass
         finally:
             self.finish(termination, t0)
-        if termination == "agent_timeout":
-            return Episode(task=self.task.metadata, trajectories=[Trajectory(name=self.h.name, steps=[])], termination_reason=TerminationReason.AGENT_TIMEOUT)
-        return None
+        # the trajectory stays empty: the engine fills it from the gateway traces
+        return Episode(
+            task=self.task.metadata,
+            trajectories=[Trajectory(name=self.h.name, steps=[])],
+            termination_reason=TERMINATIONS.get(termination or ""),
+            metrics=self.episode_metrics(),
+        )
+
+    def episode_metrics(self) -> dict[str, float]:
+        """Numeric workflow measures of the rollout (``aidlc/*``), logged by the trainer as batch means."""
+        try:
+            return rollout_metrics(self.log_dir, self.summary, self.h.atoms_dir)
+        except Exception as e:  # noqa: BLE001 - measures are for logging; a failure must not lose the rollout
+            self.event(kind="metrics_error", error=f"{type(e).__name__}: {e}")
+            return {}
 
     def probe_answers_problem(self) -> str | None:
         text = self.read_text(PROBE_ANSWERS)
@@ -762,7 +800,7 @@ class Orchestrator:
                 # the probe only reads the repository; whatever it changed is recorded above and undone
                 self.sg(f"reset -q --hard {self.base}", timeout=900)
                 self.sg("clean -fdq", timeout=900)
-            if termination == "context_exceeded":
+            if termination == "context_exceeded" and self.h.context_overflow == "fail":
                 # the run overflowed the model context: scored as failed. The patch so far is kept above for
                 # analysis; the repository goes back to the base commit so the verifier grades it unresolved.
                 self.sg(f"reset -q --hard {self.base}", timeout=900)
@@ -790,6 +828,39 @@ class Orchestrator:
             }
         )
         (self.log_dir / "summary.json").write_text(json.dumps(self.summary, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+
+
+def task_condition(atoms_dir: str, task_id: str) -> str:
+    """The condition a task's atoms.json names (``summary.condition``: c6 with hidden atoms, c2 without)."""
+    cond = json.loads((Path(atoms_dir) / task_id / "atoms.json").read_text(encoding="utf-8"))["summary"]["condition"]
+    if cond not in ("c2", "c6"):
+        raise ValueError(f"{task_id}: atoms.json names condition {cond!r}")
+    return cond
+
+
+def rollout_metrics(log_dir: Path, summary: dict, atoms_dir: str) -> dict[str, float]:
+    """Workflow measures of one rollout from its logs (the same definitions as ``analysis/analyze.py``)."""
+    from .analysis.analyze import clean_stages, recovery, workflow_compliance
+    from .common import read_jsonl
+
+    out: dict[str, float] = {"aidlc/c6": float(summary.get("condition") == "c6")}
+    wf = summary.get("workflow")
+    if not wf:
+        return out
+    items = workflow_compliance(log_dir, wf)
+    out["aidlc/compliance"] = sum(items.values()) / len(items)
+    out["aidlc/stages_approved"] = items["stages_approved"]
+    clean = clean_stages(wf)
+    out["aidlc/clean_share"] = sum(not why for why in clean.values()) / len(clean)
+    out["aidlc/all_clean"] = float(not any(clean.values()))
+    out["aidlc/deviations"] = float(sum(s["deviation"] != "none" for s in wf["stages"].values()))
+    ledger = read_jsonl(log_dir / "ledger.jsonl")
+    out["aidlc/questions"] = float(sum(1 for r in ledger if r.get("disclosure_path") == "question"))
+    if summary.get("condition") == "c6":
+        rec = recovery(summary["instance_id"], ledger, Path(atoms_dir))
+        if rec["hidden"]:
+            out["aidlc/recovery"] = len(rec["disclosed"]) / len(rec["hidden"])
+    return out
 
 
 def instruction_with_spec(instruction: str, spec: str) -> str:

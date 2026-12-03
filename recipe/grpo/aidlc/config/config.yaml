@@ -1,0 +1,57 @@
+# Hydra entry point for GRPO under the AI-DLC workflow: the recipe/grpo/qwen3_5 setup (Qwen3.5-9B, openhands-sdk,
+# RLOO, cumulative token mode with preserve_thinking, the same data budget, sampling, timeouts and reward shaping),
+# with the agent run by aidlc_exp's harness: the AI-DLC workflow, the Gate Router and the user-simulator.
+#
+# The qwen3_5 config groups are found through the searchpath below, relative to the rllm repository root
+# (train_verl.sh runs from there). Only what differs from qwen3_5 is set here.
+defaults:
+  - rllm: base
+  - rllm/backend: verl
+  - recipe_defaults  # recipe/grpo/qwen3_5/config: recipe.* (turn budget, sandbox, reward shaping)
+  - rllm_grpo        # recipe/grpo/qwen3_5/config: rllm.* (data, sampling, timeouts, gateway, RLOO, filtering)
+  - verl_trainer     # recipe/grpo/qwen3_5/config: verl (model, FSDP2, vLLM rollout)
+  - _self_
+
+recipe:
+  # A dataset registered with task_path rows (rLLM DatasetRegistry) whose tasks have hidden atoms built by the
+  # atom pipeline (README "데이터 준비"); atoms_dir below is that set's atom directory.
+  train_dataset: <YOUR_DATASET>
+  train_split: train
+  # no validation: rllm.trainer.val_before_train and test_freq below
+  val_dataset: null
+  sandbox_concurrency: 8   # = rllm.workflow.n_parallel_tasks
+
+  # aidlc_exp harness (recipe/eval/aidlc). Any harness agent kwarg can be added here; the keys below override the
+  # agent-kwargs file `config` names. max_iterations, include_default_tools and strict_tool_calls come from
+  # recipe.agent_step_limit, openhands_default_tools and openhands_strict_tool_calls, as for qwen3_5.
+  aidlc:
+    config: config/aidlc-c6.yaml   # relative to recipe/eval/aidlc: SDK setup, finish tool, simulator, judge
+    condition: auto                # per task: c6 with hidden atoms, c2 without (atoms.json)
+    atoms_dir: <YOUR_ATOMS_DIR>    # data/<set>/ of the atom pipeline; relative to the rllm repository root, or absolute
+    uat: "off"
+    intervention: "on"
+    instruction_prefix: stage_by_stage
+    # a context overflow is graded as the agent left it, so budget_reward_scale applies (MAX_PROMPT_LENGTH_EXCEEDED)
+    context_overflow: grade
+    # rollout logs of the harness (turn records, simulator, ledger, aidlc-docs), next to the episode logs
+    run_dir: ${rllm.episode_logging.episode_log_dir}/aidlc
+    # simulator and judge (the agent-kwargs file's defaults otherwise), e.g.
+    # judge_model: anthropic/claude-sonnet-5-5
+    # judge_sampling: config/judge-claude-sonnet-5-5.yaml
+
+rllm:
+  workflow:
+    n_parallel_tasks: 8
+  trainer:
+    project_name: aidlc
+    experiment_name: <YOUR_EXPERIMENT_NAME>
+    val_before_train: false
+    test_freq: -1
+
+hydra:
+  run:
+    dir: ${oc.env:RLLM_RUN_DIR,outputs}/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  searchpath:
+    - pkg://rllm.trainer.config
+    - pkg://verl.trainer.config
+    - file://recipe/grpo/qwen3_5/config

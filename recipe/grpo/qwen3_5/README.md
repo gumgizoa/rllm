@@ -119,7 +119,7 @@ uv pip install flash-linear-attention==0.5.2
 bash recipe/grpo/qwen3_5/scripts/apply_verl_patches.sh
 ```
 
-The datasets `config/config.yaml` names are registered under `$RLLM_HOME/datasets` with the
+The datasets `config/recipe_defaults.yaml` names are registered under `$RLLM_HOME/datasets` with the
 eval recipe's SWE-bench Pro V2 builder (`recipe/eval/swebench-pro-v2/prepare_swebenchpro_v2.py
 --ids <id list> --name <name>`, which declares `[environment] workdir = "/app"` so
 `hide_git_history` can find the repo) and the native task-per-directory layout for the rest.
@@ -339,7 +339,7 @@ not as of a measured run — the termination histogram of a real run is the chec
 | --- | --- | --- |
 | binary F2P+P2P reward | yes | `ShellScriptEvaluator` reads `reward.txt` |
 | forced submission on budget exhaustion | yes, for free | the verifier grades the repo however the agent stopped; the docker in-container `timeout` leaves the sandbox alive |
-| reward × γ for TIMEOUT / MAX_STEPS / MAX_TOKENS (eq. 4) | yes, γ = 0.5 | `config.yaml` `budget_reward_scale`; `train.py` `make_budget_scaled_grouping_hook` over `agent_timeout`, `max_turns_exceeded`, `max_prompt_length_exceeded` |
+| reward × γ for TIMEOUT / MAX_STEPS / MAX_TOKENS (eq. 4) | yes, γ = 0.5 | `recipe_defaults.yaml` `budget_reward_scale`; `train.py` `make_budget_scaled_grouping_hook` over `agent_timeout`, `max_turns_exceeded`, `max_prompt_length_exceeded` |
 | container failure masked out (eq. 5) | yes | sandbox failure → `error` after retries → `mask_error: true` |
 | verifier failure | yes, broader than the paper | `verifier_timeout` and a missing reward file are both removed |
 | infrastructure beats budget | yes | `agentflow_engine._finish_episode`: an evaluator failure overwrites the agent-side reason |
@@ -529,7 +529,7 @@ verl's packed forward flattens the whole micro-batch into a single row
 (`verl/workers/engine/fsdp/transformer_impl.py`):
 
 ```python
-input_ids_rmpad = input_ids.values().unsqueeze(0)   # (1, total_nnz) -- every sequence concatenated
+input_ids_rmpad = input_ids.values().unsqueeze(0)  # (1, total_nnz) -- every sequence concatenated
 ```
 
 Sequence boundaries then survive only in `position_ids`. Full-attention layers recover them via
@@ -571,8 +571,8 @@ by the same rule, not just the actor's knob.
 The other branch pads instead of packing:
 
 ```python
-input_ids = torch.nested.to_padded_tensor(input_ids, ...)        # (B, max_seq_len)
-attention_mask = build_attention_mask_from_nested(...)           # real per-row mask
+input_ids = torch.nested.to_padded_tensor(input_ids, ...)  # (B, max_seq_len)
+attention_mask = build_attention_mask_from_nested(...)  # real per-row mask
 ```
 
 Each row is independent, and `apply_mask_to_padding_states()` at the top of the gated-delta-net
@@ -875,7 +875,7 @@ The config keys are named `mask_*`, but nothing is masked — the episode is dro
 for episode in episodes:
     termination_reason = episode.termination_reason or TerminationReason.UNKNOWN
     if compact_filtering_config and compact_filtering_config.should_mask(termination_reason):
-        continue                       # episode never becomes a trajectory
+        continue  # episode never becomes a trajectory
 ```
 
 This runs *before* `TrajectoryGroup`s are built, which has a consequence worth being explicit
@@ -889,8 +889,8 @@ Token-level loss masking is a **separate**, always-on mechanism
 (`rllm/trainer/verl/transform.py:385`):
 
 ```python
-seg["mask"].extend([0] * len(delta_obs))   # shell output — not the policy's tokens
-seg["mask"].extend([1] * len(action))      # what the model generated
+seg["mask"].extend([0] * len(delta_obs))  # shell output — not the policy's tokens
+seg["mask"].extend([1] * len(action))  # what the model generated
 ```
 
 When the turns of an episode merge into one row, observation tokens get mask 0 and action tokens
@@ -900,7 +900,7 @@ get mask 1, regardless of how the episode ended.
 
 SWE-Master (arXiv 2602.03411, §3.4.2 and §6.3) sorts terminations into two families and the
 recipe follows it. The split is what `rllm_grpo.yaml`'s `compact_filtering` block and
-`config.yaml`'s `budget_reward_scale` encode between them:
+`recipe_defaults.yaml`'s `budget_reward_scale` encode between them:
 
 | family | reasons | what happens |
 | --- | --- | --- |
@@ -1227,7 +1227,8 @@ recipe/grpo/qwen3_5/
 ├── smoke_test.sh                 # 1 batch, minimal everything
 ├── val_tasks_swebenchverified_30.txt     # 4B-era SWE-bench Verified val pin (prepare_datasets.py)
 ├── config/
-│   ├── config.yaml               # Hydra entry + recipe.* (datasets, harness, turn budget, reward scale, sandbox)
+│   ├── config.yaml               # Hydra entry
+│   ├── recipe_defaults.yaml      # recipe.* (datasets, harness, turn budget, reward scale, sandbox)
 │   ├── rllm_grpo.yaml            # the `rllm.*` tree (data, sampling, timeouts, gateway, GRPO)
 │   └── verl_trainer.yaml         # verl-native (model, FSDP2 actor/ref + Ulysses SP, vLLM rollout)
 ├── patches/

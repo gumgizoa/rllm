@@ -128,7 +128,7 @@ class Tracker:
     # ------------------------------------------------------------------ state
 
     def expected(self) -> str:
-        """Design doc 2.3: the first stage not approved whose deviation is none or whose recovery is pending."""
+        """gate-router.md 2.3: the first stage not approved whose deviation is none or whose recovery is pending."""
         for s in APPROVAL_STAGES:
             r = self.stages[s]
             if not r.approved and (r.deviation == "none" or r.recovery == "pending"):
