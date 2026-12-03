@@ -448,6 +448,12 @@ class AgentFlow(Protocol):
     env)`` — see :func:`flow_accepts_env`. The engine provisions the
     sandbox and passes it in; flows hold no sandbox state.
 
+    Flows may define ``verified_metrics(self, episode) -> dict[str, float]``:
+    the engine calls it after the evaluator has set ``episode.is_correct`` and
+    merges the result into ``episode.metrics``, for measures that need the
+    verdict (``run`` returns before the verifier runs). It must not keep
+    per-rollout state on the flow, which serves concurrent rollouts.
+
     Return value: ``Episode`` for full control (multi-trajectory flows
     must use this), a ``Trajectory`` (auto-wrapped in an Episode), or
     ``None`` (framework builds an Episode with one empty Trajectory;

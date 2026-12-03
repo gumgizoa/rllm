@@ -356,3 +356,48 @@ def test_failed_calls_do_not_count_as_turns():
     episode = _run_stepless(traces, step_limit=3)
     assert episode.termination_reason == TerminationReason.ENV_DONE
     assert episode.metrics["n_turns"] == 2.0
+
+
+# --- verified_metrics: flow measures that need the verdict ------------------
+
+
+class _MetricsAgent:
+    """A flow whose own metrics are combined with the verdict after the evaluator."""
+
+    def __init__(self, fail=False):
+        self.fail = fail
+        self.seen_correct = None
+
+    async def arun(self, task, config):
+        return Episode(id=task.id, trajectories=[Trajectory(name="solver")], metrics={"clean": 1.0})
+
+    def verified_metrics(self, episode):
+        if self.fail:
+            raise RuntimeError("boom")
+        self.seen_correct = episode.is_correct
+        return {"clean_and_resolved": float(episode.metrics["clean"] and episode.is_correct)}
+
+
+class _PassingEvaluator:
+    def evaluate(self, task, episode):
+        return EvalOutput(reward=1.0, is_correct=True)
+
+
+def _run_with(agent):
+    engine = AgentFlowEngine(agent_flow=agent, evaluator=_PassingEvaluator(), gateway=_Gateway(), model="test-model", n_parallel_tasks=1)
+    try:
+        return asyncio.run(engine._run_single(task_from_row({"question": "q"}, "task"), "task:0", is_validation=True))
+    finally:
+        engine.shutdown()
+
+
+def test_verified_metrics_runs_after_the_verdict():
+    agent = _MetricsAgent()
+    episode = _run_with(agent)
+    assert agent.seen_correct is True
+    assert episode.metrics["clean"] == 1.0 and episode.metrics["clean_and_resolved"] == 1.0
+
+
+def test_verified_metrics_failure_keeps_the_rollout():
+    episode = _run_with(_MetricsAgent(fail=True))
+    assert episode.is_correct is True and "clean_and_resolved" not in episode.metrics

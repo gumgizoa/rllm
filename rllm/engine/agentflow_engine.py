@@ -826,6 +826,7 @@ class AgentFlowEngine:
         enriched.metrics.update(eval_output.metadata)
         for signal in eval_output.signals:
             enriched.metrics[signal.name] = signal.value
+        enriched.metrics.update(self._verified_metrics(enriched))
 
         # Order matters, and it is "infrastructure beats budget beats default".
         # The evaluator's own failures (verifier timeout, no reward file) win
@@ -843,6 +844,24 @@ class AgentFlowEngine:
         if enriched.termination_reason is None:
             enriched.termination_reason = TerminationReason.ENV_DONE
         return enriched
+
+    def _verified_metrics(self, episode: Episode) -> dict[str, float]:
+        """Metrics the agent flow derives from the graded episode.
+
+        A flow may define ``verified_metrics(episode) -> dict``; the engine calls
+        it once the verdict is on the episode, so a flow can log measures that
+        combine its own episode metrics with ``is_correct`` (the flow's ``run``
+        returns before the verifier runs). A failure there loses only these
+        metrics, never the rollout.
+        """
+        hook = getattr(self.agent_flow, "verified_metrics", None)
+        if hook is None:
+            return {}
+        try:
+            return dict(hook(episode))
+        except Exception:
+            logger.exception("[%s] verified_metrics failed; continuing without them", episode.id)
+            return {}
 
     def _turn_budget_termination_reason(self, n_turns: int) -> TerminationReason | None:
         """MAX_TURNS_EXCEEDED when the agent used its whole turn budget.
