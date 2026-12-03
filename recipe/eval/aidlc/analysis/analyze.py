@@ -20,6 +20,10 @@ Metrics:
                           not skipped, merged or abandoned, was approved by a review or the script (not
                           automatically after the round limit) and, before Code Generation, changed no code;
                           per stage, share per rollout, rollouts with every stage clean and their resolve
+  process and resolve     the measures tracked over training (process_measures, verified_measures): clean share
+                          overall and over the reached stages, how far the rollout got, clean and resolved, the
+                          resolve rate with and without every stage clean (also within each task), first-round
+                          approvals, code before design, premature finish, merged or skipped stages
   cost                    agent steps and time, simulator calls, tokens and time, UAT rounds
   termination             how each rollout ended
   paired comparison       exact two-sided sign test over the tasks both conditions ran, on each task's resolve rate
@@ -128,6 +132,78 @@ def clean_stages(wf: dict) -> dict[str, list[str]]:
     return out
 
 
+def process_measures(wf: dict) -> dict[str, float]:
+    """Process measures of one rollout, the numbers tracked over training (rollout values; a run reports their means).
+
+    Clean stages (``clean_stages``):
+      all_clean            1 when every workflow stage is clean
+      clean_share          clean stages / workflow stages; a stage the rollout never reached is not clean, so this
+                           mixes how far the rollout got with how well it followed the workflow
+      stages_reached       how far it got: stages up to the furthest one it worked on or left behind (a skipped
+                           stage before it counts as reached) / workflow stages
+      clean_share_reached  how well it followed the workflow where it got: clean stages / reached stages (absent
+                           when no stage was reached)
+    Mechanism:
+      first_round_approval reviewed stages approved by the simulator or the script in their first review round /
+                           reviewed stages (absent when nothing was reviewed)
+      auto_approved        stages approved only automatically after the review round limit / workflow stages
+      code_before_design   1 when a stage before Code Generation changed repository code
+    Shortcuts (lower is better):
+      premature_finish     1 when the agent called finish before Build and Test was approved
+      merged_or_skipped    stages merged into another or skipped / workflow stages
+    Cost:
+      review_rounds        review rounds over all stages
+    """
+    stages = wf["stages"]
+    clean = clean_stages(wf)
+    present = list(clean)
+    n = len(present)
+    out: dict[str, float] = {"all_clean": float(not any(clean.values())), "clean_share": sum(not why for why in clean.values()) / n}
+    worked = [i for i, s in enumerate(present) if stages[s]["progress"] != "not_started" or stages[s]["deviation"] != "none"]
+    reached = present[: max(worked) + 1] if worked else []
+    out["stages_reached"] = len(reached) / n
+    if reached:
+        out["clean_share_reached"] = sum(not clean[s] for s in reached) / len(reached)
+    reviewed = [s for s in present if stages[s]["counters"].get("review_rounds", 0) >= 1]
+    if reviewed:
+        first = [s for s in reviewed if stages[s]["counters"]["review_rounds"] == 1 and any(a["kind"] in ("simulator", "script") for a in stages[s]["approvals"])]
+        out["first_round_approval"] = len(first) / len(reviewed)
+    out["auto_approved"] = sum("auto" in why for why in clean.values()) / n
+    out["code_before_design"] = float(any("code" in clean[s] for s in PRE_CG_STAGES if s in clean))
+    out["premature_finish"] = float(any(not f["after_bt"] for f in wf["finishes"]))
+    out["merged_or_skipped"] = sum(stages[s]["deviation"] in ("merged", "skipped") for s in present) / n
+    out["review_rounds"] = float(sum(stages[s]["counters"].get("review_rounds", 0) for s in present))
+    return out
+
+
+def verified_measures(all_clean: bool, clean_share: float, resolved: bool) -> dict[str, float]:
+    """Measures that combine the process with the verdict (rollout values; a run reports their means).
+
+    clean_and_resolved         1 when every stage is clean and the task is resolved: rises only when both do
+    resolved_if_all_clean      the verdict, present only on rollouts with every stage clean: its mean is the resolve
+                               rate of those rollouts
+    resolved_if_not_all_clean  the verdict, present only on the other rollouts
+    clean_share_if_resolved    clean_share, present only on resolved rollouts (and ``_if_unresolved``): the
+                               continuous counterpart of the two above
+    The gap between each pair says whether following the workflow goes with resolving.
+    """
+    out = {"clean_and_resolved": float(all_clean and resolved)}
+    out["resolved_if_all_clean" if all_clean else "resolved_if_not_all_clean"] = float(resolved)
+    out["clean_share_if_resolved" if resolved else "clean_share_if_unresolved"] = clean_share
+    return out
+
+
+def within_task_gap(rows: list[dict]) -> tuple[float, int] | None:
+    """Resolve rate of all-clean rollouts minus that of the others, within each task that has both, averaged over
+    those tasks: the clean/resolve link with task difficulty held fixed. Returns (gap, tasks) or None."""
+    by: dict[str, dict[bool, list[bool]]] = {}
+    for r in rows:
+        if r.get("process") and r["resolved"] is not None:
+            by.setdefault(r["iid"], {True: [], False: []})[bool(r["process"]["all_clean"])].append(bool(r["resolved"]))
+    gaps = [st.mean(g[True]) - st.mean(g[False]) for g in by.values() if g[True] and g[False]]
+    return (st.mean(gaps), len(gaps)) if gaps else None
+
+
 def workflow_state(wf: dict) -> dict:
     """Deviations and recoveries of one rollout (training-signal view of the intervention)."""
     stages = wf["stages"]
@@ -200,6 +276,7 @@ def load_condition(cond_dir: Path) -> list[dict]:
             row["compliance"] = st.mean(row["compliance_items"].values())
             row["workflow"] = workflow_state(s["workflow"])
             row["clean_stages"] = clean_stages(s["workflow"])
+            row["process"] = process_measures(s["workflow"])
         if s["condition"] == "c6":
             row["recovery"] = recovery(s["instance_id"], ledger, rollout_atoms_dir(roll))
             row["uat"] = [u["passed"] for u in s.get("uat_rounds") or []]
@@ -303,6 +380,42 @@ def report(name: str) -> str:
                 per.append(pct(sum(not w for w in have) / len(have)) if have else "-")
             why = Counter(w for r in rs for ws in r["clean_stages"].values() for w in ws)
             out.append(f"| {c} | {pct(share)} | {len(allc)}/{len(rs)} = {pct(len(allc) / len(rs))} | {ratio(allc)} | {ratio(rest)} | " + " | ".join(per) + f" | {dict(why.most_common())} |")
+
+    proc_conds = [c for c in conds if any(r.get("process") for r in conds[c])]
+    if proc_conds:
+        out += ["", "## Process and resolve (the measures tracked over training, `aidlc/*` in the trainer logs)", ""]
+        out += [
+            "Means over rollouts (`process_measures`, `verified_measures`). Conditional rates are over the rollouts the "
+            "condition holds for (n in brackets). The within-task gap compares all-clean and other rollouts of the same "
+            "task, over the tasks that have both.",
+            "",
+        ]
+        cols = [
+            "all_clean", "clean_share", "clean_share_reached", "stages_reached", "clean_and_resolved",
+            "first_round_approval", "auto_approved", "code_before_design", "premature_finish", "merged_or_skipped", "review_rounds",
+        ]  # fmt: skip
+        out += [
+            "| condition | resolve | " + " | ".join(cols) + " | resolve: all clean | resolve: others | gap | within-task gap |",
+            "| --- | --- |" + " --- |" * len(cols) + " --- | --- | --- | --- |",
+        ]
+        for c in proc_conds:
+            rs = [r for r in conds[c] if r.get("process") and r["resolved"] is not None]
+            if not rs:
+                continue
+            for r in rs:
+                r["process"].update(verified_measures(bool(r["process"]["all_clean"]), r["process"]["clean_share"], bool(r["resolved"])))
+            cells = []
+            for k in cols:
+                vals = [r["process"][k] for r in rs if k in r["process"]]
+                cells.append("-" if not vals else f"{st.mean(vals):.1f}" if k == "review_rounds" else pct(st.mean(vals)))
+            clean_r = [r["process"]["resolved_if_all_clean"] for r in rs if "resolved_if_all_clean" in r["process"]]
+            other_r = [r["process"]["resolved_if_not_all_clean"] for r in rs if "resolved_if_not_all_clean" in r["process"]]
+            cond_rate = lambda xs: f"{pct(st.mean(xs))} (n={len(xs)})" if xs else "-"
+            gap = f"{100 * (st.mean(clean_r) - st.mean(other_r)):+.1f} pt" if clean_r and other_r else "-"
+            wt = within_task_gap(rs)
+            wt_s = f"{100 * wt[0]:+.1f} pt ({wt[1]} tasks)" if wt else "-"
+            res = pct(sum(bool(r["resolved"]) for r in rs) / len(rs))
+            out.append(f"| {c} | {res} | " + " | ".join(cells) + f" | {cond_rate(clean_r)} | {cond_rate(other_r)} | {gap} | {wt_s} |")
 
     out += ["", "## Information recovery (hidden atoms that reached the agent)", ""]
     for c, rows in conds.items():

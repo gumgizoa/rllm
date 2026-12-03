@@ -134,18 +134,36 @@ harness는 종료 사유를 rLLM 종료 사유로 넘긴다. 처리는 qwen3_5�
 
 ### 학습 로그의 workflow 지표
 
-harness는 rollout마다 workflow 지표를 episode metrics로 넘기고, trainer는 batch 평균을 `batch/aidlc/*`로 기록한다. 정의는 평가
-집계(`aidlc_exp.analysis.analyze`)와 같다.
+harness는 rollout마다 workflow 지표를 episode metrics로 넘기고, trainer는 batch 평균을 `batch/aidlc/*`로 기록한다(async
+학습은 `episode/aidlc/*`, 검증은 `val/<data source>/aidlc/*`). 판정이 필요한 지표는 verifier가 끝난 뒤 engine이 harness의
+`verified_metrics`를 불러 더한다. 정의는 평가 집계(`aidlc_exp.analysis.analyze`의 `process_measures`, `verified_measures`)와
+같고, `analyze` 리포트의 "Process and resolve" 표가 같은 값을 보여 준다.
 
-| 지표 | 내용 |
-| --- | --- |
-| `c6` | C6 rollout 비율 |
-| `compliance` | 준수 항목 평균(`docs/gate-router.md` 5절) |
-| `stages_approved` | 리뷰나 스크립트로 승인된 stage 비율 |
-| `clean_share`, `all_clean` | clean stage 비율, 모든 stage가 clean인 rollout 비율 |
-| `deviations` | 이탈한 stage 수 |
-| `questions` | 질문 파일로 답한 질문 수 |
-| `recovery` | C6에서 hidden atom 중 agent에 전달된 비율 |
+workflow 준수와 resolve가 함께 개선되는지는 아래 순서로 본다.
+
+| 묶음 | 지표 | 내용 |
+| --- | --- | --- |
+| 헤드라인 | `clean_and_resolved` | 모든 stage가 clean이면서 resolve된 rollout 비율. 둘이 함께 오를 때만 오른다 |
+| | `all_clean`, `clean_share` | 모든 stage가 clean인 rollout 비율, clean stage 비율(도달하지 못한 stage는 clean이 아님) |
+| | `clean_share_reached`, `stages_reached` | 도달한 stage 중 clean 비율(준수 품질), 도달한 stage 비율(진행). `clean_share`를 이 둘로 나눠 본다 |
+| | `resolved_if_all_clean`, `resolved_if_not_all_clean` | 모든 stage가 clean인 rollout과 나머지 rollout의 resolve 비율. 해당 rollout에만 기록되므로 batch 평균이 조건부 비율이다. 둘의 차이가 양수로 유지되어야 준수와 resolve가 연결되어 있다고 본다 |
+| | `clean_share_if_resolved`, `clean_share_if_unresolved` | resolve된 rollout과 아닌 rollout의 `clean_share`(위 비교의 연속값 버전) |
+| 메커니즘 | `recovery` | C6에서 hidden atom 중 agent에 전달된 비율 |
+| | `first_round_approval` | 리뷰를 받은 stage 중 첫 리뷰에서 승인된 비율 |
+| | `auto_approved` | 리뷰 라운드 한도로 자동 승인된 stage 비율 |
+| | `code_before_design` | Code Generation 전 stage에서 코드를 바꾼 rollout 비율 |
+| 지름길(낮을수록 좋음) | `premature_finish` | Build and Test 승인 전에 finish를 부른 rollout 비율 |
+| | `merged_or_skipped` | `merged` 또는 `skipped` 이탈 stage 비율 |
+| | `multi_stage_turn` | 한 turn에 여러 stage에서 활동한 turn 비율 |
+| 비용 | `review_rounds` | rollout의 리뷰 라운드 수 |
+| 기타 | `c6` | C6 rollout 비율 |
+| | `compliance` | 준수 항목 평균(`docs/gate-router.md` 5절) |
+| | `stages_approved` | 리뷰나 스크립트로 승인된 stage 비율 |
+| | `deviations` | 이탈한 stage 수 |
+| | `questions` | 질문 파일로 답한 질문 수 |
+
+학습 batch는 태스크 구성이 매번 달라 값이 흔들린다. 추세는 고정된 검증 세트(`recipe.val_dataset`)의 `val/<data source>/aidlc/*`로 보고,
+같은 태스크 안의 비교(`analyze` 리포트의 within-task gap)로 태스크 난이도의 영향을 뺀다.
 
 ## 학습 없이 rollout 실행
 

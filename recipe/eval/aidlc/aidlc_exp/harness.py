@@ -38,8 +38,10 @@ goes back to the base commit before the verifier runs); ``context_overflow: grad
 repository as the agent left it (training: the budget-exhausted reward scaling then applies).
 
 ``run`` returns an Episode whose termination reason maps the orchestrator's end (TERMINATIONS) and whose metrics
-carry the workflow measures of the rollout (``aidlc/*``: compliance, deviations, clean stages, questions, recovery),
-which the trainer logs per batch.
+carry the workflow measures of the rollout (``aidlc/*``: compliance, deviations, clean stages, how far the workflow
+got, shortcuts, questions, recovery; ``analyze.process_measures``), which the trainer logs per batch. After the
+verifier, the engine calls ``verified_metrics`` for the measures that need the verdict (clean and resolved, resolve
+rate with and without every stage clean; ``analyze.verified_measures``).
 
 Every rollout writes its logs to ``<run_dir>/rollouts/<task id>/<session>/``. ``run_dir`` is the condition directory,
 the same directory as ``rllm eval --episodes-dir`` (default ``$RLLM_HOME/eval_results/aidlc/default/<condition>``).
@@ -234,6 +236,17 @@ class AidlcOpenHandsHarness(OpenHandsSdkHarness):
 
     def run(self, task: Task, config: AgentConfig, *, env: Sandbox) -> Episode | None:
         return Orchestrator(self, task, config, env).run()
+
+    def verified_metrics(self, episode: Episode) -> dict[str, float]:
+        """Measures that need the verdict (``analyze.verified_measures``), called by the engine after the verifier:
+        clean and resolved, and the resolve rate with and without every stage clean. Read from the episode's own
+        ``aidlc/*`` metrics; nothing when the rollout ran no workflow."""
+        from .analysis.analyze import verified_measures
+
+        m = episode.metrics
+        if "aidlc/all_clean" not in m:
+            return {}
+        return {f"aidlc/{k}": v for k, v in verified_measures(bool(m["aidlc/all_clean"]), float(m["aidlc/clean_share"]), bool(episode.is_correct)).items()}
 
 
 class Orchestrator:
@@ -840,7 +853,7 @@ def task_condition(atoms_dir: str, task_id: str) -> str:
 
 def rollout_metrics(log_dir: Path, summary: dict, atoms_dir: str) -> dict[str, float]:
     """Workflow measures of one rollout from its logs (the same definitions as ``analysis/analyze.py``)."""
-    from .analysis.analyze import clean_stages, recovery, workflow_compliance
+    from .analysis.analyze import process_measures, recovery, workflow_compliance
     from .common import read_jsonl
 
     out: dict[str, float] = {"aidlc/c6": float(summary.get("condition") == "c6")}
@@ -850,9 +863,10 @@ def rollout_metrics(log_dir: Path, summary: dict, atoms_dir: str) -> dict[str, f
     items = workflow_compliance(log_dir, wf)
     out["aidlc/compliance"] = sum(items.values()) / len(items)
     out["aidlc/stages_approved"] = items["stages_approved"]
-    clean = clean_stages(wf)
-    out["aidlc/clean_share"] = sum(not why for why in clean.values()) / len(clean)
-    out["aidlc/all_clean"] = float(not any(clean.values()))
+    if "multi_stage_turn" in items:
+        # share of the workflow turns that worked on more than one stage (lower is better)
+        out["aidlc/multi_stage_turn"] = 1.0 - items["multi_stage_turn"]
+    out.update({f"aidlc/{k}": v for k, v in process_measures(wf).items()})
     out["aidlc/deviations"] = float(sum(s["deviation"] != "none" for s in wf["stages"].values()))
     ledger = read_jsonl(log_dir / "ledger.jsonl")
     out["aidlc/questions"] = float(sum(1 for r in ledger if r.get("disclosure_path") == "question"))

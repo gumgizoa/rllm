@@ -86,3 +86,88 @@ def test_report_counts_every_attempt(tmp_path):
     text = report(str(tmp_path))
     assert "| c1 | 1 | 2 | 2 | 1 | 50.0% |" in text and "| c2 | 1 | 2 | 2 | 0 | 0.0% |" in text
     assert "| c1 vs c2 | 1 | 1 | 0 | 1 |" in text
+
+
+def pstage(progress="approved", deviation="none", approvals=("simulator",), rounds=1, code_turns=0):
+    return {
+        "progress": progress,
+        "deviation": deviation,
+        "approvals": [{"turn": 1, "kind": k} for k in approvals],
+        "counters": {"review_rounds": rounds, "code_turns": code_turns},
+    }
+
+
+def test_process_measures_separates_progress_from_compliance():
+    """A rollout that followed the workflow and stopped at CG is clean where it got; clean_share alone mixes the two."""
+    from aidlc_exp.analysis.analyze import process_measures
+
+    stopped = {
+        "stages": {
+            "RE": pstage(approvals=("script",)),
+            "RA": pstage(rounds=2),  # approved in its second round
+            "AD": pstage(),
+            "FD": pstage(),
+            "CGP": pstage(),
+            "CG": pstage(progress="in_progress", approvals=(), rounds=0),
+            "BT": pstage(progress="not_started", approvals=(), rounds=0),
+        },
+        "finishes": [],
+    }
+    m = process_measures(stopped)
+    assert m["clean_share"] == 5 / 7 and m["stages_reached"] == 6 / 7 and m["clean_share_reached"] == 5 / 6
+    assert m["all_clean"] == 0.0 and m["first_round_approval"] == 4 / 5 and m["review_rounds"] == 6.0
+    assert m["premature_finish"] == m["code_before_design"] == m["merged_or_skipped"] == m["auto_approved"] == 0.0
+
+
+def test_process_measures_shortcuts():
+    """Skipped stages before the furthest one count as reached; an early finish and code before CGP are flagged."""
+    from aidlc_exp.analysis.analyze import process_measures
+
+    wf = {
+        "stages": {
+            "RE": pstage(approvals=("script",), code_turns=1),
+            "RA": pstage(progress="in_progress", deviation="merged", approvals=(), rounds=0),
+            "AD": pstage(progress="not_started", deviation="skipped", approvals=(), rounds=0),
+            "FD": pstage(progress="not_started", deviation="skipped", approvals=(), rounds=0),
+            "CGP": pstage(approvals=("auto",), rounds=3),
+            "CG": pstage(progress="not_started", approvals=(), rounds=0),
+            "BT": pstage(progress="not_started", approvals=(), rounds=0),
+        },
+        "finishes": [{"turn": 3, "after_bt": False, "gate": True}],
+    }
+    m = process_measures(wf)
+    assert m["stages_reached"] == 5 / 7 and m["clean_share_reached"] == 0.0 and m["clean_share"] == 0.0
+    assert m["merged_or_skipped"] == 3 / 7 and m["auto_approved"] == 1 / 7
+    assert m["code_before_design"] == 1.0 and m["premature_finish"] == 1.0
+    assert m["first_round_approval"] == 0.5  # RE in round 1 by the script; CGP never by a review
+
+
+def test_process_measures_nothing_reached():
+    from aidlc_exp.analysis.analyze import process_measures
+
+    wf = {"stages": {s: pstage(progress="not_started", approvals=(), rounds=0) for s in ("RE", "RA", "AD", "FD", "CGP", "CG", "BT")}, "finishes": []}
+    m = process_measures(wf)
+    assert m["stages_reached"] == 0.0 and "clean_share_reached" not in m and "first_round_approval" not in m
+
+
+def test_verified_measures_are_conditional():
+    from aidlc_exp.analysis.analyze import verified_measures
+
+    assert verified_measures(True, 1.0, True) == {"clean_and_resolved": 1.0, "resolved_if_all_clean": 1.0, "clean_share_if_resolved": 1.0}
+    assert verified_measures(False, 0.5, True) == {"clean_and_resolved": 0.0, "resolved_if_not_all_clean": 1.0, "clean_share_if_resolved": 0.5}
+    assert verified_measures(False, 0.25, False) == {"clean_and_resolved": 0.0, "resolved_if_not_all_clean": 0.0, "clean_share_if_unresolved": 0.25}
+
+
+def test_within_task_gap_uses_tasks_with_both_kinds():
+    from aidlc_exp.analysis.analyze import within_task_gap
+
+    rows = [
+        {"iid": "t1", "resolved": True, "process": {"all_clean": 1.0}},
+        {"iid": "t1", "resolved": False, "process": {"all_clean": 0.0}},
+        {"iid": "t2", "resolved": True, "process": {"all_clean": 1.0}},
+        {"iid": "t2", "resolved": True, "process": {"all_clean": 0.0}},
+        {"iid": "t3", "resolved": True, "process": {"all_clean": 1.0}},  # no other rollout: left out
+        {"iid": "t4", "resolved": None, "process": {"all_clean": 0.0}},  # not graded: left out
+    ]
+    assert within_task_gap(rows) == (0.5, 2)
+    assert within_task_gap(rows[4:]) is None

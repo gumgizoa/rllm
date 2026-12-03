@@ -56,5 +56,20 @@ def test_rollout_metrics(tmp_path):
     m = harness.rollout_metrics(log, {"instance_id": "t6", "condition": "c6", "workflow": wf}, str(atoms))
     assert m["aidlc/c6"] == 1.0 and m["aidlc/questions"] == 1.0 and m["aidlc/recovery"] == 1.0
     assert 0.0 <= m["aidlc/compliance"] <= 1.0 and m["aidlc/all_clean"] == 0.0 and m["aidlc/deviations"] == 0.0
+    # nothing was reached in a fresh workflow; the process measures are there under aidlc/
+    assert m["aidlc/stages_reached"] == 0.0 and m["aidlc/clean_share"] == 0.0 and m["aidlc/premature_finish"] == 0.0
+    assert "aidlc/clean_share_reached" not in m
     assert all(isinstance(v, float) for v in m.values())
     assert harness.rollout_metrics(log, {"instance_id": "t", "condition": "c1", "workflow": None}, str(atoms)) == {"aidlc/c6": 0.0}
+
+
+def test_verified_metrics_combine_verdict_and_process():
+    """The engine calls verified_metrics after the verifier: the clean/resolve measures come from the episode alone."""
+    from rllm.types import Episode
+
+    flow = harness.AidlcOpenHandsHarness()
+    ep = Episode(is_correct=True, metrics={"aidlc/all_clean": 1.0, "aidlc/clean_share": 1.0})
+    assert flow.verified_metrics(ep) == {"aidlc/clean_and_resolved": 1.0, "aidlc/resolved_if_all_clean": 1.0, "aidlc/clean_share_if_resolved": 1.0}
+    ep = Episode(is_correct=False, metrics={"aidlc/all_clean": 0.0, "aidlc/clean_share": 0.5})
+    assert flow.verified_metrics(ep) == {"aidlc/clean_and_resolved": 0.0, "aidlc/resolved_if_not_all_clean": 0.0, "aidlc/clean_share_if_unresolved": 0.5}
+    assert flow.verified_metrics(Episode(is_correct=True, metrics={"aidlc/c6": 0.0})) == {}
