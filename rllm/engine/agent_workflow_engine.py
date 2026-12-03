@@ -274,7 +274,10 @@ class AgentWorkflowEngine:
             else:
                 remaining_episodes.append(episode)
 
-        return transform_episodes_to_dataproto(remaining_episodes, self.rollout_engine, self.config.data.max_prompt_length, self.config.data.max_response_length)
+        batch = transform_episodes_to_dataproto(remaining_episodes, self.rollout_engine, self.config.data.max_prompt_length, self.config.data.max_response_length)
+        # the trainer counts these in its metric denominators (agent_workflow_trainer)
+        batch.meta_info["dropped_episodes"] = dropped_episodes
+        return batch
 
     def shutdown(self):
         """Shutdown the workflow engine and cleanup resources."""
