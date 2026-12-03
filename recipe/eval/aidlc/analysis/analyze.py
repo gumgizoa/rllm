@@ -3,13 +3,15 @@
 
     python -m aidlc_exp.analysis.analyze <run-name> [--md out.md]
 
-Reads ``$RLLM_HOME/eval_results/aidlc/<run-name>/<condition>/``: the harness's ``rollouts/<task id>/<session>/`` and
-the official verdicts from rLLM's ``episodes/`` (the verifier
-reward of every ``Rollout completed`` line); ``$RLLM_HOME/eval_results`` is not needed.
+Reads every condition directory of a run, ``$RLLM_HOME/eval_results/aidlc/<run-name>/<condition>/`` (or a run
+directory given as a path): the harness's ``rollouts/<task id>/<session>/`` (summary, turn records, events, ledger)
+and the official verdicts from rLLM's ``episodes/`` (``is_correct`` per task and attempt).
+
+Every rollout (task, attempt) is one sample: rates are means over rollouts, and conditions are compared per task.
 
 Metrics:
-  resolve@0 / resolve@k   official verdict of the final repository (rLLM verifier); for C6 the UAT
-                          rounds give resolve@0 (= C5 on the same trajectory) ... resolve@k
+  resolve rate            official verdict of the final repository (rLLM verifier), mean over rollouts; for C6
+                          the UAT rounds give resolve@0 (the verdict before any UAT feedback) ... resolve@k
   information recovery    share of hidden atoms that reached the agent, by stage label and path
   compliance              Gate Router per-turn and per-stage items (docs/gate-router.md section 5), equal
                           weights, per item rates
@@ -20,7 +22,8 @@ Metrics:
                           per stage, share per rollout, rollouts with every stage clean and their resolve
   cost                    agent steps and time, simulator calls, tokens and time, UAT rounds
   termination             how each rollout ended
-  McNemar                 exact two-sided test on paired task outcomes between conditions
+  paired comparison       exact two-sided sign test over the tasks both conditions ran, on each task's resolve rate
+                          over its attempts (with one attempt per task this is the exact McNemar test)
 """
 
 from __future__ import annotations
@@ -38,17 +41,29 @@ from aidlc_exp.common import ATOMS_DIR, condition_verdicts, read_jsonl, results_
 STAGES = ("requirements", "application_design", "functional_design")
 
 
-def mcnemar(a: dict[str, bool], b: dict[str, bool]) -> tuple[int, int, float]:
-    """Exact two-sided McNemar on the tasks both conditions have: (a only, b only, p)."""
-    common = sorted(set(a) & set(b))
-    n01 = sum(1 for t in common if a[t] and not b[t])
-    n10 = sum(1 for t in common if b[t] and not a[t])
-    n = n01 + n10
+def paired_sign_test(a: dict[tuple[str, int], bool], b: dict[tuple[str, int], bool]) -> tuple[int, int, int, float]:
+    """Exact two-sided sign test between two conditions over the tasks both ran.
+
+    ``a`` and ``b`` map (task id, attempt) to the verdict. Each task's resolve rate is the mean over its attempts;
+    the test counts the tasks where A's rate is higher and where B's is higher (ties drop out). With one attempt per
+    task this is the exact McNemar test. Returns (tasks compared, A higher, B higher, p).
+    """
+
+    def rates(v: dict[tuple[str, int], bool]) -> dict[str, float]:
+        by: dict[str, list[bool]] = {}
+        for (task, _), ok in v.items():
+            by.setdefault(task, []).append(ok)
+        return {task: sum(oks) / len(oks) for task, oks in by.items()}
+
+    ra, rb = rates(a), rates(b)
+    common = sorted(set(ra) & set(rb))
+    a_hi = sum(1 for t in common if ra[t] > rb[t])
+    b_hi = sum(1 for t in common if rb[t] > ra[t])
+    n = a_hi + b_hi
     if n == 0:
-        return n01, n10, 1.0
-    k = min(n01, n10)
-    p = sum(math.comb(n, i) for i in range(k + 1)) / 2**n * 2
-    return n01, n10, min(1.0, p)
+        return len(common), a_hi, b_hi, 1.0
+    p = sum(math.comb(n, i) for i in range(min(a_hi, b_hi) + 1)) / 2**n * 2
+    return len(common), a_hi, b_hi, min(1.0, p)
 
 
 TURN_ITEMS = (
@@ -131,11 +146,6 @@ def workflow_state(wf: dict) -> dict:
     }
 
 
-def _gate_of_reply(events: list[dict], reply: dict) -> str | None:
-    route = next((e for e in events if e.get("kind") == "route" and e.get("turn") == reply.get("turn")), None)
-    return route.get("gate") if route else None
-
-
 def recovery(iid: str, ledger: list[dict], atoms_dir: Path = ATOMS_DIR) -> dict:
     """Hidden atoms of the rollout and how each first reached the agent.
 
@@ -172,11 +182,13 @@ def load_condition(cond_dir: Path) -> list[dict]:
         events = read_jsonl(roll / "events.jsonl")
         ledger = read_jsonl(roll / "ledger.jsonl")
         turns = [e for e in events if e.get("kind") == "turn"]
+        # session directory attempt<k>-<time>: the rLLM attempt of this rollout
+        attempt = int(m.group(1)) if (m := re.match(r"attempt(\d+)", roll.name)) else 0
         row = {
             "iid": s["instance_id"],
+            "attempt": attempt,
             "dir": str(roll),
-            # session directory attempt<k>-<time>: the rLLM attempt of this rollout
-            "resolved": verdicts.get((s["instance_id"], int(m.group(1)) if (m := re.match(r"attempt(\d+)", roll.name)) else 0)),
+            "resolved": verdicts.get((s["instance_id"], attempt)),
             "summary": s,
             "steps": max((t.get("steps") or 0 for t in turns), default=0),
             "turns": len(turns),
@@ -204,18 +216,20 @@ def report(name: str) -> str:
     base = Path(name) if Path(name).is_dir() else results_dir() / name
     conds = {d.name: load_condition(d) for d in sorted(base.iterdir()) if (d / "rollouts").is_dir()}
     out = [f"# AI-DLC SWE experiment: run `{name}`", ""]
-    out += ["## Resolve rate", "", "| condition | n | graded | resolved | rate | resolve@0 (UAT round 0) |", "| --- | --- | --- | --- | --- | --- |"]
+    out += ["## Resolve rate (mean over rollouts)", "", "| condition | tasks | rollouts | graded | resolved | rate | resolve@0 (UAT round 0) |", "| --- | --- | --- | --- | --- | --- | --- |"]
     verdict_maps = {}
     for c, rows in conds.items():
         graded = [r for r in rows if r["resolved"] is not None]
         res = sum(r["resolved"] for r in graded)
         r0 = [r["uat"][0] for r in rows if r.get("uat")]
-        out.append(f"| {c} | {len(rows)} | {len(graded)} | {res} | {pct(res / len(graded)) if graded else '-'} | {pct(sum(r0) / len(r0)) + f' (n={len(r0)})' if r0 else '-'} |")
-        verdict_maps[c] = {r["iid"]: bool(r["resolved"]) for r in graded}
+        rate = pct(res / len(graded)) if graded else "-"
+        rate0 = pct(sum(r0) / len(r0)) + f" (n={len(r0)})" if r0 else "-"
+        out.append(f"| {c} | {len({r['iid'] for r in rows})} | {len(rows)} | {len(graded)} | {res} | {rate} | {rate0} |")
+        verdict_maps[c] = {(r["iid"], r["attempt"]): bool(r["resolved"]) for r in graded}
         if r0:
-            # C5 measured on the C6 trajectory: the verdict of the first finish; rollouts that never
+            # resolve@0 on the C6 trajectory: the verdict of the first finish; rollouts that never
             # reached a finish after Build and Test count with their final verdict
-            verdict_maps[f"{c}@0"] = {r["iid"]: (r["uat"][0] if r.get("uat") else bool(r["resolved"])) for r in graded}
+            verdict_maps[f"{c}@0"] = {(r["iid"], r["attempt"]): (r["uat"][0] if r.get("uat") else bool(r["resolved"])) for r in graded}
     c6 = [r for rows in conds.values() for r in rows if r.get("uat") is not None and r["summary"]["condition"] == "c6"]
     if c6 and any(r["uat"] for r in c6):
         k = max(len(r["uat"]) for r in c6)
@@ -225,12 +239,18 @@ def report(name: str) -> str:
             # a rollout with fewer UAT rounds keeps its last verdict; one without any counts as unresolved
             vals.append(sum(any(r["uat"][: j + 1]) for r in c6) / len(c6))
         out.append("| resolve@j | " + " | ".join(pct(v) for v in vals) + " |")
-    out += ["", "## Paired comparisons (exact McNemar)", "", "| A vs B | A only | B only | p |", "| --- | --- | --- | --- |"]
+    out += [
+        "",
+        "## Paired comparisons (exact sign test per task; McNemar with one attempt per task)",
+        "",
+        "| A vs B | tasks | A higher | B higher | p |",
+        "| --- | --- | --- | --- | --- |",
+    ]
     keys = list(verdict_maps)
     for i, a in enumerate(keys):
         for b in keys[i + 1 :]:
-            n01, n10, p = mcnemar(verdict_maps[a], verdict_maps[b])
-            out.append(f"| {a} vs {b} | {n01} | {n10} | {p:.3g} |")
+            n, a_hi, b_hi, p = paired_sign_test(verdict_maps[a], verdict_maps[b])
+            out.append(f"| {a} vs {b} | {n} | {a_hi} | {b_hi} | {p:.3g} |")
 
     out += ["", "## Compliance (rule-checkable items, mean over rollouts)", ""]
     items = sorted({k for rows in conds.values() for r in rows for k in r.get("compliance_items", {})})

@@ -54,7 +54,8 @@ AI-DLC 같은 개발 절차를 따르게 하면 coding agent의 해결률이 얼
 - **C2 vs C6**: 명세가 불완전한 비용과, 대화로 되찾는 정도.
 - **UAT**: `uat: on`인 C6의 UAT 0회차 판정(resolve@0)은 UAT가 없는 C6와 같은 궤적의 결과다. `uat: off`는 UAT
   없이 G9 승인 뒤 finish로 끝난다. 학습에서 UAT를 ablation으로 켜고 끈다.
-- 같은 태스크에 대한 짝 비교이므로 유의성은 McNemar exact test로 본다.
+- 같은 태스크에 대한 짝 비교이므로 유의성은 태스크 단위 exact sign test로 본다. 태스크마다 attempt들의 해결률을 비교하며,
+  attempt가 하나면 McNemar exact test와 같다.
 - `intervention: on/off`(C2, C6)는 Gate Router가 workflow 상태를 agent에게 알려 주는지다(`gate-router.md` 0절).
 
 ## 4. Hidden atom

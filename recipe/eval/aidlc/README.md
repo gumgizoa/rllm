@@ -151,7 +151,7 @@ aidlc_eval c6-L2 config=config/aidlc-c6.yaml
 # 변형 예: UAT 없이, 개입을 켜고
 aidlc_eval c6-nouat-on config=config/aidlc-c6.yaml,uat=off,intervention=on
 
-# 집계 (resolve rate, McNemar, 정보 회수율, 준수, 비용): run 이름 또는 run 디렉터리
+# 집계 (resolve rate, 조건 간 짝 비교, 정보 회수율, 준수, 비용): run 이름 또는 run 디렉터리
 python -m aidlc_exp.analysis.analyze my-eval --md $RUN/report.md
 
 # rollout 이벤트 보기
