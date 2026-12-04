@@ -25,7 +25,7 @@ block ends; copy `$ROOT/out` to S3 before that.
 
 wandb: `rllm eval` logs nothing there, so `run_eval.sh` starts `wandb_log.py` beside each pass. It reads the
 finished runs every two minutes and logs the pass as the run `base384-<tag>` of `$WANDB_ENTITY/$WANDB_PROJECT`
-(`bonin147/qwen3_5-swe-grpo`): resolved, compliance, the three groups, reward, every item's pass rate, the
+(`dokpamo/qwen3_5-swe-grpo`; the API key has to be one made in that team's organization): resolved, compliance, the three groups, reward, every item's pass rate, the
 numbers per split, and at the end a table with one row per task. `WANDB=0` turns it off; its log is
 `$ROOT/out/logs/wandb_<tag>.log`. A pass that was interrupted and started again continues the same wandb run.
 

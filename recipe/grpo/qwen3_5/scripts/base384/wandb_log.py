@@ -10,7 +10,7 @@ restart continues the same run):
 with the number of finished runs as the step. It stops when <out>/logs/eval_<tag>.done exists (run_eval.sh writes it
 after the last shard) or with --once, and then adds a table with one row per run.
 
-env: WANDB_ENTITY (default bonin147: the account's default entity refuses runs), WANDB_PROJECT (qwen3_5-swe-grpo),
+env: WANDB_ENTITY (default dokpamo; the API key must be one of that entity's organization), WANDB_PROJECT (qwen3_5-swe-grpo),
      WANDB_MODE (offline to try it without the network), BASE384_ROOT, WANDB_INTERVAL (seconds between reads, 120).
 A wandb failure never touches the pass: this is a separate process and run_eval.sh ignores its exit status.
 """
@@ -102,7 +102,7 @@ def main() -> None:
     import wandb
 
     name = a.name or f"base384-{a.tag}"
-    run = wandb.init(entity=os.environ.get("WANDB_ENTITY", "bonin147"), project=os.environ.get("WANDB_PROJECT", "qwen3_5-swe-grpo"), id=name, name=name, resume="allow",
+    run = wandb.init(entity=os.environ.get("WANDB_ENTITY", "dokpamo"), project=os.environ.get("WANDB_PROJECT", "qwen3_5-swe-grpo"), id=name, name=name, resume="allow",
                      group="base384", job_type="eval", config={"tag": a.tag, "workflow": "openspec_ff_tasksonly", "model": "Qwen3.5-9B (base)", "reward": "resolved * (0.7 + 0.3 * compliance)",
                                                                "compliance": "0.3 artifact + 0.3 accuracy + 0.4 action", "episodes_dir": str(out / f"episodes_{a.tag}")})  # fmt: skip
     print(f"wandb run: {run.entity}/{run.project}/{run.id}", flush=True)
