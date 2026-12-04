@@ -24,6 +24,9 @@ Global items (``stage: global``) feed two signals: ``order`` (kind ``order``) an
 :func:`kind_matrix`); ``total`` names its total signal and ``item_signals: true`` also reports every
 scored item under its id.
 
+``aggregate: groups`` scores by named groups of items instead (see :func:`groups`): the total is the
+weighted mean of the groups' pass rates, ``scoring.groups: {<name>: {weight, items: [ids]}}``.
+
 ``process_scale: stage_mean`` makes ``process`` the global items' pass rate times the mean stage
 score. Most global items are prohibitions and write rules that a run doing nothing satisfies; scaled,
 they act like the structure items -- a multiplier on the work they govern, never credit by
@@ -183,8 +186,58 @@ def kind_matrix(rubric: Rubric, results: dict[str, Result], scoring: dict) -> tu
     return signals, total
 
 
+def item_value(item: Item, r: Result | None) -> float | None:
+    """What an item is worth to a group: its score when judged; for a ``<stage>.penalty.<name>`` item the run
+    stands outside of, the score its kind gave (0 when the run never did what the item is about, 1 when it did
+    and the condition did not arise -- ``penalty.outside``); None (left out) when not applicable otherwise or
+    unavailable."""
+    from .penalty import names
+
+    if r is None:
+        return None
+    if r.status in SCORED:
+        return float(r.score)
+    if r.status == "not_applicable" and names(item.id) is not None:
+        return float(r.score)
+    return None
+
+
+def groups(rubric: Rubric, results: dict[str, Result], scoring: dict) -> tuple[dict[str, float], float]:
+    """``scoring.groups``: name -> {weight, items}. A group's score is the unweighted mean of its items' values
+    (:func:`item_value`); the total is the groups' weighted mean, over the groups that have a value (0 with none).
+
+    Gates stay apart: a gate item is in no group, and an item of a stage whose ``zero_stage`` gate failed is
+    worth 0 whatever it measured (the stage was not carried out). ``global`` items have no gate, and a
+    ``<stage>.penalty.<name>`` item is not zeroed either: it reads the run, not the stage's artifact, and its kind
+    already gives 0 to a run that never did what the item is about (``item_value``).
+
+    Signals: ``group.<name>`` per group, ``gates_failed``.
+    """
+    from .penalty import names
+
+    by_id = {i.id: i for i in rubric.items}
+    zeroed = {i.stage for i in rubric.items if i.gate and i.gate.get("zero_stage") and results.get(i.id) is not None and results[i.id].status == "fail"}
+    signals: dict[str, float] = {}
+    num = den = 0.0
+    for name, g in (scoring.get("groups") or {}).items():
+        values = []
+        for iid in g["items"]:
+            v = item_value(by_id[iid], results.get(iid))
+            if v is not None:
+                values.append(0.0 if by_id[iid].stage in zeroed and names(iid) is None else v)
+        if values:
+            signals[f"group.{name}"] = sum(values) / len(values)
+            num += float(g["weight"]) * signals[f"group.{name}"]
+            den += float(g["weight"])
+    signals["gates_failed"] = float(sum(1 for i in rubric.items if i.gate and results.get(i.id) is not None and results[i.id].status == "fail"))
+    return signals, (num / den if den > 0 else 0.0)
+
+
 def score(rubric: Rubric, results: dict[str, Result], engine_errors: int = 0) -> Scores:
     scoring = scoring_of(rubric)
+    if scoring.get("aggregate") == "groups":
+        signals, total = groups(rubric, results, scoring)
+        return Scores(signals, total, {}, _diagnostics(rubric, results, engine_errors))
     if scoring.get("aggregate") == "kind_matrix":
         signals, total = kind_matrix(rubric, results, scoring)
         items = {i.id: results[i.id].score for i in rubric.items if scoring.get("item_signals") and results.get(i.id) and results[i.id].status in SCORED}

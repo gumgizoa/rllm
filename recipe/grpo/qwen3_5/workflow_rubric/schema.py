@@ -59,7 +59,7 @@ WRITE_EVENTS = ("first", "last", "last_in_window")
 PROCESS_SCALES = (None, "stage_mean")  # scoring.process_scale (see aggregate)
 MATRIX_KINDS = (None, "cells", "rules")  # scoring.matrix.kind (see aggregate.kind_matrix)
 CATEGORIES = ("", "P", "F", "E", "C", "R", "Q", "A")  # Item.category (see aggregate.kind_matrix)
-AGGREGATES = (None, "stages", "kind_matrix")  # scoring.aggregate
+AGGREGATES = (None, "stages", "kind_matrix", "groups")  # scoring.aggregate
 
 
 class RubricError(ValueError):
@@ -395,6 +395,16 @@ def validate(r: Rubric) -> None:
         errors.append(f"scoring.aggregate {(r.scoring or {}).get('aggregate')!r} (one of {AGGREGATES[1:]})")
     if (r.scoring or {}).get("aggregate") == "kind_matrix" and any(not i.category for i in r.items if not i.log_only):
         errors.append("scoring.aggregate kind_matrix: every scored item needs a category")
+    if (r.scoring or {}).get("aggregate") == "groups":
+        listed: list[str] = []
+        for name, g in ((r.scoring or {}).get("groups") or {}).items():
+            if not isinstance(g, dict) or not float(g.get("weight") or 0) > 0 or not g.get("items"):
+                errors.append(f"scoring.groups.{name}: needs a weight > 0 and items")
+                continue
+            listed += list(g["items"])
+        scored = sorted(i.id for i in r.items if not i.gate and not i.log_only)
+        if sorted(listed) != scored:
+            errors.append(f"scoring.groups: every scored item that is no gate goes in exactly one group (off: {sorted(set(listed) ^ set(scored))[:6]})")
     kind = ((r.scoring or {}).get("matrix") or {}).get("kind")
     if kind not in MATRIX_KINDS:
         errors.append(f"scoring.matrix.kind {kind!r} (one of {MATRIX_KINDS[1:]})")

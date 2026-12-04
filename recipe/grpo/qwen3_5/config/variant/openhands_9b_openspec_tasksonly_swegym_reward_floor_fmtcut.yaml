@@ -1,0 +1,35 @@
+# @package _global_
+#
+# openspec_ff_tasksonly alone on SWE-Gym 293:
+#
+#   reward = solved * (0.7 + 0.3 * compliance)
+#   compliance = 0.3 * artifact + 0.3 * accuracy + 0.4 * action      (openspec_ff/compliance)
+#
+# Everything else is openhands_9b_speckit_openspec_agentos_swegym_reward_floor_fmtcut: thinking on, the
+# malformed-tool-call cut, mode=mul with floor 0.7, 250 agent steps, swegym293_aidlc / swegym_val23_aidlc.
+# Two things differ:
+#
+#   recipe.workflow.name      openspec_ff_tasksonly for every task (the parent mixes speckit_bug, openspec_ff, agentos_v2)
+#   recipe.workflow.val_name  openspec_ff_tasksonly (the parent pins validation to aidlc_v4)
+#
+# There is no penalty term (penalty_weight 0): the variant's rubric scores the items openspec_ff keeps as penalties
+# inside compliance (workflows/openspec_ff_variants/tasksonly_rubric.py GROUPS).
+#
+#   bash recipe/grpo/qwen3_5/train_verl.sh variant=openhands_9b_openspec_tasksonly_swegym_reward_floor_fmtcut \
+#       rllm.workflow.n_parallel_tasks=64 recipe.sandbox_concurrency=64 trainer.max_actor_ckpt_to_keep=null
+
+defaults:
+  - openhands_9b_speckit_openspec_agentos_swegym_reward_floor_fmtcut
+
+recipe:
+  workflow:
+    name: openspec_ff_tasksonly
+    val_name: openspec_ff_tasksonly
+    compliance_reward:
+      mode: mul
+      floor: 0.7
+      penalty_weight: 0.0
+
+rllm:
+  trainer:
+    experiment_name: qwen3_5-9b-openhands-sdk-think-swegym293-openspec-tasksonly-floor07-fmtcut

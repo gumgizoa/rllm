@@ -59,15 +59,29 @@ _KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 # A checkbox task. The forked schema's tasks instruction: "A box holding only `x` counts as done, upper or lower case
 # and with any spacing, so `- [ x]` is done too. Every other marker, including `- [~]`, `- [-]` and an empty `- []`,
 # reads as unfinished." So a box is a bullet's leading ``[...]`` of at most three characters (``[ x ]``); a markdown
-# link at the start of a bullet (``- [x](url)``) is no checkbox.
-_TASK = re.compile(r"^\s*[-*+]\s+\[([^\]\n]{0,3})\](?!\()\s*(.*)$")
+# link at the start of a bullet (``- [x](url)``) is no checkbox. The CLI reads ``-[x] 1.1 ...`` (no space after the
+# dash, what a ``sed`` tick often leaves) as a task too, so the space is not required.
+_TASK = re.compile(r"^\s*[-*+]\s*\[([^\]\n]{0,3})\](?!\()\s*(.*)$")
 
 
 def _ticked(mark: str) -> bool:
     """The text between a checkbox's brackets marks it done: only ``x``, either case, any spacing."""
     return mark.strip().lower() == "x"
 _TASK_ID = re.compile(r"^\d+(?:\.\d+)+\.?(?=\s|$)")
-_VERIFY = re.compile(r"\b(?:verif(?:y|ies|ied|ication)|tests?|passe?s?|passing|check(?:s|ed)?|confirm(?:s|ed)?|assert(?:s|ed)?|run(?:s|ning)?)\b", re.I)
+# A task "states how to verify completion (a test, command, observable behavior, or delivered artifact)" (schema.yaml).
+# Read as: it says verify / confirm, it says something is run (tests, a check script, a command) or that tests pass, or
+# it names a test command in a code span. The words alone do not count when they describe the code being written
+# ("before passing it to each subwidget", "check isinstance(other, Number)", "when running with dotted module names").
+_RUNNABLE = r"(?:tests?|test\s+suite|suite|pytest|runtests(?:\.py)?|unittest|tox|check\s+scripts?|checks?/\S*|scripts?|commands?|reproduc\w+|examples?|snippet)"
+_VERIFY = re.compile(
+    r"\bverif(?:y|ies|ied|ying|ication)\b|\bconfirm(?:s|ed|ing)?\b"
+    rf"|\b(?:re-?)?run(?:s|ning)?\b[^;\n]{{0,80}}?\b{_RUNNABLE}"
+    r"|\b(?:tests?|checks?|suite|scripts?)\b[^;\n]{0,60}?\b(?:pass(?:es|ed|ing)?|succeeds?|fails?\s+before)\b"
+    r"|\bpass(?:es|ed|ing)?\s+(?:all\s+|the\s+|existing\s+|its\s+|every\s+)*(?:tests?|checks?|suite)\b"
+    r"|\b(?:tests?|checks?)\s+that\b|\bcheck\s+scripts?\b|^\s*(?:\d+(?:\.\d+)*\.?\s+)?test(?:ing)?\s+(?:with|the|for|against|on)\b"
+    r"|`[^`\n]*(?:pytest|runtests\.py|python3?\s+-m\s+(?:pytest|unittest|django\s+test)|bin/test|\btox\b|/checks/[^`\s]+\.(?:py|sh))[^`\n]*`",
+    re.I,
+)
 _LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d{1,3}[.)])\s+(.*)$")
 _CODE = re.compile(r"`([^`\n]+)`")
 

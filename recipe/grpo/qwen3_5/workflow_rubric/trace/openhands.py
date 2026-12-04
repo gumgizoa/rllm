@@ -24,6 +24,14 @@ _FAIL = re.compile(
     r"|No such file or directory|is required for command",
     re.I,
 )
+# The terminal's own refusals: it ran nothing of the call. Two commands in one call ("Cannot execute multiple commands
+# at once", which is what a heredoc followed by a second command gets), and a call sent while the previous command
+# still holds the shell. The reply opens with them; the same words inside a file the command printed do not count.
+_REFUSED = re.compile(
+    r"\A\s*\[An error occurred during execution\.\]\s*"
+    r"(?:Cannot execute multiple commands at once\.|\[Below is the output of the previous command\.\]\s*\[Your command .*? is NOT executed\.)",
+    re.S,
+)
 _SHELL = {"terminal", "execute_bash", "bash", "shell"}
 _EDITOR = {"file_editor", "str_replace_editor"}
 _EDITOR_KIND = {"view": "view", "create": "create", "str_replace": "replace", "insert": "insert", "undo_edit": "undo"}
@@ -33,11 +41,18 @@ def _status(observation: str):
     return "ok" if _OK.search(observation) else "fail" if _FAIL.search(observation) else None
 
 
+def refused(observation: str) -> bool:
+    """The terminal refused the call and ran none of it."""
+    return bool(_REFUSED.match(observation or ""))
+
+
 def parse(name: str, args: dict, observation: str) -> Action:
     if name in _SHELL:
         cmd = args.get("command")
         if args.get("is_input") or not isinstance(cmd, str) or not cmd.strip():
             return Action("other", name, observation=observation)
+        if refused(observation):  # nothing ran: no write, no read, no test run to replay
+            return Action("other", name, status="fail", observation=observation)
         return Action("shell", name, command=cmd, observation=observation)
     if name in _EDITOR and args.get("path") and args.get("command") in _EDITOR_KIND:
         kind = _EDITOR_KIND[args["command"]]

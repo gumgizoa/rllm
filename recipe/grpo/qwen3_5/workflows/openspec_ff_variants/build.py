@@ -20,7 +20,7 @@ edits below and nothing else. An anchor that is not found is an error.
                            proposal, specs or design; ``openspec new change`` then sets ``skip_specs`` itself and
                            archive passes), the issue takes the place of the specs in verify. Added 2026-11-30.
                            Scored by a rubric of its own, ``reward/rubric.yaml``, written by ``tasksonly_rubric.py``
-                           (four gates and fourteen items; added 2026-12-02).
+                           (four gates and thirteen items; added 2026-12-02).
 
 ``openspec_ff_baseline``   slim with one sentence of the tasks instruction reworded so that it asks to run the baseline
                            tests first and to record them second (noplan's apply wording). Scored by openspec_ff's rubric.
@@ -786,7 +786,8 @@ def _scorer():
 ''' if scorer == "own" else ""
     sandbox = ('{_base.FORK_STAGED: HERE / "sandbox" / "schemas" / _base.FORK_NAME, _base.CONFIG_STAGED: HERE / "sandbox" / "openspec-config.yaml"}'
                if own_sandbox else "dict(_base.SPEC.sandbox_files)")
-    signals = 'reward_signal="openspec_ff/compliance",\n    penalty_signal="openspec_ff/penalty",\n' if scorer else ""
+    # the variant with its own rubric scores the penalty items inside compliance: no second signal
+    signals = 'reward_signal="openspec_ff/compliance",\n' if scorer == "own" else 'reward_signal="openspec_ff/compliance",\n    penalty_signal="openspec_ff/penalty",\n' if scorer else ""
     (out / "__init__.py").write_text(f'''"""{name}: a variant of openspec_ff written by ``openspec_ff_variants/build.py`` (see its docstring).
 
 Same sandbox as openspec_ff (the ``openspec`` CLI, ``/openspec``, the forked schema, ``setup.sh``); only the documents,

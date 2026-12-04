@@ -175,7 +175,7 @@ def _fact_event(ctx: EvalContext, spec: dict):
         raise RefError(f"event {spec!r}")
     ((which, q),) = spec.items()
     steps = sorted(r[0] if isinstance(r, tuple) else r.step for r in matching(ctx, q))
-    if q.get("fact") == "repo_edit" and _unseen_edits(ctx, q):
+    if q.get("fact") == "repo_edit" and q.get("unseen", True) is not False and _unseen_edits(ctx, q):
         return UNKNOWN if which == "first" or not steps else steps[-1]
     if not steps:
         return None
@@ -580,7 +580,7 @@ def _unrecorded_failure(r, recorded: list[str]) -> bool:
 
 def matching(ctx: EvalContext, arg: dict) -> Iterable:
     """The fact records a predicate's ``exists``/``absent``/``counts`` ranges over."""
-    from .facts import change_paths, executed_paths, is_new_path, is_test_path
+    from .facts import change_paths, executed_paths, is_new_path, is_test_path, source_change_paths
 
     f = ctx.facts
     name = arg["fact"]
@@ -607,6 +607,10 @@ def matching(ctx: EvalContext, arg: dict) -> Iterable:
             if arg.get("test_paths") is not None and is_test_path(e.path) != bool(arg["test_paths"]):
                 continue
             if arg.get("final") and e.path not in change_paths(ctx):
+                continue
+            # source: an edit the agent authored to a source file of the final change (facts.source_change_steps):
+            # git putting content back (stash pop, checkout), a deletion, a test file and a scratch script are none
+            if arg.get("source") and (e.op in ("unknown", "delete", "move_out") or e.path not in source_change_paths(ctx)):
                 continue
             if arg.get("created") is not None and is_new_path(ctx, e.path) != bool(arg["created"]):
                 continue

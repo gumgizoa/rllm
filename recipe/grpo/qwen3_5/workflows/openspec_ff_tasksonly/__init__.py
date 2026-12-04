@@ -31,5 +31,4 @@ SPEC = WorkflowSpec(
     setup_script=_base.SPEC.setup_script,
     scorers={"openhands-sdk": _scorer},
     reward_signal="openspec_ff/compliance",
-    penalty_signal="openspec_ff/penalty",
 )

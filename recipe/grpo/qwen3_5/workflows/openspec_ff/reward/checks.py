@@ -365,10 +365,13 @@ _BOX = OS._TASK  # the checkbox the task rules read (openspec_kinds): any short 
 _HEADING = re.compile(r"^\s{0,3}#{1,6}\s")
 
 
-def open_without_reason(text: str | None) -> tuple[int, list[str]]:
+def open_without_reason(text: str | None, planned: str | None = None) -> tuple[int, list[str]]:
     """(tasks, the open ones with no plain line under them): a reason is a non-empty line that is no checkbox and no
-    heading, between the open task and the next checkbox or heading (02-apply.md:105)."""
+    heading, between the open task and the next checkbox or heading (02-apply.md:105). A line the task list already
+    had when it was first written (``planned``: a "- Verify: ..." line under the task) is part of the plan, not the
+    reason the task was left open."""
     lines = (text or "")[:MAX_TEXT].split("\n")
+    had = {ln.strip() for ln in (planned or "")[:MAX_TEXT].split("\n") if ln.strip()}
     total, bad = 0, []
     for i, ln in enumerate(lines):
         m = _BOX.match(ln)
@@ -381,7 +384,7 @@ def open_without_reason(text: str | None) -> tuple[int, list[str]]:
         for nxt in lines[i + 1 : i + 20]:
             if _BOX.match(nxt) or _HEADING.match(nxt):
                 break
-            if nxt.strip() and not nxt.strip().startswith("<!--"):
+            if nxt.strip() and not nxt.strip().startswith("<!--") and nxt.strip() not in had:
                 reason = True
                 break
         if not reason:
@@ -407,7 +410,8 @@ def tasks(item: Item, ctx: EvalContext) -> Result:
         text = ctx.artifact_text(aid, "final")
         if text is None:
             return Result.no(item, "task list absent")
-        total, bad = open_without_reason(text)
+        first = next((e.content for e in _content_events(ctx, aid) if e.content is not None), None)
+        total, bad = open_without_reason(text, first)
         if not total:
             return Result.no(item, "no checkbox task")
         return Result.ratio(item, total - len(bad), total, f"open without a reason: {bad[:2]}" if bad else f"{total} tasks done or reasoned")
@@ -540,7 +544,8 @@ def edits_repo(ctx: EvalContext, path: str, evs: list) -> bool:
     roots = [r.rstrip("/") + "/" for r in (ctx.collected.workdir, (ctx.rubric.roots or {}).get("artifact")) if r and r.startswith("/") and r.strip("/")]
     if not roots:
         return False
-    wrote = {e.step for p, es in ctx.facts.writes.items() if p.startswith(tuple(roots)) for e in es if e.ok is not False}
+    # the file's own writes aside: a script kept under the planning root is not an edit of the change's files
+    wrote = {e.step for p, es in ctx.facts.writes.items() if p != path and p.startswith(tuple(roots)) for e in es if e.ok is not False}
     if any(c.step >= first and c.step in wrote and path in (c.command or "")[:MAX_CMD] for c in ctx.facts.commands):
         return True
     for e in evs:

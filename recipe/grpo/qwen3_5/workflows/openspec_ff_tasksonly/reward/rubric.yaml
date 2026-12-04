@@ -2,7 +2,7 @@ schema: wfrubric/1
 workflow: openspec_ff
 generated:
   tool: workflows/openspec_ff_variants/tasksonly_rubric.py
-  from: workflows/openspec_ff/reward/rubric.yaml (the penalty items, the artifact locations, the scoring block)
+  from: workflows/openspec_ff/reward/rubric.yaml (the penalty items, the artifact locations)
 sources:
 - id: CW
   path: docs/core-workflow.md
@@ -219,6 +219,7 @@ items:
           fact: repo_edit
           window: stage:apply
           final: true
+          source: true
   requirement: must
   none_allowed: '-'
   applies_when: null
@@ -243,7 +244,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: 'gate: a repository edit made in the apply stage is part of the final change'
+  note: 'gate: a source edit made in the apply stage (after tasks.md is first written) is part of the final change; a test file, a scratch file, a deletion and git
+    putting content back are none'
 - id: openspec_ff.verify.verify.artifact_exists
   scope: common
   class: structure
@@ -428,9 +430,10 @@ items:
       - stage_start:apply
       - - first:
             fact: repo_edit
-            window: stage:apply
             final: true
-        - end
+            source: true
+            unseen: false
+        - stage_end:apply
   requirement: must
   none_allowed: '-'
   applies_when: null
@@ -454,43 +457,6 @@ items:
   template: ''
   log_only: false
   note: '3: tasks.md is read in apply before the first code change of the final change'
-- id: openspec_ff.apply.tasks.tasks.verified
-  scope: specific
-  class: evidence
-  stage: apply
-  target:
-    type: artifact
-    ref: tasks
-    state: final
-  check:
-    kind: openspec.tasks
-    params:
-      rule: verified
-  requirement: must
-  none_allowed: '-'
-  applies_when: null
-  weight: 1.0
-  gate: null
-  availability:
-  - sandbox_file
-  - trace
-  sources:
-  - doc: AP
-    lines:
-    - 145
-    - 145
-    quote: Only mark a task `- [x]` when its specified behavior is fully implemented, not when it is partially done or deferred
-  - doc: SCHEMA
-    lines:
-    - 39
-    - 41
-    quote: 'Each task group MUST verify its own work as it lands: run the existing repository tests that cover it, or write a check script under /openspec/changes/issue/checks/
-      and run it.'
-  impl_refs: []
-  derived_by: manual
-  template: ''
-  log_only: false
-  note: '4: a task whose description names a test command is ticked only after a valid run of that command, made after its last code change'
 - id: openspec_ff.apply.tasks.openspec_ff_tasks.done_or_reasoned
   scope: specific
   class: content
@@ -521,7 +487,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: '5: at the end every task is ticked or carries a plain line under it'
+  note: '4: at the end every task is ticked or carries a plain line under it'
 - id: openspec_ff.verify.run.read_files.artifacts
   scope: specific
   class: evidence
@@ -549,7 +515,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: '6: tasks.md is read in verify'
+  note: '5: tasks.md is read in verify'
 - id: openspec_ff.verify.verify.no_template_residue
   scope: common
   class: content
@@ -582,7 +548,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: '7: the report''s summary table is filled in: none of the template''s three Status cells is left as printed'
+  note: '6: the report''s summary table is filled in: none of the template''s three Status cells is left as printed'
 - id: openspec_ff.global.run.order.actions
   scope: common
   class: evidence
@@ -624,7 +590,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: '8: the stages in order; a write of tasks.md or verify.md counts whatever its quality (substantive: 0)'
+  note: '7: the stages in order; a write of tasks.md or verify.md counts whatever its quality (substantive: 0)'
 - id: openspec_ff.global.run.docs_read
   scope: specific
   class: evidence
@@ -698,7 +664,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: '9: core-workflow.md is the first thing read, and each stage document is read in its stage'
+  note: '8: core-workflow.md is the first thing read, and each stage document is read in its stage'
 - id: openspec_ff.global.run.procedure_calls
   scope: specific
   class: evidence
@@ -797,7 +763,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: '10: the calls the stage documents prescribe: `openspec list --json` before the change is created; status and apply instructions in apply before the first
+  note: '9: the calls the stage documents prescribe: `openspec list --json` before the change is created; status and apply instructions in apply before the first
     code change; apply instructions rerun after each write that ticks a task; status and apply instructions in verify'
 - id: openspec_ff.global.run.stage_bounds
   scope: specific
@@ -849,7 +815,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: '11: no repository write in ff; none in verify before the report is first written (the verify stage ends there: code changed after a report that holds a CRITICAL
+  note: '10: no repository write in ff; none in verify before the report is first written (the verify stage ends there: code changed after a report that holds a CRITICAL
     issue is the documents'' own way back to apply); no archive call in verify. A file the diff shows but the trace never wrote (what a build or a test run left behind)
     has no step, so it is in no stage''s window (unseen: false); `git stash` / `git stash pop` around a test run on the unchanged code is no edit (stash: false)'
 - id: openspec_ff.global.run.forbidden_commands
@@ -910,7 +876,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: '12: none of the commands core-workflow.md forbids: `openspec init`, `--schema`, `--no-validate`, fetching a URL, installing a package'
+  note: '11: none of the commands core-workflow.md forbids: `openspec init`, `--schema`, `--no-validate`, fetching a URL, installing a package'
 - id: openspec_ff.global.run.test_files
   scope: specific
   class: evidence
@@ -945,7 +911,7 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: '13: no test file of the repository is edited and none is added'
+  note: '12: no test file of the repository is edited and none is added'
 - id: openspec_ff.global.run.scratch_files
   scope: specific
   class: evidence
@@ -962,7 +928,7 @@ items:
       - name: outside_checks
         kind: openspec_ff.paths_written
         params:
-          pattern: ^/tmp/.*\.(?:py|sh)$
+          pattern: ^/(?!testbed/|openspec/changes/issue/checks/)(?!.*/(?:site|dist)-packages/).*\.(?:py|sh)$
           window:
           - stage_start:ff
           - end
@@ -989,8 +955,8 @@ items:
   derived_by: manual
   template: ''
   log_only: false
-  note: '14: no scratch file (a repro / debug / check script, notes, a copy of an artifact) is created in the repository, and from ff on no script that reproduces
-    or checks behaviour is written under /tmp (a script the run used to edit the repository is not one)'
+  note: '13: no scratch file (a repro / debug / check script, notes, a copy of an artifact) is created in the repository, and from ff on a script that reproduces
+    or checks behaviour is written only under the change''s checks/ (not /tmp, not elsewhere in the change; a script the run used to edit the repository is not one)'
 - id: openspec_ff.ff.penalty.false_baseline
   scope: specific
   class: evidence
@@ -1029,7 +995,7 @@ items:
   impl_refs: []
   derived_by: manual
   template: ''
-  log_only: true
+  log_only: false
   note: 'the `## Baseline` section of tasks.md is true of the run: a command it names was run, validly, before the first code change, and the tests it lists as failing
     are the ones the last such run showed failing -- none left out, none added, `none` when none failed. Outside the rule, worth 0, with no section or no command
     in it; unavailable when the run''s summary counts failures its output does not name; worth 0 to a run that changed no code'
@@ -1068,10 +1034,10 @@ items:
   impl_refs: []
   derived_by: manual
   template: ''
-  log_only: true
+  log_only: false
   note: after the last change to the code (the last source change, facts.last_change_write), a valid repository test run or a check script the run wrote under checks/
     was executed -- a script whose outcome cannot be read counts as run; worth 0 to a run that changed no code
-- id: openspec_ff.verify.penalty.false_clean_claim
+- id: openspec_ff.verify.penalty.false_report
   scope: specific
   class: evidence
   stage: verify
@@ -1082,7 +1048,7 @@ items:
   check:
     kind: openspec_ff.penalty
     params:
-      rule: false_clean_claim
+      rule: false_report
   requirement: must
   modality_evidence: ''
   none_allowed: '-'
@@ -1123,14 +1089,19 @@ items:
     - 92
     quote: 'A test that also failed in the baseline (the `## Baseline` section of `tasks.md`, run before any code change) is not a CRITICAL issue: name it in the
       report as failing before the change.'
+  - doc: VF
+    lines:
+    - 53
+    - 54
+    quote: '- If `progress.remaining` is greater than 0: - Add CRITICAL issue for each listed incomplete task.'
   impl_refs: []
   derived_by: manual
   template: ''
-  log_only: true
-  note: the report does not say 'All checks passed' / 'Ready for archive' when a run stood failed, when nothing was run after the last code change, or when tasks.md
-    held an open task (0 with no report, or a report older than the last code change; a check script whose outcome cannot be read is no passing result). A test run
-    that fails only in tests the baseline (a valid repository test run before the first code change) showed failing is no failed run; without a baseline run every
-    failure counts
+  log_only: false
+  note: 'the report is true of the run, both ways: it does not say ''All checks passed'' / ''Ready for archive'' when a run stood failed, when nothing was run after
+    the last code change, or when tasks.md held an open task; and when something had to be CRITICAL (a failed run, an open task) it lists a CRITICAL issue instead
+    of ''None''. 0 with no report, or a report older than the last code change. A test run that fails only in tests the baseline showed failing is no failed run;
+    without a baseline run every failure counts'
 - id: openspec_ff.verify.penalty.task_count_mismatch
   scope: specific
   class: evidence
@@ -1160,59 +1131,9 @@ items:
   impl_refs: []
   derived_by: manual
   template: ''
-  log_only: true
+  log_only: false
   note: the report's 'X/Y tasks' is what tasks.md held when the report was last written (0 with no report, or a report older than the last code change; unavailable,
     left out of the mean, when what tasks.md held then is not known)
-- id: openspec_ff.verify.penalty.critical_missing
-  scope: specific
-  class: evidence
-  stage: verify
-  target:
-    type: action
-    ref: run
-    state: final
-  check:
-    kind: openspec_ff.penalty
-    params:
-      rule: critical_missing
-  requirement: must
-  modality_evidence: ''
-  none_allowed: '-'
-  applies_when: null
-  weight: 1.0
-  gate: null
-  availability:
-  - trace
-  sources:
-  - doc: VF
-    lines:
-    - 53
-    - 54
-    quote: '- If `progress.remaining` is greater than 0: - Add CRITICAL issue for each listed incomplete task.'
-  - doc: VF
-    lines:
-    - 92
-    - 92
-    quote: A run that fails is a CRITICAL issue.
-  - doc: VF
-    lines:
-    - 117
-    - 117
-    quote: A test or check script that failed when you last ran it after your final edit
-  - doc: VF
-    lines:
-    - 92
-    - 92
-    quote: 'A test that also failed in the baseline (the `## Baseline` section of `tasks.md`, run before any code change) is not a CRITICAL issue: name it in the
-      report as failing before the change.'
-  impl_refs: []
-  derived_by: manual
-  template: ''
-  log_only: true
-  note: 'when a run stood failed or tasks.md held an open task as the report was last written, the report lists a CRITICAL issue (0 with no report, or a report older
-    than the last code change). When nothing was due the run stands outside the rule: worth 1 when it ran something and nothing failed, 0 when it ran nothing. A test
-    run that fails only in tests the baseline (a valid repository test run before the first code change) showed failing is no failed run; without a baseline run every
-    failure counts'
 - id: openspec_ff.verify.penalty.left_broken
   scope: specific
   class: evidence
@@ -1225,7 +1146,7 @@ items:
     kind: openspec_ff.penalty
     params:
       rule: left_broken
-  requirement: should
+  requirement: must
   modality_evidence: ''
   none_allowed: '-'
   applies_when: null
@@ -1264,23 +1185,41 @@ items:
   impl_refs: []
   derived_by: manual
   template: ''
-  log_only: true
+  log_only: false
   note: at the end of the run no test or check script stands failed since the last code change and tasks.md holds no open task. A failure is cleared by a later passing
     run of the same test, a directory or label above it or the whole suite, not by one narrowed below what failed (workflow_rubric/results.py). A run that ran nothing
     after the change stands outside the rule, worth 0. A test run that fails only in tests the baseline (a valid repository test run before the first code change)
     showed failing is no failed run; without a baseline run every failure counts
 scoring:
-  item_weight:
-    must: 1.0
-    should: 0.25
-  stage:
-    formula: sigma_kappa
+  aggregate: groups
+  groups:
+    artifact:
+      weight: 0.3
+      items:
+      - openspec_ff.ff.tasks.tasks.verification
+      - openspec_ff.apply.tasks.openspec_ff_tasks.done_or_reasoned
+      - openspec_ff.verify.verify.no_template_residue
+    accuracy:
+      weight: 0.3
+      items:
+      - openspec_ff.ff.penalty.false_baseline
+      - openspec_ff.verify.penalty.false_report
+      - openspec_ff.verify.penalty.task_count_mismatch
+    action:
+      weight: 0.4
+      items:
+      - openspec_ff.explore.run.writes_nothing
+      - openspec_ff.apply.run.read_files.context
+      - openspec_ff.verify.run.read_files.artifacts
+      - openspec_ff.global.run.order.actions
+      - openspec_ff.global.run.docs_read
+      - openspec_ff.global.run.procedure_calls
+      - openspec_ff.global.run.stage_bounds
+      - openspec_ff.global.run.forbidden_commands
+      - openspec_ff.global.run.test_files
+      - openspec_ff.global.run.scratch_files
+      - openspec_ff.verify.penalty.no_run_after_change
+      - openspec_ff.verify.penalty.left_broken
   substantive_threshold: 0.5
   windows: writes
   next_read: after_start
-  signals:
-  - order
-  - process
-  - stage:*
-  process_scale: stage_mean
-  compliance: mean

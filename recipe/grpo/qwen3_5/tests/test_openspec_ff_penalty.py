@@ -442,3 +442,40 @@ def test_a_run_that_could_not_be_scored_keeps_no_penalty_rule(rubric, monkeypatc
         got = {s.name: s.value for s in out.signals}
         assert out.reward == 1.0 and got["openspec_ff/compliance"] == 0.0 and got["openspec_ff/engine_errors"] == 1.0
         assert got.get("openspec_ff/penalty") == want
+
+
+# ---- what the base-model run showed the penalty getting wrong (audit of 1,497 runs, 2026-12)
+def test_baseline_names_and_commands_are_compared_as_a_reader_would():
+    from recipe.grpo.qwen3_5.workflows.openspec_ff.reward import penalty as P
+
+    n = P.name_of
+    assert P._same_test(n("test_docstrings"), n("NumpyDocstringTest.test_docstrings"))  # the method alone
+    assert not P._same_test(n("A.test_x"), n("B.test_x")) and not P._same_test(n("test_x[1]"), n("test_x[2]"))
+    assert P._same_test(n("TestNCZarr::test_open_nczarr"), n("xarray/tests/test_backends.py::TestNCZarr::test_open_nczarr"))
+    listed = P.listed_failing("- Failing before the change: test_defaults, test_anchors_ignored (network issues in test environment)\n")
+    assert [x[1] for x in listed] == ["test_defaults", "test_anchors_ignored"]  # the remark in brackets names no test
+    assert P.listed_failing("- Failing before the change: all subfigure tests pass\n") == []
+    assert P.listed_failing("- Failing before the change: test_custom_fields (inspectdb.tests.InspectDBTestCase)\n") == [(("inspectdb", "tests"), "InspectDBTestCase.test_custom_fields")]
+    assert P.listed_failing("- Failing before the change: weird[ name\n") == []  # nothing here raises on agent text
+    assert P._loose("tests/runtests.py bulk_create.tests") == P._loose("runtests.py bulk_create.tests") and P._loose("pytest tests/test_a.py -q") == "pytest tests/test_a.py -q"
+
+
+def test_a_clean_claim_in_other_words_and_every_box_the_schema_calls_a_task():
+    from recipe.grpo.qwen3_5.workflows.openspec_ff.reward import penalty as P
+
+    for text, clean in (("All verification checks pass.", True), ("All tests pass after the fix.", True), ("Ready to archive", True), ("Not all tests pass", False), ("Not ready for archive", False)):
+        assert bool(P._CLEAN.search(text)) is clean, text
+    assert P._boxes("- [x] 1.1 a\n- [~] 1.2 b\n- [-] 1.3 c\n- [] 1.4 d\n-[x] 1.5 e\n- [docs](http://x) no box\n") == (2, 5)
+
+
+def test_a_check_script_that_exits_0_and_names_an_expected_error_passed():
+    from recipe.grpo.qwen3_5.workflow_rubric import results as R
+    from recipe.grpo.qwen3_5.workflow_rubric.trace import shell
+
+    cmd = "python /openspec/changes/issue/checks/a_check.py"
+    segs = shell.flat(shell.split(cmd, "/testbed")[0])
+    done = "\n[The command completed with exit code 0.]"
+    assert R.outcome(segs, 0, "Correctly raised AssertionError for list input\nAll baseline checks passed!" + done, cmd) == "pass"
+    assert R.outcome(segs, 0, "Error message: Error: the following arguments are required: bar\nAll checks PASSED" + done, cmd) == "pass"
+    assert R.outcome(segs, 0, "Traceback (most recent call last):\n  File \"a_check.py\", line 3\nAssertionError" + done, cmd) == "fail"
+    assert R.outcome(segs, 0, "FAIL: wrong value" + done, cmd) == "fail"

@@ -36,6 +36,9 @@ FAIL_TEXT = re.compile(
     r"^\s*E\s{2,}\S|\b(?:Error|Exception):\s|\bcommand not found\b|\bNo such file or directory\b|\bcan't open file\b",
     re.M,
 )
+# The words a script prints about an error it expected ("Correctly raised AssertionError", "Error: the following
+# arguments are required" as the message under test): a failure only when the exit code does not say otherwise.
+SOFT_FAIL_TEXT = re.compile(r"\bAssertionError\b|\b(?:Error|Exception):\s")
 PASS_TEXT = re.compile(r"\b\d+ passed\b|^\s*OK\b|\bPASS(?:ED)?\b|\ball (?:checks|tests) pass(?:ed)?\b|\bpassed\b", re.M | re.I)
 MARK_WORDS = re.compile(r"(?i)\b(?:fail\w*|error\w*|pass\w*|ok|traceback|assert\w*)\b")
 WHOLE = "*"  # the key of a runner run that names no file
@@ -97,6 +100,8 @@ def outcome(segs: list[shell.Segment], i: int, observation: str, command: str = 
     code = exit_code(obs) if i == len(segs) - 1 else None
     foreign = others_print(segs, i, MARK_WORDS)
     failed_text = bool(FAIL_TEXT.search(body)) and not foreign
+    if code == 0 and failed_text and not FAIL_TEXT.search(SOFT_FAIL_TEXT.sub(" ", body)):
+        return "pass"  # exit 0, and the only failure words are error names the script printed
     if code is not None:
         return "fail" if code != 0 or failed_text else "pass"
     if failed_text:
