@@ -266,6 +266,18 @@ def test_compliance_is_three_groups_weighted_and_a_failed_gate_zeroes_its_stage_
     assert sig["group.artifact"] <= 2 / 3 and sig["group.accuracy"] <= 1 / 3 and sig["group.action"] == pytest.approx((9 + 0.8) / 12)
 
 
+def test_every_item_is_reported_under_its_id_with_what_it_measured(rubric):
+    """The run's metrics carry each item (``openspec_ff/<stage>.<...>``), so a pass rate needs no rescoring; a gate does
+    not change the value reported for an item, only what it is worth in its group."""
+    run, col = _golden()
+    col.files = {k: v for k, v in col.files.items() if not k.endswith("/verify.md")}
+    run.steps = [st for st in run.steps if not any(_writes(VERIFY)(a) for a in st.actions)]
+    rep = _score(rubric, run, col)
+    sig = engine.signals(rep, "openspec_ff")
+    assert {P[:-1] + "/" + i for i in (*ITEMS, *TRUTH)} <= set(sig) and sig["openspec_ff/verify.verify.artifact_exists"] == 0.0
+    assert sig["openspec_ff/verify.run.read_files.artifacts"] == 1.0 and sig["openspec_ff/compliance"] == rep.scores.compliance
+
+
 def test_a_run_that_does_nothing_keeps_only_the_prohibitions(rubric):
     """Nothing written, nothing true, and of the twelve action items only the four that forbid something hold."""
     run, col = _golden()

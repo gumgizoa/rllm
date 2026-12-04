@@ -255,7 +255,7 @@ def build(pkg: Path) -> dict:
     ids = {it["id"] for it in items}
     groups = {name: {"weight": w, "items": [P + i for i in members]} for name, (w, members) in GROUPS.items()}
     assert all(i in ids for g in groups.values() for i in g["items"])
-    scoring = {"aggregate": "groups", "groups": groups, **{k: base["scoring"][k] for k in ("substantive_threshold", "windows", "next_read") if k in base["scoring"]}}
+    scoring = {"aggregate": "groups", "groups": groups, "item_signals": True, **{k: base["scoring"][k] for k in ("substantive_threshold", "windows", "next_read") if k in base["scoring"]}}
     return {
         "schema": base["schema"],
         "workflow": base["workflow"],

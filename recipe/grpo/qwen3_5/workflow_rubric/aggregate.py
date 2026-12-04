@@ -211,7 +211,8 @@ def groups(rubric: Rubric, results: dict[str, Result], scoring: dict) -> tuple[d
     ``<stage>.penalty.<name>`` item is not zeroed either: it reads the run, not the stage's artifact, and its kind
     already gives 0 to a run that never did what the item is about (``item_value``).
 
-    Signals: ``group.<name>`` per group, ``gates_failed``.
+    Signals: ``group.<name>`` per group, ``gates_failed``; with ``item_signals: true`` also every item (gates
+    included) as ``<stage>.<...>``, its own value before any gate is applied.
     """
     from .penalty import names
 
@@ -237,7 +238,13 @@ def score(rubric: Rubric, results: dict[str, Result], engine_errors: int = 0) ->
     scoring = scoring_of(rubric)
     if scoring.get("aggregate") == "groups":
         signals, total = groups(rubric, results, scoring)
-        return Scores(signals, total, {}, _diagnostics(rubric, results, engine_errors))
+        items: dict[str, float] = {}
+        if scoring.get("item_signals"):  # every item under its id without the workflow: what it measured, before any gate
+            for i in rubric.items:
+                v = item_value(i, results.get(i.id))
+                if v is not None:
+                    items[i.id.split(".", 1)[1]] = v
+        return Scores(signals, total, {}, _diagnostics(rubric, results, engine_errors), items=items)
     if scoring.get("aggregate") == "kind_matrix":
         signals, total = kind_matrix(rubric, results, scoring)
         items = {i.id: results[i.id].score for i in rubric.items if scoring.get("item_signals") and results.get(i.id) and results[i.id].status in SCORED}

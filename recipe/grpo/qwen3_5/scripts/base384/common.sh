@@ -18,6 +18,8 @@ VLLM_IMAGE=${VLLM_IMAGE:-vllm/vllm-openai:v0.31.0}
 read -ra GPUS <<<"${GPUS:-0 1 2 3 4 5 6 7}"
 PORT0=${PORT0:-8204}
 PORTS=(); for i in "${!GPUS[@]}"; do PORTS+=($((PORT0 + i))); done
+# wandb (wandb_log.py; train_verl.sh reads the same variables): the account's default entity refuses runs
+export WANDB_ENTITY=${WANDB_ENTITY:-bonin147} WANDB_PROJECT=${WANDB_PROJECT:-qwen3_5-swe-grpo}
 MIN_FREE_GB=${MIN_FREE_GB:-300}       # build_images.sh stops below this much free space where images are stored
 
 # Where docker keeps image layers. With the containerd image store (docker info: driver-type

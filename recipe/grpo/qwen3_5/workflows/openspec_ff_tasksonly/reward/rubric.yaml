@@ -1220,6 +1220,7 @@ scoring:
       - openspec_ff.global.run.scratch_files
       - openspec_ff.verify.penalty.no_run_after_change
       - openspec_ff.verify.penalty.left_broken
+  item_signals: true
   substantive_threshold: 0.5
   windows: writes
   next_read: after_start
